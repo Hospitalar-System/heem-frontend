@@ -108,6 +108,13 @@ describe('Espera por motivo de pausa (29.3) e chamados de preventiva (29.6)', ()
     expect(within(preventiva).getByRole('group', { name: 'Automáticos' })).toHaveTextContent('1')
   })
 
+  it('cards do celular concordam o plural: "1 chamado", "2 chamados"', () => {
+    render(<ReportIndicatorCards metrics={{ ...base, esperaPorMotivo: [{ motivo: 'aguardando_orcamento', chamados: 1, horasTotais: 18, horasMedias: 18 }, { motivo: 'fornecedor_externo', chamados: 2, horasTotais: 10, horasMedias: 5 }] }} />)
+    const [um, dois] = within(screen.getByRole('list', { name: 'Espera por motivo de pausa' })).getAllByRole('listitem')
+    expect(um).toHaveTextContent('1 chamado · média')
+    expect(dois).toHaveTextContent('2 chamados · média')
+  })
+
   it('lista vazia mostra a mensagem; backend antigo não mostra as seções', () => {
     const { unmount } = render(<ReportIndicatorCards metrics={{ ...base, esperaPorMotivo: [] }} />)
     expect(screen.getByText('Nenhum chamado pausado no período.')).toBeInTheDocument()

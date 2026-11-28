@@ -31,7 +31,7 @@ export function ReportRecurrentEquipment({ data: bruto }: { data: RecurrentEquip
           </table>
         </div>
         <ul aria-label="Equipamentos reincidentes" className="grid gap-2 p-3 sm:hidden">{data.equipamentos.map((item) => <li key={item.equipamentoId} className="rounded-lg border border-border bg-bg px-3 py-2.5 text-xs">
-          <div className="flex items-baseline justify-between gap-3"><Link to={`/assets/${item.equipamentoId}`} className="min-w-0 font-semibold text-text-primary underline decoration-dotted underline-offset-4">{item.nome}</Link><span className="whitespace-nowrap tabular-nums font-semibold text-text-primary">{formatCount(item.chamados)} chamados</span></div>
+          <div className="flex items-baseline justify-between gap-3"><Link to={`/assets/${item.equipamentoId}`} className="min-w-0 font-semibold text-text-primary underline decoration-dotted underline-offset-4">{item.nome}</Link><span className="whitespace-nowrap tabular-nums font-semibold text-text-primary">{formatCount(item.chamados)} {item.chamados === 1 ? 'chamado' : 'chamados'}</span></div>
           <p className="mt-1 text-text-muted">{item.codigo} · {item.hospitalNome} · {item.setorNome}</p>
         </li>)}</ul>
         </>

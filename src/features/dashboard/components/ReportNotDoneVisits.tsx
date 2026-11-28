@@ -90,7 +90,7 @@ export function ReportNotDoneVisits({ data: bruto }: { data: NotDoneVisits }) {
             </table>
           </div>
           <ul aria-label="Equipamentos com visitas seguidas não realizadas" className="mt-3 grid gap-2 sm:hidden">{data.emUsoSeguidas.map((item) => <li key={item.equipamentoId} className="rounded-lg border border-border bg-bg px-3 py-2.5 text-xs">
-            <div className="flex items-baseline justify-between gap-3"><Link to={`/assets/${item.equipamentoId}`} className="min-w-0 font-semibold text-text-primary underline decoration-dotted underline-offset-4">{item.nome}</Link><span className="whitespace-nowrap tabular-nums font-semibold text-text-primary">{formatCount(item.seguidas)} seguidas</span></div>
+            <div className="flex items-baseline justify-between gap-3"><Link to={`/assets/${item.equipamentoId}`} className="min-w-0 font-semibold text-text-primary underline decoration-dotted underline-offset-4">{item.nome}</Link><span className="whitespace-nowrap tabular-nums font-semibold text-text-primary">{formatCount(item.seguidas)} {item.seguidas === 1 ? 'seguida' : 'seguidas'}</span></div>
             <p className="mt-1 text-text-muted">{item.codigo} · {item.hospitalNome} · {item.setorNome}</p>
             <p className="mt-0.5 text-text-muted">Última: {formatDate(item.ultimaEm)}</p>
           </li>)}</ul>

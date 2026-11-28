@@ -83,7 +83,7 @@ export function ReportIndicatorCards({ metrics }: { metrics: ReportIndicators })
           </table></div>
           <ul aria-label="Espera por motivo de pausa" className="grid gap-2 p-3 sm:hidden">{metrics.esperaPorMotivo.map((row) => <li key={row.motivo} className="rounded-lg border border-border bg-bg px-3 py-2.5 text-xs tabular-nums">
             <p className="font-semibold text-text-primary">{pauseReasonLabel(row.motivo)}</p>
-            <p className="mt-1 text-text-secondary">{formatCount(row.chamados)} chamados · média {formatHours(row.horasMedias)} · total {formatHours(row.horasTotais)}</p>
+            <p className="mt-1 text-text-secondary">{formatCount(row.chamados)} {row.chamados === 1 ? 'chamado' : 'chamados'} · média {formatHours(row.horasMedias)} · total {formatHours(row.horasTotais)}</p>
           </li>)}</ul>
         </>}
       </section>}
