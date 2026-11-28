@@ -85,6 +85,9 @@ export interface EquipmentPart {
   descricao: string
   quantidade: number
   codigo?: string | null
+  /** heem-backend #300 (aditivo): quem trocou a peça. */
+  registradoPor?: string | null
+  registradoPorNome?: string | null
   registradoEm: string
 }
 

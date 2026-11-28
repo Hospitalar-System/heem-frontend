@@ -19,14 +19,17 @@ describe('EquipmentPartsSection', () => {
 
   it('lists the parts with the ticket link, centered quantity and "—" for a missing code', async () => {
     vi.mocked(apiClient.get).mockResolvedValue({ data: [
-      { id: 'p1', chamadoId: 'ticket-1', chamadoCodigo: 'CH-41', descricao: 'Bateria 12V 7Ah', quantidade: 2, codigo: 'BAT-12', registradoEm: '2026-11-16T13:00:00Z' },
-      { id: 'p2', chamadoId: 'ticket-1', chamadoCodigo: 'CH-41', descricao: 'Cabo de alimentação', quantidade: 1, codigo: null, registradoEm: '2026-11-16T12:00:00Z' },
+      { id: 'p1', chamadoId: 'ticket-1', chamadoCodigo: 'CH-41', descricao: 'Bateria 12V 7Ah', quantidade: 2, codigo: 'BAT-12', registradoPorNome: 'Rafael Costa', registradoEm: '2026-11-16T13:00:00Z' },
+      { id: 'p2', chamadoId: 'ticket-1', chamadoCodigo: 'CH-41', descricao: 'Cabo de alimentação', quantidade: 1, codigo: null, registradoPorNome: 'Bruno Lima', registradoEm: '2026-11-16T12:00:00Z' },
     ] } as never)
     render(<EquipmentPartsSection equipmentId="equipment-1" />, { wrapper: TestProviders })
     expect(await screen.findByText('Bateria 12V 7Ah')).toBeInTheDocument()
     expect(apiClient.get).toHaveBeenCalledWith('/equipamentos/equipment-1/pecas-trocadas')
     expect(screen.getAllByRole('link', { name: 'CH-41' })[0]).toHaveAttribute('href', '/tickets/ticket-1')
     expect(screen.getByText('—')).toBeInTheDocument()
+    // heem-backend #300: quem trocou a peça
+    expect(screen.getByRole('columnheader', { name: 'Trocada por' })).toBeInTheDocument()
+    expect(screen.getByText('Rafael Costa')).toBeInTheDocument()
   })
 
   it('shows the empty state', async () => {

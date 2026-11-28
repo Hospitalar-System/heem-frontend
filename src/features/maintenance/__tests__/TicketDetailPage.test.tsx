@@ -328,7 +328,7 @@ describe('TicketDetailPage', () => {
       const parts = await screen.findByRole('region', { name: 'Peças trocadas' })
       expect(await within(parts).findByText('Bateria 12V 7Ah')).toBeInTheDocument()
       expect(within(parts).getByText('Qtd. 2')).toBeInTheDocument()
-      expect(within(parts).getByText(/Código BAT-12 · Rafael/)).toBeInTheDocument()
+      expect(within(parts).getByText(/Código BAT-12 · Trocada por Rafael/)).toBeInTheDocument()
       await user.click(within(parts).getByRole('button', { name: 'Registrar peça' }))
       const dialog = await screen.findByRole('dialog', { name: 'Registrar peça trocada' })
       const submit = within(dialog).getByRole('button', { name: 'Registrar peça' })

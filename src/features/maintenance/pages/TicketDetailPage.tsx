@@ -356,7 +356,7 @@ export function TicketDetailPage() {
         {parts.isLoading ? <div aria-label="Carregando peças" aria-busy="true" className="mt-4 space-y-2"><span className="sr-only">Carregando peças.</span>{[0, 1].map((item) => <div key={item} className="h-10 animate-pulse rounded bg-bg" />)}</div>
           : parts.isError ? <p role="alert" className="mt-4 text-xs text-danger">Não foi possível carregar as peças. <button type="button" onClick={() => void parts.refetch()} className="font-medium text-primary hover:underline">Tentar novamente</button></p>
             : partList.length ? <ul className="mt-4 divide-y divide-border rounded-md border border-border">{partList.map((item) => <li key={item.id} className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1 px-4 py-3">
-              <div className="min-w-0"><p className="text-sm font-medium text-text-primary">{item.descricao}</p><p className="mt-0.5 text-[11px] text-text-muted">{item.codigo ? `Código ${item.codigo} · ` : ''}{item.registradoPorNome ?? 'Registrado'} · {formatDate(item.registradoEm)}</p></div>
+              <div className="min-w-0"><p className="text-sm font-medium text-text-primary">{item.descricao}</p><p className="mt-0.5 text-[11px] text-text-muted">{item.codigo ? `Código ${item.codigo} · ` : ''}{item.registradoPorNome ? `Trocada por ${item.registradoPorNome}` : 'Registrada'} · {formatDate(item.registradoEm)}</p></div>
               <p className="shrink-0 text-xs font-medium text-text-secondary">Qtd. {item.quantidade}</p>
             </li>)}</ul>
               : <p className="mt-4 rounded-md border border-dashed border-border px-4 py-6 text-center text-xs text-text-muted">Nenhuma peça trocada registrada neste chamado.</p>}
