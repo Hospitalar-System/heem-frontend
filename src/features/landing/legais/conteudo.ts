@@ -1,10 +1,4 @@
-/**
- * Textos das páginas legais, a partir do texto aprovado pelo Pedro em 09/11/2026
- * (_bmad-output/implementation-artifacts/textos-legais-2026-11-09.md). Os textos mantêm o nome "HEMM" como está na fonte:
- * o nome oficial do produto ainda não foi decidido. A REVISÃO JURÍDICA segue pendente (ver PENDENCIAS.md), por isso o
- * aviso abaixo continua aparecendo. Para trocar o texto, edite só este arquivo (e a versão, em sincronia com
- * `heem.leads.politica-versao` no backend).
- */
+import { NOME_PRODUTO } from "../brand"
 
 /** Mesma identificação gravada no servidor junto ao consentimento (`heem.leads.politica-versao`). */
 export const VERSAO_POLITICA = 'provisoria-1'
@@ -33,21 +27,21 @@ export interface DocumentoLegal {
 export const politicaPrivacidade: DocumentoLegal = {
   path: '/privacidade',
   titulo: 'Política de Privacidade',
-  descricao: 'Como o HEMM trata dados pessoais de quem visita o site e de quem usa a plataforma e o aplicativo, conforme a LGPD.',
+  descricao: `Como o ${NOME_PRODUTO} trata dados pessoais de quem visita o site e de quem usa a plataforma e o aplicativo, conforme a LGPD.`,
   secoes: [
     {
       id: 'introducao',
       titulo: 'Sobre esta política',
       paragrafos: [
         `Última atualização: ${DATA_ATUALIZACAO}.`,
-        'Esta política explica como o HEMM trata dados pessoais de quem visita o site e de quem usa a plataforma e o aplicativo.',
+        `Esta política explica como o ${NOME_PRODUTO} trata dados pessoais de quem visita o site e de quem usa a plataforma e o aplicativo.`,
       ],
     },
     {
       id: 'quem-somos',
       titulo: 'Quem somos e qual é o nosso papel',
       paragrafos: [
-        'O HEMM é uma plataforma de gestão de engenharia clínica e manutenção hospitalar, com painel web e aplicativo móvel.',
+        `O ${NOME_PRODUTO} é uma plataforma de gestão de engenharia clínica e manutenção hospitalar, com painel web e aplicativo móvel.`,
         `Responsável e encarregado pelo tratamento de dados: ${RESPONSAVEL}. Contato: ${CONTATO}.`,
         'Nosso papel muda conforme o dado. Somos controladores dos dados de visitantes do site e dos dados de conta dos usuários da plataforma, como nome, e-mail e perfil de acesso. Somos operadores dos dados que o hospital ou a empresa contratante, o Cliente, registra sobre seus equipamentos e sua operação. Nesse caso, o Cliente decide as finalidades e nós tratamos os dados conforme suas instruções.',
       ],
@@ -153,11 +147,11 @@ export const politicaPrivacidade: DocumentoLegal = {
 export const termosDeUso: DocumentoLegal = {
   path: '/termos',
   titulo: 'Termos de Uso',
-  descricao: 'Condições para acessar e usar o site, a plataforma e o aplicativo do HEMM.',
+  descricao: `Condições para acessar e usar o site, a plataforma e o aplicativo do ${NOME_PRODUTO}.`,
   secoes: [
     {
       id: 'introducao',
-      titulo: 'Bem-vindo ao HEMM',
+      titulo: `Bem-vindo ao ${NOME_PRODUTO}`,
       paragrafos: [
         `Última atualização: ${DATA_ATUALIZACAO}.`,
         'Estes Termos de Uso estabelecem as condições para acessar e utilizar nosso site, nossa plataforma e nosso aplicativo. Ao acessar ou utilizar nossos serviços, você concorda com as condições abaixo.',
@@ -165,9 +159,9 @@ export const termosDeUso: DocumentoLegal = {
     },
     {
       id: 'sobre',
-      titulo: 'Sobre o HEMM',
+      titulo: `Sobre o ${NOME_PRODUTO}`,
       paragrafos: [
-        'O HEMM é uma plataforma de gestão de engenharia clínica e manutenção hospitalar. Ela ajuda hospitais e empresas a organizar, acompanhar e controlar seus equipamentos e processos de manutenção, por meio de um painel web e de um aplicativo móvel.',
+        `O ${NOME_PRODUTO} é uma plataforma de gestão de engenharia clínica e manutenção hospitalar. Ela ajuda hospitais e empresas a organizar, acompanhar e controlar seus equipamentos e processos de manutenção, por meio de um painel web e de um aplicativo móvel.`,
       ],
     },
     {
@@ -175,13 +169,13 @@ export const termosDeUso: DocumentoLegal = {
       titulo: 'Acesso e conta',
       paragrafos: [
         'O acesso depende de cadastro e de autorização da organização responsável pela contratação ou utilização do sistema, o Cliente. O administrador do Cliente define quem pode usar a plataforma e com qual perfil de acesso.',
-        'Cada usuário deve usar apenas suas próprias credenciais, manter a senha em sigilo e avisar imediatamente o Cliente e o HEMM sobre qualquer suspeita de acesso não autorizado. As condições comerciais, os planos e as modalidades de contratação são estabelecidos diretamente entre as partes.',
+        'Cada usuário deve usar apenas suas próprias credenciais, manter a senha em sigilo e avisar imediatamente o Cliente e o ${NOME_PRODUTO} sobre qualquer suspeita de acesso não autorizado. As condições comerciais, os planos e as modalidades de contratação são estabelecidos diretamente entre as partes.',
       ],
     },
     {
       id: 'uso-adequado',
       titulo: 'Uso adequado',
-      paragrafos: ['Ao utilizar o HEMM, você concorda em:'],
+      paragrafos: [`Ao utilizar o ${NOME_PRODUTO}, você concorda em:`],
       itens: [
         'usar a plataforma de forma legal e responsável;',
         'fornecer informações verdadeiras e atualizadas, inclusive nas medições, nos checklists e nos pareceres;',
@@ -209,30 +203,30 @@ export const termosDeUso: DocumentoLegal = {
       id: 'aplicativo-offline',
       titulo: 'Aplicativo e uso offline',
       paragrafos: [
-        'O aplicativo permite registrar dados sem conexão. Esses dados ficam no aparelho e são enviados quando a conexão volta. Enquanto não forem sincronizados, eles podem não aparecer no painel e podem ser perdidos se o aparelho for danificado, perdido ou restaurado. Por isso, recomendamos sincronizar assim que possível.',
+        `O aplicativo permite registrar dados sem conexão. Esses dados ficam no aparelho e são enviados quando a conexão volta. Enquanto não forem sincronizados, eles podem não aparecer no painel e podem ser perdidos se o aparelho for danificado, perdido ou restaurado. Por isso, recomendamos sincronizar assim que possível.`,
       ],
     },
     {
       id: 'propriedade-intelectual',
       titulo: 'Propriedade intelectual e dos dados',
       paragrafos: [
-        'O HEMM, incluindo software, identidade visual, marcas, textos, elementos gráficos e demais conteúdos, é protegido pelas leis de propriedade intelectual. Nenhum conteúdo ou funcionalidade pode ser copiado, reproduzido, distribuído ou usado comercialmente sem autorização dos titulares, salvo nos casos permitidos por lei.',
-        'Os dados que o Cliente registra na plataforma continuam sendo do Cliente. O HEMM os usa somente para prestar o serviço contratado.',
+        `O ${NOME_PRODUTO}, incluindo software, identidade visual, marcas, textos, elementos gráficos e demais conteúdos, é protegido pelas leis de propriedade intelectual. Nenhum conteúdo ou funcionalidade pode ser copiado, reproduzido, distribuído ou usado comercialmente sem autorização dos titulares, salvo nos casos permitidos por lei.`,
+        `Os dados que o Cliente registra na plataforma continuam sendo do Cliente. O ${NOME_PRODUTO} os usa somente para prestar o serviço contratado.`,
       ],
     },
     {
       id: 'disponibilidade',
       titulo: 'Disponibilidade e limitações',
       paragrafos: [
-        'Buscamos manter o HEMM disponível e funcionando adequadamente. Podem ocorrer interrupções temporárias por manutenção, atualizações, falhas técnicas ou situações fora do nosso controle. Níveis de disponibilidade específicos, quando houver, constarão do contrato com o Cliente.',
-        'O HEMM é uma ferramenta de apoio à gestão. Ele não substitui a avaliação técnica, a responsabilidade profissional ou as decisões dos profissionais responsáveis pela engenharia clínica e pela manutenção dos equipamentos.',
+        `Buscamos manter o ${NOME_PRODUTO} disponível e funcionando adequadamente. Podem ocorrer interrupções temporárias por manutenção, atualizações, falhas técnicas ou situações fora do nosso controle. Níveis de disponibilidade específicos, quando houver, constarão do contrato com o Cliente.`,
+        `O ${NOME_PRODUTO} é uma ferramenta de apoio à gestão. Ele não substitui a avaliação técnica, a responsabilidade profissional ou as decisões dos profissionais responsáveis pela engenharia clínica e pela manutenção dos equipamentos.`,
       ],
     },
     {
       id: 'suspensao',
       titulo: 'Suspensão e encerramento',
       paragrafos: [
-        'Podemos suspender ou encerrar o acesso de um usuário que descumpra estes termos ou que ameace a segurança da plataforma. O Cliente pode encerrar o uso conforme o contrato. Após o encerramento, o tratamento dos dados segue a Política de Privacidade.',
+        `Podemos suspender ou encerrar o acesso de um usuário que descumpra estes termos ou que ameace a segurança da plataforma. O Cliente pode encerrar o uso conforme o contrato. Após o encerramento, o tratamento dos dados segue a Política de Privacidade.`,
       ],
     },
     {

@@ -18,7 +18,7 @@ describe('arquivos de SEO', () => {
     }
     expect(html).toContain('name="twitter:card" content="summary_large_image"')
     expect(html).toMatch(/og:image" content="__SITE_URL__\/og-landing\.png"/)
-    expect(html).not.toMatch(/HEMM|HEEM/)
+    expect(html).not.toMatch(/VERON|VERON/)
     expect(html).not.toContain('Painel de gestão operacional')
   })
 

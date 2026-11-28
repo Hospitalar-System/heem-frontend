@@ -17,6 +17,7 @@ import { FormSelect } from '@/components/ui/FormSelect'
 import { type RowAction } from '@/components/ui/RowActionsMenu'
 import { DataTable, type DataColumn } from '@/components/ui/DataTable'
 import { StatusBadge } from '@/components/ui/StatusBadge'
+import { NOME_PRODUTO } from '@/features/landing/brand'
 
 const inputClass = 'h-10 w-full rounded-md border border-border bg-bg px-3 text-sm text-text-primary outline-none focus:border-primary focus:ring-2 focus:ring-primary/20'
 const roles: Record<TenantRole, string> = { admin_cliente: 'Admin do Cliente', tecnico: 'Técnico', interno_hospital: 'Interno do Hospital' }
@@ -55,7 +56,7 @@ export function UsersPage() {
 
   function userActions(user: TenantUser): RowAction[] {
     const actions: RowAction[] = [{ label: 'Editar', icon: <Pencil size={14} />, onSelect: () => setModal(user) }]
-    if (user.ativo) actions.push({ label: 'Desativar', icon: <PowerOff size={14} />, destructive: true, disabled: deactivate.isPending, onSelect: () => deactivateUser(user), confirm: { title: 'Desativar usuário?', description: `Desativar ${user.nome}? A pessoa perderá acesso ao HEMM.`, confirmLabel: 'Desativar' } })
+    if (user.ativo) actions.push({ label: 'Desativar', icon: <PowerOff size={14} />, destructive: true, disabled: deactivate.isPending, onSelect: () => deactivateUser(user), confirm: { title: 'Desativar usuário?', description: `Desativar ${user.nome}? A pessoa perderá acesso ao ${NOME_PRODUTO}.`, confirmLabel: 'Desativar' } })
     if (canAnonymize && isTenantUserRole(user.role)) actions.push({ label: 'Anonimizar CPF', icon: <ShieldOff size={14} />, destructive: true, onSelect: () => setAnonymizeTarget(user) })
     return actions
   }
