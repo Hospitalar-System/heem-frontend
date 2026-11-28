@@ -10,6 +10,7 @@ import { clearRecoveryUrl, parseRecoveryLink, type RecoveryLink } from '../api/r
 import { AuthShell } from '../components/AuthShell'
 import { buttonClass, FormField, inputClass } from '../components/AuthFormParts'
 import { resetPasswordSchema, type ResetPasswordValues } from '../schemas/password.schema'
+import { PasswordInput } from '@/components/ui/PasswordInput'
 
 const linkClass = 'inline-flex rounded-md text-sm font-medium text-primary outline-none hover:underline focus-visible:ring-2 focus-visible:ring-primary'
 const REDIRECT_DELAY_MS = 3000
@@ -89,9 +90,8 @@ export function ResetPasswordPage() {
     <AuthShell titleId="reset-title" title={invite ? 'Definir senha' : 'Redefinir senha'} subtitle={invite ? 'Crie a senha de acesso da sua conta' : 'Escolha uma nova senha para sua conta'}>
       <form onSubmit={onSubmit} noValidate aria-busy={isSubmitting} className="w-full space-y-4">
         <FormField id="reset-password" label="Nova senha" error={errors.newPassword?.message}>
-          <input
+          <PasswordInput
             id="reset-password"
-            type="password"
             autoComplete="new-password"
             autoFocus
             disabled={isSubmitting}
@@ -102,9 +102,8 @@ export function ResetPasswordPage() {
           />
         </FormField>
         <FormField id="reset-confirm" label="Confirmação da nova senha" error={errors.confirmPassword?.message}>
-          <input
+          <PasswordInput
             id="reset-confirm"
-            type="password"
             autoComplete="new-password"
             disabled={isSubmitting}
             aria-invalid={errors.confirmPassword ? true : undefined}

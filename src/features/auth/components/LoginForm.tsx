@@ -9,6 +9,7 @@ import { loginSchema, type LoginFormInput, type LoginFormValues } from '../schem
 import { AccessBlockedScreen } from './AccessBlockedScreen'
 import { buttonClass, FormField, inputClass } from './AuthFormParts'
 import { Checkbox } from '@/components/ui/Checkbox'
+import { PasswordInput } from '@/components/ui/PasswordInput'
 
 export function LoginForm() {
   const mutation = useLogin()
@@ -85,9 +86,8 @@ export function LoginForm() {
         />
       </FormField>
       <FormField id="login-password" label="Senha" error={errors.password?.message}>
-        <input
+        <PasswordInput
           id="login-password"
-          type="password"
           autoComplete="current-password"
           disabled={pending}
           aria-invalid={errors.password ? true : undefined}
