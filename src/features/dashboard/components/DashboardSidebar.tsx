@@ -1,5 +1,6 @@
 import {
   Activity,
+  Boxes,
   BriefcaseBusiness,
   Building2,
   ChartNoAxesColumn,
@@ -27,12 +28,16 @@ const roleLabels: Record<UserRole, string> = {
   interno_hospital: 'Interno do Hospital',
 }
 
+/** Epic 30: o estoque é do Admin do Cliente e do Técnico. */
+const canSeeEstoque = (roles: UserRole[]) => roles.includes('admin_cliente') || roles.includes('tecnico')
+
 const navItems = [
   { label: 'Dashboard', to: '/dashboard', Icon: LayoutDashboard },
   { label: 'Equipamentos', to: '/assets', Icon: Package },
   { label: 'Ordens de Trabalho', to: '/work-orders', Icon: ClipboardList },
   { label: 'Chamados de Emergência', to: '/tickets', Icon: Activity },
   { label: 'Checklists', to: '/checklists', Icon: ClipboardCheck },
+  { label: 'Estoque', to: '/estoque', Icon: Boxes },
   { label: 'Hospitais', to: '/hospitals', Icon: Building2 },
   { label: 'Relatórios', to: '/reports', Icon: ChartNoAxesColumn },
   { label: 'Configurações', to: '/settings', Icon: Settings },
@@ -64,7 +69,7 @@ export function DashboardSidebar({ onNavigate }: { onNavigate?: () => void }) {
       {isSuperAdmin && <div className="mb-3 mt-3 space-y-1 px-3"><p className="mb-2 px-[14px] text-[11px] font-semibold uppercase tracking-[0.08em] text-text-muted">Administração</p><NavLink to="/platform/clients" onClick={onNavigate} className={({ isActive }) => `flex min-h-[39px] items-center gap-3 rounded-md px-3 text-[14px] font-medium outline-none focus-visible:ring-2 focus-visible:ring-primary ${isActive ? 'bg-primary/15 text-primary' : 'text-text-secondary hover:bg-surface hover:text-text-primary'}`}><BriefcaseBusiness aria-hidden="true" className="size-[14px] shrink-0" strokeWidth={1.8} /><span>Clientes</span></NavLink><NavLink to="/platform/users" onClick={onNavigate} className={({ isActive }) => `flex min-h-[39px] items-center gap-3 rounded-md px-3 text-[14px] font-medium outline-none focus-visible:ring-2 focus-visible:ring-primary ${isActive ? 'bg-primary/15 text-primary' : 'text-text-secondary hover:bg-surface hover:text-text-primary'}`}><UsersRound aria-hidden="true" className="size-[14px] shrink-0" strokeWidth={1.8} /><span>Usuários da Plataforma</span></NavLink></div>}
       <p className="mb-2 mt-3 px-[26px] text-[11px] font-semibold uppercase tracking-[0.08em] text-text-muted">Operação</p>
       <nav className="space-y-1 px-3">
-        {navItems.filter(({ to }) => to !== '/settings' || canSeeSettings(user?.roles ?? [])).map(({ label, to, Icon }) => (
+        {navItems.filter(({ to }) => (to !== '/settings' || canSeeSettings(user?.roles ?? [])) && (to !== '/estoque' || canSeeEstoque(user?.roles ?? []))).map(({ label, to, Icon }) => (
           <NavLink
             key={to}
             to={to}

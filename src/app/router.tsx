@@ -35,6 +35,10 @@ const SlaPolicyPage = lazy(() => import('@/features/sla-policy/pages/SlaPolicyPa
 const BatchImportPage = lazy(() => import('@/features/imports/pages/BatchImportPage').then((module) => ({ default: module.BatchImportPage })))
 const CompanyProfilePage = lazy(() => import('@/features/settings/pages/CompanyProfilePage').then((module) => ({ default: module.CompanyProfilePage })))
 const PreventiveRoutinesPage = lazy(() => import('@/features/maintenance/pages/PreventiveRoutinesPage').then((module) => ({ default: module.PreventiveRoutinesPage })))
+const EstoqueItensPage = lazy(() => import('@/features/estoque/pages/EstoqueItensPage').then((module) => ({ default: module.EstoqueItensPage })))
+const EstoqueItemDetailPage = lazy(() => import('@/features/estoque/pages/EstoqueItemDetailPage').then((module) => ({ default: module.EstoqueItemDetailPage })))
+const EstoqueLocaisPage = lazy(() => import('@/features/estoque/pages/EstoqueLocaisPage').then((module) => ({ default: module.EstoqueLocaisPage })))
+const EstoqueMovimentacoesPage = lazy(() => import('@/features/estoque/pages/EstoqueMovimentacoesPage').then((module) => ({ default: module.EstoqueMovimentacoesPage })))
 
 const PreventiveCampaignsPage = lazy(() => import('@/features/maintenance/pages/PreventiveCampaignsPage').then((module) => ({ default: module.PreventiveCampaignsPage })))
 const PreventiveCampaignFormPage = lazy(() => import('@/features/maintenance/pages/PreventiveCampaignFormPage').then((module) => ({ default: module.PreventiveCampaignFormPage })))
@@ -89,6 +93,11 @@ export const routes = [
   { path: '/work-orders/campanhas/new', element: <RequireRole role="admin_cliente" allowPlatformAdmin={false} deniedTo="/access-denied"><Suspense fallback={<RouteContentFallback />}><PreventiveCampaignFormPage /></Suspense></RequireRole> },
   { path: '/work-orders/campanhas/:id', element: <RequireRole role="admin_cliente" allowPlatformAdmin={false} deniedTo="/access-denied"><Suspense fallback={<RouteContentFallback />}><PreventiveCampaignDetailPage /></Suspense></RequireRole> },
   { path: '/work-orders/:id', element: <RequireRole role="admin_cliente"><Suspense fallback={<RouteContentFallback />}><WorkOrderDetailPage /></Suspense></RequireRole> },
+  // Epic 30: estoque. Admin do Cliente e Técnico (o técnico vê e transfere no seu escopo; cadastro e entrada só o Admin).
+  { path: '/estoque', element: <RequireRole allowPlatformAdmin={false} deniedTo="/access-denied"><RequireEquipmentRole><Suspense fallback={<RouteContentFallback />}><EstoqueItensPage /></Suspense></RequireEquipmentRole></RequireRole> },
+  { path: '/estoque/itens/:id', element: <RequireRole allowPlatformAdmin={false} deniedTo="/access-denied"><RequireEquipmentRole><Suspense fallback={<RouteContentFallback />}><EstoqueItemDetailPage /></Suspense></RequireEquipmentRole></RequireRole> },
+  { path: '/estoque/locais', element: <RequireRole allowPlatformAdmin={false} deniedTo="/access-denied"><RequireEquipmentRole><Suspense fallback={<RouteContentFallback />}><EstoqueLocaisPage /></Suspense></RequireEquipmentRole></RequireRole> },
+  { path: '/estoque/movimentacoes', element: <RequireRole allowPlatformAdmin={false} deniedTo="/access-denied"><RequireEquipmentRole><Suspense fallback={<RouteContentFallback />}><EstoqueMovimentacoesPage /></Suspense></RequireEquipmentRole></RequireRole> },
   { path: '/checklists', element: <RequireRole role="admin_cliente"><Suspense fallback={<RouteContentFallback />}><ChecklistsPage /></Suspense></RequireRole> },
   {
     path: '/dashboard',

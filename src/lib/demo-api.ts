@@ -3,6 +3,7 @@ import { getAuthState } from '@/features/auth/session'
 import { isValidCnpj } from '@/lib/br-documents'
 import { demoExportDataUrl } from '@/lib/demo-export-files'
 import type { DemoExportFormat } from '@/lib/demo-export-files'
+import { handleEstoque } from '@/lib/demo-estoque'
 
 
 type RecordValue = Record<string, unknown>
@@ -327,6 +328,7 @@ const demoTopEquipment = [
 function handleRequest(method: string, path: string, body: RecordValue, params?: Record<string, unknown>): unknown {
   const signatureResult = handleSignatures(method, path, body)
   if (signatureResult !== undefined) return signatureResult
+  if (path.startsWith('/estoque/')) return handleEstoque(method, path, body, params)
   if (path.startsWith('/campanhas-preventivas')) return handleCampaigns(method, path, body, params)
   if (path === '/planos-preventivos' && method === 'get') {
     return preventivePlans.filter((plan) => (!params?.equipamentoId || plan.equipamentoId === params.equipamentoId) && (params?.ativo === undefined || plan.ativo === params.ativo)).map(planView)

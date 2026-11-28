@@ -1,0 +1,101 @@
+import { useMemo, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { ArrowLeftRight, Boxes, Eye, PackagePlus, Pencil, Search } from 'lucide-react'
+import { AdminPageShell } from '@/components/layout/AdminPageShell'
+import { PageAction } from '@/components/ui/PageAction'
+import { FilterBar, filterInputClass } from '@/components/ui/FilterBar'
+import { Select } from '@/components/ui/Select'
+import { Checkbox } from '@/components/ui/Checkbox'
+import { DataTable, type DataColumn } from '@/components/ui/DataTable'
+import { StatusBadge } from '@/components/ui/StatusBadge'
+import { abaixoDoMinimo, caminhoDoLocal, CATEGORIA_LABEL, formatQtd, MODO_LABEL, saldoTotalPorItem, useItensEstoque, useLocaisEstoque, useSaldosEstoque } from '../api/estoque'
+import { EstoqueNav } from '../components/EstoqueNav'
+import { useEhAdminEstoque } from '../components/estoque-ui'
+import { ItemForm } from '../components/ItemForm'
+import { EntradaModal, TransferenciaModal } from '../components/MovimentoModals'
+import type { CategoriaItem, ItemEstoque } from '../types'
+
+const foldText = (value: string) => value.normalize('NFD').replace(/[̀-ͯ]/g, '').toLocaleLowerCase('pt-BR')
+const situacoes = [{ value: 'ativos', label: 'Ativos' }, { value: 'inativos', label: 'Inativos' }, { value: '', label: 'Todos' }]
+
+export function EstoqueItensPage() {
+  const navigate = useNavigate()
+  const isAdmin = useEhAdminEstoque()
+  const [categoria, setCategoria] = useState('')
+  const [localId, setLocalId] = useState('')
+  const [situacao, setSituacao] = useState('ativos')
+  const [soAbaixo, setSoAbaixo] = useState(false)
+  const [busca, setBusca] = useState('')
+  const [criando, setCriando] = useState(false)
+  const [editando, setEditando] = useState<ItemEstoque | null>(null)
+  const [entrada, setEntrada] = useState<ItemEstoque | 'nova' | null>(null)
+  const [transferindo, setTransferindo] = useState<ItemEstoque | 'nova' | null>(null)
+  const itens = useItensEstoque({ categoria: categoria || undefined, localId: localId || undefined, abaixoDoMinimo: soAbaixo, ativo: situacao === 'ativos' ? true : situacao === 'inativos' ? false : undefined })
+  const locais = useLocaisEstoque()
+  const saldos = useSaldosEstoque(localId ? { localId } : {})
+  const mapaLocais = useMemo(() => new Map((locais.data ?? []).map((l) => [l.id, l])), [locais.data])
+  const totais = useMemo(() => saldoTotalPorItem(saldos.data ?? []), [saldos.data])
+  const linhas = useMemo(() => {
+    const termo = foldText(busca.trim())
+    return (itens.data ?? []).filter((i) => !termo || foldText(`${i.nome} ${i.codigoInterno ?? ''} ${i.fabricante ?? ''} ${i.modelo ?? ''}`).includes(termo))
+  }, [itens.data, busca])
+  const filtrando = Boolean(categoria || localId || soAbaixo || busca || situacao !== 'ativos')
+  const limpar = () => { setCategoria(''); setLocalId(''); setSoAbaixo(false); setBusca(''); setSituacao('ativos') }
+
+  const columns: DataColumn<ItemEstoque>[] = [
+    { key: 'nome', header: 'Item', essential: true, cell: (i) => <span className="block min-w-0"><span className="block truncate text-sm font-medium text-text-primary">{i.nome}</span><span className="block truncate text-[11px] text-text-muted">{[i.codigoInterno, i.fabricante, i.modelo].filter(Boolean).join(' · ') || 'Sem código'}</span></span> },
+    { key: 'categoria', header: 'Categoria', hideBelow: 'md', cell: (i) => <span className="text-text-secondary">{CATEGORIA_LABEL[i.categoria] ?? i.categoria}</span> },
+    { key: 'controle', header: 'Controle', hideBelow: 'lg', cell: (i) => <span className="text-text-secondary">{MODO_LABEL[i.modoControle] ?? i.modoControle}</span> },
+    { key: 'saldo', header: localId ? 'Saldo no local' : 'Saldo', align: 'right', cell: (i) => {
+      const saldo = totais.get(i.id) ?? 0
+      return <span className="inline-flex flex-col items-end gap-1"><span className="tabular-nums font-medium text-text-primary">{formatQtd(saldo)} {i.unidade}</span>{!localId && abaixoDoMinimo(i, saldo) ? <StatusBadge tone="warning">Abaixo do mínimo</StatusBadge> : null}</span>
+    } },
+    { key: 'minimo', header: 'Mínimo', align: 'right', hideBelow: 'md', cell: (i) => <span className="tabular-nums text-text-secondary">{i.estoqueMinimo === null ? '—' : `${formatQtd(i.estoqueMinimo)} ${i.unidade}`}</span> },
+    { key: 'situacao', header: 'Situação', hideBelow: 'sm', cell: (i) => <StatusBadge tone={i.ativo ? 'success' : 'neutral'}>{i.ativo ? 'Ativo' : 'Inativo'}</StatusBadge> },
+  ]
+
+  return <AdminPageShell tabs={<EstoqueNav />} title="Estoque" subtitle="Peças, insumos, ferramentas e equipamentos reserva" action={isAdmin ? <PageAction onClick={() => setCriando(true)} collapseLabelOnMobile>Novo item</PageAction> : null}>
+    <div className="mb-4 flex flex-wrap gap-2">
+      {isAdmin ? <button type="button" onClick={() => setEntrada('nova')} className="inline-flex h-9 items-center gap-2 rounded-md border border-border px-3 text-xs font-medium text-text-primary hover:bg-surface"><PackagePlus size={14} aria-hidden="true" />Nova entrada</button> : null}
+      <button type="button" onClick={() => setTransferindo('nova')} className="inline-flex h-9 items-center gap-2 rounded-md border border-border px-3 text-xs font-medium text-text-primary hover:bg-surface"><ArrowLeftRight size={14} aria-hidden="true" />Transferir</button>
+    </div>
+    <FilterBar label="Filtros de itens" className="mb-4">
+      <label className="min-w-0"><span className="sr-only">Filtrar por categoria</span><Select size="sm" aria-label="Filtrar por categoria" value={categoria} onChange={setCategoria} options={[{ value: '', label: 'Todas as categorias' }, ...(Object.keys(CATEGORIA_LABEL) as CategoriaItem[]).map((value) => ({ value, label: CATEGORIA_LABEL[value] }))]} /></label>
+      <label className="min-w-0"><span className="sr-only">Filtrar por local</span><Select size="sm" aria-label="Filtrar por local" value={localId} onChange={setLocalId} options={[{ value: '', label: 'Todos os locais' }, ...(locais.data ?? []).map((l) => ({ value: l.id, label: caminhoDoLocal(l.id, mapaLocais) }))]} /></label>
+      <label className="min-w-0"><span className="sr-only">Filtrar por situação</span><Select size="sm" aria-label="Filtrar por situação" value={situacao} onChange={setSituacao} options={situacoes} /></label>
+      <Checkbox label="Abaixo do mínimo" checked={soAbaixo} onCheckedChange={setSoAbaixo} containerClassName="h-9 justify-center rounded-md border border-border bg-bg px-3 text-xs text-text-primary" />
+      <label className="relative min-w-0 sm:col-span-2"><span className="sr-only">Buscar item</span><Search aria-hidden="true" size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted" /><input aria-label="Buscar item" type="search" value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Nome, código, fabricante ou modelo" className={`${filterInputClass} pl-8`} /></label>
+    </FilterBar>
+
+    <DataTable
+      label="Itens do estoque"
+      columns={columns}
+      rows={linhas}
+      getRowId={(i) => i.id}
+      rowLabel={(i) => i.nome}
+      onRowClick={(i) => navigate(`/estoque/itens/${i.id}`)}
+      rowActions={(i) => [
+        { label: 'Ver detalhes', icon: <Eye size={14} />, to: `/estoque/itens/${i.id}` },
+        ...(isAdmin ? [{ label: 'Editar', icon: <Pencil size={14} />, onSelect: () => setEditando(i) }] : []),
+        ...(isAdmin && i.ativo ? [{ label: 'Nova entrada', icon: <PackagePlus size={14} />, onSelect: () => setEntrada(i) }] : []),
+        ...(i.ativo ? [{ label: 'Transferir', icon: <ArrowLeftRight size={14} />, onSelect: () => setTransferindo(i) }] : []),
+      ]}
+      isLoading={itens.isLoading}
+      loadingLabel="Carregando itens"
+      minWidth="760px"
+      error={itens.isError ? { message: 'Não foi possível carregar os itens do estoque.', onRetry: () => void itens.refetch() } : null}
+      empty={{
+        icon: <Boxes />,
+        title: filtrando ? 'Nenhum item encontrado' : 'Nenhum item cadastrado',
+        description: filtrando ? 'Ajuste os filtros ou a busca para ver outros itens.' : 'Cadastre os itens que a equipe guarda: peças, insumos, ferramentas e equipamentos reserva.',
+        action: filtrando ? <button type="button" onClick={limpar} className="text-xs font-semibold text-primary underline">Limpar filtros</button> : isAdmin ? <PageAction onClick={() => setCriando(true)} fullWidthMobile>Cadastrar item</PageAction> : undefined,
+      }}
+    />
+    {saldos.isError ? <p role="alert" className="mt-3 text-xs text-text-muted">Não foi possível carregar os saldos.</p> : null}
+
+    {criando && <ItemForm onClose={() => setCriando(false)} />}
+    {editando && <ItemForm item={editando} onClose={() => setEditando(null)} />}
+    {entrada && <EntradaModal item={entrada === 'nova' ? undefined : entrada} onClose={() => setEntrada(null)} />}
+    {transferindo && <TransferenciaModal item={transferindo === 'nova' ? undefined : transferindo} onClose={() => setTransferindo(null)} />}
+  </AdminPageShell>
+}
