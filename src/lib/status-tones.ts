@@ -65,7 +65,7 @@ export function equipmentStateTone(state: string): BadgeVariant {
     case 'NAO_APTO': return 'danger'
     case 'EM_MANUTENCAO': return 'warning'
     // Story 23.6: condenado por laudo, ainda em uso.
-    case 'OBSOLETO': return 'danger'
+    case 'OBSOLETO': return 'obsoleto'
     case 'INATIVO':
     case 'DESCARTADO': return 'muted'
     default: return 'neutral'

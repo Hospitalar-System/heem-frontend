@@ -66,7 +66,7 @@ describe('TicketsPage: ordenação no servidor', () => {
     renderPage(<TicketsPage />, '/tickets')
     await screen.findByText('Mostrando 1–25 de 120')
     expect(lastParams('/chamados')).toMatchObject({ ordenar: 'severidade', direcao: 'asc' })
-    expect(screen.getByRole('combobox', { name: 'Ordenar chamados' })).toHaveTextContent('Severidade (mais urgente primeiro)')
+    expect(screen.getByRole('combobox', { name: 'Ordenar chamados' })).toHaveTextContent('Mais urgente primeiro')
     expect(screen.getByTestId('search')).toHaveTextContent(/^$/)
   })
 
@@ -74,7 +74,7 @@ describe('TicketsPage: ordenação no servidor', () => {
     const user = userEvent.setup()
     renderPage(<TicketsPage />, '/tickets')
     await screen.findByText('Mostrando 1–25 de 120')
-    expect(await listOptions(user, 'Ordenar chamados')).toEqual(['Severidade (mais urgente primeiro)', 'Mais recentes', 'Prazo de resolução (SLA)'])
+    expect(await listOptions(user, 'Ordenar chamados')).toEqual(['Mais urgente primeiro', 'Mais recentes', 'Prazo de resolução (SLA)'])
   })
 
   it('não oferece o prazo de SLA ao papel interno (o servidor responderia ORDENACAO_INDISPONIVEL)', async () => {
@@ -83,7 +83,7 @@ describe('TicketsPage: ordenação no servidor', () => {
     setAuthSession('token', { id: 'int-1', name: 'Rui', roles: ['interno_hospital'], tenantId: 'tenant-1' })
     renderPage(<TicketsPage />, '/tickets')
     await screen.findByText('Mostrando 1–25 de 120')
-    expect(await listOptions(user, 'Ordenar chamados')).toEqual(['Severidade (mais urgente primeiro)', 'Mais recentes'])
+    expect(await listOptions(user, 'Ordenar chamados')).toEqual(['Mais urgente primeiro', 'Mais recentes'])
   })
 
   it('escolher outra ordem manda ordenar/direcao ao servidor, grava na URL e volta para a página 1', async () => {
@@ -106,7 +106,7 @@ describe('TicketsPage: ordenação no servidor', () => {
     renderPage(<TicketsPage />, '/tickets?ordenar=abertoEm&direcao=desc')
     await screen.findByText('Mostrando 1–25 de 120')
     expect(lastParams('/chamados')).toMatchObject({ ordenar: 'abertoEm', direcao: 'desc' })
-    await chooseOption(user, 'Ordenar chamados', 'Severidade (mais urgente primeiro)')
+    await chooseOption(user, 'Ordenar chamados', 'Mais urgente primeiro')
     await waitFor(() => expect(lastParams('/chamados')).toMatchObject({ ordenar: 'severidade', direcao: 'asc' }))
     expect(screen.getByTestId('search')).toHaveTextContent(/^$/)
   })

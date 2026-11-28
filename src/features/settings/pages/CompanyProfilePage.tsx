@@ -65,7 +65,7 @@ function CompanyProfileContent({ canEdit }: { canEdit: boolean }) {
       {profile.isLoading ? <p role="status" className="text-sm text-text-secondary">Carregando perfil da empresa…</p> : null}
       {profile.isError ? <p role="alert" className="rounded-md border border-danger/30 bg-danger/10 px-3 py-2 text-sm text-danger">Não foi possível carregar o perfil da empresa. <button type="button" className="underline" onClick={() => void profile.refetch()}>Tentar novamente</button></p> : null}
       {profile.data ? <>
-        {!profile.data.cadastrada ? <p role="status" className="flex gap-3 rounded-md border border-warning/40 bg-warning/10 p-3 text-sm text-text-primary"><TriangleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-warning" />Complete razão social e CNPJ para que o perfil apareça nos relatórios.</p> : null}
+        {!profile.data.cadastrada ? <p role="status" className="flex gap-3 rounded-md border aviso-alerta p-3 text-sm text-text-primary"><TriangleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-warning" />Complete razão social e CNPJ para que o perfil apareça nos relatórios.</p> : null}
         <CompanyForm profile={profile.data} canEdit={canEdit} />
         <BrandColorSection profile={profile.data} canEdit={canEdit} />
         <LogoSection profile={profile.data} canEdit={canEdit} />

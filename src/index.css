@@ -21,6 +21,7 @@
     --danger: #ff4e4e;
     --danger-text: #ff8080;
     --warning: #f5a623;
+    --obsoleto: #b89a6c;
     --info: #5aa9ff;
   }
 
@@ -42,6 +43,7 @@
     --danger: #dc2626;
     --danger-text: #b91c1c;
     --warning: #d97706;
+    --obsoleto: #5b4a2e;
     --info: #2563eb;
   }
 
@@ -62,6 +64,7 @@
       --danger: #ff4e4e;
       --danger-text: #ff8080;
       --warning: #f5a623;
+      --obsoleto: #b89a6c;
       --info: #5aa9ff;
     }
   }
@@ -155,6 +158,15 @@
   .badge-info {
     background-color: color-mix(in srgb, var(--info) 16%, transparent);
     color: color-mix(in srgb, var(--info) 55%, var(--text-primary));
+  }
+  /* Aviso âmbar (chamado à ação). "border-warning/NN" e "bg-warning/NN" não compilam aqui (as cores são var() de hex). */
+  .badge-obsoleto {
+    background-color: color-mix(in srgb, var(--obsoleto) 16%, transparent);
+    color: color-mix(in srgb, var(--obsoleto) 70%, var(--text-primary));
+  }
+  .aviso-alerta {
+    border-color: color-mix(in srgb, var(--warning) 45%, transparent);
+    background-color: color-mix(in srgb, var(--warning) 7%, transparent);
   }
 }
 

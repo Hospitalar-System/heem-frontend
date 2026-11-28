@@ -45,31 +45,47 @@ export function ReportIndicatorCards({ metrics }: { metrics: ReportIndicators })
         </>}
       </section>
 
-      {(typeof metrics.chamadosResolvidosComOt === 'number' || metrics.assinaturasPendentes) && <section aria-label="Chamados resolvidos e assinaturas" className="flex flex-wrap items-center gap-6 rounded-lg border border-border bg-surface px-5 py-4">
-        {typeof metrics.chamadosResolvidosComOt === 'number' && <>
-          <Stat label="Resolvidos com OT" value={formatCount(metrics.chamadosResolvidosComOt)} />
-          <Stat label="Resolvidos sem OT" value={formatCount(metrics.chamadosResolvidosSemOt ?? 0)} />
-          <Stat label="Resolvidos sem OT (%)" value={formatPercent(metrics.resolvidosSemOtPct)} />
-        </>}
-        {metrics.assinaturasPendentes && <>
-          <Stat label="Assinaturas pendentes: OTs" value={formatCount(metrics.assinaturasPendentes.ots)} />
-          <Stat label="Assinaturas pendentes: chamados" value={formatCount(metrics.assinaturasPendentes.chamados)} />
-          <Stat label="Assinaturas pendentes: campanhas" value={formatCount(metrics.assinaturasPendentes.campanhas)} />
-        </>}
-      </section>}
-
-      {metrics.chamadosDePreventiva && <section aria-label="Chamados de preventiva Não apto" className="flex flex-wrap items-center gap-6 rounded-lg border border-border bg-surface px-5 py-4">
-        <Stat label="Chamados de preventiva: abertos à mão" value={formatCount(metrics.chamadosDePreventiva.manuais)} />
-        <Stat label="Chamados de preventiva: automáticos" value={formatCount(metrics.chamadosDePreventiva.automaticos)} />
+      {(typeof metrics.chamadosResolvidosComOt === 'number' || metrics.assinaturasPendentes || metrics.chamadosDePreventiva) && <section aria-label="Resolução, assinaturas e chamados da preventiva" className="grid gap-x-10 gap-y-5 rounded-lg border border-border bg-surface px-5 py-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+        {(typeof metrics.chamadosResolvidosComOt === 'number' || metrics.assinaturasPendentes) && <div role="group" aria-labelledby="resolucao-title">
+          <h2 id="resolucao-title" className="text-sm font-semibold text-text-primary">Resolução e assinaturas</h2>
+          <div className="mt-3 flex flex-wrap gap-x-8 gap-y-4">
+            {typeof metrics.chamadosResolvidosComOt === 'number' && <>
+              <Stat label="Com OT" value={formatCount(metrics.chamadosResolvidosComOt)} />
+              <Stat label="Sem OT" value={formatCount(metrics.chamadosResolvidosSemOt ?? 0)} />
+              <Stat label="Sem OT (%)" value={formatPercent(metrics.resolvidosSemOtPct)} />
+            </>}
+          </div>
+          {metrics.assinaturasPendentes && <div role="group" aria-label="Assinaturas pendentes" className="mt-4">
+            <p className="text-xs font-medium text-text-secondary">Assinaturas pendentes</p>
+            <div className="mt-2 flex flex-wrap gap-x-8 gap-y-4">
+              <Stat label="OTs" value={formatCount(metrics.assinaturasPendentes.ots)} />
+              <Stat label="Chamados" value={formatCount(metrics.assinaturasPendentes.chamados)} />
+              <Stat label="Campanhas" value={formatCount(metrics.assinaturasPendentes.campanhas)} />
+            </div>
+          </div>}
+        </div>}
+        {metrics.chamadosDePreventiva && <div role="group" aria-labelledby="preventiva-chamados-title">
+          <h2 id="preventiva-chamados-title" className="text-sm font-semibold text-text-primary">Chamados da preventiva Não apto</h2>
+          <div className="mt-3 flex flex-wrap gap-x-8 gap-y-4">
+            <Stat label="Abertos à mão" value={formatCount(metrics.chamadosDePreventiva.manuais)} />
+            <Stat label="Automáticos" value={formatCount(metrics.chamadosDePreventiva.automaticos)} />
+          </div>
+        </div>}
       </section>}
 
       {Array.isArray(metrics.esperaPorMotivo) && <section aria-labelledby="pause-wait-title" className="overflow-hidden rounded-lg border border-border bg-surface">
         <div className="border-b border-border px-5 py-4"><h2 id="pause-wait-title" className="text-sm font-semibold text-text-primary">Espera por motivo de pausa</h2><p className="mt-1 text-xs text-text-muted">Chamados pausados no período e o tempo parado por motivo. Aguardando orçamento e fornecedor externo não contam no prazo de resolução.</p></div>
-        {metrics.esperaPorMotivo.length === 0 ? <p className="px-5 py-4 text-xs text-text-muted">Nenhum chamado pausado no período.</p> : <div className="overflow-x-auto"><table className="w-full min-w-[480px] text-xs tabular-nums">
+        {metrics.esperaPorMotivo.length === 0 ? <p className="px-5 py-4 text-xs text-text-muted">Nenhum chamado pausado no período.</p> : <>
+          <div className="hidden overflow-x-auto sm:block"><table className="w-full text-xs tabular-nums">
           <caption className="sr-only">Espera por motivo de pausa</caption>
-          <thead className="text-text-secondary"><tr className="table-head">{['Motivo', 'Chamados', 'Horas médias', 'Horas totais'].map((label, index) => <th key={label} scope="col" className={`px-4 py-2 font-medium ${index ? 'text-right' : 'text-left'}`}>{label}</th>)}</tr></thead>
+          <thead className="text-text-secondary"><tr className="table-head">{['Motivo', 'Chamados', 'Média', 'Total'].map((label, index) => <th key={label} scope="col" className={`whitespace-nowrap px-4 py-2 font-medium ${index ? 'text-right' : 'text-left'}`}>{label}</th>)}</tr></thead>
           <tbody>{metrics.esperaPorMotivo.map((row) => <tr key={row.motivo} className="row-divider"><th scope="row" className="px-4 py-2 text-left font-medium text-text-primary">{pauseReasonLabel(row.motivo)}</th><td className="px-4 py-2 text-right text-text-secondary">{formatCount(row.chamados)}</td><td className="px-4 py-2 text-right text-text-secondary">{formatHours(row.horasMedias)}</td><td className="px-4 py-2 text-right text-text-secondary">{formatHours(row.horasTotais)}</td></tr>)}</tbody>
-        </table></div>}
+          </table></div>
+          <ul aria-label="Espera por motivo de pausa" className="grid gap-2 p-3 sm:hidden">{metrics.esperaPorMotivo.map((row) => <li key={row.motivo} className="rounded-lg border border-border bg-bg px-3 py-2.5 text-xs tabular-nums">
+            <p className="font-semibold text-text-primary">{pauseReasonLabel(row.motivo)}</p>
+            <p className="mt-1 text-text-secondary">{formatCount(row.chamados)} chamados · média {formatHours(row.horasMedias)} · total {formatHours(row.horasTotais)}</p>
+          </li>)}</ul>
+        </>}
       </section>}
     </>
   )

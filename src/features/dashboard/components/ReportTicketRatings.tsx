@@ -26,15 +26,15 @@ export function ReportTicketRatings({ data: bruto }: { data: TicketRatings }) {
           <h2 id="ticket-ratings-title" className="text-sm font-semibold text-text-primary">Avaliação dos solicitantes</h2>
           <p className="mt-1 text-xs text-text-muted">Notas de 1 a 5 dadas pelo solicitante aos chamados resolvidos no período.</p>
         </div>
-        <dl className="flex items-baseline gap-4 text-right">
+        <dl className="flex items-baseline gap-4 text-left sm:text-right">
           <div><dt className="text-[11px] text-text-muted">Avaliações</dt><dd className="text-sm font-semibold tabular-nums text-text-primary">{formatCount(data.quantidade)}</dd></div>
           <div><dt className="text-[11px] text-text-muted">Média</dt><dd className="text-sm font-semibold tabular-nums text-text-primary">{formatRating(data.media)}</dd></div>
         </dl>
       </div>
       {data.quantidade === 0 ? <div className="p-5"><SectionEmpty>Nenhuma avaliação no período para os filtros selecionados.</SectionEmpty></div> : <>
-        <div className="flex items-center justify-end gap-2 px-5 pt-4">
-          <span className="text-xs text-text-secondary">Agrupar por</span>
-          <Select size="sm" aria-label="Agrupar avaliações por" value={grouping} onChange={(next) => setGrouping(next as Grouping)} options={groupingOptions} className="w-36" />
+        <div className="flex items-center justify-start gap-2 px-5 pt-4">
+          <span className="whitespace-nowrap text-xs text-text-secondary">Agrupar por</span>
+          <div className="w-60 min-w-0 max-w-full"><Select size="sm" aria-label="Agrupar avaliações por" value={grouping} onChange={(next) => setGrouping(next as Grouping)} options={groupingOptions} /></div>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-xs tabular-nums">

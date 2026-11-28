@@ -36,11 +36,11 @@ export function RecurrenceRuleSection({ config }: { config: ClientConfig }) {
     </div>
     <form onSubmit={submit} noValidate>
       <div className="flex flex-wrap items-end gap-3">
-        <label className="grid gap-1.5 text-xs font-medium text-text-secondary">Chamados (N)
+        <label className="grid gap-1.5 text-xs font-medium text-text-secondary">Chamados
           <input type="number" inputMode="numeric" min={REINCIDENCIA_CHAMADOS_MIN} max={REINCIDENCIA_CHAMADOS_MAX} step={1} value={count} aria-invalid={!countOk || undefined} aria-describedby="recurrence-count-help" onChange={(event) => { setCount(event.target.value); save.reset() }} className={`${inputClass} ${countOk ? inputOk : inputErro}`} />
         </label>
         <span className="flex h-9 items-center text-xs text-text-secondary">em</span>
-        <label className="grid gap-1.5 text-xs font-medium text-text-secondary">Dias (D)
+        <label className="grid gap-1.5 text-xs font-medium text-text-secondary">Dias
           <input type="number" inputMode="numeric" min={REINCIDENCIA_DIAS_MIN} max={REINCIDENCIA_DIAS_MAX} step={1} value={days} aria-invalid={!daysOk || undefined} aria-describedby="recurrence-days-help" onChange={(event) => { setDays(event.target.value); save.reset() }} className={`${inputClass} ${daysOk ? inputOk : inputErro}`} />
         </label>
       </div>

@@ -36,7 +36,8 @@ const tickets: RecordValue[] = [
   { id: 'ticket-demo-1', hospitalId: hospitals[0].id, setorId: sectors[0].id, equipamentoId: equipment[0].id, abertoPor: 'user-demo-1', descricao: 'Leitura de SpO2 oscilando durante o monitoramento.', severidade: 'ALTA', status: 'ABERTO', abertoEm: now, slaStatus: 'em_risco', codigo: 'CH-0001', tecnicoResponsavelId: null, primeiraRespostaEm: null, canceladoEm: null, solucao: null, causaCategoria: null, reaberturas: 0, prontoParaResolver: false },
   { id: 'ticket-demo-2', hospitalId: hospitals[0].id, setorId: sectors[1].id, equipamentoId: equipment[1].id, abertoPor: 'user-demo-2', descricao: 'Alarme de pressão recorrente durante o autoteste.', severidade: 'MEDIA', status: 'EM_ANDAMENTO', abertoEm: now, slaStatus: 'no_prazo', codigo: 'CH-0002', tecnicoResponsavelId: 'user-demo-2', primeiraRespostaEm: now, canceladoEm: null, solucao: null, causaCategoria: null, reaberturas: 0, prontoParaResolver: true },
 ]
-tickets.push({ id: 'ticket-demo-3', hospitalId: hospitals[0].id, setorId: sectors[0].id, equipamentoId: equipment[0].id, abertoPor: 'user-demo-2', descricao: 'Aguardando retorno do fornecedor sobre o sensor.', severidade: 'MEDIA', status: 'PAUSADO', abertoEm: now, slaStatus: 'no_prazo', codigo: 'CH-0003', tecnicoResponsavelId: 'user-demo-2', primeiraRespostaEm: now, canceladoEm: null, solucao: null, causaCategoria: null, reaberturas: 0, prontoParaResolver: false, pausaMotivo: 'fornecedor_externo', pausaDescricao: 'Sensor em cotação com o fornecedor', pausadoEm: new Date(Date.parse(now) - 26 * 3600 * 1000).toISOString(), pausadoPorId: 'user-demo-2', pausadoPorNome: 'Bruno Técnico' })
+const hoursAgo = (hours: number) => new Date(Date.parse(now) - hours * 3600 * 1000).toISOString()
+tickets.push({ id: 'ticket-demo-3', hospitalId: hospitals[0].id, setorId: sectors[0].id, equipamentoId: equipment[0].id, abertoPor: 'user-demo-3', descricao: 'Aguardando retorno do fornecedor sobre o sensor.', severidade: 'MEDIA', status: 'PAUSADO', abertoEm: hoursAgo(72), updatedAt: hoursAgo(26), slaStatus: 'no_prazo', codigo: 'CH-0003', tecnicoResponsavelId: 'user-demo-2', primeiraRespostaEm: hoursAgo(70), canceladoEm: null, solucao: null, causaCategoria: null, reaberturas: 0, prontoParaResolver: false, pausaMotivo: 'fornecedor_externo', pausaDescricao: 'Sensor em cotação com o fornecedor', pausadoEm: new Date(Date.parse(now) - 26 * 3600 * 1000).toISOString(), pausadoPorId: 'user-demo-2', pausadoPorNome: 'Rafael Costa' })
 const workOrders: RecordValue[] = [
   { id: 'order-demo-1', codigo: 'OT-2026-001', tipo: 'PREVENTIVA', status: 'AGENDADA', equipamentoId: equipment[0].id, checklistId: 'checklist-demo-1', tecnicoId: 'user-demo-2', local: 'UTI Adulto', dataAgendada: now, iniciadaEm: null, concluidaEm: null, atrasada: false, planoPreventivoId: 'plan-demo-1', campanhaPreventivaId: null },
   { id: 'order-demo-2', codigo: 'OT-2026-002', tipo: 'CORRETIVA', status: 'EM_EXECUCAO', equipamentoId: equipment[1].id, checklistId: 'checklist-demo-1', tecnicoId: 'user-demo-2', chamadoId: tickets[1].id, local: 'Centro Cirúrgico', dataAgendada: now, iniciadaEm: now, concluidaEm: null, atrasada: false, planoPreventivoId: null, campanhaPreventivaId: null },
@@ -79,8 +80,8 @@ function sectorView(sector: RecordValue) {
 }
 /** Histórico de estado simulado (contrato #208): mais recente primeiro ao listar. */
 const stateHistory: RecordValue[] = [
-  { id: 'est-1', equipamentoId: 'equipment-demo-2', estadoAnterior: 'ATIVO', estadoNovo: 'EM_MANUTENCAO', descricao: 'Aguardando troca da válvula expiratória', alteradoPorId: 'user-demo-2', alteradoPorNome: 'Bruno Técnico', alteradoEm: '2026-11-08T14:20:00Z', origem: 'MANUAL', ordemTrabalhoId: null, origemManutencao: { tipo: 'justificativa', ordemTrabalhoId: null, retiradoPorId: 'user-demo-2', retiradoPorNome: 'Bruno Técnico', destino: 'manutencao_externa', fornecedor: 'Assistência Técnica Sul', justificativa: 'Válvula expiratória enviada ao fornecedor para troca.' } },
-  { id: 'est-2', equipamentoId: 'equipment-demo-3', estadoAnterior: 'ATIVO', estadoNovo: 'NAO_APTO', descricao: 'Falha no teste de carga da bateria', alteradoPorId: 'user-demo-2', alteradoPorNome: 'Bruno Técnico', alteradoEm: '2026-11-10T09:05:00Z', origem: 'MANUAL', ordemTrabalhoId: null },
+  { id: 'est-1', equipamentoId: 'equipment-demo-2', estadoAnterior: 'ATIVO', estadoNovo: 'EM_MANUTENCAO', descricao: 'Aguardando troca da válvula expiratória', alteradoPorId: 'user-demo-2', alteradoPorNome: 'Rafael Costa', alteradoEm: '2026-11-08T14:20:00Z', origem: 'MANUAL', ordemTrabalhoId: null, origemManutencao: { tipo: 'justificativa', ordemTrabalhoId: null, retiradoPorId: 'user-demo-2', retiradoPorNome: 'Rafael Costa', destino: 'manutencao_externa', fornecedor: 'Assistência Técnica Sul', justificativa: 'Válvula expiratória enviada ao fornecedor para troca.' } },
+  { id: 'est-2', equipamentoId: 'equipment-demo-3', estadoAnterior: 'ATIVO', estadoNovo: 'NAO_APTO', descricao: 'Falha no teste de carga da bateria', alteradoPorId: 'user-demo-2', alteradoPorNome: 'Rafael Costa', alteradoEm: '2026-11-10T09:05:00Z', origem: 'MANUAL', ordemTrabalhoId: null },
 ]
 const STATE_ENUM = ['ATIVO', 'NAO_APTO', 'EM_MANUTENCAO', 'OBSOLETO', 'INATIVO', 'DESATIVADO', 'DESCARTADO']
 /** Story 23.1: origem obrigatória ao ENTRAR em EM_MANUTENCAO (OT do mesmo equipamento ou justificativa). */
@@ -152,11 +153,11 @@ const history: Record<string, RecordValue[]> = {
   [tickets[1].id as string]: [{ acao: 'Chamado atribuído à equipe técnica', atorId: 'user-demo-1', ocorridoEm: now }],
   // Story 29.5: linha do tempo do chamado pausado (início, pausa, retomada, nova pausa).
   'ticket-demo-3': [
-    { acao: 'ABRIR_CHAMADO', atorId: 'user-demo-2', atorNome: 'Bruno Técnico', ocorridoEm: new Date(Date.parse(now) - 72 * 3600 * 1000).toISOString() },
-    { acao: 'TRANSICIONAR_CHAMADO', atorId: 'user-demo-2', atorNome: 'Bruno Técnico', ocorridoEm: new Date(Date.parse(now) - 70 * 3600 * 1000).toISOString(), statusAnterior: 'ABERTO', statusNovo: 'EM_ANDAMENTO' },
-    { acao: 'TRANSICIONAR_CHAMADO', atorId: 'user-demo-2', atorNome: 'Bruno Técnico', ocorridoEm: new Date(Date.parse(now) - 60 * 3600 * 1000).toISOString(), statusAnterior: 'EM_ANDAMENTO', statusNovo: 'PAUSADO', pausaMotivo: 'aguardando_orcamento', pausaDescricao: 'Orçamento da placa enviado ao gestor' },
-    { acao: 'TRANSICIONAR_CHAMADO', atorId: 'user-demo-2', atorNome: 'Bruno Técnico', ocorridoEm: new Date(Date.parse(now) - 40 * 3600 * 1000).toISOString(), statusAnterior: 'PAUSADO', statusNovo: 'EM_ANDAMENTO' },
-    { acao: 'TRANSICIONAR_CHAMADO', atorId: 'user-demo-2', atorNome: 'Bruno Técnico', ocorridoEm: new Date(Date.parse(now) - 26 * 3600 * 1000).toISOString(), statusAnterior: 'EM_ANDAMENTO', statusNovo: 'PAUSADO', pausaMotivo: 'fornecedor_externo', pausaDescricao: 'Sensor em cotação com o fornecedor' },
+    { acao: 'ABRIR_CHAMADO', atorId: 'user-demo-3', atorNome: 'Marina Alves', ocorridoEm: new Date(Date.parse(now) - 72 * 3600 * 1000).toISOString() },
+    { acao: 'TRANSICIONAR_CHAMADO', atorId: 'user-demo-2', atorNome: 'Rafael Costa', ocorridoEm: new Date(Date.parse(now) - 70 * 3600 * 1000).toISOString(), statusAnterior: 'ABERTO', statusNovo: 'EM_ANDAMENTO' },
+    { acao: 'TRANSICIONAR_CHAMADO', atorId: 'user-demo-2', atorNome: 'Rafael Costa', ocorridoEm: new Date(Date.parse(now) - 60 * 3600 * 1000).toISOString(), statusAnterior: 'EM_ANDAMENTO', statusNovo: 'PAUSADO', pausaMotivo: 'aguardando_orcamento', pausaDescricao: 'Orçamento da placa enviado ao gestor' },
+    { acao: 'TRANSICIONAR_CHAMADO', atorId: 'user-demo-2', atorNome: 'Rafael Costa', ocorridoEm: new Date(Date.parse(now) - 40 * 3600 * 1000).toISOString(), statusAnterior: 'PAUSADO', statusNovo: 'EM_ANDAMENTO' },
+    { acao: 'TRANSICIONAR_CHAMADO', atorId: 'user-demo-2', atorNome: 'Rafael Costa', ocorridoEm: new Date(Date.parse(now) - 26 * 3600 * 1000).toISOString(), statusAnterior: 'EM_ANDAMENTO', statusNovo: 'PAUSADO', pausaMotivo: 'fornecedor_externo', pausaDescricao: 'Sensor em cotação com o fornecedor' },
   ],
 }
 /** Execuções de checklist de exemplo (mais recente primeiro) para a ficha do equipamento. */
@@ -358,7 +359,7 @@ function handleRequest(method: string, path: string, body: RecordValue, params?:
   }
   if (path === '/relatorios/reincidentes') return { chamadosMinimos: Number(clientConfig.reincidenciaChamados ?? 3), dias: Number(clientConfig.reincidenciaDias ?? 90), equipamentos: [{ equipamentoId: 'equipment-demo-2', codigo: 'EQ-1002', nome: 'Ventilador pulmonar', hospitalId: 'hospital-demo-1', hospitalNome: 'Hospital São Lucas', setorId: 'sector-demo-2', setorNome: 'Centro Cirúrgico', chamados: 3 }] }
   if (path === '/relatorios/visitas-nao-realizadas') return demoNotDoneVisits
-  if (path === '/relatorios/avaliacoes-chamados') return { quantidade: 9, media: 4.4, porTecnico: [{ id: 'user-demo-2', nome: 'Bruno Técnico', quantidade: 7, media: 4.6 }, { id: null, nome: 'Sem responsável', quantidade: 2, media: 3.5 }], porHospital: [{ id: 'hospital-demo-1', nome: 'Hospital São Lucas', quantidade: 9, media: 4.4 }] }
+  if (path === '/relatorios/avaliacoes-chamados') return { quantidade: 9, media: 4.4, porTecnico: [{ id: 'user-demo-2', nome: 'Rafael Costa', quantidade: 7, media: 4.6 }, { id: null, nome: 'Sem responsável', quantidade: 2, media: 3.5 }], porHospital: [{ id: 'hospital-demo-1', nome: 'Hospital São Lucas', quantidade: 9, media: 4.4 }] }
   if (path === '/relatorios/conformidade') return ['CRITICO', 'ALTO', 'MEDIO', 'BAIXO'].map((nivelRisco, index) => ({ nivelRisco, percentualConforme: [96, 92, 98, 100][index], totalMedicoes: [25, 38, 54, 12][index] }))
   if (path === '/relatorios/exportacoes' && method === 'post') {
     const id = makeId('export')
@@ -1041,7 +1042,7 @@ const demoNotDoneVisits = {
   encerradas: 24, naoRealizadas: 3, percentual: 12.5,
   porHospital: [{ id: 'hospital-demo-1', nome: 'Hospital São Lucas', encerradas: 24, naoRealizadas: 3, percentual: 12.5 }],
   porSetor: [{ id: 'sector-demo-1', nome: 'UTI Adulto', encerradas: 15, naoRealizadas: 2, percentual: 13.3 }, { id: 'sector-demo-2', nome: 'Centro Cirúrgico', encerradas: 9, naoRealizadas: 1, percentual: 11.1 }],
-  porTecnico: [{ id: 'user-demo-2', nome: 'Bruno Técnico', encerradas: 24, naoRealizadas: 3, percentual: 12.5 }],
+  porTecnico: [{ id: 'user-demo-2', nome: 'Rafael Costa', encerradas: 24, naoRealizadas: 3, percentual: 12.5 }],
   emUsoSeguidas: [{ equipamentoId: 'equipment-demo-2', codigo: 'EQ-1002', nome: 'Ventilador pulmonar', hospitalNome: 'Hospital São Lucas', setorNome: 'Centro Cirúrgico', seguidas: 2, ultimaEm: now }],
 }
 function demoPartReplacements() {

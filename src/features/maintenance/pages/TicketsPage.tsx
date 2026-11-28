@@ -157,9 +157,10 @@ export function TicketsPage() {
     { key: 'chamado', header: 'Chamado', essential: true, className: 'min-w-[260px] max-w-[400px]', cell: (ticket) => <>
       <Link to={`/tickets/${ticket.id}`} aria-label={`Abrir chamado ${ticketCode(ticket)}`} className="whitespace-nowrap text-sm font-semibold text-text-primary outline-none hover:text-primary focus-visible:ring-2 focus-visible:ring-primary">Chamado {ticketCode(ticket)}</Link>
       <p title={ticket.descricao || undefined} className="mt-0.5 line-clamp-2 text-xs leading-5 text-text-secondary">{ticket.descricao || 'Sem descrição'}</p>
+      {canonicalStatus(ticket.status) === 'PAUSADO' ? <p className="mt-0.5 text-[11px] leading-4 text-text-muted">{pauseReasonLabel(ticket.pausaMotivo)}{ticket.pausadoEm ? ` · parado ${pausedFor(ticket.pausadoEm)}` : ''}{ticket.pausadoPorNome ? ` · por ${ticket.pausadoPorNome}` : ''}</p> : null}
     </> },
     { key: 'severidade', header: 'Severidade', cell: (ticket) => <StatusBadge tone={severityTone(ticket.severidade)}>{severityText[ticket.severidade] ?? 'Severidade não informada'}</StatusBadge> },
-    { key: 'status', header: 'Status', cell: (ticket) => { const status = canonicalStatus(ticket.status); return <><StatusBadge tone={ticketStatusTone(ticket.status)}>{statusText[status] ?? ticket.status}</StatusBadge>{status === 'PAUSADO' ? <span className="mt-1 block text-[11px] text-text-muted">{pauseReasonLabel(ticket.pausaMotivo)}{ticket.pausadoEm ? ` · parado ${pausedFor(ticket.pausadoEm)}` : ''}{ticket.pausadoPorNome ? ` · por ${ticket.pausadoPorNome}` : ''}</span> : null}</> } },
+    { key: 'status', header: 'Status', cell: (ticket) => { const status = canonicalStatus(ticket.status); return <StatusBadge tone={ticketStatusTone(ticket.status)}>{statusText[status] ?? ticket.status}</StatusBadge> } },
     { key: 'sla', header: 'SLA', cell: (ticket) => ticket.slaStatus ? <TicketSlaBadge status={ticket.slaStatus} /> : <span className="text-text-muted" aria-label="Sem SLA">—</span> },
     { key: 'equipamento', header: 'Equipamento', menuLabel: 'Equipamento e local', className: 'w-full min-w-[160px] max-w-0', cell: (ticket) => {
       const equip = equipmentById.get(ticket.equipamentoId)
@@ -217,7 +218,7 @@ export function TicketsPage() {
       </section>}
       {invalidDates && <p role="alert" className="text-xs text-danger">A data inicial deve ser anterior ou igual à data final.</p>}
 
-      {orderingFallback.message && <p role="alert" className="rounded-md border border-warning/40 bg-warning/10 px-3 py-2 text-xs text-text-primary">{orderingFallback.message}</p>}
+      {orderingFallback.message && <p role="alert" className="rounded-md border aviso-alerta px-3 py-2 text-xs text-text-primary">{orderingFallback.message}</p>}
 
       <DataTable
         label="Lista de chamados"

@@ -116,7 +116,7 @@ describe('Campanha de preventiva', () => {
       await screen.findByRole('link', { name: 'Preventiva semestral' })
       const row = rowOf('Preventiva semestral')
       expect(within(row).getByText('Santa Casa')).toBeInTheDocument()
-      expect(within(row).getByText('Concluída')).toBeInTheDocument()
+      expect(within(row).getByText('Geração concluída')).toBeInTheDocument()
       expect(within(row).getByText('A cada 6 meses')).toBeInTheDocument()
       expect(within(row).getByText('10/05/2027')).toBeInTheDocument()
       expect(within(row).getByText(/7 geradas · 1 puladas · 2 pendências/)).toBeInTheDocument()
@@ -137,7 +137,7 @@ describe('Campanha de preventiva', () => {
       renderList()
       await screen.findByRole('link', { name: 'Preventiva semestral' })
       await chooseOption(user, 'Filtrar por hospital', 'Santa Casa')
-      await chooseOption(user, 'Filtrar por status', 'Concluída')
+      await chooseOption(user, 'Filtrar por status', 'Geração concluída')
       await waitFor(() => expect(getCalls('/campanhas-preventivas').at(-1)![1]).toEqual({ params: { pagina: 0, tamanho: 25, hospitalId: 'hospital-1', status: 'concluida' } }))
     })
 
