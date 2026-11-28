@@ -46,6 +46,10 @@ export function EstoqueContagensPage() {
       rowLabel={(c) => caminhoDoLocal(c.localId, mapa)}
       onRowClick={(c) => navigate(`/estoque/contagens/${c.id}`)}
       rowActions={(c) => [{ label: 'Abrir contagem', icon: <Eye size={14} />, to: `/estoque/contagens/${c.id}` }]}
+      mobileCard={(c) => <>
+        <p className="flex items-baseline justify-between gap-3"><span className="min-w-0 font-semibold text-text-primary">{caminhoDoLocal(c.localId, mapa)}</span><StatusBadge tone={TOM_CONTAGEM[c.status] ?? 'neutral'}>{STATUS_CONTAGEM_LABEL[c.status] ?? c.status}</StatusBadge></p>
+        <p className="mt-0.5 text-text-muted">Aberta em {dataHora.format(new Date(c.abertaEm))}{c.observacao ? ` · ${c.observacao}` : ''}</p>
+      </>}
       isLoading={contagens.isLoading}
       loadingLabel="Carregando contagens"
       minWidth="560px"

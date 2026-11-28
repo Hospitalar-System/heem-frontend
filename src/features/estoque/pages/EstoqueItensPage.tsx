@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { ArrowLeftRight, Boxes, Eye, PackageMinus, PackagePlus, Pencil, Search } from 'lucide-react'
+import { ArrowDownToLine, ArrowLeftRight, ArrowUpFromLine, Boxes, Eye, Pencil, Search } from 'lucide-react'
 import { AdminPageShell } from '@/components/layout/AdminPageShell'
 import { PageAction } from '@/components/ui/PageAction'
 import { FilterBar, filterInputClass } from '@/components/ui/FilterBar'
@@ -50,7 +50,7 @@ export function EstoqueItensPage() {
     { key: 'controle', header: 'Controle', hideBelow: 'lg', cell: (i) => <span className="text-text-secondary">{MODO_LABEL[i.modoControle] ?? i.modoControle}</span> },
     { key: 'saldo', header: localId ? 'Saldo no local' : 'Saldo', align: 'right', cell: (i) => {
       const saldo = totais.get(i.id) ?? 0
-      return <span className="inline-flex flex-col items-end gap-1"><span className="tabular-nums font-medium text-text-primary">{formatQtd(saldo)} {i.unidade}</span>{(i.abaixoDoMinimo ?? (!localId && abaixoDoMinimo(i, saldo))) ? <StatusBadge tone="warning">Abaixo do mínimo</StatusBadge> : null}{i.loteVencendo ? <StatusBadge tone="danger">Lote vencendo</StatusBadge> : null}</span>
+      return <span className="inline-flex flex-col items-end gap-1"><span className={`tabular-nums font-medium ${saldo < 0 ? 'text-danger' : 'text-text-primary'}`}>{formatQtd(saldo)} {i.unidade}</span>{(i.abaixoDoMinimo ?? (!localId && abaixoDoMinimo(i, saldo))) ? <StatusBadge tone="warning">Abaixo do mínimo</StatusBadge> : null}{i.loteVencendo ? <StatusBadge tone="danger">Lote vencendo</StatusBadge> : null}</span>
     } },
     { key: 'minimo', header: 'Mínimo', align: 'right', hideBelow: 'md', cell: (i) => <span className="tabular-nums text-text-secondary">{i.estoqueMinimo === null ? '—' : `${formatQtd(i.estoqueMinimo)} ${i.unidade}`}</span> },
     { key: 'situacao', header: 'Situação', hideBelow: 'sm', cell: (i) => <StatusBadge tone={i.ativo ? 'success' : 'neutral'}>{i.ativo ? 'Ativo' : 'Inativo'}</StatusBadge> },
@@ -58,8 +58,8 @@ export function EstoqueItensPage() {
 
   return <AdminPageShell tabs={<EstoqueNav />} title="Estoque" subtitle="Peças, insumos, ferramentas e equipamentos reserva" action={isAdmin ? <PageAction onClick={() => setCriando(true)} collapseLabelOnMobile>Novo item</PageAction> : null}>
     <div className="mb-4 flex flex-wrap gap-2">
-      <button type="button" onClick={() => setRetirando(true)} className="inline-flex h-9 items-center gap-2 rounded-md border border-border px-3 text-xs font-medium text-text-primary hover:bg-surface"><PackageMinus size={14} aria-hidden="true" />Nova retirada</button>
-      {isAdmin ? <button type="button" onClick={() => setEntrada('nova')} className="inline-flex h-9 items-center gap-2 rounded-md border border-border px-3 text-xs font-medium text-text-primary hover:bg-surface"><PackagePlus size={14} aria-hidden="true" />Nova entrada</button> : null}
+      <button type="button" onClick={() => setRetirando(true)} className="inline-flex h-9 items-center gap-2 rounded-md border border-border px-3 text-xs font-medium text-text-primary hover:bg-surface"><ArrowUpFromLine size={14} aria-hidden="true" />Nova retirada</button>
+      {isAdmin ? <button type="button" onClick={() => setEntrada('nova')} className="inline-flex h-9 items-center gap-2 rounded-md border border-border px-3 text-xs font-medium text-text-primary hover:bg-surface"><ArrowDownToLine size={14} aria-hidden="true" />Nova entrada</button> : null}
       <button type="button" onClick={() => setTransferindo('nova')} className="inline-flex h-9 items-center gap-2 rounded-md border border-border px-3 text-xs font-medium text-text-primary hover:bg-surface"><ArrowLeftRight size={14} aria-hidden="true" />Transferir</button>
     </div>
     <FilterBar label="Filtros de itens" className="mb-4">
@@ -80,9 +80,17 @@ export function EstoqueItensPage() {
       rowActions={(i) => [
         { label: 'Ver detalhes', icon: <Eye size={14} />, to: `/estoque/itens/${i.id}` },
         ...(isAdmin ? [{ label: 'Editar', icon: <Pencil size={14} />, onSelect: () => setEditando(i) }] : []),
-        ...(isAdmin && i.ativo ? [{ label: 'Nova entrada', icon: <PackagePlus size={14} />, onSelect: () => setEntrada(i) }] : []),
+        ...(isAdmin && i.ativo ? [{ label: 'Nova entrada', icon: <ArrowDownToLine size={14} />, onSelect: () => setEntrada(i) }] : []),
         ...(i.ativo ? [{ label: 'Transferir', icon: <ArrowLeftRight size={14} />, onSelect: () => setTransferindo(i) }] : []),
       ]}
+      mobileCard={(i) => {
+        const saldo = totais.get(i.id) ?? 0
+        const abaixo = i.abaixoDoMinimo ?? (!localId && abaixoDoMinimo(i, saldo))
+        return <div className="flex items-start justify-between gap-3">
+          <span className="min-w-0"><span className="block font-semibold text-text-primary">{i.nome}</span><span className="block text-[11px] text-text-muted">{[i.codigoInterno, CATEGORIA_LABEL[i.categoria]].filter(Boolean).join(' · ')}</span></span>
+          <span className="flex shrink-0 flex-col items-end gap-1"><span className={`whitespace-nowrap tabular-nums font-semibold ${saldo < 0 ? 'text-danger' : 'text-text-primary'}`}>{formatQtd(saldo)} {i.unidade}</span>{abaixo ? <StatusBadge tone="warning">Abaixo do mínimo</StatusBadge> : null}{i.loteVencendo ? <StatusBadge tone="danger">Lote vencendo</StatusBadge> : null}</span>
+        </div>
+      }}
       isLoading={itens.isLoading}
       loadingLabel="Carregando itens"
       minWidth="760px"

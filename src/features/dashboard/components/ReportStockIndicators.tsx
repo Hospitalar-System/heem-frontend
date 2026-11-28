@@ -1,11 +1,15 @@
 import { Link } from 'react-router-dom'
+import { ChevronRight } from 'lucide-react'
 import { formatMoney, formatQtd } from '@/features/estoque/api/estoque'
 import type { IndicadoresEstoque } from '@/features/estoque/types'
 
 function Stat({ label, value, to }: { label: string; value: string; to?: string }) {
+  const corpo = <><p className="text-xs text-text-secondary">{label}</p><p className="mt-1 text-2xl font-semibold text-text-primary">{value}</p></>
+  if (!to) return <div role="group" aria-label={label}>{corpo}</div>
   return <div role="group" aria-label={label}>
-    <p className="text-xs text-text-secondary">{label}</p>
-    {to ? <Link to={to} className="mt-1 block text-2xl font-semibold text-text-primary underline decoration-dotted underline-offset-4">{value}</Link> : <p className="mt-1 text-2xl font-semibold text-text-primary">{value}</p>}
+    <Link to={to} aria-label={`${label}: ${value}. Ver`} className="group relative -m-2 block rounded-md p-2 pr-7 outline-none hover:bg-bg focus-visible:ring-2 focus-visible:ring-primary">
+      {corpo}<ChevronRight aria-hidden="true" size={16} className="absolute right-1.5 top-2 text-text-muted group-hover:text-text-primary" />
+    </Link>
   </div>
 }
 

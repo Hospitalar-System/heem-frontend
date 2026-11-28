@@ -259,7 +259,7 @@ function alertas(): Rec[] {
   for (const i of itens) {
     const total = totalDoItem(i.id)
     if (i.estoqueMinimo !== null && i.estoqueMinimo !== undefined && total <= Number(i.estoqueMinimo)) {
-      out.push({ tipo: 'minimo', itemId: i.id, itemNome: i.nome, unidade: i.unidade, saldo: total, minimo: i.estoqueMinimo, locais: saldos().filter((x) => x.itemId === i.id && Number(x.quantidade) > 0).map((x) => ({ localId: x.localId, localNome: nomeLocal(x.localId), quantidade: x.quantidade })), lote: null, validade: null, quantidadeLote: null, diasParaVencer: null })
+      out.push({ tipo: 'minimo', itemId: i.id, itemNome: i.nome, unidade: i.unidade, saldo: total, minimo: i.estoqueMinimo, locais: saldos().filter((x) => x.itemId === i.id && Number(x.quantidade) !== 0).map((x) => ({ localId: x.localId, localNome: nomeLocal(x.localId), quantidade: x.quantidade })), lote: null, validade: null, quantidadeLote: null, diasParaVencer: null })
     }
   }
   for (const m of movimentacoes.filter((x) => x.tipo === 'entrada' && x.validade)) {

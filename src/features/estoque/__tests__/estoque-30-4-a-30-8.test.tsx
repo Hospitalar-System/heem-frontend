@@ -82,7 +82,7 @@ describe('Epic 30 web: retirada, alertas, contagem e relatório (30.4 a 30.8)', 
   it('30.6 e 30.5: alertas de mínimo e de vencimento e o saldo divergente da baixa offline', async () => {
     renderAt('/estoque/alertas')
     const minimo = await screen.findByRole('table', { name: 'Itens abaixo do mínimo' })
-    expect(await within(minimo).findByRole('row', { name: /Bateria do monitor/ })).toHaveTextContent('-1 un')
+    expect(await within(minimo).findByRole('row', { name: /Bateria do monitor/ })).toHaveTextContent('−1 un')
     const vencendo = screen.getByRole('table', { name: 'Lotes vencendo' })
     expect(within(vencendo).getByRole('row', { name: /Luva de procedimento/ })).toHaveTextContent(/Vence em \d+ dias/)
     const divergente = screen.getByRole('table', { name: 'Saldos divergentes' })
@@ -94,7 +94,7 @@ describe('Epic 30 web: retirada, alertas, contagem e relatório (30.4 a 30.8)', 
     renderAt('/estoque/contagens/cont-demo-1')
     const tabela = await screen.findByRole('table', { name: 'Comparação por item' })
     const luva = await within(tabela).findByRole('row', { name: /Luva de procedimento/ })
-    expect(luva).toHaveTextContent('-2 cx')
+    expect(luva).toHaveTextContent('−2 cx')
     expect(luva).toHaveTextContent('Rafael Costa')
 
     await chooseRowAction(user, /Ações de Bateria do monitor/, 'Registrar contagem')

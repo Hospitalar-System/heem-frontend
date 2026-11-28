@@ -9,14 +9,13 @@ import { StatusBadge } from '@/components/ui/StatusBadge'
 import { Checkbox } from '@/components/ui/Checkbox'
 import { useTenantUsers } from '@/features/tenants-users/api/users'
 import {
-  caminhoDoLocal, descricaoUnidade, formatQtd, getEstoqueErrorMessage, novoClientId, STATUS_CONTAGEM_LABEL, TOM_CONTAGEM, useAcaoContagem,
+  caminhoDoLocal, descricaoUnidade, formatDiferenca, formatQtd, getEstoqueErrorMessage, novoClientId, STATUS_CONTAGEM_LABEL, TOM_CONTAGEM, useAcaoContagem,
   useContagem, useLocaisEstoque, useRegistrarContagem, useUnidadesEstoque,
 } from '../api/estoque'
 import { inputClass, primaryButton, secondaryButton, useEhAdminEstoque } from '../components/estoque-ui'
 import type { LinhaContagem } from '../types'
 
 const dataHora = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
-const acaoClass = 'inline-flex h-9 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-md border border-border px-3 text-xs font-semibold text-text-primary hover:bg-surface disabled:opacity-50'
 
 /** Story 30.7: comparação por item (esperado, contado e diferença); ao aprovar, cada diferença vira um ajuste com motivo. */
 export function EstoqueContagemDetailPage() {
@@ -28,6 +27,7 @@ export function EstoqueContagemDetailPage() {
   const acao = useAcaoContagem()
   const [contando, setContando] = useState<LinhaContagem | null>(null)
   const [aprovando, setAprovando] = useState(false)
+  const [cancelando, setCancelando] = useState(false)
   const mapa = useMemo(() => new Map((locais.data ?? []).map((l) => [l.id, l])), [locais.data])
   const nomeDe = useMemo(() => new Map((usuarios.data ?? []).map((u) => [u.id, u.nome])), [usuarios.data])
 
@@ -51,7 +51,7 @@ export function EstoqueContagemDetailPage() {
     { key: 'item', header: 'Item', essential: true, cell: (l) => <Link to={`/estoque/itens/${l.itemId}`} className="text-sm font-medium text-text-primary underline decoration-dotted underline-offset-4">{l.itemNome}</Link> },
     { key: 'esperado', header: 'Esperado', align: 'right', cell: (l) => <span className="tabular-nums text-text-secondary">{l.esperado === null ? '—' : `${formatQtd(l.esperado)} ${l.unidade}`}</span> },
     { key: 'contado', header: 'Contado', align: 'right', cell: (l) => l.contado === null ? <StatusBadge tone="neutral">Não contado</StatusBadge> : <span className="tabular-nums font-medium text-text-primary">{formatQtd(l.contado)} {l.unidade}</span> },
-    { key: 'diferenca', header: 'Diferença', align: 'right', cell: (l) => l.diferenca === null ? <span className="text-text-muted">—</span> : Number(l.diferenca) === 0 ? <StatusBadge tone="success">Confere</StatusBadge> : <span className={`tabular-nums font-semibold ${Number(l.diferenca) < 0 ? 'text-danger' : 'text-warning'}`}>{Number(l.diferenca) > 0 ? '+' : ''}{formatQtd(l.diferenca)} {l.unidade}</span> },
+    { key: 'diferenca', header: 'Diferença', align: 'right', cell: (l) => l.diferenca === null ? <span className="text-text-muted">—</span> : Number(l.diferenca) === 0 ? <StatusBadge tone="success">Confere</StatusBadge> : <span className={`tabular-nums font-semibold ${Number(l.diferenca) < 0 ? 'text-danger' : 'text-warning'}`}>{formatDiferenca(Number(l.diferenca))} {l.unidade}</span> },
     { key: 'quem', header: 'Contado por', hideBelow: 'lg', cell: (l) => <span className="text-xs text-text-muted">{l.contadoEm ? `${(l.contadoPor && nomeDe.get(l.contadoPor)) || 'Técnico'} · ${dataHora.format(new Date(l.contadoEm))}` : '—'}</span> },
   ]
 
@@ -64,17 +64,26 @@ export function EstoqueContagemDetailPage() {
           <p className="mt-1 text-xs text-text-muted">Aberta em {dataHora.format(new Date(contagem.abertaEm))}{contagem.observacao ? ` · ${contagem.observacao}` : ''} · {contados} de {linhas.length} itens contados · {comDiferenca} com diferença{contagem.status === 'aprovada' ? ` · ${ajustes} ${ajustes === 1 ? 'ajuste gerado' : 'ajustes gerados'}` : ''}</p>
         </div>
         {isAdmin && (aberta || contagem.status === 'fechada') ? <div role="group" aria-label="Ações da contagem" className="flex flex-wrap gap-2">
-          {aberta ? <button type="button" disabled={acao.isPending} onClick={() => void executar('fechar')} className={acaoClass}>Fechar contagem</button> : null}
+          {aberta ? <button type="button" disabled={acao.isPending} onClick={() => void executar('fechar')} className={primaryButton}>Fechar contagem</button> : null}
           {contagem.status === 'fechada' ? <button type="button" disabled={acao.isPending} onClick={() => setAprovando(true)} className={`${primaryButton} inline-flex items-center gap-2`}><ClipboardCheck size={14} aria-hidden="true" />Aprovar e ajustar</button> : null}
-          <button type="button" disabled={acao.isPending} onClick={() => void executar('cancelar')} className={`${acaoClass} text-danger`}>Cancelar contagem</button>
+          <button type="button" disabled={acao.isPending} onClick={() => setCancelando(true)} className="h-9 px-2 text-xs font-semibold text-danger underline-offset-4 hover:underline disabled:opacity-50">Cancelar contagem</button>
         </div> : null}
       </div>
       {aberta ? <p className="rounded-md border border-border bg-surface px-4 py-3 text-xs text-text-secondary">As movimentações do local continuam permitidas: o esperado de cada item é o saldo no instante em que ele foi contado. Os técnicos também contam pelo app.</p> : null}
       <DataTable label="Comparação por item" columns={columns} rows={linhas} getRowId={(l) => l.itemId} rowLabel={(l) => l.itemNome}
         rowActions={aberta ? (l) => [{ label: l.contado === null ? 'Registrar contagem' : 'Recontar', icon: <ClipboardCheck size={14} />, onSelect: () => setContando(l) }] : undefined}
-        minWidth="640px" empty={{ title: 'Nenhum item neste local', description: 'Itens com saldo no local aparecem aqui para a contagem.' }} />
+        minWidth="640px"
+        mobileCard={(l) => <>
+          <p className="flex items-baseline justify-between gap-3"><span className="min-w-0 font-semibold text-text-primary">{l.itemNome}</span>{columns[3].cell(l)}</p>
+          <p className="mt-0.5 text-text-secondary">Esperado {l.esperado === null ? '—' : `${formatQtd(l.esperado)} ${l.unidade}`} · Contado {l.contado === null ? '—' : `${formatQtd(l.contado)} ${l.unidade}`}</p>
+          {l.contadoEm ? <p className="mt-0.5 text-text-muted">{columns[4].cell(l)}</p> : null}
+        </>}
+        empty={{ title: 'Nenhum item neste local', description: 'Itens com saldo no local aparecem aqui para a contagem.' }} />
     </div>
     {contando && <RegistrarContagemModal contagemId={contagem.id} linha={contando} onClose={() => setContando(null)} />}
+    {cancelando && <Modal title="Cancelar a contagem" description="A contagem fica guardada como cancelada e nenhum ajuste é gerado. Esta ação não pode ser desfeita." onClose={() => setCancelando(false)} busy={acao.isPending}>
+      <div className="flex justify-end gap-2"><button type="button" disabled={acao.isPending} onClick={() => setCancelando(false)} className={secondaryButton}>Voltar</button><button type="button" disabled={acao.isPending} onClick={() => void executar('cancelar').then(() => setCancelando(false))} className="h-9 rounded-md bg-danger px-3 text-xs font-semibold text-white disabled:opacity-50">Cancelar contagem</button></div>
+    </Modal>}
     {aprovando && <AprovarModal contagemId={contagem.id} comDiferenca={comDiferenca} onClose={() => setAprovando(false)} />}
   </AdminPageShell>
 }
