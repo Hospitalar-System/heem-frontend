@@ -1,9 +1,10 @@
 import { Fragment } from 'react'
 import { Link } from 'react-router-dom'
+import { ChevronRight } from 'lucide-react'
 import { NOME_PRODUTO } from '../brand'
 import { LandingLayout } from '../components/LandingLayout'
 import { focusRing } from '../components/button-classes'
-import { AVISO_PROVISORIO, politicaPrivacidade, termosDeUso, type DocumentoLegal } from '../legais/conteudo'
+import { politicaPrivacidade, termosDeUso, type DocumentoLegal } from '../legais/conteudo'
 import { useDocumentHead } from '../useDocumentHead'
 
 const PENDENTE = /(\[PENDENTE[^\]]*\])/
@@ -19,11 +20,19 @@ function comPendentes(texto: string) {
   )
 }
 
-function VoltarInicio({ className = '' }: { className?: string }) {
+function BreadcrumbLegal({ titulo }: { titulo: string }) {
   return (
-    <Link to="/" className={`inline-flex rounded-md text-[var(--primary-text)] underline underline-offset-4 ${focusRing} ${className}`}>
-      Voltar à página inicial
-    </Link>
+    <nav aria-label="Breadcrumb">
+      <ol className="flex flex-wrap items-center gap-2 text-sm text-text-secondary">
+        <li>
+          <Link to="/" className={`rounded-md px-1 py-0.5 transition-colors hover:text-[var(--primary-text)] ${focusRing}`}>
+            Página inicial
+          </Link>
+        </li>
+        <li aria-hidden="true"><ChevronRight size={14} className="text-text-muted" /></li>
+        <li aria-current="page" className="font-medium text-text-primary">{titulo}</li>
+      </ol>
+    </nav>
   )
 }
 
@@ -33,35 +42,33 @@ function PaginaLegal({ documento }: { documento: DocumentoLegal }) {
   return (
     <LandingLayout>
       <article className="mx-auto w-[min(760px,100%-32px)] pb-16 pt-10">
-        <VoltarInicio />
+        <BreadcrumbLegal titulo={documento.titulo} />
         <h1 className="mt-6 text-[clamp(30px,5vw,44px)] font-bold leading-tight tracking-tight">{documento.titulo}</h1>
-        <p role="note" className="landing-aviso mt-5 rounded-xl border border-warning px-4 py-3 text-sm font-semibold">
-          {AVISO_PROVISORIO}
-        </p>
-        <nav aria-label="Nesta página" className="mt-8 rounded-2xl border border-border bg-surface p-5">
-          <p className="mb-3 text-sm font-semibold text-text-secondary">Nesta página</p>
-          <ol className="grid list-decimal gap-1.5 pl-5 text-sm sm:grid-cols-2">
+        <nav aria-label="Nesta página" className="mt-8 rounded-2xl border border-border bg-surface p-5 sm:p-6">
+          <p className="mb-3 text-sm font-semibold text-text-primary">Nesta página</p>
+          <ol className="grid list-decimal gap-x-8 gap-y-2 pl-5 text-sm text-text-secondary sm:grid-cols-2">
             {documento.secoes.map((secao) => (
               <li key={secao.id}>
-                <a href={`#${secao.id}`} className={`rounded-sm underline-offset-4 hover:underline ${focusRing}`}>{secao.titulo}</a>
+                <a href={`#${secao.id}`} className={`rounded-sm underline-offset-4 transition-colors hover:text-[var(--primary-text)] hover:underline ${focusRing}`}>{secao.titulo}</a>
               </li>
             ))}
           </ol>
         </nav>
         {documento.secoes.map((secao) => (
-          <section key={secao.id} id={secao.id} aria-labelledby={`${secao.id}-titulo`} className="mt-10">
-            <h2 id={`${secao.id}-titulo`} className="text-xl font-semibold tracking-tight">{secao.titulo}</h2>
-            {secao.paragrafos.map((paragrafo) => (
-              <p key={paragrafo} className="mt-3 text-text-secondary">{comPendentes(paragrafo)}</p>
-            ))}
+          <section key={secao.id} id={secao.id} aria-labelledby={`${secao.id}-titulo`} className="mt-12 scroll-mt-28 first:mt-10">
+            <h2 id={`${secao.id}-titulo`} className="border-b border-border pb-3 text-xl font-semibold tracking-tight">{secao.titulo}</h2>
+            <div className="mt-4 space-y-4 leading-7 text-text-secondary">
+              {secao.paragrafos.map((paragrafo) => (
+                <p key={paragrafo}>{comPendentes(paragrafo)}</p>
+              ))}
+            </div>
             {secao.itens && (
-              <ul className="mt-3 list-disc space-y-1 pl-6 text-text-secondary">
+              <ul className="mt-4 list-disc space-y-2 pl-6 leading-7 text-text-secondary">
                 {secao.itens.map((item) => <li key={item}>{comPendentes(item)}</li>)}
               </ul>
             )}
           </section>
         ))}
-        <VoltarInicio className="mt-12" />
       </article>
     </LandingLayout>
   )

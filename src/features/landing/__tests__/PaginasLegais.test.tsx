@@ -72,13 +72,16 @@ describe.each([
     expect(screen.queryAllByRole('heading', { level: 3 })).toHaveLength(0)
   })
 
-  it('tem título e metas próprios, com link "Voltar à página inicial"', async () => {
+  it('tem título, metas próprios e breadcrumb da página atual', async () => {
     await abrir(caminho)
     await screen.findByRole('heading', { level: 1, name: documento.titulo })
     expect(document.title).toBe(`${documento.titulo} | ${NOME_PRODUTO}`)
     expect(document.head.querySelector('meta[name="description"]')).toHaveAttribute('content', documento.descricao)
     expect(document.head.querySelector('meta[property="og:url"]')).toHaveAttribute('content', caminho)
-    for (const link of screen.getAllByRole('link', { name: 'Voltar à página inicial' })) expect(link).toHaveAttribute('href', '/')
+    const breadcrumb = screen.getByRole('navigation', { name: 'Breadcrumb' })
+    expect(within(breadcrumb).getByRole('link', { name: 'Página inicial' })).toHaveAttribute('href', '/')
+    expect(within(breadcrumb).getByText(documento.titulo)).toHaveAttribute('aria-current', 'page')
+    expect(screen.queryByText('Voltar à página inicial')).not.toBeInTheDocument()
   })
 
   it('mantém nav e rodapé da landing, apontando as âncoras para a landing', async () => {
@@ -105,10 +108,10 @@ describe('ligações e vazamento de metas', () => {
     expect(window.location.pathname).toBe('/privacidade')
   })
 
-  it('"Voltar à página inicial" volta à landing', async () => {
+  it('o breadcrumb leva à página inicial', async () => {
     const user = userEvent.setup()
     await abrir('/privacidade')
-    await user.click((await screen.findAllByRole('link', { name: 'Voltar à página inicial' }))[0])
+    await user.click(await screen.findByRole('link', { name: 'Página inicial' }))
     expect(await screen.findByRole('heading', { level: 1, name: /em ordem/ })).toBeInTheDocument()
   })
 
