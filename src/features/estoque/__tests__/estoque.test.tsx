@@ -64,7 +64,7 @@ describe('Epic 30 web: estoque', () => {
     renderAt('/estoque')
     const tabela = await screen.findByRole('table', { name: 'Itens do estoque' })
     const bateria = await within(tabela).findByRole('row', { name: /Bateria do monitor/ })
-    expect(within(bateria).getByText('-1 un')).toBeInTheDocument() // baixa offline maior que o saldo (30.5)
+    expect(within(bateria).getByText('−1 un')).toBeInTheDocument() // baixa offline maior que o saldo (30.5)
     expect(within(bateria).getByText('2 un')).toBeInTheDocument() // mínimo
     expect(within(bateria).getByText('Abaixo do mínimo')).toBeInTheDocument()
     const sensor = within(tabela).getByRole('row', { name: /Sensor de SpO2/ })

@@ -217,6 +217,7 @@ export function ExportBuilder({ filters, onContentChange }: { filters: ExportFil
       {dateError && <p id={`${ids}-data-error`} role="alert" className="text-left text-xs text-danger min-[480px]:text-right">{dateError}</p>}
       {isProductivity && <p className="text-left text-[11px] text-text-muted min-[480px]:text-right">Produtividade usa o período e o hospital dos filtros; o setor não se aplica.</p>}
       {isPosition && <p className="text-left text-[11px] text-text-muted min-[480px]:text-right">Posição do parque usa a data de referência no lugar do período.</p>}
+      {isEstoque && <p className="text-left text-[11px] text-text-muted min-[480px]:text-right">Movimentação do estoque usa o período, o hospital, o local e a categoria; setor e agrupamento não se aplicam.</p>}
       {isDemoMode ? <p className="text-left text-[11px] text-text-muted min-[480px]:text-right">Modo demonstração: os arquivos são amostras ilustrativas, não o modelo final dos relatórios.</p> : null}
 
       <div role="status" aria-live="polite" className={busy || flow.phase === 'done' ? 'flex flex-wrap items-center justify-between gap-2 rounded-md border border-border bg-surface px-3 py-2 text-xs text-text-secondary' : 'sr-only'}>

@@ -5,6 +5,7 @@ import { Pagination, type PaginationProps } from './Pagination'
 import { ColumnsMenu } from './DataTableColumns'
 import { useColumnVisibility, type ToggleableColumn } from './useColumnVisibility'
 import { RowActionsMenu, type RowAction } from './RowActionsMenu'
+import { useIsMobile } from './useIsMobile'
 
 export type SortDirection = 'asc' | 'desc'
 export type DataTableSort = { key: string; direction: SortDirection }
@@ -80,6 +81,11 @@ export type DataTableProps<T> = {
   /** Altura das linhas (padrão `h-12`). */
   rowHeightClass?: string
   className?: string
+  /**
+   * Abaixo de `sm`, a lista vira cards empilhados com este conteúdo (padrão das Movimentações do W4), com o menu de
+   * ações da linha ao lado. Sem ele, a tabela rola na horizontal.
+   */
+  mobileCard?: (row: T) => ReactNode
 }
 
 const hideClass = { sm: 'hidden sm:table-cell', md: 'hidden md:table-cell', lg: 'hidden lg:table-cell', xl: 'hidden xl:table-cell' } as const
@@ -93,8 +99,9 @@ function cellClass<T>(column: DataColumn<T>) {
 /** Tabela padrão das listas (formato da lista de Categorias): colunas, selos e ações configuráveis. */
 export function DataTable<T>({
   rows, getRowId, label, caption, onRowClick, rowActions, rowLabel, rowActionsHeader = 'Ações', selection, rowClassName, rowProps,
-  sort, onSortChange, isLoading = false, loadingLabel, loadingRows = 6, empty, error, pagination, minWidth = '720px', rowHeightClass = 'h-12', className = '', storageKey, columnsMenuContainerId, columns: allColumns,
+  sort, onSortChange, isLoading = false, loadingLabel, loadingRows = 6, empty, error, pagination, minWidth = '720px', rowHeightClass = 'h-12', className = '', storageKey, columnsMenuContainerId, columns: allColumns, mobileCard,
 }: DataTableProps<T>) {
+  const isMobile = useIsMobile()
   const toggleable = allColumns.map<ToggleableColumn>((column) => ({
     key: column.key,
     label: column.menuLabel ?? (typeof column.header === 'string' && column.header ? column.header : column.srHeader ?? column.key),
@@ -144,6 +151,24 @@ export function DataTable<T>({
       event.preventDefault()
       onRowClick?.(row)
     }
+  }
+
+  if (mobileCard && isMobile) {
+    return <div className={className}>
+      <ul aria-label={label} className="grid gap-2">
+        {rows.map((row) => {
+          const id = getRowId(row)
+          const actions = rowActions?.(row) ?? []
+          return <li key={id} className="flex items-start gap-2 rounded-lg border border-border bg-surface px-3 py-2.5 text-xs">
+            {onRowClick
+              ? <button type="button" onClick={() => onRowClick(row)} aria-label={rowLabel ? rowLabel(row) : undefined} className="min-w-0 flex-1 text-left outline-none focus-visible:ring-2 focus-visible:ring-primary">{mobileCard(row)}</button>
+              : <div className="min-w-0 flex-1">{mobileCard(row)}</div>}
+            {actions.length ? <RowActionsMenu label={rowLabel ? rowLabel(row) : id} actions={actions} /> : null}
+          </li>
+        })}
+      </ul>
+      {pagination ? <Pagination {...pagination} className={`mt-2 rounded-lg border border-border bg-surface ${pagination.className ?? ''}`} /> : null}
+    </div>
   }
 
   return <div className={className}>

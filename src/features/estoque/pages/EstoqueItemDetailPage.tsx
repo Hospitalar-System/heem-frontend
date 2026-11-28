@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { ArrowLeft, ArrowLeftRight, History, PackagePlus, Pencil, Plus } from 'lucide-react'
+import { ArrowLeft, ArrowLeftRight, History, ArrowDownToLine, Pencil, Plus } from 'lucide-react'
 import { AdminPageShell } from '@/components/layout/AdminPageShell'
 import { DataTable, type DataColumn } from '@/components/ui/DataTable'
 import { StatusBadge } from '@/components/ui/StatusBadge'
@@ -60,7 +60,7 @@ export function EstoqueItemDetailPage() {
           <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1.5"><h2 className="min-w-0 break-words text-xl font-semibold">{dados.nome}</h2>{!dados.ativo ? <StatusBadge tone="neutral">Inativo</StatusBadge> : null}{abaixoDoMinimo(dados, total) ? <StatusBadge tone="warning">Abaixo do mínimo</StatusBadge> : null}</div>
         </div>
         <div role="group" aria-label="Ações do item" className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap">
-          {isAdmin && dados.ativo ? <button type="button" onClick={() => setEntrada(true)} className={acaoClass}><PackagePlus size={14} aria-hidden="true" />Nova entrada</button> : null}
+          {isAdmin && dados.ativo ? <button type="button" onClick={() => setEntrada(true)} className={acaoClass}><ArrowDownToLine size={14} aria-hidden="true" />Nova entrada</button> : null}
           {dados.ativo ? <button type="button" onClick={() => setTransferindo(true)} className={acaoClass}><ArrowLeftRight size={14} aria-hidden="true" />Transferir</button> : null}
           {isAdmin ? <button type="button" onClick={() => setEditando(true)} className={acaoClass}><Pencil size={14} aria-hidden="true" />Editar</button> : null}
         </div>
@@ -83,7 +83,7 @@ export function EstoqueItemDetailPage() {
         </section>
         <section aria-label="Saldo por local" className="min-w-0">
           <h3 className="mb-2 text-sm font-semibold">Saldo por local</h3>
-          <DataTable label="Saldo por local" columns={saldoColumns} rows={comSaldo} getRowId={(s) => s.localId} isLoading={saldos.isLoading} loadingLabel="Carregando saldos"
+          <DataTable label="Saldo por local" columns={saldoColumns} rows={comSaldo} getRowId={(s) => s.localId} minWidth="0" mobileCard={(s) => <p className="flex items-baseline justify-between gap-3"><span className="min-w-0 text-text-primary">{caminhoDoLocal(s.localId, mapaLocais)}</span><span className={`whitespace-nowrap tabular-nums font-semibold ${Number(s.quantidade) < 0 ? 'text-danger' : 'text-text-primary'}`}>{formatQtd(s.quantidade)} {unidade}</span></p>} isLoading={saldos.isLoading} loadingLabel="Carregando saldos"
             error={saldos.isError ? { message: 'Não foi possível carregar os saldos.', onRetry: () => void saldos.refetch() } : null}
             empty={{ title: 'Sem saldo em nenhum local', description: isAdmin ? 'Registre uma entrada para colocar o item no estoque.' : 'O item ainda não teve entrada no seu escopo.' }} />
         </section>
@@ -91,7 +91,7 @@ export function EstoqueItemDetailPage() {
 
       {identificado ? <section aria-label="Unidades">
         <div className="mb-2 flex items-center justify-between gap-3"><h3 className="text-sm font-semibold">Unidades</h3>{isAdmin ? <button type="button" onClick={() => setUnidadeForm('nova')} className={`${secondaryButton} inline-flex items-center gap-1.5`}><Plus size={14} aria-hidden="true" />Nova unidade</button> : null}</div>
-        <DataTable label="Unidades do item" columns={unidadeColumns} rows={unidades.data ?? []} getRowId={(u) => u.id} rowLabel={descricaoUnidade} isLoading={unidades.isLoading} loadingLabel="Carregando unidades"
+        <DataTable label="Unidades do item" columns={unidadeColumns} rows={unidades.data ?? []} getRowId={(u) => u.id} rowLabel={descricaoUnidade} minWidth="0" mobileCard={(u) => <><p className="font-semibold text-text-primary">{descricaoUnidade(u)}</p><div className="mt-1">{unidadeColumns[1].cell(u)}</div></>} isLoading={unidades.isLoading} loadingLabel="Carregando unidades"
           rowActions={isAdmin ? (u) => [{ label: 'Editar', icon: <Pencil size={14} />, onSelect: () => setUnidadeForm(u) }] : undefined}
           error={unidades.isError ? { message: 'Não foi possível carregar as unidades.', onRetry: () => void unidades.refetch() } : null}
           empty={{ title: 'Nenhuma unidade cadastrada', description: 'Cada unidade tem número de série, patrimônio ou etiqueta. Depois de cadastrada, ela entra no estoque por uma entrada.' }} />

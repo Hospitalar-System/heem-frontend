@@ -57,6 +57,10 @@ export function EstoqueLocaisPage() {
         { label: 'Editar', icon: <Pencil size={14} />, onSelect: () => setEditando(local) },
         ...(local.ativo ? [{ label: 'Desativar', icon: <PowerOff size={14} />, destructive: true, onSelect: () => setDesativando(local) }] : []),
       ] : undefined}
+      mobileCard={({ local, nivel }) => <>
+        <p className="flex items-baseline justify-between gap-3"><span className="min-w-0 font-semibold text-text-primary" style={{ paddingLeft: `${nivel * 14}px` }}>{nivel > 0 ? <span aria-hidden="true" className="mr-1 text-text-muted">└</span> : null}{local.nome}</span><StatusBadge tone={local.ativo ? 'success' : 'neutral'}>{local.ativo ? 'Ativo' : 'Desativado'}</StatusBadge></p>
+        <p className="mt-0.5 text-text-muted" style={{ paddingLeft: `${nivel * 14}px` }}>{[TIPO_LOCAL_LABEL[local.tipo] ?? local.tipo, local.hospitalId ? nomeHospital.get(local.hospitalId) ?? 'Hospital' : 'Do cliente', local.setorId ? nomeSetor.get(local.setorId) : null].filter(Boolean).join(' · ')}</p>
+      </>}
       isLoading={locais.isLoading}
       loadingLabel="Carregando locais"
       minWidth="680px"

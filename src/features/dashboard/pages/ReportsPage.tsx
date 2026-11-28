@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { endOfSystemDay, startOfSystemDay } from '@/lib/system-day'
 import { AdminPageShell } from '@/components/layout/AdminPageShell'
 import { useHospitals, useSectors } from '@/features/assets/api/assets'
-import { POSICAO_PARQUE_CONTEUDO, useNotDoneVisits, useQualityAnalysis, useRecurrentEquipments, useTicketRatings, useReportBacklog, useReportIndicators, useReportPartReplacements, useReportTopEquipment, useRiskCompliance } from '../api/reports'
+import { MOVIMENTACAO_ESTOQUE_CONTEUDO, POSICAO_PARQUE_CONTEUDO, useNotDoneVisits, useQualityAnalysis, useRecurrentEquipments, useTicketRatings, useReportBacklog, useReportIndicators, useReportPartReplacements, useReportTopEquipment, useRiskCompliance } from '../api/reports'
 import { ReportQualityAnalysis } from '../components/ReportQualityAnalysis'
 import { ReportNotDoneVisits } from '../components/ReportNotDoneVisits'
 import { ReportTicketRatings } from '../components/ReportTicketRatings'
@@ -55,6 +55,8 @@ export function ReportsPage() {
   // Story 24.4: com "Posição do parque" no gerador, a data de referência substitui o período: Desde e Até ficam desligados.
   const [exportContent, setExportContent] = useState('')
   const periodOff = exportContent === POSICAO_PARQUE_CONTEUDO
+  // Story 30.8: a movimentação do estoque não usa setor nem agrupamento.
+  const estoqueOff = exportContent === MOVIMENTACAO_ESTOQUE_CONTEUDO
   const hospitals = useHospitals()
   const sectors = useSectors(hospitalId)
   const filters: ReportFilters = {
@@ -93,11 +95,11 @@ export function ReportsPage() {
           </label>
           <label className="grid min-w-0 gap-1 text-xs text-text-secondary">
             <span>Setor</span>
-            <Select size="sm" aria-label="Setor" value={setorId} disabled={!hospitalId} onChange={setSetorId} options={[{ value: '', label: 'Todos' }, ...(sectors.data ?? []).map((sector) => ({ value: sector.id, label: sector.nome }))]} />
+            <Select size="sm" aria-label="Setor" value={setorId} disabled={!hospitalId || estoqueOff} onChange={setSetorId} options={[{ value: '', label: 'Todos' }, ...(sectors.data ?? []).map((sector) => ({ value: sector.id, label: sector.nome }))]} />
           </label>
           <label className="grid min-w-0 gap-1 text-xs text-text-secondary">
             <span>Agrupar por</span>
-            <Select size="sm" aria-label="Agrupar por" value={agrupar} onChange={(next) => setAgrupar(next as ReportGrouping)} options={[{ value: 'hospital', label: 'Hospital' }, { value: 'setor', label: 'Setor' }]} />
+            <Select size="sm" aria-label="Agrupar por" value={agrupar} disabled={estoqueOff} onChange={(next) => setAgrupar(next as ReportGrouping)} options={[{ value: 'hospital', label: 'Hospital' }, { value: 'setor', label: 'Setor' }]} />
           </label>
           <ExportBuilder filters={{ desde, ate, hospitalId, setorId, invalidRange }} onContentChange={setExportContent} />
         </FilterBar>

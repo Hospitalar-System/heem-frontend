@@ -25,13 +25,16 @@ export function StockExpirySection({ config }: { config: ClientConfig }) {
   return <section aria-labelledby="stock-expiry-title" className="rounded-lg border border-border bg-surface p-4 md:p-5">
     <h2 id="stock-expiry-title" className="text-sm font-semibold text-text-primary">Aviso de vencimento do estoque</h2>
     <p className="mt-1 text-xs leading-5 text-text-secondary">Lotes com saldo que vencem dentro deste prazo aparecem nos alertas do estoque. Lotes já vencidos continuam no alerta até serem baixados.</p>
-    <form onSubmit={submit} noValidate className="mt-4 flex flex-wrap items-end gap-3">
-      <label className="grid gap-1.5 text-xs font-medium text-text-secondary">Dias
-        <input type="number" inputMode="numeric" min={VENCIMENTO_MIN} max={VENCIMENTO_MAX} step={1} value={dias} aria-invalid={!valido || undefined} onChange={(event) => setDias(event.target.value)} className="h-9 w-28 rounded-md border border-border bg-bg px-3 text-sm text-text-primary outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" />
+    <form onSubmit={submit} noValidate>
+      <label className="mt-4 grid w-fit gap-1.5 text-xs font-medium text-text-secondary">Dias
+        <input type="number" inputMode="numeric" min={VENCIMENTO_MIN} max={VENCIMENTO_MAX} step={1} value={dias} aria-invalid={!valido || undefined} aria-describedby="stock-expiry-help" onChange={(event) => setDias(event.target.value)} className="h-9 w-28 rounded-md border border-border bg-bg px-3 text-sm text-text-primary outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" />
       </label>
-      <button type="submit" disabled={!valido || valor === atual || save.isPending} className="inline-flex h-9 items-center justify-center rounded-md bg-primary px-4 text-xs font-semibold text-bg-brand outline-none hover:bg-primary-hover focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-50">{save.isPending ? 'Salvando…' : 'Salvar prazo'}</button>
+      <p id="stock-expiry-help" className={`mt-1.5 text-[11px] ${valido ? 'text-text-muted' : 'text-danger'}`} role={valido ? undefined : 'alert'}>Entre {VENCIMENTO_MIN} e {VENCIMENTO_MAX} dias. Padrão: 30.</p>
+      {save.isError ? <p role="alert" className="mt-3 rounded-md border border-danger/30 bg-danger/5 px-3 py-2 text-xs text-danger">{clientConfigErrorMessage(save.error)}</p> : null}
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
+        <p className="max-w-xl text-[11px] leading-5 text-text-muted">A mudança vale para os próximos alertas.</p>
+        <button type="submit" disabled={!valido || valor === atual || save.isPending} className="inline-flex h-9 items-center justify-center rounded-md bg-primary px-4 text-xs font-semibold text-bg-brand outline-none hover:bg-primary-hover focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-50">{save.isPending ? 'Salvando…' : 'Salvar prazo'}</button>
+      </div>
     </form>
-    {!valido ? <p role="alert" className="mt-2 text-xs text-danger">Use de {VENCIMENTO_MIN} a {VENCIMENTO_MAX} dias.</p> : null}
-    {save.isError ? <p role="alert" className="mt-3 rounded-md border border-danger/30 bg-danger/5 px-3 py-2 text-xs text-danger">{clientConfigErrorMessage(save.error)}</p> : null}
   </section>
 }

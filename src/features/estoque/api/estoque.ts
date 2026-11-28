@@ -149,7 +149,14 @@ export function getEstoqueErrorMessage(error: unknown, fallback: string): string
 
 const qtdFormat = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 3 })
 const moneyFormat = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' })
-export const formatQtd = (value: number | null | undefined) => (value === null || value === undefined ? '—' : qtdFormat.format(Number(value)))
+/** Quantidade com o sinal de menos tipográfico (−), como nos PDFs. */
+export const formatQtd = (value: number | null | undefined) => {
+  if (value === null || value === undefined) return '—'
+  const n = Number(value)
+  return n < 0 ? '−' + qtdFormat.format(-n) : qtdFormat.format(n)
+}
+/** Diferença com sinal (+2, −2). */
+export const formatDiferenca = (value: number) => (value > 0 ? '+' : '') + formatQtd(value)
 export const formatMoney = (value: number | null | undefined) => (value === null || value === undefined ? '—' : moneyFormat.format(Number(value)))
 
 /** Caminho do local na hierarquia ("Almoxarifado central › Prateleira A"). */
