@@ -2,7 +2,7 @@
 
 A landing (`src/features/landing`) ainda mostra o sistema de antes do MVP. Hoje ela tem seis cards em `content/textos.ts`: ficha do equipamento, app offline, checklists, chamados com severidade, indicadores e LGPD. As imagens em `assets/` também são do app antigo.
 
-Desde então, o sistema ganhou assinatura, produtividade, rastreio do parque, chamado com fluxo próprio e estoque. Este arquivo traz sugestões para revisar com o Pedro antes de mexer. A decisão do Pedro é atualizar a landing só no fim da fila de épicos. Até lá, nada aqui vai para o ar.
+Desde então, o sistema ganhou assinatura, produtividade, rastreio do parque, chamado com fluxo próprio e estoque. Estas são sugestões para o Leo, que está atualizando a landing agora junto com a revisão do frontend e o dashboard. A decisão final dos textos é do Pedro e do Leo.
 
 ## Regra de ouro
 
@@ -72,4 +72,4 @@ Na comparação de mercado, os pontos mais fracos da concorrência foram um app 
 2. Atualizar `content/textos.ts` e `content/vitrine.ts`.
 3. Gerar as imagens novas no modo demo.
 4. A Gislene revisa as capturas: claro e escuro, em 1440 e 390 px.
-5. Publicar junto com o fim da fila de épicos.
+5. Publicar na Vercel junto com o restante do develop.
