@@ -5,7 +5,7 @@ import { AdminPageShell } from '@/components/layout/AdminPageShell'
 import { DataTable, type DataColumn } from '@/components/ui/DataTable'
 import { StatusBadge } from '@/components/ui/StatusBadge'
 import {
-  abaixoDoMinimo, caminhoDoLocal, CATEGORIA_LABEL, descricaoUnidade, formatQtd, MODO_LABEL, useItemEstoque, useLocaisEstoque,
+  abaixoDoMinimo, caminhoDoLocal, CATEGORIA_LABEL, SITUACAO_UNIDADE_LABEL, descricaoUnidade, formatQtd, MODO_LABEL, useItemEstoque, useLocaisEstoque,
   useLocalizacaoUnidades, useMovimentacoesEstoque, useSaldosEstoque, useUnidadesEstoque,
 } from '../api/estoque'
 import { secondaryButton, useEhAdminEstoque } from '../components/estoque-ui'
@@ -32,6 +32,7 @@ export function EstoqueItemDetailPage() {
   const [unidadeForm, setUnidadeForm] = useState<UnidadeEstoque | 'nova' | null>(null)
   const mapaLocais = useMemo(() => new Map((locais.data ?? []).map((l) => [l.id, l])), [locais.data])
   const onde = useMemo(() => new Map((localizacao.data ?? []).map((l) => [l.unidadeId, l.localId])), [localizacao.data])
+  const situacao = useMemo(() => new Map((localizacao.data ?? []).map((l) => [l.unidadeId, l.situacao])), [localizacao.data])
   const comSaldo = (saldos.data ?? []).filter((s) => Number(s.quantidade) !== 0)
   const total = comSaldo.reduce((soma, s) => soma + Number(s.quantidade), 0)
 
@@ -46,7 +47,7 @@ export function EstoqueItemDetailPage() {
   ]
   const unidadeColumns: DataColumn<UnidadeEstoque>[] = [
     { key: 'identificacao', header: 'Identificação', essential: true, cell: (u) => <span className="text-sm text-text-primary">{descricaoUnidade(u)}</span> },
-    { key: 'local', header: 'Onde está', cell: (u) => { const local = onde.get(u.id); return local ? <span className="text-text-secondary">{caminhoDoLocal(local, mapaLocais)}</span> : <StatusBadge tone="neutral">Fora do estoque</StatusBadge> } },
+    { key: 'local', header: 'Onde está', cell: (u) => { const local = onde.get(u.id); const sit = situacao.get(u.id); return local ? <span className="text-text-secondary">{caminhoDoLocal(local, mapaLocais)}</span> : sit && sit !== 'no_local' ? <StatusBadge tone={sit === 'com_tecnico' ? 'warning' : sit === 'instalada' ? 'info' : 'neutral'}>{SITUACAO_UNIDADE_LABEL[sit]}</StatusBadge> : <StatusBadge tone="neutral">Fora do estoque</StatusBadge> } },
     { key: 'situacao', header: 'Situação', hideBelow: 'sm', cell: (u) => <StatusBadge tone={u.ativo ? 'success' : 'neutral'}>{u.ativo ? 'Ativa' : 'Inativa'}</StatusBadge> },
   ]
 

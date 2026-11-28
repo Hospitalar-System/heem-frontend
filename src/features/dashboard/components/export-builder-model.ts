@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { endOfSystemDay, startOfSystemDay } from '@/lib/system-day'
 import { EMERGENCIAS_CONTEUDO, OT_STATUS_VALUES, OT_TIPO_VALUES } from '../api/documents'
-import { EXPORT_CONTENTS, EXPORT_FORMATS, POSICAO_PARQUE_CONTEUDO, PRODUTIVIDADE_CONTEUDO } from '../api/reports'
+import { EXPORT_CONTENTS, EXPORT_FORMATS, MOVIMENTACAO_ESTOQUE_CONTEUDO, POSICAO_PARQUE_CONTEUDO, PRODUTIVIDADE_CONTEUDO } from '../api/reports'
 import type { ExportRequest } from '../api/reports'
 
 /**
@@ -40,12 +40,13 @@ export const exportContentLabels: Record<(typeof EXPORT_CONTENTS)[number], strin
   produtividade: 'Produtividade dos técnicos',
   evolucao_parque: 'Evolução do parque',
   posicao_parque: 'Posição do parque numa data',
+  movimentacao_estoque: 'Movimentação do estoque',
 }
 
 /** Conteúdos que usam o período da página (os demais: campanha usa a campanha; posição do parque, uma data). */
 export const usesPeriod = (conteudo: string) => conteudo !== 'campanha' && conteudo !== POSICAO_PARQUE_CONTEUDO
 /** Produtividade não filtra por setor (o backend não aceita setorId nela). */
-export const usesSector = (conteudo: string) => conteudo !== PRODUTIVIDADE_CONTEUDO
+export const usesSector = (conteudo: string) => conteudo !== PRODUTIVIDADE_CONTEUDO && conteudo !== MOVIMENTACAO_ESTOQUE_CONTEUDO
 
 export const exportFormatLabels: Record<(typeof EXPORT_FORMATS)[number], string> = { pdf: 'PDF', xlsx: 'XLSX', csv: 'CSV' }
 
@@ -63,6 +64,8 @@ export const exportBuilderSchema = z.object({
   formato: z.enum(EXPORT_FORMATS),
   tecnicoId: z.string(),
   dataReferencia: z.string(),
+  localEstoqueId: z.string(),
+  categoriaEstoque: z.union([z.enum(['peca', 'insumo', 'ferramenta', 'equipamento_reserva']), z.literal('')]),
 }).superRefine((value, ctx) => {
   if (value.conteudo === 'campanha') {
     if (!value.campanhaId) ctx.addIssue({ code: 'custom', path: ['campanhaId'], message: 'Escolha a campanha.' })
@@ -98,7 +101,7 @@ export function dataReferenciaError(value: string, now = new Date()): string | n
 export function defaultExportValues(now = new Date()): ExportBuilderValues {
   const from = new Date(now)
   from.setDate(from.getDate() - 29)
-  return { conteudo: 'chamados', desde: isoDate(from), ate: isoDate(now), hospitalId: '', setorId: '', campanhaId: '', tipoOt: '', statusOt: '', nivel: 'completo', orientacao: defaultOrientation('chamados'), formato: 'pdf', tecnicoId: '', dataReferencia: isoDate(now) }
+  return { conteudo: 'chamados', desde: isoDate(from), ate: isoDate(now), hospitalId: '', setorId: '', campanhaId: '', tipoOt: '', statusOt: '', nivel: 'completo', orientacao: defaultOrientation('chamados'), formato: 'pdf', tecnicoId: '', dataReferencia: isoDate(now), localEstoqueId: '', categoriaEstoque: '' }
 }
 
 /** Hoje no formato do DatePicker (AAAA-MM-DD), para o limite da data de referência. */
@@ -120,6 +123,18 @@ export function buildExportBody(values: ExportBuilderValues): ExportRequest {
       dataReferencia: values.dataReferencia,
       ...(values.hospitalId ? { hospitalId: values.hospitalId } : {}),
       ...(values.hospitalId && values.setorId ? { setorId: values.setorId } : {}),
+    }
+  }
+  if (values.conteudo === MOVIMENTACAO_ESTOQUE_CONTEUDO) {
+    return {
+      conteudo: values.conteudo,
+      formato: values.formato,
+      ...layout,
+      desde: startOfDay(values.desde),
+      ate: endOfDay(values.ate),
+      ...(values.hospitalId ? { hospitalId: values.hospitalId } : {}),
+      ...(values.localEstoqueId ? { localEstoqueId: values.localEstoqueId } : {}),
+      ...(values.categoriaEstoque ? { categoriaEstoque: values.categoriaEstoque } : {}),
     }
   }
   if (values.conteudo === PRODUTIVIDADE_CONTEUDO) {

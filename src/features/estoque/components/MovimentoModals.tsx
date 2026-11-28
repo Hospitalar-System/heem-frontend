@@ -22,8 +22,10 @@ function UnidadesEscolha({ itemId, localId, emEstoque, selecionadas, onChange }:
   const unidades = useUnidadesEstoque(itemId)
   const localizacao = useLocalizacaoUnidades(itemId)
   const onde = useMemo(() => new Map((localizacao.data ?? []).map((l) => [l.unidadeId, l.localId])), [localizacao.data])
+  // 30.5: com o técnico ou instalada não entra por entrada (volta pela devolução).
+  const ocupada = useMemo(() => new Set((localizacao.data ?? []).filter((l) => l.situacao === 'com_tecnico' || l.situacao === 'instalada').map((l) => l.unidadeId)), [localizacao.data])
   // Entrada: só as que estão fora do estoque. Transferência: só as que estão na origem.
-  const opcoes = (unidades.data ?? []).filter((u) => u.ativo && (emEstoque ? Boolean(localId) && onde.get(u.id) === localId : !onde.get(u.id)))
+  const opcoes = (unidades.data ?? []).filter((u) => u.ativo && (emEstoque ? Boolean(localId) && onde.get(u.id) === localId : !onde.get(u.id) && !ocupada.has(u.id)))
   if (unidades.isLoading || localizacao.isLoading) return <p className="text-xs text-text-muted">Carregando unidades…</p>
   if (opcoes.length === 0) return <p className="rounded-md border border-border p-3 text-xs text-text-muted">{emEstoque ? (localId ? 'Nenhuma unidade deste item está no local de origem.' : 'Escolha o local de origem.') : 'Nenhuma unidade fora do estoque. Cadastre a unidade no item antes da entrada.'}</p>
   return <fieldset className="space-y-2"><legend className="mb-1.5 text-xs font-medium text-text-secondary">Unidades</legend>

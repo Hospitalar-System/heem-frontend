@@ -39,6 +39,10 @@ const EstoqueItensPage = lazy(() => import('@/features/estoque/pages/EstoqueIten
 const EstoqueItemDetailPage = lazy(() => import('@/features/estoque/pages/EstoqueItemDetailPage').then((module) => ({ default: module.EstoqueItemDetailPage })))
 const EstoqueLocaisPage = lazy(() => import('@/features/estoque/pages/EstoqueLocaisPage').then((module) => ({ default: module.EstoqueLocaisPage })))
 const EstoqueMovimentacoesPage = lazy(() => import('@/features/estoque/pages/EstoqueMovimentacoesPage').then((module) => ({ default: module.EstoqueMovimentacoesPage })))
+const EstoqueRetiradasPage = lazy(() => import('@/features/estoque/pages/EstoqueRetiradasPage').then((module) => ({ default: module.EstoqueRetiradasPage })))
+const EstoqueContagensPage = lazy(() => import('@/features/estoque/pages/EstoqueContagensPage').then((module) => ({ default: module.EstoqueContagensPage })))
+const EstoqueContagemDetailPage = lazy(() => import('@/features/estoque/pages/EstoqueContagemDetailPage').then((module) => ({ default: module.EstoqueContagemDetailPage })))
+const EstoqueAlertasPage = lazy(() => import('@/features/estoque/pages/EstoqueAlertasPage').then((module) => ({ default: module.EstoqueAlertasPage })))
 
 const PreventiveCampaignsPage = lazy(() => import('@/features/maintenance/pages/PreventiveCampaignsPage').then((module) => ({ default: module.PreventiveCampaignsPage })))
 const PreventiveCampaignFormPage = lazy(() => import('@/features/maintenance/pages/PreventiveCampaignFormPage').then((module) => ({ default: module.PreventiveCampaignFormPage })))
@@ -98,6 +102,10 @@ export const routes = [
   { path: '/estoque/itens/:id', element: <RequireRole allowPlatformAdmin={false} deniedTo="/access-denied"><RequireEquipmentRole><Suspense fallback={<RouteContentFallback />}><EstoqueItemDetailPage /></Suspense></RequireEquipmentRole></RequireRole> },
   { path: '/estoque/locais', element: <RequireRole allowPlatformAdmin={false} deniedTo="/access-denied"><RequireEquipmentRole><Suspense fallback={<RouteContentFallback />}><EstoqueLocaisPage /></Suspense></RequireEquipmentRole></RequireRole> },
   { path: '/estoque/movimentacoes', element: <RequireRole allowPlatformAdmin={false} deniedTo="/access-denied"><RequireEquipmentRole><Suspense fallback={<RouteContentFallback />}><EstoqueMovimentacoesPage /></Suspense></RequireEquipmentRole></RequireRole> },
+  { path: '/estoque/retiradas', element: <RequireRole allowPlatformAdmin={false} deniedTo="/access-denied"><RequireEquipmentRole><Suspense fallback={<RouteContentFallback />}><EstoqueRetiradasPage /></Suspense></RequireEquipmentRole></RequireRole> },
+  { path: '/estoque/contagens', element: <RequireRole allowPlatformAdmin={false} deniedTo="/access-denied"><RequireEquipmentRole><Suspense fallback={<RouteContentFallback />}><EstoqueContagensPage /></Suspense></RequireEquipmentRole></RequireRole> },
+  { path: '/estoque/contagens/:id', element: <RequireRole allowPlatformAdmin={false} deniedTo="/access-denied"><RequireEquipmentRole><Suspense fallback={<RouteContentFallback />}><EstoqueContagemDetailPage /></Suspense></RequireEquipmentRole></RequireRole> },
+  { path: '/estoque/alertas', element: <RequireRole role="admin_cliente" allowPlatformAdmin={false} deniedTo="/access-denied"><Suspense fallback={<RouteContentFallback />}><EstoqueAlertasPage /></Suspense></RequireRole> },
   { path: '/checklists', element: <RequireRole role="admin_cliente"><Suspense fallback={<RouteContentFallback />}><ChecklistsPage /></Suspense></RequireRole> },
   {
     path: '/dashboard',

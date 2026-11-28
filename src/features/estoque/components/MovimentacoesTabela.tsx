@@ -3,7 +3,7 @@ import type { UseQueryResult } from '@tanstack/react-query'
 import { DataTable, type DataColumn } from '@/components/ui/DataTable'
 import { StatusBadge } from '@/components/ui/StatusBadge'
 import type { StatusTone } from '@/components/ui/StatusBadge'
-import { caminhoDoLocal, formatMoney, formatQtd, TIPO_MOV_LABEL } from '../api/estoque'
+import { caminhoDoLocal, FINALIDADE_LABEL, formatMoney, formatQtd, MOTIVO_NAO_DEVOLVIDO_LABEL, TIPO_MOV_LABEL } from '../api/estoque'
 import type { ItemEstoque, LocalEstoque, MovimentacaoEstoque, TipoMovimentacao } from '../types'
 
 const dataHora = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
@@ -15,6 +15,11 @@ function detalhes(m: MovimentacaoEstoque) {
     m.valorUnitario !== null && m.valorUnitario !== undefined ? `${formatMoney(m.valorUnitario)}/un` : null,
     m.fornecedor, m.notaFiscal ? `NF ${m.notaFiscal}` : null, m.lote ? `Lote ${m.lote}` : null,
     m.validade ? `Validade ${dataCurta.format(new Date(`${m.validade}T00:00:00Z`))}` : null, m.motivo,
+    // 30.4/30.5/30.7: para quê, o que não voltou, onde foi instalada e a contagem que gerou o ajuste
+    m.finalidade ? `Para: ${m.finalidade === 'uso_geral' ? (m.finalidadeTexto || 'uso geral') : FINALIDADE_LABEL[m.finalidade]}` : null,
+    m.naoDevolvido && Number(m.naoDevolvido) > 0 ? `Não voltou: ${formatQtd(m.naoDevolvido)}${m.motivoNaoDevolvido ? ` (${MOTIVO_NAO_DEVOLVIDO_LABEL[m.motivoNaoDevolvido].toLowerCase()})` : ''}` : null,
+    m.tipo === 'baixa' && m.equipamentoId ? 'Instalada no equipamento' : null,
+    m.contagemId ? 'Ajuste da contagem' : null,
   ].filter(Boolean)
   return partes.length ? partes.join(' · ') : '—'
 }

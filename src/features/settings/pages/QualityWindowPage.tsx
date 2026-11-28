@@ -6,6 +6,7 @@ import { useTenantUsers } from '@/features/tenants-users/api/users'
 import { SettingsNav } from '../components/SettingsNav'
 import { RecurrenceRuleSection } from '../components/RecurrenceRuleSection'
 import { AutoOpenTicketSection } from '../components/AutoOpenTicketSection'
+import { StockExpirySection } from '../components/StockExpirySection'
 import { clientConfigErrorMessage, JANELA_MAX, JANELA_MIN, JANELA_PADRAO, useClientConfig, useSaveClientConfig } from '../api/client-config'
 
 const dateFormat = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
@@ -69,6 +70,8 @@ export function QualityWindowPage() {
       {typeof config.data?.reincidenciaChamados === 'number' ? <RecurrenceRuleSection config={config.data} /> : null}
       {/* Story 29.6: só aparece quando o backend já devolve a opção. */}
       {typeof config.data?.abrirChamadoAutomatico === 'boolean' ? <AutoOpenTicketSection config={config.data} /> : null}
+      {/* Story 30.6: só aparece quando o backend já devolve o prazo. */}
+      {typeof config.data?.estoqueVencimentoDias === 'number' ? <StockExpirySection config={config.data} /> : null}
     </div>
   </AdminPageShell>
 }

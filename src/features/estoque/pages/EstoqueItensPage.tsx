@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { ArrowLeftRight, Boxes, Eye, PackagePlus, Pencil, Search } from 'lucide-react'
+import { ArrowLeftRight, Boxes, Eye, PackageMinus, PackagePlus, Pencil, Search } from 'lucide-react'
 import { AdminPageShell } from '@/components/layout/AdminPageShell'
 import { PageAction } from '@/components/ui/PageAction'
 import { FilterBar, filterInputClass } from '@/components/ui/FilterBar'
@@ -13,6 +13,7 @@ import { EstoqueNav } from '../components/EstoqueNav'
 import { useEhAdminEstoque } from '../components/estoque-ui'
 import { ItemForm } from '../components/ItemForm'
 import { EntradaModal, TransferenciaModal } from '../components/MovimentoModals'
+import { RetiradaModal } from '../components/RetiradaModals'
 import type { CategoriaItem, ItemEstoque } from '../types'
 
 const foldText = (value: string) => value.normalize('NFD').replace(/[̀-ͯ]/g, '').toLocaleLowerCase('pt-BR')
@@ -30,6 +31,7 @@ export function EstoqueItensPage() {
   const [editando, setEditando] = useState<ItemEstoque | null>(null)
   const [entrada, setEntrada] = useState<ItemEstoque | 'nova' | null>(null)
   const [transferindo, setTransferindo] = useState<ItemEstoque | 'nova' | null>(null)
+  const [retirando, setRetirando] = useState(false)
   const itens = useItensEstoque({ categoria: categoria || undefined, localId: localId || undefined, abaixoDoMinimo: soAbaixo, ativo: situacao === 'ativos' ? true : situacao === 'inativos' ? false : undefined })
   const locais = useLocaisEstoque()
   const saldos = useSaldosEstoque(localId ? { localId } : {})
@@ -48,7 +50,7 @@ export function EstoqueItensPage() {
     { key: 'controle', header: 'Controle', hideBelow: 'lg', cell: (i) => <span className="text-text-secondary">{MODO_LABEL[i.modoControle] ?? i.modoControle}</span> },
     { key: 'saldo', header: localId ? 'Saldo no local' : 'Saldo', align: 'right', cell: (i) => {
       const saldo = totais.get(i.id) ?? 0
-      return <span className="inline-flex flex-col items-end gap-1"><span className="tabular-nums font-medium text-text-primary">{formatQtd(saldo)} {i.unidade}</span>{!localId && abaixoDoMinimo(i, saldo) ? <StatusBadge tone="warning">Abaixo do mínimo</StatusBadge> : null}</span>
+      return <span className="inline-flex flex-col items-end gap-1"><span className="tabular-nums font-medium text-text-primary">{formatQtd(saldo)} {i.unidade}</span>{(i.abaixoDoMinimo ?? (!localId && abaixoDoMinimo(i, saldo))) ? <StatusBadge tone="warning">Abaixo do mínimo</StatusBadge> : null}{i.loteVencendo ? <StatusBadge tone="danger">Lote vencendo</StatusBadge> : null}</span>
     } },
     { key: 'minimo', header: 'Mínimo', align: 'right', hideBelow: 'md', cell: (i) => <span className="tabular-nums text-text-secondary">{i.estoqueMinimo === null ? '—' : `${formatQtd(i.estoqueMinimo)} ${i.unidade}`}</span> },
     { key: 'situacao', header: 'Situação', hideBelow: 'sm', cell: (i) => <StatusBadge tone={i.ativo ? 'success' : 'neutral'}>{i.ativo ? 'Ativo' : 'Inativo'}</StatusBadge> },
@@ -56,6 +58,7 @@ export function EstoqueItensPage() {
 
   return <AdminPageShell tabs={<EstoqueNav />} title="Estoque" subtitle="Peças, insumos, ferramentas e equipamentos reserva" action={isAdmin ? <PageAction onClick={() => setCriando(true)} collapseLabelOnMobile>Novo item</PageAction> : null}>
     <div className="mb-4 flex flex-wrap gap-2">
+      <button type="button" onClick={() => setRetirando(true)} className="inline-flex h-9 items-center gap-2 rounded-md border border-border px-3 text-xs font-medium text-text-primary hover:bg-surface"><PackageMinus size={14} aria-hidden="true" />Nova retirada</button>
       {isAdmin ? <button type="button" onClick={() => setEntrada('nova')} className="inline-flex h-9 items-center gap-2 rounded-md border border-border px-3 text-xs font-medium text-text-primary hover:bg-surface"><PackagePlus size={14} aria-hidden="true" />Nova entrada</button> : null}
       <button type="button" onClick={() => setTransferindo('nova')} className="inline-flex h-9 items-center gap-2 rounded-md border border-border px-3 text-xs font-medium text-text-primary hover:bg-surface"><ArrowLeftRight size={14} aria-hidden="true" />Transferir</button>
     </div>
@@ -96,6 +99,7 @@ export function EstoqueItensPage() {
     {criando && <ItemForm onClose={() => setCriando(false)} />}
     {editando && <ItemForm item={editando} onClose={() => setEditando(null)} />}
     {entrada && <EntradaModal item={entrada === 'nova' ? undefined : entrada} onClose={() => setEntrada(null)} />}
+    {retirando && <RetiradaModal onClose={() => setRetirando(false)} />}
     {transferindo && <TransferenciaModal item={transferindo === 'nova' ? undefined : transferindo} onClose={() => setTransferindo(null)} />}
   </AdminPageShell>
 }

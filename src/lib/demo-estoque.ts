@@ -43,7 +43,13 @@ const movimentacoes: Rec[] = [
   mov({ tipo: 'entrada', itemId: 'item-demo-bomba', unidadeId: 'un-demo-bomba-1', quantidade: 1, localDestinoId: 'local-demo-sl', valorUnitario: 9800, fornecedor: 'B. Braun', notaFiscal: '000.077.310', ocorridoEm: ago(20) }),
   mov({ tipo: 'entrada', itemId: 'item-demo-bomba', unidadeId: 'un-demo-bomba-2', quantidade: 1, localDestinoId: 'local-demo-sl', valorUnitario: 9800, fornecedor: 'B. Braun', notaFiscal: '000.077.310', ocorridoEm: ago(20) }),
   mov({ tipo: 'transferencia', itemId: 'item-demo-bomba', unidadeId: 'un-demo-bomba-2', quantidade: 1, localOrigemId: 'local-demo-sl', localDestinoId: 'local-demo-uti', motivo: 'Reserva para a UTI durante a manutenção', autorId: 'user-demo-tecnico', ocorridoEm: ago(1, 3) }),
+  mov({ id: 'ret-demo-bomba', tipo: 'retirada', itemId: 'item-demo-bomba', unidadeId: 'un-demo-bomba-1', quantidade: 1, localOrigemId: 'local-demo-sl', finalidade: 'chamado', chamadoId: 'ticket-demo-3', autorId: 'user-demo-2', ocorridoEm: ago(2, 5) }),
+  mov({ id: 'ret-demo-luva', tipo: 'retirada', itemId: 'item-demo-luva', quantidade: 2, localOrigemId: 'local-demo-sl', finalidade: 'uso_geral', finalidadeTexto: 'Kit da van', autorId: 'user-demo-2', ocorridoEm: ago(3) }),
+  mov({ tipo: 'baixa', itemId: 'item-demo-bateria', quantidade: 1, localOrigemId: 'local-demo-sl', ordemTrabalhoId: 'order-demo-2', equipamentoId: 'equipment-demo-2', autorId: 'user-demo-2', ocorridoEm: ago(0, 6) }),
+  mov({ tipo: 'baixa', itemId: 'item-demo-bateria', quantidade: 2, localOrigemId: 'local-demo-uti', ordemTrabalhoId: 'order-demo-2', autorId: 'user-demo-2', motivo: 'Baixa offline', ocorridoEm: ago(0, 4) }),
 ]
+const devolvido = new Map<string, number>()
+const encerradas = new Set<string>()
 
 function saldos(): Rec[] {
   const map = new Map<string, number>()
@@ -55,7 +61,11 @@ function saldos(): Rec[] {
 function localizacao(itemId: string): Rec[] {
   const ultimo = new Map<string, string | null>()
   for (const m of [...movimentacoes].filter((m) => m.itemId === itemId && m.unidadeId).sort((a, b) => String(a.ocorridoEm).localeCompare(String(b.ocorridoEm)))) ultimo.set(m.unidadeId as string, (m.localDestinoId as string | null) ?? null)
-  return [...ultimo.entries()].map(([unidadeId, localId]) => ({ unidadeId, localId }))
+  const sit = new Map<string, Rec>()
+  for (const m of [...movimentacoes].filter((m) => m.itemId === itemId && m.unidadeId).sort((a, b) => String(a.ocorridoEm).localeCompare(String(b.ocorridoEm)))) {
+    sit.set(m.unidadeId as string, m.tipo === 'retirada' ? { situacao: 'com_tecnico', equipamentoId: null } : m.tipo === 'baixa' ? { situacao: 'instalada', equipamentoId: m.equipamentoId ?? null } : { situacao: m.localDestinoId ? 'no_local' : 'fora', equipamentoId: null })
+  }
+  return [...ultimo.entries()].map(([unidadeId, localId]) => ({ unidadeId, localId, ...(sit.get(unidadeId) ?? { situacao: localId ? 'no_local' : 'fora', equipamentoId: null }) }))
 }
 
 const totalDoItem = (itemId: unknown) => saldos().filter((s) => s.itemId === itemId).reduce((soma, s) => soma + Number(s.quantidade), 0)
@@ -114,6 +124,7 @@ export function handleEstoque(method: string, path: string, body: Rec, params?: 
         .filter((i) => !noLocal || noLocal.has(i.id))
         .filter((i) => !params?.abaixoDoMinimo || (i.estoqueMinimo !== null && totalDoItem(i.id) <= Number(i.estoqueMinimo)))
         .sort((a, b) => String(a.nome).localeCompare(String(b.nome), 'pt-BR'))
+        .map(comSinais)
     }
     if (method === 'post') {
       if (body.codigoInterno && itens.some((i) => i.codigoInterno === body.codigoInterno)) throw problem(409, 'CODIGO_DUPLICADO')
@@ -136,8 +147,8 @@ export function handleEstoque(method: string, path: string, body: Rec, params?: 
       }
       return unidades.filter((u) => u.itemId === record.id)
     }
-    if (method === 'put') { Object.assign(record, body, { modoControle: record.modoControle, ativo: body.ativo ?? record.ativo, atualizadoEm: new Date().toISOString() }); return record }
-    return record
+    if (method === 'put') { Object.assign(record, body, { modoControle: record.modoControle, ativo: body.ativo ?? record.ativo, atualizadoEm: new Date().toISOString() }); return comSinais(record) }
+    return comSinais(record)
   }
   const unidade = path.match(/^\/estoque\/unidades\/([^/]+)$/)
   if (unidade && method === 'put') {
@@ -155,5 +166,138 @@ export function handleEstoque(method: string, path: string, body: Rec, params?: 
       .sort((a, b) => String(b.ocorridoEm).localeCompare(String(a.ocorridoEm)))
       .slice(0, Number(params?.limite ?? 100))
   }
+  // Story 30.4: retiradas e devolucao
+  if (path === '/estoque/retiradas' && method === 'get') {
+    return movimentacoes.filter((m) => m.tipo === 'retirada').map(retiradaView)
+      .filter((r) => (!params?.tecnicoId || r.autorId === params.tecnicoId) && (!params?.pendentes || (r.voltaAoEstoque && Number(r.pendente) > 0)))
+      .sort((a, b) => String(b.ocorridoEm).localeCompare(String(a.ocorridoEm)))
+  }
+  if (path === '/estoque/retiradas' && method === 'post') {
+    const item = itens.find((i) => i.id === body.itemId)
+    if (!item) throw problem(400, 'ITEM_INVALIDO')
+    if (!['ot', 'chamado', 'uso_geral'].includes(String(body.finalidade))) throw problem(400, 'FINALIDADE_INVALIDA')
+    const base = { tipo: 'retirada', itemId: item.id, localOrigemId: body.localOrigemId, finalidade: body.finalidade, ordemTrabalhoId: body.ordemTrabalhoId ?? null, chamadoId: body.chamadoId ?? null, finalidadeTexto: body.finalidadeTexto ?? null, autorId: 'user-demo-admin', ocorridoEm: new Date().toISOString() }
+    const ids = (body.unidadeIds as string[] | null) ?? []
+    const linhas = item.modoControle === 'identificado' ? ids.map((u) => mov({ ...base, unidadeId: u, quantidade: 1 })) : [mov({ ...base, quantidade: Number(body.quantidade) })]
+    if (item.modoControle !== 'identificado') {
+      const saldo = saldos().find((x) => x.itemId === item.id && x.localId === body.localOrigemId)
+      if (Number(saldo?.quantidade ?? 0) < Number(body.quantidade)) throw problem(409, 'SALDO_INSUFICIENTE')
+    }
+    movimentacoes.push(...linhas)
+    return linhas
+  }
+  const dev = path.match(/^\/estoque\/retiradas\/([^/]+)\/devolucao$/)
+  if (dev && method === 'post') {
+    const ret = movimentacoes.find((m) => m.id === dev[1] && m.tipo === 'retirada')
+    if (!ret) throw problem(404, 'NAO_ENCONTRADO')
+    const view = retiradaView(ret)
+    if (!view.voltaAoEstoque) throw problem(400, 'SEM_DEVOLUCAO')
+    if (Number(view.pendente) <= 0) throw problem(409, 'RETIRADA_ENCERRADA')
+    const q = body.quantidade === null || body.quantidade === undefined ? Number(view.pendente) : Number(body.quantidade)
+    if (q < Number(view.pendente) && !body.motivoNaoDevolvido) throw problem(400, 'MOTIVO_OBRIGATORIO')
+    devolvido.set(ret.id as string, (devolvido.get(ret.id as string) ?? 0) + q)
+    if (q < Number(view.pendente)) encerradas.add(ret.id as string)
+    const linha = mov({ tipo: 'devolucao', itemId: ret.itemId, unidadeId: ret.unidadeId, quantidade: q || 1, localDestinoId: q > 0 ? body.localDestinoId : null, retiradaId: ret.id, naoDevolvido: Number(view.pendente) - q, motivoNaoDevolvido: body.motivoNaoDevolvido ?? null, ocorridoEm: new Date().toISOString() })
+    if (q > 0) movimentacoes.push(linha)
+    return linha
+  }
+  // Story 30.6 e 30.5: alertas e divergencias
+  if (path === '/estoque/alertas') return alertas()
+  if (path === '/estoque/divergencias') return saldos().filter((x) => Number(x.quantidade) < 0)
+  // Story 30.7: contagens
+  if (path === '/estoque/contagens' && method === 'get') return contagens.filter((c) => (!params?.localId || c.localId === params.localId) && (!params?.status || c.status === params.status)).sort((a, b) => String(b.abertaEm).localeCompare(String(a.abertaEm)))
+  if (path === '/estoque/contagens' && method === 'post') {
+    if (contagens.some((c) => c.localId === body.localId && c.status === 'aberta')) throw problem(409, 'CONTAGEM_EM_ANDAMENTO')
+    const nova = { id: id('cont'), localId: body.localId, status: 'aberta', observacao: body.observacao ?? null, abertaPor: 'user-demo-admin', abertaEm: new Date().toISOString(), fechadaPor: null, fechadaEm: null, aprovadaPor: null, aprovadaEm: null, canceladaPor: null, canceladaEm: null }
+    contagens.push(nova)
+    return nova
+  }
+  const cont = path.match(/^\/estoque\/contagens\/([^/]+)(?:\/(itens|fechar|aprovar|cancelar))?$/)
+  if (cont) {
+    const c = contagens.find((x) => x.id === cont[1])
+    if (!c) throw problem(404, 'NAO_ENCONTRADO')
+    const agora = new Date().toISOString()
+    if (cont[2] === 'itens') {
+      if (c.status !== 'aberta') throw problem(409, 'CONTAGEM_NAO_ABERTA')
+      registros.set(`${c.id}|${body.itemId}`, { quantidade: body.unidadeIds ? (body.unidadeIds as string[]).length : Number(body.quantidade), contadoPor: 'user-demo-admin', contadoEm: agora })
+      return { id: id('reg'), contagemId: c.id, itemId: body.itemId, quantidadeContada: body.quantidade ?? null, unidadeIds: body.unidadeIds ?? null, contadoPor: 'user-demo-admin', contadoEm: agora }
+    }
+    if (cont[2] === 'fechar') { Object.assign(c, { status: 'fechada', fechadaPor: 'user-demo-admin', fechadaEm: agora }); return c }
+    if (cont[2] === 'cancelar') { Object.assign(c, { status: 'cancelada', canceladaPor: 'user-demo-admin', canceladaEm: agora }); return c }
+    if (cont[2] === 'aprovar') {
+      const linhas = linhasContagem(c)
+      let ajustes = 0
+      for (const l of linhas) {
+        const dif = Number(l.diferenca ?? 0)
+        if (!dif) continue
+        ajustes++
+        movimentacoes.push(mov({ tipo: 'ajuste', itemId: l.itemId, quantidade: Math.abs(dif), localDestinoId: dif > 0 ? c.localId : null, localOrigemId: dif < 0 ? c.localId : null, contagemId: c.id, motivo: body.motivo ?? 'Contagem de inventário', ocorridoEm: agora }))
+      }
+      Object.assign(c, { status: 'aprovada', aprovadaPor: 'user-demo-admin', aprovadaEm: agora, ajustesGerados: ajustes })
+      return { contagem: c, linhas, ajustes }
+    }
+    return { contagem: c, linhas: linhasContagem(c), ajustes: Number(c.ajustesGerados ?? 0) }
+  }
   return undefined
+}
+
+function retiradaView(m: Rec): Rec {
+  const item = itens.find((i) => i.id === m.itemId)
+  const volta = Boolean(item?.voltaAoEstoque)
+  const pendente = !volta || encerradas.has(m.id as string) ? 0 : Math.max(0, Number(m.quantidade) - (devolvido.get(m.id as string) ?? 0))
+  return { id: m.id, itemId: m.itemId, unidadeId: m.unidadeId ?? null, quantidade: m.quantidade, localOrigemId: m.localOrigemId, autorId: m.autorId, ocorridoEm: m.ocorridoEm, finalidade: m.finalidade, ordemTrabalhoId: m.ordemTrabalhoId ?? null, chamadoId: m.chamadoId ?? null, finalidadeTexto: m.finalidadeTexto ?? null, pendente, voltaAoEstoque: volta }
+}
+
+function comSinais(i: Rec): Rec {
+  const abaixo = i.estoqueMinimo !== null && i.estoqueMinimo !== undefined && totalDoItem(i.id) <= Number(i.estoqueMinimo)
+  return { ...i, abaixoDoMinimo: abaixo, loteVencendo: alertas().some((a) => a.tipo === 'vencimento' && a.itemId === i.id) }
+}
+
+function alertas(): Rec[] {
+  const out: Rec[] = []
+  const nomeLocal = (localId: unknown) => String(locais.find((l) => l.id === localId)?.nome ?? 'Local')
+  for (const i of itens) {
+    const total = totalDoItem(i.id)
+    if (i.estoqueMinimo !== null && i.estoqueMinimo !== undefined && total <= Number(i.estoqueMinimo)) {
+      out.push({ tipo: 'minimo', itemId: i.id, itemNome: i.nome, unidade: i.unidade, saldo: total, minimo: i.estoqueMinimo, locais: saldos().filter((x) => x.itemId === i.id && Number(x.quantidade) > 0).map((x) => ({ localId: x.localId, localNome: nomeLocal(x.localId), quantidade: x.quantidade })), lote: null, validade: null, quantidadeLote: null, diasParaVencer: null })
+    }
+  }
+  for (const m of movimentacoes.filter((x) => x.tipo === 'entrada' && x.validade)) {
+    const dias = Math.round((Date.parse(`${m.validade}T00:00:00Z`) - Date.now()) / 86400000)
+    if (dias <= 30 && totalDoItem(m.itemId) > 0) {
+      const i = itens.find((x) => x.id === m.itemId)!
+      out.push({ tipo: 'vencimento', itemId: i.id, itemNome: i.nome, unidade: i.unidade, saldo: totalDoItem(i.id), minimo: i.estoqueMinimo, locais: [], lote: m.lote, validade: m.validade, quantidadeLote: Math.min(Number(m.quantidade), totalDoItem(i.id)), diasParaVencer: dias })
+    }
+  }
+  return out
+}
+
+const contagens: Rec[] = [
+  { id: 'cont-demo-1', localId: 'local-demo-sl', status: 'aberta', observacao: 'Inventário trimestral', abertaPor: 'user-demo-admin', abertaEm: ago(0, 8), fechadaPor: null, fechadaEm: null, aprovadaPor: null, aprovadaEm: null, canceladaPor: null, canceladaEm: null },
+  { id: 'cont-demo-0', localId: 'local-demo-central', status: 'aprovada', observacao: null, abertaPor: 'user-demo-admin', abertaEm: ago(14), fechadaPor: 'user-demo-admin', fechadaEm: ago(13), aprovadaPor: 'user-demo-admin', aprovadaEm: ago(13), canceladaPor: null, canceladaEm: null, ajustesGerados: 1 },
+]
+const registros = new Map<string, Rec>([['cont-demo-1|item-demo-luva', { quantidade: 28, contadoPor: 'user-demo-2', contadoEm: ago(0, 6) }]])
+
+function linhasContagem(c: Rec): Rec[] {
+  const noLocal = saldos().filter((x) => x.localId === c.localId)
+  return noLocal.map((x) => {
+    const i = itens.find((y) => y.id === x.itemId)!
+    const r = registros.get(`${c.id}|${x.itemId}`)
+    const contado = r ? Number(r.quantidade) : null
+    return { itemId: i.id, itemNome: i.nome, unidade: i.unidade, modoControle: i.modoControle, esperado: x.quantidade, contado, diferenca: contado === null ? null : contado - Number(x.quantidade), unidadesFaltando: null, unidadesSobrando: null, contadoPor: r?.contadoPor ?? null, contadoEm: r?.contadoEm ?? null }
+  })
+}
+
+/** Story 30.8: indicadores do estoque para a leitura de indicadores do modo demonstração. */
+export function indicadoresEstoqueDemo(): Rec {
+  const a = alertas()
+  const pendentes = movimentacoes.filter((m) => m.tipo === 'retirada').map(retiradaView).filter((r) => r.voltaAoEstoque && Number(r.pendente) > 0).length
+  return {
+    itensAbaixoDoMinimo: a.filter((x) => x.tipo === 'minimo').length,
+    lotesVencendo: a.filter((x) => x.tipo === 'vencimento').length,
+    maisUsados: [{ itemId: 'item-demo-bateria', nome: 'Bateria do monitor multiparamétrico', unidade: 'un', quantidade: 3 }, { itemId: 'item-demo-luva', nome: 'Luva de procedimento M', unidade: 'cx', quantidade: 2 }],
+    retiradasPendentes: pendentes,
+    ultimaContagem: { contagemId: 'cont-demo-0', localId: 'local-demo-central', localNome: 'Almoxarifado central', aprovadaEm: ago(13), itensContados: 2, itensComDiferenca: 1, ajustes: 1 },
+    valorParado: 43280.5,
+  }
 }

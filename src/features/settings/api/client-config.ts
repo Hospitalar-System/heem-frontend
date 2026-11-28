@@ -14,6 +14,8 @@ export interface ClientConfig {
   reincidenciaDias?: number
   /** Story 29.6 (aditivo): preventiva Não apto abre o chamado sozinha; padrão false. */
   abrirChamadoAutomatico?: boolean
+  /** Story 30.6 (aditivo): dias do aviso de lote vencendo no estoque (1 a 365, padrão 30). */
+  estoqueVencimentoDias?: number
 }
 
 export const JANELA_MIN = 7

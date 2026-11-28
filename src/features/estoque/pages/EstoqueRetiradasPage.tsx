@@ -1,0 +1,64 @@
+import { useMemo, useState } from 'react'
+import { PackageMinus, Undo2 } from 'lucide-react'
+import { AdminPageShell } from '@/components/layout/AdminPageShell'
+import { PageAction } from '@/components/ui/PageAction'
+import { FilterBar } from '@/components/ui/FilterBar'
+import { Select } from '@/components/ui/Select'
+import { Checkbox } from '@/components/ui/Checkbox'
+import { DataTable, type DataColumn } from '@/components/ui/DataTable'
+import { StatusBadge } from '@/components/ui/StatusBadge'
+import { useTenantUsers } from '@/features/tenants-users/api/users'
+import { caminhoDoLocal, FINALIDADE_LABEL, formatQtd, useItensEstoque, useLocaisEstoque, useRetiradas } from '../api/estoque'
+import { EstoqueNav } from '../components/EstoqueNav'
+import { useEhAdminEstoque } from '../components/estoque-ui'
+import { DevolucaoModal, RetiradaModal } from '../components/RetiradaModals'
+import type { Retirada } from '../types'
+
+const dataHora = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
+
+/** Story 30.4: retiradas e o que está com cada técnico até a devolução. Admin vê todas; o técnico, as dele e as do escopo. */
+export function EstoqueRetiradasPage() {
+  const isAdmin = useEhAdminEstoque()
+  const [soPendentes, setSoPendentes] = useState(true)
+  const [tecnicoId, setTecnicoId] = useState('')
+  const [nova, setNova] = useState(false)
+  const [devolvendo, setDevolvendo] = useState<Retirada | null>(null)
+  const retiradas = useRetiradas({ pendentes: soPendentes, tecnicoId: tecnicoId || undefined })
+  const itens = useItensEstoque()
+  const locais = useLocaisEstoque()
+  const usuarios = useTenantUsers()
+  const itemPorId = useMemo(() => new Map((itens.data ?? []).map((i) => [i.id, i])), [itens.data])
+  const mapaLocais = useMemo(() => new Map((locais.data ?? []).map((l) => [l.id, l])), [locais.data])
+  const nomeDe = useMemo(() => new Map((usuarios.data ?? []).map((u) => [u.id, u.nome])), [usuarios.data])
+  const tecnicos = (usuarios.data ?? []).filter((u) => u.role === 'tecnico')
+
+  const columns: DataColumn<Retirada>[] = [
+    { key: 'quando', header: 'Quando', cell: (r) => <span className="whitespace-nowrap tabular-nums text-text-secondary">{dataHora.format(new Date(r.ocorridoEm))}</span> },
+    { key: 'item', header: 'Item', essential: true, cell: (r) => <span className="block min-w-0"><span className="block text-sm font-medium text-text-primary">{itemPorId.get(r.itemId)?.nome ?? 'Item indisponível'}</span><span className="block text-[11px] text-text-muted">{r.unidadeId ? '1 unidade' : `${formatQtd(r.quantidade)} ${itemPorId.get(r.itemId)?.unidade ?? ''}`} · de {caminhoDoLocal(r.localOrigemId, mapaLocais)}</span></span> },
+    { key: 'tecnico', header: 'Com quem', hideBelow: 'md', cell: (r) => <span className="text-text-secondary">{(r.autorId && nomeDe.get(r.autorId)) || 'Técnico'}</span> },
+    { key: 'finalidade', header: 'Para quê', hideBelow: 'lg', cell: (r) => <span className="text-text-secondary">{r.finalidade === 'uso_geral' ? `Uso geral${r.finalidadeTexto ? `: ${r.finalidadeTexto}` : ''}` : FINALIDADE_LABEL[r.finalidade] ?? r.finalidade}</span> },
+    { key: 'pendente', header: 'Falta devolver', align: 'right', cell: (r) => !r.voltaAoEstoque ? <span className="text-xs text-text-muted">Consumível</span> : Number(r.pendente) > 0 ? <StatusBadge tone="warning">{formatQtd(r.pendente)} {itemPorId.get(r.itemId)?.unidade ?? ''}</StatusBadge> : <StatusBadge tone="success">Devolvida</StatusBadge> },
+  ]
+
+  return <AdminPageShell tabs={<EstoqueNav />} title="Retiradas" subtitle="O que saiu do estoque, com quem está e para quê" action={<PageAction onClick={() => setNova(true)} collapseLabelOnMobile>Nova retirada</PageAction>}>
+    <FilterBar label="Filtros de retiradas" className="mb-4">
+      {isAdmin ? <label className="min-w-0"><span className="sr-only">Filtrar por técnico</span><Select size="sm" aria-label="Filtrar por técnico" value={tecnicoId} onChange={setTecnicoId} options={[{ value: '', label: 'Todos os técnicos' }, ...tecnicos.map((u) => ({ value: u.id, label: u.nome }))]} /></label> : null}
+      <Checkbox label="Só pendentes de devolução" checked={soPendentes} onCheckedChange={setSoPendentes} containerClassName="h-9 justify-center rounded-md border border-border bg-bg px-3 text-xs text-text-primary" />
+    </FilterBar>
+    <DataTable
+      label="Retiradas do estoque"
+      columns={columns}
+      rows={retiradas.data ?? []}
+      getRowId={(r) => r.id}
+      rowLabel={(r) => itemPorId.get(r.itemId)?.nome ?? 'Retirada'}
+      rowActions={(r) => r.voltaAoEstoque && Number(r.pendente) > 0 ? [{ label: 'Devolver', icon: <Undo2 size={14} />, onSelect: () => setDevolvendo(r) }] : []}
+      isLoading={retiradas.isLoading}
+      loadingLabel="Carregando retiradas"
+      minWidth="720px"
+      error={retiradas.isError ? { message: 'Não foi possível carregar as retiradas.', onRetry: () => void retiradas.refetch() } : null}
+      empty={{ icon: <PackageMinus />, title: soPendentes ? 'Nada pendente de devolução' : 'Nenhuma retirada', description: soPendentes ? 'Peças provisórias e equipamentos reserva retirados aparecem aqui até voltarem ao estoque.' : 'As retiradas aparecem aqui com quem retirou e para quê.' }}
+    />
+    {nova && <RetiradaModal onClose={() => setNova(false)} />}
+    {devolvendo && <DevolucaoModal retirada={devolvendo} item={itemPorId.get(devolvendo.itemId)} onClose={() => setDevolvendo(null)} />}
+  </AdminPageShell>
+}

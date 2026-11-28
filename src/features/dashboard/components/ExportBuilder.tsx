@@ -6,7 +6,9 @@ import { DatePicker } from '@/components/ui/DatePicker'
 import { useCampaigns } from '@/features/maintenance/api/preventive-campaigns'
 import { useTenantUsers } from '@/features/tenants-users/api/users'
 import { otStatusOptions, otTipoOptions } from '../api/documents'
-import { POSICAO_PARQUE_CONTEUDO, PRODUTIVIDADE_CONTEUDO } from '../api/reports'
+import { MOVIMENTACAO_ESTOQUE_CONTEUDO, POSICAO_PARQUE_CONTEUDO, PRODUTIVIDADE_CONTEUDO } from '../api/reports'
+import { caminhoDoLocal, CATEGORIA_LABEL, useLocaisEstoque } from '@/features/estoque/api/estoque'
+import type { CategoriaItem } from '@/features/estoque/types'
 import type { ExportRequest } from '../api/reports'
 import { EXPORT_BACKEND_SUPPORT, buildExportBody, dataReferenciaError, visibleExportContents, defaultExportValues, defaultOrientation, exportContentLabels, exportFilename, exportFormatLabels, todayIso, usesPeriod, usesSector } from './export-builder-model'
 import type { ExportBuilderValues } from './export-builder-model'
@@ -52,6 +54,10 @@ export function ExportBuilder({ filters, onContentChange }: { filters: ExportFil
   // Stories 23.3/24.4: produtividade escolhe o técnico; a posição do parque usa uma data no lugar do período.
   const isProductivity = conteudo === PRODUTIVIDADE_CONTEUDO
   const isPosition = conteudo === POSICAO_PARQUE_CONTEUDO
+  // Story 30.8: movimentação do estoque filtra por local e categoria (opcionais).
+  const isEstoque = conteudo === MOVIMENTACAO_ESTOQUE_CONTEUDO
+  const locaisEstoque = useLocaisEstoque(undefined, isEstoque)
+  const mapaLocais = new Map((locaisEstoque.data ?? []).map((l) => [l.id, l]))
   const users = useTenantUsers()
   const technicians = (users.data ?? []).filter((user) => user.role === 'tecnico' && user.ativo !== false)
   const [dateError, setDateError] = useState<string | null>(null)
@@ -137,6 +143,18 @@ export function ExportBuilder({ filters, onContentChange }: { filters: ExportFil
             <span>Técnico</span>
             <Select size="sm" aria-label="Técnico" value={values.tecnicoId} onChange={(next) => patch({ tecnicoId: next })} options={[{ value: '', label: 'Todos' }, ...technicians.map((user) => ({ value: user.id, label: user.nome }))]} />
           </label>
+        )}
+        {isEstoque && (
+          <>
+            <label className={`${fieldLabel} w-full min-[480px]:w-auto min-[480px]:min-w-44`}>
+              <span>Local do estoque</span>
+              <Select size="sm" aria-label="Local do estoque" value={values.localEstoqueId} onChange={(next) => patch({ localEstoqueId: next })} options={[{ value: '', label: 'Todos' }, ...(locaisEstoque.data ?? []).map((l) => ({ value: l.id, label: caminhoDoLocal(l.id, mapaLocais) }))]} />
+            </label>
+            <label className={`${fieldLabel} w-full min-[480px]:w-auto min-[480px]:min-w-40`}>
+              <span>Categoria</span>
+              <Select size="sm" aria-label="Categoria do item" value={values.categoriaEstoque} onChange={(next) => patch({ categoriaEstoque: next as ExportBuilderValues['categoriaEstoque'] })} options={[{ value: '', label: 'Todas' }, ...(Object.keys(CATEGORIA_LABEL) as CategoriaItem[]).map((value) => ({ value, label: CATEGORIA_LABEL[value] }))]} />
+            </label>
+          </>
         )}
         {isPosition && (
           <label className={`${fieldLabel} w-full min-[480px]:w-auto min-[480px]:min-w-40`}>

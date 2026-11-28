@@ -1,6 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { apiClient } from '@/lib/axios'
+import type { StatusTone } from '@/components/ui/StatusBadge'
 import type {
+  AlertaEstoque, Contagem, DetalheContagem, DevolucaoInput, FinalidadeRetirada, MotivoNaoDevolvido, RegistroContagemInput, Retirada, RetiradaInput, SituacaoUnidade, StatusContagem,
   CategoriaItem, EntradaInput, ItemEstoque, ItemEstoqueInput, LocalEstoque, LocalEstoqueInput, LocalizacaoUnidade,
   MovimentacaoEstoque, SaldoEstoque, TipoLocal, TipoMovimentacao, TransferenciaInput, UnidadeEstoque, UnidadeEstoqueInput,
 } from '../types'
@@ -12,9 +14,9 @@ export const CATEGORIA_LABEL: Record<CategoriaItem, string> = { peca: 'Peça', i
 export const MODO_LABEL = { identificado: 'Por unidade', quantidade: 'Por quantidade' } as const
 export const TIPO_MOV_LABEL: Record<TipoMovimentacao, string> = { entrada: 'Entrada', transferencia: 'Transferência', retirada: 'Retirada', devolucao: 'Devolução', baixa: 'Baixa', ajuste: 'Ajuste' }
 
-export function useLocaisEstoque(ativo?: boolean) {
+export function useLocaisEstoque(ativo?: boolean, enabled = true) {
   const params = ativo === undefined ? {} : { ativo }
-  return useQuery({ queryKey: [...estoqueKey, 'locais', params], queryFn: async () => (await apiClient.get<LocalEstoque[]>('/estoque/locais', { params })).data })
+  return useQuery({ queryKey: [...estoqueKey, 'locais', params], queryFn: async () => (await apiClient.get<LocalEstoque[]>('/estoque/locais', { params })).data, enabled })
 }
 
 export interface ItemFilters { categoria?: string; ativo?: boolean; localId?: string; abaixoDoMinimo?: boolean }
@@ -198,3 +200,81 @@ export function descricaoUnidade(u: UnidadeEstoque) {
   const partes = [u.numeroSerie ? `S/N ${u.numeroSerie}` : null, u.patrimonio ? `Patr. ${u.patrimonio}` : null, u.etiqueta ? `Etiq. ${u.etiqueta}` : null].filter(Boolean)
   return partes.length ? partes.join(' · ') : 'Unidade sem identificação'
 }
+
+// ---------------------------------------------------------------------------------------------------------------
+// Stories 30.4 a 30.8
+
+export const FINALIDADE_LABEL: Record<FinalidadeRetirada, string> = { ot: 'OT', chamado: 'Chamado', uso_geral: 'Uso geral' }
+export const MOTIVO_NAO_DEVOLVIDO_LABEL: Record<MotivoNaoDevolvido, string> = { perda: 'Perda', consumo: 'Consumo', dano: 'Dano' }
+export const STATUS_CONTAGEM_LABEL: Record<StatusContagem, string> = { aberta: 'Em andamento', fechada: 'Fechada, aguardando aprovação', aprovada: 'Aprovada', cancelada: 'Cancelada' }
+export const SITUACAO_UNIDADE_LABEL: Record<SituacaoUnidade, string> = { no_local: 'No local', com_tecnico: 'Com o técnico', instalada: 'Instalada no equipamento', fora: 'Fora do estoque' }
+
+export function useRetiradas(filters: { tecnicoId?: string; itemId?: string; pendentes?: boolean } = {}) {
+  const params = { ...(filters.tecnicoId ? { tecnicoId: filters.tecnicoId } : {}), ...(filters.itemId ? { itemId: filters.itemId } : {}), ...(filters.pendentes ? { pendentes: true } : {}) }
+  return useQuery({ queryKey: [...estoqueKey, 'retiradas', params], queryFn: async () => (await apiClient.get<Retirada[]>('/estoque/retiradas', { params })).data })
+}
+
+export function useRegistrarRetirada() {
+  const invalidate = useInvalidateEstoque()
+  return useMutation({ mutationFn: async (data: RetiradaInput) => (await apiClient.post<MovimentacaoEstoque[]>('/estoque/retiradas', data)).data, onSuccess: invalidate })
+}
+
+export function useDevolver() {
+  const invalidate = useInvalidateEstoque()
+  return useMutation({ mutationFn: async ({ retiradaId, data }: { retiradaId: string; data: DevolucaoInput }) => (await apiClient.post<MovimentacaoEstoque>(`/estoque/retiradas/${retiradaId}/devolucao`, data)).data, onSuccess: invalidate })
+}
+
+/** Story 30.6: só o Admin; mínimo e vencimento calculados na leitura. */
+export function useAlertasEstoque(enabled = true) {
+  return useQuery({ queryKey: [...estoqueKey, 'alertas'], queryFn: async () => (await apiClient.get<AlertaEstoque[]>('/estoque/alertas')).data, enabled })
+}
+
+/** Story 30.5: saldos negativos (baixa offline maior que o saldo), para o Admin corrigir. */
+export function useDivergencias(enabled = true) {
+  return useQuery({ queryKey: [...estoqueKey, 'divergencias'], queryFn: async () => (await apiClient.get<SaldoEstoque[]>('/estoque/divergencias')).data, enabled })
+}
+
+export function useContagens(filters: { localId?: string; status?: string } = {}) {
+  const params = { ...(filters.localId ? { localId: filters.localId } : {}), ...(filters.status ? { status: filters.status } : {}) }
+  return useQuery({ queryKey: [...estoqueKey, 'contagens', params], queryFn: async () => (await apiClient.get<Contagem[]>('/estoque/contagens', { params })).data })
+}
+
+export function useContagem(id: string) {
+  return useQuery({ queryKey: [...estoqueKey, 'contagem', id], queryFn: async () => (await apiClient.get<DetalheContagem>(`/estoque/contagens/${id}`)).data, enabled: Boolean(id) })
+}
+
+export function useAbrirContagem() {
+  const invalidate = useInvalidateEstoque()
+  return useMutation({ mutationFn: async (data: { localId: string; observacao?: string | null }) => (await apiClient.post<Contagem>('/estoque/contagens', data)).data, onSuccess: invalidate })
+}
+
+export function useRegistrarContagem() {
+  const invalidate = useInvalidateEstoque()
+  return useMutation({ mutationFn: async ({ contagemId, data }: { contagemId: string; data: RegistroContagemInput }) => (await apiClient.post(`/estoque/contagens/${contagemId}/itens`, data)).data, onSuccess: invalidate })
+}
+
+/** fechar | aprovar | cancelar */
+export function useAcaoContagem() {
+  const invalidate = useInvalidateEstoque()
+  return useMutation({
+    mutationFn: async ({ contagemId, acao, motivo }: { contagemId: string; acao: 'fechar' | 'aprovar' | 'cancelar'; motivo?: string | null }) =>
+      (await apiClient.post(`/estoque/contagens/${contagemId}/${acao}`, acao === 'aprovar' ? { motivo: motivo ?? null } : undefined)).data,
+    onSuccess: invalidate,
+  })
+}
+
+Object.assign(errorMessages, {
+  FINALIDADE_INVALIDA: 'Escolha a finalidade da retirada (OT, chamado ou uso geral com descrição).',
+  SEM_DEVOLUCAO: 'Consumível descartável não tem devolução.',
+  QUANTIDADE_INVALIDA: 'A quantidade precisa ficar entre zero e o que falta devolver.',
+  MOTIVO_OBRIGATORIO: 'Devolver menos do que foi retirado exige o motivo (perda, consumo ou dano).',
+  RETIRADA_ENCERRADA: 'Esta retirada já foi devolvida ou encerrada.',
+  CONTAGEM_EM_ANDAMENTO: 'Já existe uma contagem em andamento neste local.',
+  CONTAGEM_NAO_ABERTA: 'A contagem não está mais aberta para registros.',
+  CONTAGEM_STATUS_INVALIDO: 'A contagem mudou de situação. Atualize a página.',
+  CONTAGEM_ENCERRADA: 'A contagem já foi encerrada.',
+  UNIDADES_INVALIDAS: 'Alguma unidade escolhida não é deste item.',
+})
+
+/** Tom do selo da situação da contagem. */
+export const TOM_CONTAGEM: Record<StatusContagem, StatusTone> = { aberta: 'info', fechada: 'warning', aprovada: 'success', cancelada: 'neutral' }
