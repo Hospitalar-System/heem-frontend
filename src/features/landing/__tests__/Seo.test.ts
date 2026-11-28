@@ -33,7 +33,7 @@ describe('arquivos de SEO', () => {
 
   it('robots.txt libera landing e páginas legais e bloqueia as rotas autenticadas', () => {
     const robots = ler('public/robots.txt')
-    for (const regra of ['Allow: /$', 'Allow: /privacidade', 'Allow: /termos', 'Disallow: /dashboard', 'Disallow: /tickets', 'Disallow: /work-orders', 'Disallow: /platform']) {
+    for (const regra of ['Allow: /$', 'Allow: /sobre', 'Allow: /privacidade', 'Allow: /termos', 'Disallow: /dashboard', 'Disallow: /tickets', 'Disallow: /work-orders', 'Disallow: /platform']) {
       expect(robots).toContain(regra)
     }
     expect(robots).not.toMatch(/^Disallow:\s*\/\s*$/m)
@@ -46,9 +46,9 @@ describe('arquivos de SEO', () => {
     expect(rewrites).toContainEqual({ source: '/(.*)', destination: '/index.html' })
   })
 
-  it('o sitemap só é gerado com VITE_SITE_URL e lista apenas as três rotas públicas', () => {
+  it('o sitemap só é gerado com VITE_SITE_URL e lista as rotas públicas', () => {
     const config = ler('vite.config.ts')
-    expect(config).toContain("const rotasPublicas = ['/', '/privacidade', '/termos']")
+    expect(config).toContain("const rotasPublicas = ['/', '/sobre', '/privacidade', '/termos']")
     expect(config).toMatch(/if \(!siteUrl\) return/)
     expect(existsSync(path.join(raiz, 'public/sitemap.xml'))).toBe(false)
   })

@@ -22,6 +22,7 @@ const sectionLinks = [
   { href: '#conformidade', label: 'Conformidade' },
   { href: '#para-quem', label: 'Para quem' },
   { href: '#contato', label: 'Contato' },
+  { to: '/sobre', label: 'Sobre nós' },
 ]
 
 
@@ -72,7 +73,11 @@ export function LandingLayout({ children, onAgendar }: PropsWithChildren<Landing
             <Marca />
           </a>
           <nav aria-label="Seções da página" className="mx-auto hidden gap-[30px] text-[15px] text-text-secondary lg:flex">
-            {sectionLinks.map((link) => (
+            {sectionLinks.map((link) => 'to' in link ? (
+              <Link key={link.to} to={link.to} className={`rounded-md transition hover:text-text-primary ${focusRing}`}>
+                {link.label}
+              </Link>
+            ) : (
               <a key={link.href} href={base + link.href} className={`rounded-md transition hover:text-text-primary ${focusRing}`}>
                 {link.label}
               </a>
@@ -102,6 +107,7 @@ export function LandingLayout({ children, onAgendar }: PropsWithChildren<Landing
               <a href={`${base}#para-quem`} className={`rounded-md hover:text-text-primary ${focusRing}`}>Para quem</a>
               <Link to="/privacidade" className={`rounded-md hover:text-text-primary ${focusRing}`}>Política de Privacidade</Link>
               <Link to="/termos" className={`rounded-md hover:text-text-primary ${focusRing}`}>Termos</Link>
+              <Link to="/sobre" className={`rounded-md hover:text-text-primary ${focusRing}`}>Sobre nós</Link>
               <Link to={enter.to} className={`rounded-md hover:text-text-primary ${focusRing}`}>{enter.label}</Link>
             </nav>
           </div>

@@ -3,7 +3,7 @@ import path from 'node:path'
 import { defineConfig, loadEnv, type Plugin, type UserConfig } from 'vite'
 
 /** Rotas públicas indexáveis (landing e páginas legais). */
-const rotasPublicas = ['/', '/privacidade', '/termos']
+const rotasPublicas = ['/', '/sobre', '/privacidade', '/termos']
 
 /**
  * SEO sem renderização no servidor (Story L4): troca __SITE_URL__ no index.html por VITE_SITE_URL (sem barra final;

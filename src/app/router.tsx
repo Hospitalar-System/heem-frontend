@@ -12,6 +12,7 @@ import { SettingsIndexRedirect } from '@/features/settings/components/SettingsIn
 const LandingPage = lazy(() => import('@/features/landing/pages/LandingPage').then((module) => ({ default: module.LandingPage })))
 const PoliticaPrivacidadePage = lazy(() => import('@/features/landing/pages/PaginasLegais').then((module) => ({ default: module.PoliticaPrivacidadePage })))
 const TermosDeUsoPage = lazy(() => import('@/features/landing/pages/PaginasLegais').then((module) => ({ default: module.TermosDeUsoPage })))
+const SobreNosPage = lazy(() => import('@/features/landing/pages/SobreNosPage').then((module) => ({ default: module.SobreNosPage })))
 const ForgotPasswordPage = lazy(() => import('@/features/auth/pages/ForgotPasswordPage').then((module) => ({ default: module.ForgotPasswordPage })))
 const ResetPasswordPage = lazy(() => import('@/features/auth/pages/ResetPasswordPage').then((module) => ({ default: module.ResetPasswordPage })))
 const DashboardPage = lazy(() => import('@/features/dashboard/pages/DashboardPage').then((module) => ({ default: module.DashboardPage })))
@@ -56,6 +57,7 @@ export const routes = [
   },
   { path: '/privacidade', element: <Suspense fallback={<DashboardRouteLoading />}><PoliticaPrivacidadePage /></Suspense> },
   { path: '/termos', element: <Suspense fallback={<DashboardRouteLoading />}><TermosDeUsoPage /></Suspense> },
+  { path: '/sobre', element: <Suspense fallback={<DashboardRouteLoading />}><SobreNosPage /></Suspense> },
   { path: '/login', element: <LoginPage /> },
   { path: '/esqueci-senha', element: <Suspense fallback={<DashboardRouteLoading />}><ForgotPasswordPage /></Suspense> },
   { path: '/redefinir-senha', element: <Suspense fallback={<DashboardRouteLoading />}><ResetPasswordPage /></Suspense> },

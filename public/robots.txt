@@ -2,6 +2,7 @@
 # O mapa do site (sitemap.xml) só é gerado no build quando VITE_SITE_URL está definida (URLs absolutas).
 User-agent: *
 Allow: /$
+Allow: /sobre
 Allow: /privacidade
 Allow: /termos
 Disallow: /dashboard
