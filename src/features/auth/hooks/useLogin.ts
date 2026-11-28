@@ -37,7 +37,7 @@ export function getRoleLandingPath(roles: UserRole[]) {
 
 export type AccessBlockedReason = 'USUARIO_NAO_CADASTRADO' | 'USUARIO_DESATIVADO' | 'OUTRO'
 
-/** O /me respondeu 403: login válido no provedor, mas sem acesso ao HEEM. */
+/** O /me respondeu 403: login válido no provedor, mas sem acesso à Veron. */
 export class AccessBlockedError extends Error {
   readonly reason: AccessBlockedReason
 
