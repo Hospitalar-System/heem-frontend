@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
-import { ArrowLeft, CalendarClock, ClipboardList, Edit3, FileText, Gauge, History, ListChecks, MoveRight, Tag, ChevronLeft, ChevronRight, Wrench } from 'lucide-react'
+import { ArrowLeft, CalendarClock, ClipboardList, Edit3, FileText, Gauge, History, ListChecks, MoveRight, ChevronLeft, ChevronRight, Wrench } from 'lucide-react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { AdminPageShell } from '@/components/layout/AdminPageShell'
 import { getAuthState } from '@/features/auth/session'
@@ -10,7 +10,7 @@ import { EquipmentDocumentsSection } from '../components/EquipmentDocumentsSecti
 import { EquipmentPhotoSection } from '../components/EquipmentPhotoSection'
 import { EquipmentChecklistSection } from '../components/EquipmentChecklistSection'
 import { EquipmentMeasurementsSection } from '../components/EquipmentMeasurementsSection'
-import { EquipmentLabelsSection } from '../components/EquipmentLabelsSection'
+import { EquipmentLabelRow } from '../components/EquipmentLabelRow'
 import { EquipmentPartsSection } from '../components/EquipmentPartsSection'
 import { EquipmentMovementsSection } from '../components/EquipmentMovementsSection'
 import { EquipmentTransferControl } from '../components/EquipmentTransferControl'
@@ -22,7 +22,7 @@ import { dossieEquipamentoBody } from '@/features/dashboard/api/documents'
 import { EXPORT_BACKEND_SUPPORT } from '@/features/dashboard/components/export-builder-model'
 import { GenerateDocumentButton } from '@/features/dashboard/components/GenerateDocumentButton'
 
-type EquipmentTab = 'dados' | 'medicoes' | 'checklists' | 'ots' | 'pecas' | 'documentos' | 'etiquetas' | 'estados' | 'movimentacoes'
+type EquipmentTab = 'dados' | 'medicoes' | 'checklists' | 'ots' | 'pecas' | 'documentos' | 'estados' | 'movimentacoes'
 const tabs: Array<{ id: EquipmentTab; label: string; Icon: typeof Gauge }> = [
   { id: 'dados', label: 'Dados', Icon: Gauge },
   { id: 'medicoes', label: 'Histórico de medições', Icon: History },
@@ -47,7 +47,7 @@ export function EquipmentDetailPage() {
   // Backend: documentos só para admin_cliente e tecnico; alterar validade/excluir só admin_cliente.
   const canReadDocuments = isAdmin || roles.includes('tecnico')
   const canGenerateDossier = EXPORT_BACKEND_SUPPORT.dossieEquipamento && canReadDocuments
-  const visibleTabs = [...tabs, ...(canReadDocuments ? [{ id: 'documentos' as const, label: 'Documentos', Icon: FileText }] : []), ...(isAdmin ? [{ id: 'etiquetas' as const, label: 'Etiquetas', Icon: Tag }] : [])]
+  const visibleTabs = [...tabs, ...(canReadDocuments ? [{ id: 'documentos' as const, label: 'Documentos', Icon: FileText }] : [])]
   const nextPreventive = useMemo(() => (orders.data ?? [])
     .filter((order) => order.tipo === 'PREVENTIVA' && order.status === 'AGENDADA' && order.dataAgendada)
     .sort((left, right) => Date.parse(left.dataAgendada ?? '') - Date.parse(right.dataAgendada ?? ''))[0], [orders.data])
@@ -87,7 +87,6 @@ export function EquipmentDetailPage() {
         {activeTab === 'pecas' ? <EquipmentPartsSection equipmentId={id} /> : null}
         {activeTab === 'movimentacoes' ? <EquipmentMovementsSection equipmentId={id} /> : null}
         {activeTab === 'documentos' && canReadDocuments ? <EquipmentDocumentsSection equipmentId={id} canWrite={canReadDocuments} canManage={isAdmin} /> : null}
-        {activeTab === 'etiquetas' && isAdmin ? <EquipmentLabelsSection equipmentId={id} /> : null}
       </section>
     </div>
   </AdminPageShell>
@@ -100,7 +99,7 @@ function EquipmentData({ equipment, canWritePhoto, order, ordersLoading, isAdmin
       <dl className="mt-3 divide-y divide-border/70">{([
         ['Código', equipment.codigo], ['Categoria', equipment.categoriaNome ?? <MissingCategory equipmentId={equipment.id} isAdmin={isAdmin} />], ['Modelo', equipment.modelo], ['Nº série', equipment.numeroSerie], ['Fabricante', equipment.marca],
         ['Classe de risco ANVISA', equipment.classeRiscoAnvisa], ['Criticidade', equipment.criticidade], ['Instalação', formatDate(equipment.dataInstalacao)], ['Garantia até', formatDate(equipment.dataGarantiaFim)],
-      ] as Array<[string, ReactNode]>).map(([label, value]) => <div key={label} className="flex min-h-10 items-center justify-between gap-4 py-2"><dt className="text-xs text-text-muted">{label}</dt><dd className="break-all text-right text-xs font-medium text-text-primary">{value || '—'}</dd></div>)}</dl>
+      ] as Array<[string, ReactNode]>).flatMap(([label, value]) => [<div key={label} className="flex min-h-10 items-center justify-between gap-4 py-2"><dt className="text-xs text-text-muted">{label}</dt><dd className="break-all text-right text-xs font-medium text-text-primary">{value || '—'}</dd></div>, ...(label === 'Nº série' && isAdmin ? [<EquipmentLabelRow key="etiqueta" equipmentId={equipment.id} />] : [])])}</dl>
       {Object.keys(equipment.dadosGerais ?? {}).length ? <div className="mt-5 border-t border-border pt-4"><h4 className="text-xs font-semibold">Dados gerais</h4><dl className="mt-2 divide-y divide-border/70">{Object.entries(equipment.dadosGerais ?? {}).map(([key, value]) => <div key={key} className="flex min-h-9 items-center justify-between gap-4 py-2"><dt className="text-xs text-text-muted">{key}</dt><dd className="break-all text-right text-xs text-text-primary">{displayValue(value)}</dd></div>)}</dl></div> : null}
     </section>
     <div className="space-y-4">

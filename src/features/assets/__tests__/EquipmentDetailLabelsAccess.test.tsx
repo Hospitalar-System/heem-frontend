@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState, type PropsWithChildren } from 'react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
@@ -45,9 +45,37 @@ describe('EquipmentDetailPage labels access', () => {
     setAuthSession('token', { id: 'admin-1', name: 'Clara', roles: ['admin_cliente'], tenantId: 'tenant-1' })
     render(<EquipmentDetailPage />, { wrapper: TestProviders })
 
-    await user.click(await screen.findByRole('tab', { name: 'Etiquetas' }))
-    expect(await screen.findByText('Nenhuma etiqueta ativa')).toBeInTheDocument()
+    // A aba Etiquetas saiu: a etiqueta é uma linha do card de dados, com "—" e "Vincular" quando não há.
+    expect(await screen.findByRole('button', { name: 'Vincular' })).toBeInTheDocument()
+    expect(screen.queryByRole('tab', { name: 'Etiquetas' })).not.toBeInTheDocument()
     expect(apiClient.get).toHaveBeenCalledWith('/equipamentos/equipment-1/etiquetas')
+    await user.click(screen.getByRole('button', { name: 'Vincular' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Etiquetas' })
+    expect(within(dialog).getByRole('textbox', { name: 'Valor da etiqueta' })).toBeInTheDocument()
+    clearAuthSession()
+  })
+
+  it('com etiquetas: mostra a primeira com "+N", copia o código e "Gerenciar" abre a lista', async () => {
+    const user = userEvent.setup()
+    const writeText = vi.fn().mockResolvedValue(undefined)
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } })
+    vi.mocked(apiClient.get).mockImplementation(async (url) => {
+      if (url === '/equipamentos/equipment-1') return { data: equipment } as never
+      if (url === '/equipamentos/equipment-1/etiquetas') return { data: [
+        { id: 'l1', equipamentoId: 'equipment-1', valor: 'HSL-0451', tipo: 'barras', vinculadoPor: 'Clara', vinculadoEm: '2026-11-01T10:00:00Z' },
+        { id: 'l2', equipamentoId: 'equipment-1', valor: 'QR-EQ-001', tipo: 'qr', vinculadoPor: 'Clara', vinculadoEm: '2026-11-02T10:00:00Z' },
+      ] } as never
+      return { data: [] } as never
+    })
+    setAuthSession('token', { id: 'admin-1', name: 'Clara', roles: ['admin_cliente'], tenantId: 'tenant-1' })
+    render(<EquipmentDetailPage />, { wrapper: TestProviders })
+
+    await user.click(await screen.findByRole('button', { name: 'Copiar o código da etiqueta HSL-0451' }))
+    expect(writeText).toHaveBeenCalledWith('HSL-0451')
+    expect(screen.getByText('+1')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Gerenciar' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Etiquetas' })
+    expect(within(dialog).getByRole('list', { name: 'Etiquetas ativas' })).toHaveTextContent('QR-EQ-001')
     clearAuthSession()
   })
 
