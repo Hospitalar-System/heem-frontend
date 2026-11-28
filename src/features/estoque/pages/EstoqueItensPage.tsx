@@ -8,7 +8,8 @@ import { Select } from '@/components/ui/Select'
 import { Checkbox } from '@/components/ui/Checkbox'
 import { DataTable, type DataColumn } from '@/components/ui/DataTable'
 import { StatusBadge } from '@/components/ui/StatusBadge'
-import { abaixoDoMinimo, caminhoDoLocal, CATEGORIA_LABEL, formatQtd, MODO_LABEL, saldoTotalPorItem, useItensEstoque, useLocaisEstoque, useSaldosEstoque } from '../api/estoque'
+import { abaixoDoMinimo, caminhoDoLocal, CATEGORIA_LABEL, formatQtd, MODO_LABEL, saldoTotalPorItem, textosAlertaItem, useAlertasEstoque, useItensEstoque, useLocaisEstoque, useSaldosEstoque } from '../api/estoque'
+import { AlertaItemIcon } from '../components/AlertaItemIcon'
 import { EstoqueNav } from '../components/EstoqueNav'
 import { useEhAdminEstoque } from '../components/estoque-ui'
 import { ItemForm } from '../components/ItemForm'
@@ -35,6 +36,13 @@ export function EstoqueItensPage() {
   const itens = useItensEstoque({ categoria: categoria || undefined, localId: localId || undefined, abaixoDoMinimo: soAbaixo, ativo: situacao === 'ativos' ? true : situacao === 'inativos' ? false : undefined })
   const locais = useLocaisEstoque()
   const saldos = useSaldosEstoque(localId ? { localId } : {})
+  // Detalhe dos lotes no tooltip (os alertas são só do Admin; o técnico vê o sinal do servidor).
+  const alertas = useAlertasEstoque(isAdmin)
+  const avisoDe = (i: ItemEstoque, saldo: number) => {
+    const abaixo = Boolean(i.abaixoDoMinimo ?? (!localId && abaixoDoMinimo(i, saldo)))
+    const linhas = textosAlertaItem(i, saldo, abaixo, alertas.data ?? [])
+    return <AlertaItemIcon linhas={linhas} temLote={linhas.length > (abaixo ? 1 : 0)} />
+  }
   const mapaLocais = useMemo(() => new Map((locais.data ?? []).map((l) => [l.id, l])), [locais.data])
   const totais = useMemo(() => saldoTotalPorItem(saldos.data ?? []), [saldos.data])
   const linhas = useMemo(() => {
@@ -50,7 +58,7 @@ export function EstoqueItensPage() {
     { key: 'controle', header: 'Controle', hideBelow: 'lg', cell: (i) => <span className="text-text-secondary">{MODO_LABEL[i.modoControle] ?? i.modoControle}</span> },
     { key: 'saldo', header: localId ? 'Saldo no local' : 'Saldo', align: 'right', cell: (i) => {
       const saldo = totais.get(i.id) ?? 0
-      return <span className="inline-flex flex-col items-end gap-1"><span className={`tabular-nums font-medium ${saldo < 0 ? 'text-danger' : 'text-text-primary'}`}>{formatQtd(saldo)} {i.unidade}</span>{(i.abaixoDoMinimo ?? (!localId && abaixoDoMinimo(i, saldo))) ? <StatusBadge tone="warning">Abaixo do mínimo</StatusBadge> : null}{i.loteVencendo ? <StatusBadge tone="danger">Lote vencendo</StatusBadge> : null}</span>
+      return <span className="inline-flex items-center justify-end gap-1.5"><span className={`whitespace-nowrap tabular-nums font-medium ${saldo < 0 ? 'text-danger' : 'text-text-primary'}`}>{formatQtd(saldo)} {i.unidade}</span>{avisoDe(i, saldo)}</span>
     } },
     { key: 'minimo', header: 'Mínimo', align: 'right', hideBelow: 'md', cell: (i) => <span className="tabular-nums text-text-secondary">{i.estoqueMinimo === null ? '—' : `${formatQtd(i.estoqueMinimo)} ${i.unidade}`}</span> },
     { key: 'situacao', header: 'Situação', hideBelow: 'sm', cell: (i) => <StatusBadge tone={i.ativo ? 'success' : 'neutral'}>{i.ativo ? 'Ativo' : 'Inativo'}</StatusBadge> },
@@ -85,10 +93,9 @@ export function EstoqueItensPage() {
       ]}
       mobileCard={(i) => {
         const saldo = totais.get(i.id) ?? 0
-        const abaixo = i.abaixoDoMinimo ?? (!localId && abaixoDoMinimo(i, saldo))
         return <div className="flex items-start justify-between gap-3">
           <span className="min-w-0"><span className="block font-semibold text-text-primary">{i.nome}</span><span className="block text-[11px] text-text-muted">{[i.codigoInterno, CATEGORIA_LABEL[i.categoria]].filter(Boolean).join(' · ')}</span></span>
-          <span className="flex shrink-0 flex-col items-end gap-1"><span className={`whitespace-nowrap tabular-nums font-semibold ${saldo < 0 ? 'text-danger' : 'text-text-primary'}`}>{formatQtd(saldo)} {i.unidade}</span>{abaixo ? <StatusBadge tone="warning">Abaixo do mínimo</StatusBadge> : null}{i.loteVencendo ? <StatusBadge tone="danger">Lote vencendo</StatusBadge> : null}</span>
+          <span className="flex shrink-0 items-center gap-1.5"><span className={`whitespace-nowrap tabular-nums font-semibold ${saldo < 0 ? 'text-danger' : 'text-text-primary'}`}>{formatQtd(saldo)} {i.unidade}</span>{avisoDe(i, saldo)}</span>
         </div>
       }}
       isLoading={itens.isLoading}

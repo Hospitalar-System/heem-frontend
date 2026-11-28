@@ -267,6 +267,13 @@ function paginate(method: string, path: string, data: unknown, params?: Record<s
   return { data: sorted.slice(page * size, page * size + size), headers }
 }
 
+const minutosAtras = (m: number) => new Date(Date.now() - m * 60_000).toISOString()
+const demoNotificacoes: RecordValue[] = [
+  { id: 'notif-demo-1', tipo: 'chamado_atribuido', titulo: 'Chamado CH-0002 atribuído a você', texto: 'Alarme de pressão recorrente durante o autoteste · Centro Cirúrgico', alvoTipo: 'chamado', alvoId: 'ticket-demo-2', link: '/chamados/ticket-demo-2', criadaEm: minutosAtras(12), lidaEm: null },
+  { id: 'notif-demo-2', tipo: 'sla_vencido', titulo: 'SLA vencido no CH-0001', texto: 'Leitura de SpO2 oscilando durante o monitoramento · UTI Adulto', alvoTipo: 'chamado', alvoId: 'ticket-demo-1', link: '/chamados/ticket-demo-1', criadaEm: minutosAtras(95), lidaEm: null },
+  { id: 'notif-demo-3', tipo: 'estoque_alertas', titulo: 'Estoque: 1 item abaixo do mínimo', texto: 'Bateria do monitor multiparamétrico e 1 lote vencendo', alvoTipo: 'estoque', alvoId: null, link: '/estoque/alertas', criadaEm: minutosAtras(60 * 5), lidaEm: null },
+  { id: 'notif-demo-4', tipo: 'documento_vencendo', titulo: 'Documento vence em 15 dias', texto: 'Certificado de calibração do Monitor multiparamétrico', alvoTipo: 'equipamento', alvoId: 'equipment-demo-1', link: '/equipamentos/equipment-demo-1', criadaEm: minutosAtras(60 * 26), lidaEm: minutosAtras(60 * 20) },
+]
 const demoPreventive = { atrasadas: 2, concluidasNoPrazo: 19, concluidasForaDoPrazo: 3, percentualNoPrazo: 86.4, canceladas: 1 }
 
 function demoIndicators(agrupar: unknown) {
@@ -396,6 +403,12 @@ function handleRequest(method: string, path: string, body: RecordValue, params?:
   if (path.startsWith('/relatorios/exportacoes/')) return exportsById.get(lastPart(path)) ?? { id: lastPart(path), status: 'concluido', urlDownload: demoExportDataUrl('chamados', 'csv') }
   if (path === '/importacoes' && method === 'post') return startDemoImport(body)
   if (path.startsWith('/importacoes/') && method === 'get') return pollDemoImport(lastPart(path))
+  // Story 33.2: notificações do usuário (modo demonstração)
+  if (path === '/notificacoes' && method === 'get') return demoNotificacoes.filter((n) => !params?.naoLidas || !n.lidaEm)
+  if (path === '/notificacoes/contagem') return { naoLidas: demoNotificacoes.filter((n) => !n.lidaEm).length }
+  if (path === '/notificacoes/lidas' && method === 'post') { const agora = new Date().toISOString(); let marcadas = 0; demoNotificacoes.forEach((n) => { if (!n.lidaEm) { n.lidaEm = agora; marcadas++ } }); return { marcadas } }
+  const notifLida = path.match(/^\/notificacoes\/([^/]+)\/lida$/)
+  if (notifLida && method === 'post') { const n = demoNotificacoes.find((x) => x.id === notifLida[1]); if (n && !n.lidaEm) n.lidaEm = new Date().toISOString(); return null }
   if (path === '/configuracao-cliente') {
     if (method === 'put') {
       const stamp = { atualizadoEm: new Date().toISOString(), atualizadoPor: getAuthState().user?.id ?? null }

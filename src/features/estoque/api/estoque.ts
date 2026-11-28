@@ -285,3 +285,23 @@ Object.assign(errorMessages, {
 
 /** Tom do selo da situação da contagem. */
 export const TOM_CONTAGEM: Record<StatusContagem, StatusTone> = { aberta: 'info', fechada: 'warning', aprovada: 'success', cancelada: 'neutral' }
+
+// Ajuste do Pedro: o aviso do item vira um ícone com o detalhe no tooltip.
+const dataCurta = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit', timeZone: 'UTC' })
+
+/** Linhas do tooltip: "Abaixo do mínimo: 185 de 200 un" e "Lote X vence em 20 dias (12/12)". */
+export function textosAlertaItem(item: ItemEstoque, saldo: number, abaixo: boolean, alertas: AlertaEstoque[]): string[] {
+  const linhas: string[] = []
+  if (abaixo) linhas.push(`Abaixo do mínimo: ${formatQtd(saldo)} de ${formatQtd(item.estoqueMinimo)} ${item.unidade}`)
+  const lotes = alertas.filter((a) => a.tipo === 'vencimento' && a.itemId === item.id)
+  for (const a of lotes) {
+    const quando = a.validade ? ` (${dataCurta.format(new Date(`${a.validade}T00:00:00Z`))})` : ''
+    const dias = a.diasParaVencer
+    const prazo = dias === null ? 'vencendo' : dias < 0 ? `venceu há ${-dias} ${-dias === 1 ? 'dia' : 'dias'}` : dias === 0 ? 'vence hoje' : `vence em ${dias} ${dias === 1 ? 'dia' : 'dias'}`
+    linhas.push(`Lote ${a.lote ?? 'sem número'} ${prazo}${quando}`)
+  }
+  // Técnico (sem os alertas do Admin): só o sinal do servidor.
+  if (item.loteVencendo && lotes.length === 0) linhas.push('Lote vencendo ou vencido')
+  return linhas
+}
+
