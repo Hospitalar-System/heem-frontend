@@ -31,7 +31,7 @@ A seção Figma agrupa quatro frames desktop de **1440×900**. A tela assume des
 ### Shell
 
 - Janela principal com borda discreta e raio externo de aproximadamente 16 px.
-- Sidebar fixa de aproximadamente 248 px, com marca HEMM, seção “Operação”, navegação e perfil do usuário no rodapé.
+- Sidebar fixa de 248 px, recolhível para 72 px, com marca HEMM, seção “Operação”, navegação e perfil do usuário no rodapé. No modo recolhido, os itens mantêm nomes acessíveis e exibem tooltips no hover e foco por teclado; a preferência é preservada entre rotas e recargas.
 - O perfil do rodapé usa os dados recebidos de `/api/v1/me` na sessão em memória; nunca usar nome/avatar de fixture como identidade autenticada nem persistir PII em armazenamento do navegador.
 - Itens: Dashboard (ativo), Equipamentos, Ordens de Trabalho, Chamados de Emergência, Checklists, Hospitais, Setores, Relatórios e Usuários & Papéis.
 - Cabeçalho de aproximadamente 68 px: título “Dashboard”, tenant e número de hospitais; campo “Buscar equipamento, OT, chamado…”, atalho de notificações com contador e ação “+ Nova OT”.
@@ -146,7 +146,7 @@ Não consultar todos os equipamentos, OTs, chamados e documentos em chamadas N+1
 
 ## Responsividade
 
-Figma e `docs/experience.md` priorizam o painel Web desktop. A composição para tablet/mobile não está mockada. Manter o desktop próximo da grade de 4 KPIs, 2 gráficos e tabela; documentar comportamento de breakpoint, recolhimento da sidebar e tabela horizontal antes de assumir um layout responsivo final.
+Figma e `docs/experience.md` priorizam o painel Web desktop. A composição para tablet/mobile não está mockada. Manter o desktop próximo da grade de 4 KPIs, 2 gráficos e tabela; a sidebar recolhe no desktop e permanece expandida no drawer móvel. A tabela horizontal ainda requer validação em breakpoints estreitos.
 
 ## Critérios de aceite
 
