@@ -7,7 +7,7 @@ export interface SortChoice { value: string; label: string; field: string; direc
 export const DEFAULT_TICKET_SORT = 'severidade:asc'
 
 const ticketSortChoices: SortChoice[] = [
-  { value: 'severidade:asc', label: 'Severidade (mais urgente primeiro)', field: 'severidade', direction: 'asc' },
+  { value: 'severidade:asc', label: 'Mais urgente primeiro', field: 'severidade', direction: 'asc' },
   { value: 'abertoEm:desc', label: 'Mais recentes', field: 'abertoEm', direction: 'desc' },
   { value: 'slaResolucaoAte:asc', label: 'Prazo de resolução (SLA)', field: 'slaResolucaoAte', direction: 'asc' },
 ]

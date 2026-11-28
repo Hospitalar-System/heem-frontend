@@ -56,21 +56,25 @@ describe('Avaliação dos solicitantes (Story 23.5)', () => {
   })
 })
 
-describe('Chamados resolvidos e assinaturas (Story 29.2)', () => {
+describe('Resolução e assinaturas (Story 29.2)', () => {
   const base = { mtbfHoras: 1, mttaHoras: 1, triagemHoras: 1, mttrHoras: 1, esperaPecaHoras: 1, slaAtendimentoPct: 90, slaResolucaoPct: 90, disponibilidadePercentual: 99, qtdOtsPreventivas: 1, qtdOtsCorretivas: 1, preventiva: { atrasadas: 0, concluidasNoPrazo: 0, concluidasForaDoPrazo: 0, percentualNoPrazo: null, canceladas: 0 }, severidadesConsideradas: [] } as ReportIndicators
 
   it('mostra resolvidos com e sem OT, % sem OT e assinaturas pendentes', () => {
     render(<ReportIndicatorCards metrics={{ ...base, chamadosResolvidosComOt: 6, chamadosResolvidosSemOt: 4, resolvidosSemOtPct: 40, assinaturasPendentes: { ots: 2, chamados: 1, campanhas: 0 } }} />)
-    const section = screen.getByRole('region', { name: 'Chamados resolvidos e assinaturas' })
-    expect(within(section).getByRole('group', { name: 'Resolvidos com OT' })).toHaveTextContent('6')
-    expect(within(section).getByRole('group', { name: 'Resolvidos sem OT' })).toHaveTextContent('4')
-    expect(within(section).getByRole('group', { name: 'Assinaturas pendentes: OTs' })).toHaveTextContent('2')
-    expect(within(section).getByRole('group', { name: 'Assinaturas pendentes: campanhas' })).toHaveTextContent('0')
+    const section = screen.getByRole('region', { name: 'Resolução, assinaturas e chamados da preventiva' })
+    const resolucao = within(section).getByRole('group', { name: 'Resolução e assinaturas' })
+    expect(within(resolucao).getByRole('group', { name: 'Com OT' })).toHaveTextContent('6')
+    expect(within(resolucao).getByRole('group', { name: 'Sem OT' })).toHaveTextContent('4')
+    expect(within(resolucao).getByRole('group', { name: 'Sem OT (%)' })).toHaveTextContent('40')
+    const assinaturas = within(resolucao).getByRole('group', { name: 'Assinaturas pendentes' })
+    expect(within(assinaturas).getByRole('group', { name: 'OTs' })).toHaveTextContent('2')
+    expect(within(assinaturas).getByRole('group', { name: 'Campanhas' })).toHaveTextContent('0')
+    expect(within(section).queryByRole('group', { name: 'Chamados da preventiva Não apto' })).not.toBeInTheDocument()
   })
 
   it('backend antigo (sem os campos) não mostra a seção', () => {
     render(<ReportIndicatorCards metrics={base} />)
-    expect(screen.queryByRole('region', { name: 'Chamados resolvidos e assinaturas' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'Resolução, assinaturas e chamados da preventiva' })).not.toBeInTheDocument()
   })
 })
 describe('Equipamentos reincidentes (Story 23.8)', () => {
@@ -79,7 +83,11 @@ describe('Equipamentos reincidentes (Story 23.8)', () => {
     const { unmount } = render(<MemoryRouter><ReportRecurrentEquipment data={{ chamadosMinimos: 3, dias: 90, equipamentos: [{ equipamentoId: 'e2', codigo: 'EQ-1002', nome: 'Ventilador pulmonar', hospitalId: 'h1', hospitalNome: 'Hospital São Lucas', setorId: 's2', setorNome: 'Centro Cirúrgico', chamados: 3 }] }} /></MemoryRouter>)
     const section = screen.getByRole('region', { name: 'Equipamentos reincidentes' })
     expect(section).toHaveTextContent('3 ou mais chamados de falha (ou sem tipo) nos últimos 90 dias')
-    expect(within(section).getByRole('link', { name: 'Ventilador pulmonar' })).toHaveAttribute('href', '/assets/e2')
+    expect(within(within(section).getByRole('table', { name: 'Equipamentos reincidentes' })).getByRole('link', { name: 'Ventilador pulmonar' })).toHaveAttribute('href', '/assets/e2')
+    // Abaixo de sm, cards empilhados com o hospital e o setor inteiros.
+    const cards = within(section).getByRole('list', { name: 'Equipamentos reincidentes' })
+    expect(within(cards).getByRole('listitem')).toHaveTextContent('EQ-1002 · Hospital São Lucas · Centro Cirúrgico')
+    expect(within(cards).getByRole('link', { name: 'Ventilador pulmonar' })).toHaveAttribute('href', '/assets/e2')
     unmount()
     render(<MemoryRouter><ReportRecurrentEquipment data={{ chamadosMinimos: 3, dias: 90, equipamentos: [] }} /></MemoryRouter>)
     expect(screen.getByText('Nenhum equipamento reincidente para os filtros selecionados.')).toBeInTheDocument()
@@ -93,7 +101,18 @@ describe('Espera por motivo de pausa (29.3) e chamados de preventiva (29.6)', ()
     render(<ReportIndicatorCards metrics={{ ...base, esperaPorMotivo: [{ motivo: 'aguardando_orcamento', chamados: 2, horasTotais: 52, horasMedias: 26 }], chamadosDePreventiva: { manuais: 2, automaticos: 1 } }} />)
     const wait = screen.getByRole('table', { name: 'Espera por motivo de pausa' })
     expect(within(wait).getAllByRole('row')[1]).toHaveTextContent('Aguardando orçamento')
-    expect(screen.getByRole('group', { name: 'Chamados de preventiva: automáticos' })).toHaveTextContent('1')
+    expect(within(wait).getAllByRole('columnheader').map((th) => th.textContent)).toEqual(['Motivo', 'Chamados', 'Média', 'Total'])
+    expect(within(screen.getByRole('list', { name: 'Espera por motivo de pausa' })).getByRole('listitem')).toHaveTextContent('2 chamados · média')
+    const preventiva = screen.getByRole('group', { name: 'Chamados da preventiva Não apto' })
+    expect(within(preventiva).getByRole('group', { name: 'Abertos à mão' })).toHaveTextContent('2')
+    expect(within(preventiva).getByRole('group', { name: 'Automáticos' })).toHaveTextContent('1')
+  })
+
+  it('cards do celular concordam o plural: "1 chamado", "2 chamados"', () => {
+    render(<ReportIndicatorCards metrics={{ ...base, esperaPorMotivo: [{ motivo: 'aguardando_orcamento', chamados: 1, horasTotais: 18, horasMedias: 18 }, { motivo: 'fornecedor_externo', chamados: 2, horasTotais: 10, horasMedias: 5 }] }} />)
+    const [um, dois] = within(screen.getByRole('list', { name: 'Espera por motivo de pausa' })).getAllByRole('listitem')
+    expect(um).toHaveTextContent('1 chamado · média')
+    expect(dois).toHaveTextContent('2 chamados · média')
   })
 
   it('lista vazia mostra a mensagem; backend antigo não mostra as seções', () => {
@@ -102,6 +121,6 @@ describe('Espera por motivo de pausa (29.3) e chamados de preventiva (29.6)', ()
     unmount()
     render(<ReportIndicatorCards metrics={base} />)
     expect(screen.queryByRole('region', { name: 'Espera por motivo de pausa' })).not.toBeInTheDocument()
-    expect(screen.queryByRole('region', { name: 'Chamados de preventiva Não apto' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('group', { name: 'Chamados da preventiva Não apto' })).not.toBeInTheDocument()
   })
 })

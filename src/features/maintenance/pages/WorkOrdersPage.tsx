@@ -211,7 +211,7 @@ export function WorkOrdersPage() {
         </span>
       </div>}
 
-      {orderingFallback.message && <p role="alert" className="rounded-md border border-warning/40 bg-warning/10 px-3 py-2 text-xs text-text-primary">{orderingFallback.message}</p>}
+      {orderingFallback.message && <p role="alert" className="rounded-md border aviso-alerta px-3 py-2 text-xs text-text-primary">{orderingFallback.message}</p>}
 
       <DataTable
         label="Lista de ordens de trabalho"

@@ -1,6 +1,6 @@
 import type { HTMLAttributes, ReactNode } from 'react'
 
-export type BadgeVariant = 'neutral' | 'muted' | 'success' | 'warning' | 'danger' | 'info'
+export type BadgeVariant = 'neutral' | 'muted' | 'success' | 'warning' | 'danger' | 'info' | 'obsoleto'
 
 const variantClass: Record<BadgeVariant, string> = {
   neutral: 'badge-neutral',
@@ -9,6 +9,8 @@ const variantClass: Record<BadgeVariant, string> = {
   warning: 'badge-warning',
   danger: 'badge-danger',
   info: 'badge-info',
+  /** Story 23.6: o tom marrom do selo Obsoleto do PDF. */
+  obsoleto: 'badge-obsoleto',
 }
 
 interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {

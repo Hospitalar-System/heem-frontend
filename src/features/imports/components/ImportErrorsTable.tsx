@@ -47,7 +47,7 @@ export function ImportErrorsTable({ errors, inProgress, truncated, totalWithErro
       <h3 className="text-xs font-semibold text-text-primary">Erros por linha ({totalWithError.toLocaleString('pt-BR')})</h3>
       <button type="button" onClick={() => downloadErrorsReport(errors, fileName)} className="inline-flex h-8 items-center gap-2 rounded-md border border-border bg-bg px-3 text-xs font-medium text-text-primary outline-none hover:bg-surface focus-visible:ring-2 focus-visible:ring-primary"><Download aria-hidden="true" size={14} />Baixar relatório de erros</button>
     </div>
-    {truncated && <p className="rounded-md border border-warning/30 bg-warning/5 px-3 py-2 text-[11px] leading-4 text-text-secondary">O relatório guarda apenas parte dos erros ({errors.length.toLocaleString('pt-BR')} de {totalWithError.toLocaleString('pt-BR')}). Corrija esses e envie o arquivo de novo para ver os demais.</p>}
+    {truncated && <p className="rounded-md border aviso-alerta px-3 py-2 text-[11px] leading-4 text-text-secondary">O relatório guarda apenas parte dos erros ({errors.length.toLocaleString('pt-BR')} de {totalWithError.toLocaleString('pt-BR')}). Corrija esses e envie o arquivo de novo para ver os demais.</p>}
     <div className="overflow-x-auto rounded-md border border-border">
       <table className="tabular-nums w-full min-w-[560px] text-left text-xs">
         <caption className="sr-only">Erros por linha da importação</caption>

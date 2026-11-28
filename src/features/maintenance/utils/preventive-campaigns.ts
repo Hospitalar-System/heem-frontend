@@ -5,7 +5,7 @@ import type { CampaignFormValues } from '../schemas/preventive-campaigns.schema'
 export const campaignStatusLabels: Record<CampaignStatus, string> = {
   pendente: 'Na fila',
   processando: 'Gerando OTs',
-  concluida: 'Concluída',
+  concluida: 'Geração concluída',
   falhou: 'Falhou',
   cancelada: 'Cancelada',
 }

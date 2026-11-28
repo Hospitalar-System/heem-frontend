@@ -26,7 +26,7 @@ export function SuggestedTicketCard({ order, canOpen }: { order: WorkOrderDetail
   }
   if (!suggestion.data) return null
   const existing = suggestion.data.chamadoExistenteId
-  return <section aria-label="Chamado sugerido" className="rounded-lg border border-warning/40 bg-warning/5 px-5 py-4">
+  return <section aria-label="Chamado sugerido" className="rounded-lg border aviso-alerta px-5 py-4">
     <h3 className="text-sm font-semibold text-text-primary">O equipamento saiu Não apto nesta preventiva</h3>
     {existing
       ? <p className="mt-1 text-xs text-text-secondary">Já há um chamado aberto para esta OT: <Link to={`/tickets/${existing}`} className="font-medium text-primary underline">abrir chamado</Link></p>

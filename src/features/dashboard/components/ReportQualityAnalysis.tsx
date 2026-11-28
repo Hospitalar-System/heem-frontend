@@ -24,7 +24,7 @@ export function ReportQualityAnalysis({ data: bruto }: { data: QualityAnalysis }
           <h2 id="quality-analysis-title" className="text-sm font-semibold text-text-primary">Qualidade da análise</h2>
           <p className="mt-1 text-xs text-text-muted">Aptos seguidos de chamado no mesmo equipamento em até {data.janelaDias} dias (janela do cliente). Chamados de instalação não contam.</p>
         </div>
-        <dl className="flex items-baseline gap-4 text-right">
+        <dl className="flex items-baseline gap-4 text-left sm:text-right">
           <div><dt className="text-[11px] text-text-muted">Aptos</dt><dd className="text-sm font-semibold tabular-nums text-text-primary">{formatCount(data.aptos)}</dd></div>
           <div><dt className="text-[11px] text-text-muted">Com chamado</dt><dd className="text-sm font-semibold tabular-nums text-text-primary">{formatCount(data.comChamado)}</dd></div>
           <div><dt className="text-[11px] text-text-muted">Percentual</dt><dd className="text-sm font-semibold tabular-nums text-text-primary">{formatPercent(data.percentual)}</dd></div>
