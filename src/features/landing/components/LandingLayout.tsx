@@ -149,8 +149,8 @@ export function LandingLayout({
 
       <footer className="border-t border-border bg-surface/40 text-sm text-text-muted">
         <div className="mx-auto w-[min(1120px,100%-32px)]">
-          <div className="grid gap-10 border-b border-border py-10 sm:py-12 lg:grid-cols-[1.35fr_1fr_1fr_1fr] lg:gap-8">
-            <div className="max-w-xs">
+          <div className="grid gap-10 border-b border-border py-10 sm:grid-cols-2 sm:py-12 lg:grid-cols-[1.35fr_1fr_1fr_1fr] lg:gap-8">
+            <div className="max-w-xs sm:col-span-2 lg:col-span-1">
               <BrandMark height={56} alt="" />
               <p className="mt-4 text-sm leading-6 text-text-secondary">
                 {TAGLINE}
@@ -208,18 +208,11 @@ export function LandingLayout({
             </div>
           </div>
 
-          <div className="flex flex-col gap-4 py-6 text-xs sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-2 py-6 text-xs sm:flex-row sm:items-center sm:justify-between sm:gap-6">
             <p>
               © {new Date().getFullYear()} {NOME_PRODUTO}. Todos os direitos reservados.
             </p>
-            <nav aria-label="Links legais" className="flex flex-wrap gap-x-5 gap-y-2">
-              <Link to="/privacidade" className={`rounded-md hover:text-text-primary ${focusRing}`}>
-                Política de Privacidade
-              </Link>
-              <Link to="/termos" className={`rounded-md hover:text-text-primary ${focusRing}`}>
-                Termos de uso
-              </Link>
-            </nav>
+            <p>Telas e números são exemplos ilustrativos.</p>
           </div>
         </div>
       </footer>
