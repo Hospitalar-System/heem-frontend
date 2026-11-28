@@ -5,6 +5,7 @@ export const routeLoaders = {
   '/work-orders': () => import('@/features/maintenance/pages/WorkOrdersPage'),
   '/tickets': () => import('@/features/maintenance/pages/TicketsPage'),
   '/checklists': () => import('@/features/maintenance/pages/ChecklistsPage'),
+  '/estoque': () => import('@/features/estoque/pages/EstoqueItensPage'),
   '/hospitals': () => import('@/features/assets/pages/HospitalsPage'),
   '/reports': () => import('@/features/dashboard/pages/ReportsPage'),
   '/settings': () => import('@/features/assets/pages/CategoriesPage'),

@@ -12,6 +12,7 @@ import { ExportBuilder } from '../components/ExportBuilder'
 import { ReportBacklog } from '../components/ReportBacklog'
 import { ReportGroups } from '../components/ReportGroups'
 import { ReportIndicatorCards } from '../components/ReportIndicatorCards'
+import { ReportStockIndicators } from '../components/ReportStockIndicators'
 import { ReportTopEquipment } from '../components/ReportTopEquipment'
 import { ReportPartReplacements } from '../components/ReportPartReplacements'
 import { formatPercent, getErrorMessage } from '../components/report-format'
@@ -108,6 +109,7 @@ export function ReportsPage() {
         ) : metrics && (
           <>
             <ReportIndicatorCards metrics={metrics} />
+            {metrics.estoque ? <ReportStockIndicators data={metrics.estoque} /> : null}
             <ReportGroups groups={metrics.grupos ?? []} grouping={agrupar} />
           </>
         )}

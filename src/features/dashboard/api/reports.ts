@@ -44,6 +44,8 @@ export interface IndicatorValues {
   esperaPorMotivo?: { motivo: string; chamados: number; horasTotais: number | null; horasMedias: number | null }[] | null
   /** Story 29.6 (aditivo, só no total): chamados abertos a partir de preventiva Não apto. */
   chamadosDePreventiva?: { manuais: number; automaticos: number } | null
+  /** Story 30.8 (aditivo): indicadores do estoque no escopo do hospital. */
+  estoque?: import('@/features/estoque/types').IndicadoresEstoque | null
 }
 
 export interface IndicatorGroup extends IndicatorValues {
@@ -103,7 +105,9 @@ export interface RiskCompliance {
 export const PRODUTIVIDADE_CONTEUDO = 'produtividade'
 export const EVOLUCAO_PARQUE_CONTEUDO = 'evolucao_parque'
 export const POSICAO_PARQUE_CONTEUDO = 'posicao_parque'
-export const EXPORT_CONTENTS = ['chamados', 'ordens_trabalho', 'medicoes', 'indicadores', 'campanha', EMERGENCIAS_CONTEUDO, PRODUTIVIDADE_CONTEUDO, EVOLUCAO_PARQUE_CONTEUDO, POSICAO_PARQUE_CONTEUDO] as const
+/** Story 30.8 (HEEM-ME): movimentação do estoque no período; filtros opcionais de local e categoria, sem setor. */
+export const MOVIMENTACAO_ESTOQUE_CONTEUDO = 'movimentacao_estoque'
+export const EXPORT_CONTENTS = ['chamados', 'ordens_trabalho', 'medicoes', 'indicadores', 'campanha', EMERGENCIAS_CONTEUDO, PRODUTIVIDADE_CONTEUDO, EVOLUCAO_PARQUE_CONTEUDO, POSICAO_PARQUE_CONTEUDO, MOVIMENTACAO_ESTOQUE_CONTEUDO] as const
 export const EXPORT_FORMATS = ['pdf', 'xlsx', 'csv'] as const
 
 /**
@@ -127,6 +131,9 @@ export const exportRequestSchema = z.object({
   tecnicoId: z.string().optional(),
   /** Só com conteudo=posicao_parque (AAAA-MM-DD), no lugar de desde/ate; futura = 400 DATA_FUTURA. */
   dataReferencia: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+  /** Só com conteudo=movimentacao_estoque: o local (com os de baixo) e a categoria do item. */
+  localEstoqueId: z.string().optional(),
+  categoriaEstoque: z.enum(['peca', 'insumo', 'ferramenta', 'equipamento_reserva']).optional(),
 }).superRefine((value, ctx) => {
   if (value.conteudo === 'campanha') {
     if (!value.campanhaId) ctx.addIssue({ code: 'custom', path: ['campanhaId'], message: 'Escolha a campanha.' })

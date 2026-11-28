@@ -3,6 +3,7 @@ import { getAuthState } from '@/features/auth/session'
 import { isValidCnpj } from '@/lib/br-documents'
 import { demoExportDataUrl } from '@/lib/demo-export-files'
 import type { DemoExportFormat } from '@/lib/demo-export-files'
+import { handleEstoque, indicadoresEstoqueDemo } from '@/lib/demo-estoque'
 
 
 type RecordValue = Record<string, unknown>
@@ -189,7 +190,7 @@ const userHospitals = new Map<string, string[]>(users.map((user) => [user.id as 
 const exportsById = new Map<string, RecordValue>()
 const importsById = new Map<string, { tipo: string; polls: number }>()
 /** Story 23.2: configuração do cliente (janela da qualidade da análise). */
-let clientConfig: RecordValue = { janelaQualidadeAnaliseDias: 30, padrao: true, atualizadoEm: null, atualizadoPor: null, reincidenciaChamados: 3, reincidenciaDias: 90, abrirChamadoAutomatico: false }
+let clientConfig: RecordValue = { janelaQualidadeAnaliseDias: 30, padrao: true, atualizadoEm: null, atualizadoPor: null, reincidenciaChamados: 3, reincidenciaDias: 90, abrirChamadoAutomatico: false, estoqueVencimentoDias: 30 }
 let slaPolicy: RecordValue[] = [
   { severidade: 'CRITICA', atendimentoMin: 15, resolucaoMin: 120, padrao: true },
   { severidade: 'ALTA', atendimentoMin: 30, resolucaoMin: 240, padrao: true },
@@ -271,7 +272,7 @@ const demoPreventive = { atrasadas: 2, concluidasNoPrazo: 19, concluidasForaDoPr
 function demoIndicators(agrupar: unknown) {
   const total = { mtbfHoras: 186, mttaHoras: 1.8, triagemHoras: 3.2, mttrHoras: 5.4, esperaPecaHoras: 12.5, slaAtendimentoPct: 94.5, slaResolucaoPct: 88.2, disponibilidadePercentual: 98.6, qtdOtsPreventivas: 24, qtdOtsCorretivas: 8, preventiva: demoPreventive }
   // Story 29.2 (só no total): resolvidos com e sem OT e assinaturas pendentes.
-  const sinais = { chamadosResolvidosComOt: 6, chamadosResolvidosSemOt: 4, resolvidosSemOtPct: 40, assinaturasPendentes: { ots: 2, chamados: 1, campanhas: 0 }, esperaPorMotivo: [{ motivo: 'aguardando_orcamento', chamados: 2, horasTotais: 52, horasMedias: 26 }, { motivo: 'fornecedor_externo', chamados: 1, horasTotais: 18, horasMedias: 18 }], chamadosDePreventiva: { manuais: 2, automaticos: 1 } }
+  const sinais = { estoque: indicadoresEstoqueDemo(), chamadosResolvidosComOt: 6, chamadosResolvidosSemOt: 4, resolvidosSemOtPct: 40, assinaturasPendentes: { ots: 2, chamados: 1, campanhas: 0 }, esperaPorMotivo: [{ motivo: 'aguardando_orcamento', chamados: 2, horasTotais: 52, horasMedias: 26 }, { motivo: 'fornecedor_externo', chamados: 1, horasTotais: 18, horasMedias: 18 }], chamadosDePreventiva: { manuais: 2, automaticos: 1 } }
   const groups = agrupar === 'setor'
     ? [
       { grupoId: 'sector-demo-1', grupoNome: 'UTI Adulto', ...total, mttaHoras: 1.2, mttrHoras: 4.1, qtdOtsPreventivas: 10, qtdOtsCorretivas: 3 },
@@ -327,6 +328,7 @@ const demoTopEquipment = [
 function handleRequest(method: string, path: string, body: RecordValue, params?: Record<string, unknown>): unknown {
   const signatureResult = handleSignatures(method, path, body)
   if (signatureResult !== undefined) return signatureResult
+  if (path.startsWith('/estoque/')) return handleEstoque(method, path, body, params)
   if (path.startsWith('/campanhas-preventivas')) return handleCampaigns(method, path, body, params)
   if (path === '/planos-preventivos' && method === 'get') {
     return preventivePlans.filter((plan) => (!params?.equipamentoId || plan.equipamentoId === params.equipamentoId) && (params?.ativo === undefined || plan.ativo === params.ativo)).map(planView)
@@ -403,6 +405,7 @@ function handleRequest(method: string, path: string, body: RecordValue, params?:
         clientConfig = { ...clientConfig, reincidenciaChamados: n, reincidenciaDias: d, ...stamp }
       }
       if (typeof body.abrirChamadoAutomatico === 'boolean') clientConfig = { ...clientConfig, abrirChamadoAutomatico: body.abrirChamadoAutomatico, ...stamp }
+      if (body.estoqueVencimentoDias !== undefined) clientConfig = { ...clientConfig, estoqueVencimentoDias: Number(body.estoqueVencimentoDias), ...stamp }
       if (body.janelaQualidadeAnaliseDias !== undefined) {
         const dias = Number(body.janelaQualidadeAnaliseDias)
         if (!Number.isInteger(dias) || dias < 7 || dias > 365) throw demoProblem(400, { code: 'JANELA_INVALIDA' })
