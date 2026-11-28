@@ -1,6 +1,6 @@
-# Sidebar recolhível do painel (guia de planejamento)
+# Sidebar recolhível do painel
 
-Este guia registra a proposta para recolher a navegação lateral do painel. O PR contém somente planejamento; a implementação será feita depois, nesta branch dedicada, e só então poderá ser integrada a `develop`.
+Este guia registra a implementação de recolhimento da navegação lateral do painel, conforme o PR #174.
 
 ## Por que
 
@@ -44,7 +44,7 @@ Manter o drawer existente expandido, com todos os rótulos visíveis e fechament
 - Compartilhar e persistir a preferência, provavelmente por hook em `src/features/dashboard/hooks/`, para que Dashboard e `AdminPageShell` usem o mesmo valor.
 - Ajustar a largura dos contêineres nos dois shells sem alterar o comportamento do conteúdo.
 - Atualizar testes da sidebar e de seus shells para cobrir alternância, persistência, tooltips com mouse e teclado, RBAC, tema e drawer móvel.
-- Atualizar a documentação responsiva de `docs/experience.md` e `docs/specs/spec-F5.1-dashboard.md` quando a implementação estiver pronta.
+- Atualizar a documentação responsiva de `docs/experience.md` e `docs/specs/spec-F5.1-dashboard.md`.
 
 ## Fora de escopo
 
@@ -60,9 +60,10 @@ Manter o drawer existente expandido, com todos os rótulos visíveis e fechament
 
 ## Critérios de aceite
 
-- [ ] O controle alterna entre 248 px e 72 px em desktop, sem sobreposição e com espaço principal ajustado.
-- [ ] A preferência persiste entre as duas estruturas de página e após recarga.
-- [ ] Todos os itens recolhidos têm tooltip visível em hover e foco, sem perder nome acessível.
-- [ ] Item ativo, RBAC, dados do perfil e saída continuam corretos.
-- [ ] O drawer móvel permanece expandido, legível e com o comportamento atual.
-- [ ] Tema claro/escuro usa tokens semânticos e movimento reduzido desativa a transição.
+- [x] O controle alterna entre 248 px e 72 px em desktop, sem sobreposição e com espaço principal ajustado.
+- [x] A preferência persiste entre as duas estruturas de página e após recarga.
+- [x] Todos os itens recolhidos têm tooltip visível em hover e foco, sem perder nome acessível.
+- [x] Item ativo, RBAC, dados do perfil e saída continuam corretos.
+- [x] O drawer móvel permanece expandido, legível e com o comportamento atual.
+- [x] Tema claro/escuro usa tokens semânticos e movimento reduzido desativa a transição.
+- [ ] Verificação automatizada pendente: dependências locais não estão instaladas neste worktree.

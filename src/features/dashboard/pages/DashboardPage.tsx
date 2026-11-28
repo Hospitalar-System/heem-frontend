@@ -8,6 +8,7 @@ import { DashboardAttention } from '../components/DashboardAttention'
 import { DashboardKpis } from '../components/DashboardKpis'
 import { DashboardTimeIndicators } from '../components/DashboardTimeIndicators'
 import { DashboardSidebar } from '../components/DashboardSidebar'
+import { useSidebarPreference } from '../hooks/useSidebarPreference'
 import { DashboardEmptyState, DashboardErrorState, DashboardLoadingState } from '../components/DashboardStates'
 import { NotificationsPopover } from '../components/NotificationsPopover'
 import { RecentTicketsTable } from '../components/RecentTicketsTable'
@@ -17,6 +18,7 @@ import { DashboardContractError, isDashboardSummaryEmpty } from '../types'
 export function DashboardPage() {
   const [search, setSearch] = useState('')
   const [mobileNavOpen, setMobileNavOpen] = useState(false)
+  const { collapsed, toggleCollapsed } = useSidebarPreference()
   useBodyScrollLock(mobileNavOpen)
   const dashboard = useDashboardSummary()
   const indicators = useDashboardIndicators()
@@ -25,14 +27,14 @@ export function DashboardPage() {
 
   return (
     <main className="flex min-h-screen w-full bg-bg text-text-primary">
-      <div className="sticky top-0 hidden h-screen h-dvh self-start lg:flex">
-        <DashboardSidebar />
+      <div className={`sticky top-0 hidden h-screen h-dvh shrink-0 self-start transition-[width] duration-200 motion-reduce:transition-none lg:flex ${collapsed ? 'w-[72px]' : 'w-[248px]'}`}>
+        <DashboardSidebar collapsed={collapsed} onToggleCollapsed={toggleCollapsed} />
       </div>
 
       {mobileNavOpen && (
         <div className="fixed inset-0 z-50 flex lg:hidden">
           <button type="button" aria-label="Fechar navegação" onClick={() => setMobileNavOpen(false)} className="absolute inset-0 bg-bg/80" />
-          <div className="relative z-10 h-full shadow-xl">
+          <div className="relative z-10 h-full w-[248px] shadow-xl">
             <DashboardSidebar onNavigate={() => setMobileNavOpen(false)} />
             <button type="button" aria-label="Fechar menu" onClick={() => setMobileNavOpen(false)} className="absolute right-2 top-4 grid size-8 place-items-center rounded-md bg-surface text-text-primary"><X size={16} /></button>
           </div>

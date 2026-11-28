@@ -16,7 +16,7 @@ sources:
 
 ## Foundation
 
-Multi-surface: **Web** (painel de gestão — Super Admin e Admin do Cliente, desktop-first, sidebar fixa) e **Mobile** (app de campo do Técnico — mobile nativo/PWA, single-column, bottom tabs, offline-first). Sem framework de UI declarado nos mockups — ver DESIGN.md para tokens visuais. Fronteira com o backend: contrato REST/OpenAPI (`/api/v1/...`) definido na Architecture Spine do HEMM Backend.
+Multi-surface: **Web** (painel de gestão — Super Admin e Admin do Cliente, desktop-first, sidebar fixa e recolhível) e **Mobile** (app de campo do Técnico — mobile nativo/PWA, single-column, bottom tabs, offline-first). Sem framework de UI declarado nos mockups — ver DESIGN.md para tokens visuais. Fronteira com o backend: contrato REST/OpenAPI (`/api/v1/...`) definido na Architecture Spine do HEMM Backend.
 
 ## Information Architecture
 
@@ -70,7 +70,7 @@ Direto, operacional, sem tom de marketing — labels curtos em português (`Nova
 
 ## Responsive & Platform
 
-Web assume desktop (sidebar fixa); breakpoint mobile do painel web não foi mockado — provavelmente não é prioridade (Técnico usa o app mobile nativo, não o painel web responsivo). Mobile é single-column fixo, sem tablet/landscape mockado.
+Web assume desktop (sidebar fixa, com opção de recolher de 248 px para 72 px e preferência guardada localmente); em telas menores o painel web usa drawer expandido, sem controle de recolhimento. O breakpoint mobile do painel web não foi mockado — provavelmente não é prioridade (Técnico usa o app mobile nativo, não o painel web responsivo). Mobile é single-column fixo, sem tablet/landscape mockado.
 
 ## Key Flows
 
