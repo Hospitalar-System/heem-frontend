@@ -66,8 +66,8 @@ export function EstoqueItemDetailPage() {
         </div>
       </div>
 
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
-        <section aria-label="Dados do item" className="rounded-lg border border-border bg-surface p-5">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
+        <section aria-label="Dados do item" className="min-w-0 rounded-lg border border-border bg-surface p-5">
           <h3 className="text-sm font-semibold">Dados do item</h3>
           <dl className="mt-3 divide-y divide-border text-sm">
             {([
@@ -81,7 +81,7 @@ export function EstoqueItemDetailPage() {
             ] as const).map(([rotulo, valor]) => <div key={rotulo} className="flex justify-between gap-4 py-2"><dt className="text-text-muted">{rotulo}</dt><dd className="text-right text-text-primary">{valor}</dd></div>)}
           </dl>
         </section>
-        <section aria-label="Saldo por local">
+        <section aria-label="Saldo por local" className="min-w-0">
           <h3 className="mb-2 text-sm font-semibold">Saldo por local</h3>
           <DataTable label="Saldo por local" columns={saldoColumns} rows={comSaldo} getRowId={(s) => s.localId} isLoading={saldos.isLoading} loadingLabel="Carregando saldos"
             error={saldos.isError ? { message: 'Não foi possível carregar os saldos.', onRetry: () => void saldos.refetch() } : null}
