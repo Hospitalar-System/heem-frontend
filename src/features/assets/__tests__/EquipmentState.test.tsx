@@ -542,17 +542,17 @@ describe('ficha e lista: selo de reincidência (Story 23.8)', () => {
   it('a ficha mostra "Reincidente" com a contagem; sem reincidência não mostra', async () => {
     setup({ role: 'tecnico', equipment: { reincidencia: { chamados: 4, dias: 90 } } })
     const badge = await screen.findByText('Reincidente')
-    expect(badge.closest('[title]')).toHaveAttribute('title', '4 chamados de falha nos últimos 90 dias') // eslint-disable-line testing-library/no-node-access
+    expect(badge.closest('[title]')).toHaveAttribute('title', '4 chamados de falha em 90 dias') // eslint-disable-line testing-library/no-node-access
   })
 
   it('a lista mostra só o ícone de setas ao lado do estado, com o texto no tooltip (hover, foco e toque) e no nome acessível', async () => {
     const user = userEvent.setup()
-    render(<MemoryRouter><EquipmentListTable items={[{ ...base, id: 'e1', reincidencia: { chamados: 3, dias: 90 } } as unknown as Equipment, { ...base, id: 'e2' } as unknown as Equipment]} sectorNameById={new Map()} /></MemoryRouter>)
-    const icone = screen.getByRole('button', { name: 'Reincidente: 3 chamados de falha nos últimos 90 dias' })
+    render(<MemoryRouter><EquipmentListTable items={[{ ...base, id: 'e1', reincidencia: { chamados: 4, dias: 90, chamadosMinimos: 3 } } as unknown as Equipment, { ...base, id: 'e2' } as unknown as Equipment]} sectorNameById={new Map()} /></MemoryRouter>)
+    const icone = screen.getByRole('button', { name: 'Reincidente: 4 chamados de falha em 90 dias; regra do cliente: 3 em 90' })
     expect(screen.queryByText('Reincidente')).not.toBeInTheDocument()
     expect(screen.queryByRole('tooltip')).not.toBeInTheDocument()
     await user.click(icone)
-    expect(screen.getByRole('tooltip')).toHaveTextContent('Reincidente: 3 chamados de falha nos últimos 90 dias')
+    expect(screen.getByRole('tooltip')).toHaveTextContent('Reincidente: 4 chamados de falha em 90 dias; regra do cliente: 3 em 90')
     expect(screen.getAllByRole('button', { name: /Reincidente/ })).toHaveLength(1)
   })
 })
