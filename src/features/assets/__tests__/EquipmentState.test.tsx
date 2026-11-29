@@ -545,8 +545,14 @@ describe('ficha e lista: selo de reincidência (Story 23.8)', () => {
     expect(badge.closest('[title]')).toHaveAttribute('title', '4 chamados de falha nos últimos 90 dias') // eslint-disable-line testing-library/no-node-access
   })
 
-  it('a lista mostra o selo ao lado do estado', () => {
+  it('a lista mostra só o ícone de setas ao lado do estado, com o texto no tooltip (hover, foco e toque) e no nome acessível', async () => {
+    const user = userEvent.setup()
     render(<MemoryRouter><EquipmentListTable items={[{ ...base, id: 'e1', reincidencia: { chamados: 3, dias: 90 } } as unknown as Equipment, { ...base, id: 'e2' } as unknown as Equipment]} sectorNameById={new Map()} /></MemoryRouter>)
-    expect(screen.getAllByText('Reincidente')).toHaveLength(1)
+    const icone = screen.getByRole('button', { name: 'Reincidente: 3 chamados de falha nos últimos 90 dias' })
+    expect(screen.queryByText('Reincidente')).not.toBeInTheDocument()
+    expect(screen.queryByRole('tooltip')).not.toBeInTheDocument()
+    await user.click(icone)
+    expect(screen.getByRole('tooltip')).toHaveTextContent('Reincidente: 3 chamados de falha nos últimos 90 dias')
+    expect(screen.getAllByRole('button', { name: /Reincidente/ })).toHaveLength(1)
   })
 })

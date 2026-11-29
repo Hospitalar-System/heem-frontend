@@ -66,10 +66,13 @@ describe('Epic 30 web: estoque', () => {
     const bateria = await within(tabela).findByRole('row', { name: /Bateria do monitor/ })
     expect(within(bateria).getByText('−1 un')).toBeInTheDocument() // baixa offline maior que o saldo (30.5)
     expect(within(bateria).getByText('2 un')).toBeInTheDocument() // mínimo
-    expect(within(bateria).getByText('Abaixo do mínimo')).toBeInTheDocument()
+    // ajuste do Pedro: um ícone de aviso ao lado do saldo, com o detalhe no tooltip e no nome acessível
+    expect(within(bateria).getByRole('button', { name: /Abaixo do mínimo: −1 de 2 un/ })).toBeInTheDocument()
     const sensor = within(tabela).getByRole('row', { name: /Sensor de SpO2/ })
     expect(within(sensor).getByText('12 un')).toBeInTheDocument()
-    expect(within(sensor).queryByText('Abaixo do mínimo')).not.toBeInTheDocument()
+    expect(within(sensor).queryByRole('button', { name: /Abaixo do mínimo/ })).not.toBeInTheDocument()
+    const luva = within(tabela).getByRole('row', { name: /Luva de procedimento/ })
+    expect(within(luva).getByRole('button', { name: /Lote L2611-B vence em \d+ dias/ })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Novo item' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Nova entrada' })).toBeInTheDocument()
   })
