@@ -68,7 +68,7 @@ export interface Equipment {
 }
 
 /** Story 23.8: N chamados de falha (ou sem tipo) nos últimos D dias. */
-export interface EquipmentRecurrence { chamados: number; dias: number }
+export interface EquipmentRecurrence { chamados: number; dias: number; /** heem-backend #304 (aditivo): a regra do cliente (N em D). */ chamadosMinimos?: number }
 
 export interface ChangeEquipmentStateInput {
   estado: EquipmentState
