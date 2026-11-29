@@ -12,6 +12,7 @@ vi.mock('@/features/sla-policy/pages/SlaPolicyPage', () => ({ SlaPolicyPage: () 
 vi.mock('@/features/imports/pages/BatchImportPage', () => ({ BatchImportPage: () => <p>pagina-importacao</p> }))
 vi.mock('@/features/tenants-users/pages/UsersPage', () => ({ UsersPage: () => <p>pagina-usuarios</p> }))
 vi.mock('@/features/platform-users/pages/PlatformUsersPage', () => ({ PlatformUsersPage: () => <p>pagina-usuarios-plataforma</p> }))
+vi.mock('@/features/dashboard/pages/NotificationsPage', () => ({ NotificationsPage: () => <p>pagina-notificacoes</p> }))
 vi.mock('@/features/maintenance/pages/WorkOrdersPage', () => ({ WorkOrdersPage: () => <p>pagina-ots</p> }))
 vi.mock('@/features/maintenance/pages/WorkOrderDetailPage', () => ({ WorkOrderDetailPage: () => <p>pagina-detalhe-ot</p> }))
 vi.mock('@/features/maintenance/pages/PreventiveRoutinesPage', () => ({ PreventiveRoutinesPage: () => <p>pagina-rotinas</p> }))
@@ -81,6 +82,14 @@ describe('/settings', () => {
   it('super_admin não acessa Categorias (regra atual da tela)', async () => {
     renderAt('/settings/categories', ['super_admin'])
     await waitFor(() => expect(where()).toBe('/access-denied'))
+  })
+})
+
+describe('/notifications', () => {
+  it('abre a central para uma sessão autenticada', async () => {
+    renderAt('/notifications')
+    expect(await screen.findByText('pagina-notificacoes')).toBeInTheDocument()
+    expect(where()).toBe('/notifications')
   })
 })
 

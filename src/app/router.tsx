@@ -16,6 +16,7 @@ const SobreNosPage = lazy(() => import('@/features/landing/pages/SobreNosPage').
 const ForgotPasswordPage = lazy(() => import('@/features/auth/pages/ForgotPasswordPage').then((module) => ({ default: module.ForgotPasswordPage })))
 const ResetPasswordPage = lazy(() => import('@/features/auth/pages/ResetPasswordPage').then((module) => ({ default: module.ResetPasswordPage })))
 const DashboardPage = lazy(() => import('@/features/dashboard/pages/DashboardPage').then((module) => ({ default: module.DashboardPage })))
+const NotificationsPage = lazy(() => import('@/features/dashboard/pages/NotificationsPage').then((module) => ({ default: module.NotificationsPage })))
 const HospitalsPage = lazy(() => import('@/features/assets/pages/HospitalsPage').then((module) => ({ default: module.HospitalsPage })))
 const HospitalDetailPage = lazy(() => import('@/features/assets/pages/HospitalDetailPage').then((module) => ({ default: module.HospitalDetailPage })))
 const CategoriesPage = lazy(() => import('@/features/assets/pages/CategoriesPage').then((module) => ({ default: module.CategoriesPage })))
@@ -119,6 +120,7 @@ export const routes = [
       </RequireRole>
     ),
   },
+  { path: '/notifications', element: <RequireRole><Suspense fallback={<RouteContentFallback />}><NotificationsPage /></Suspense></RequireRole> },
   { path: '/field', element: <PendingDashboard audience="equipe técnica" /> },
   { path: '/hospital/requests', element: <PendingDashboard audience="solicitações hospitalares" /> },
   { path: '*', element: <UnimplementedRoute /> },

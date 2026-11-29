@@ -31,8 +31,8 @@ A seção Figma agrupa quatro frames desktop de **1440×900**. A tela assume des
 ### Shell
 
 - Janela principal com borda discreta e raio externo de aproximadamente 16 px.
-- Sidebar fixa de 248 px, recolhível para 72 px, com marca HEMM, seção “Operação”, navegação e perfil do usuário no rodapé. No modo recolhido, os itens mantêm nomes acessíveis e exibem tooltips no hover e foco por teclado; a preferência é preservada entre rotas e recargas.
-- O perfil do rodapé usa os dados recebidos de `/api/v1/me` na sessão em memória; nunca usar nome/avatar de fixture como identidade autenticada nem persistir PII em armazenamento do navegador.
+- Sidebar fixa de 248 px, recolhível para 72 px, com marca do produto, seção “Operação” e navegação. No modo recolhido, os itens mantêm nomes acessíveis e exibem tooltips no hover e foco por teclado; a preferência é preservada entre rotas e recargas.
+- O cabeçalho tem avatar que abre o menu da conta com nome, e-mail quando disponível, cargo e ação para sair. Os dados vêm de `/api/v1/me` na sessão em memória; não usar nome/avatar de fixture como identidade autenticada nem persistir PII em armazenamento do navegador.
 - Itens: Dashboard (ativo), Equipamentos, Ordens de Trabalho, Chamados de Emergência, Checklists, Hospitais, Setores, Relatórios e Usuários & Papéis.
 - Cabeçalho de aproximadamente 68 px: título “Dashboard”, tenant e número de hospitais; campo “Buscar equipamento, OT, chamado…”, atalho de notificações com contador e ação “+ Nova OT”.
 - Conteúdo com espaçamento de 32 px, usando tokens semânticos do Design System; o frame escuro usa o tema Dark e `W07` representa o tema Light.
@@ -69,7 +69,7 @@ Mantém sidebar e cabeçalho funcionais e representa os quatro KPIs, dois gráfi
 4. “Chamados recentes” ordena por abertura mais recente, salvo regra confirmada do endpoint. Cada linha abre o detalhe do chamado correspondente; “Ver todos” abre a listagem do Epic F4.
 5. A pesquisa do cabeçalho aceita equipamentos, OTs e chamados e leva à entidade correspondente quando a busca for selecionada. O formato do autocomplete, os filtros e o endpoint ainda precisam ser confirmados.
 6. “+ Nova OT” inicia o fluxo de criação de OT quando disponível. O destino/fluxo não está definido nesta Story e não deve ser simulado como concluído.
-7. O sino abre um popover ancorado com as notificações do usuário quando houver endpoint. Até lá, não mostrar contagem ou dados de fixture como reais e apresentar um estado indisponível. Não inferir marcação de leitura ou mutações a partir do mockup.
+7. O sino abre o popover com as notificações do usuário e oferece acesso à central `/notifications`. A central mantém filtros na URL, marca notificações como lidas e carrega páginas anteriores conforme o contrato documentado em `docs/specs/spec-F33.3-notifications-center.md`.
 8. Erros de API preservam o shell, apresentam mensagem objetiva e permitem tentar novamente. Uma resposta vazia válida não deve ser apresentada como erro.
 9. O seletor de tema no cabeçalho oferece Claro, Escuro e Automático, com ícones; Automático segue `prefers-color-scheme`.
 

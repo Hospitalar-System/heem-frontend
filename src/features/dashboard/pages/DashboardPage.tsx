@@ -7,7 +7,9 @@ import { DASHBOARD_INDICATORS_WINDOW_DAYS, useDashboardIndicators, useDashboardS
 import { DashboardAttention } from '../components/DashboardAttention'
 import { DashboardKpis } from '../components/DashboardKpis'
 import { DashboardTimeIndicators } from '../components/DashboardTimeIndicators'
+import { MtbfBySectorChart } from '../components/MtbfBySectorChart'
 import { DashboardSidebar } from '../components/DashboardSidebar'
+import { DashboardUserMenu } from '../components/DashboardUserMenu'
 import { useSidebarPreference } from '../hooks/useSidebarPreference'
 import { DashboardEmptyState, DashboardErrorState, DashboardLoadingState } from '../components/DashboardStates'
 import { NotificationsPopover } from '../components/NotificationsPopover'
@@ -27,6 +29,8 @@ export function DashboardPage() {
 
   return (
     <main className="flex min-h-screen w-full bg-bg text-text-primary">
+      <div className={`fixed inset-0 z-40 bg-bg/80 transition-opacity motion-reduce:transition-none lg:hidden ${mobileNavOpen ? 'opacity-100' : 'pointer-events-none opacity-0'}`}>
+        tetse</div>
       <div className={`sticky top-0 hidden h-screen h-dvh shrink-0 self-start transition-[width] duration-200 motion-reduce:transition-none lg:flex ${collapsed ? 'w-[72px]' : 'w-[248px]'}`}>
         <DashboardSidebar collapsed={collapsed} onToggleCollapsed={toggleCollapsed} />
       </div>
@@ -72,6 +76,7 @@ export function DashboardPage() {
             <Link to="/work-orders/new" className="inline-flex h-[38px] items-center gap-1.5 whitespace-nowrap rounded-md bg-primary px-3 text-[11px] font-semibold text-bg-brand outline-none transition hover:bg-primary-hover focus-visible:ring-2 focus-visible:ring-primary">
               <Plus aria-hidden="true" size={13} /> Nova OT
             </Link>
+            <DashboardUserMenu />
           </div>
         </header>
 
@@ -84,7 +89,10 @@ export function DashboardPage() {
               <DashboardKpis data={summary} />
               <DashboardTimeIndicators query={indicators} windowDays={DASHBOARD_INDICATORS_WINDOW_DAYS} />
               <DashboardAttention data={summary} />
-              <WorkOrdersChart data={summary.workOrdersByStatus} />
+              <div className="grid gap-4 xl:grid-cols-2 xl:gap-5">
+                <WorkOrdersChart data={summary.workOrdersByStatus} />
+                <MtbfBySectorChart query={indicators} windowDays={DASHBOARD_INDICATORS_WINDOW_DAYS} />
+              </div>
               <RecentTicketsTable tickets={summary.recentTickets} query={search} />
             </div>
           )}

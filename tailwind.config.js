@@ -21,6 +21,7 @@ export default {
         },
         danger: 'var(--danger)',
         warning: 'var(--warning)',
+        'severity-medium': 'var(--severity-medium)',
         info: 'var(--info)',
       },
       fontFamily: {

@@ -1,6 +1,6 @@
 # Sidebar recolhível do painel
 
-Este guia registra a implementação de recolhimento da navegação lateral do painel, conforme o PR #174.
+Este guia registra a implementação de recolhimento da navegação lateral e a transferência dos dados da conta para o cabeçalho, conforme o PR #175 (planejamento no PR #174).
 
 ## Por que
 
@@ -16,7 +16,13 @@ A sidebar atual ocupa 248 px permanentemente no desktop. Permitir que seja recol
 
 ## O menu tem hoje
 
-`src/features/dashboard/components/DashboardSidebar.tsx` renderiza a marca, grupos de navegação filtrados por papel, links, perfil e saída. A largura expandida é 248 px. A sidebar aparece em dois shells:
+`src/features/dashboard/components/DashboardSidebar.tsx` renderiza a marca e os grupos de navegação filtrados por papel. A largura expandida é 248 px. A conta do usuário e a ação de saída ficam no menu do cabeçalho, compartilhado pelos dois shells:
+
+- `src/features/dashboard/components/DashboardUserMenu.tsx`;
+- `src/features/dashboard/pages/DashboardPage.tsx`;
+- `src/components/layout/AdminPageShell.tsx`.
+
+A sidebar aparece em dois shells:
 
 - `src/features/dashboard/pages/DashboardPage.tsx`, que possui layout próprio;
 - `src/components/layout/AdminPageShell.tsx`, compartilhado pelas demais páginas administrativas.
@@ -30,9 +36,10 @@ Os dois shells também montam o drawer móvel em telas menores. A preferência d
 1. Expandida: manter os 248 px atuais.
 2. Recolhida: usar cerca de 72 px, mantendo o símbolo da marca e centralizando os ícones.
 3. Colocar o controle de recolher/expandir no rodapé fixo da sidebar, fora da área rolável dos itens. O controle deve nomear a ação seguinte — “Recolher menu lateral” ou “Expandir menu lateral” — e expor o estado com `aria-expanded`.
-4. Ocultar visualmente os títulos dos grupos, rótulos dos links e textos do perfil. Preservar avatar/iniciais, botão de sair e indicador do item ativo. O botão de sair também ganha tooltip.
+4. Ocultar visualmente os títulos dos grupos e rótulos dos links, mantendo o item ativo. A sidebar não exibe mais avatar, nome, cargo ou saída.
 5. Tooltips aparecem apenas recolhida, tanto em hover quanto em foco de teclado. Usar tooltip visual acessível, ligado ao controle por `aria-describedby`; o atributo `title` sozinho não atende à referência.
 6. Transicionar largura e alinhamento de forma curta, sem deslocar ou sobrepor o conteúdo. Desativar a transição de movimento se o sistema pedir movimento reduzido.
+7. No cabeçalho, o avatar abre o menu da conta com nome, e-mail quando disponível, cargo e ação “Sair da conta”.
 
 ### Mobile
 
@@ -49,7 +56,7 @@ Manter o drawer existente expandido, com todos os rótulos visíveis e fechament
 ## Fora de escopo
 
 - Alterar ordem, rótulos, ícones, destinos ou regras de acesso dos itens.
-- Modificar o conteúdo do dashboard, autenticação ou logout.
+- Alterar o fluxo de autenticação/logout ou criar telas de perfil e atalhos ainda não disponíveis.
 - Redesenhar o drawer móvel, adicionar favoritos ou criar submenus.
 
 ## Revisão antes do merge
@@ -63,7 +70,7 @@ Manter o drawer existente expandido, com todos os rótulos visíveis e fechament
 - [x] O controle alterna entre 248 px e 72 px em desktop, sem sobreposição e com espaço principal ajustado.
 - [x] A preferência persiste entre as duas estruturas de página e após recarga.
 - [x] Todos os itens recolhidos têm tooltip visível em hover e foco, sem perder nome acessível.
-- [x] Item ativo, RBAC, dados do perfil e saída continuam corretos.
+- [x] Item ativo e RBAC continuam corretos; dados do perfil e saída ficam no menu do cabeçalho.
 - [x] O drawer móvel permanece expandido, legível e com o comportamento atual.
 - [x] Tema claro/escuro usa tokens semânticos e movimento reduzido desativa a transição.
-- [ ] Verificação automatizada pendente: dependências locais não estão instaladas neste worktree.
+- [x] ESLint dos arquivos alterados e build de produção passaram.

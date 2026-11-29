@@ -2,6 +2,7 @@ import { Menu, Search, X } from 'lucide-react'
 import { useState, type PropsWithChildren, type ReactNode } from 'react'
 import { ThemeSwitcher } from '@/app/ThemeSwitcher'
 import { DashboardSidebar } from '@/features/dashboard/components/DashboardSidebar'
+import { DashboardUserMenu } from '@/features/dashboard/components/DashboardUserMenu'
 import { useSidebarPreference } from '@/features/dashboard/hooks/useSidebarPreference'
 import { NotificationsPopover } from '@/features/dashboard/components/NotificationsPopover'
 import { useBodyScrollLock } from '@/components/ui/useBodyScrollLock'
@@ -31,7 +32,7 @@ export function AdminPageShell({ title, subtitle, action, tabs, children }: Prop
           <div className="flex shrink-0 items-center gap-2">
             <label className="relative hidden h-[38px] w-[240px] xl:block"><Search aria-hidden="true" className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted" size={14} /><input type="search" aria-label="Pesquisar" placeholder="Pesquisar" className="h-full w-full rounded-md border border-border bg-surface pl-8 pr-3 text-[13px] outline-none placeholder:text-text-muted focus:border-primary focus:ring-2 focus:ring-primary/20" /></label>
             {isDemoMode && <Badge variant="warning" className="hidden sm:inline-flex">Demonstração · dados locais</Badge>}
-            <NotificationsPopover /><ThemeSwitcher />{action}
+            <NotificationsPopover /><ThemeSwitcher />{action}<DashboardUserMenu />
           </div>
         </header>
         <div className="min-w-0 flex-1 p-4 md:p-6 xl:px-8 xl:py-7">{tabs}{children}</div>

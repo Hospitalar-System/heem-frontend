@@ -24,11 +24,11 @@ export function dashboardIndicatorsWindow(now = new Date()) {
   return { desde: desde.toISOString(), ate: ate.toISOString() }
 }
 
-/** MTTA, MTTR e MTBF (GET /relatorios/indicadores), independentes do resumo do painel. */
+/** Indicadores de manutenção dos últimos 30 dias, agrupados por setor para alimentar os cards e o gráfico de MTBF. */
 export function useDashboardIndicators() {
   const { desde, ate } = dashboardIndicatorsWindow()
   return useQuery({
-    queryKey: ['dashboard-indicators', desde, ate],
-    queryFn: async () => (await apiClient.get<ReportIndicators>('/relatorios/indicadores', { params: { desde, ate } })).data,
+    queryKey: ['dashboard-indicators', desde, ate, 'setor'],
+    queryFn: async () => (await apiClient.get<ReportIndicators>('/relatorios/indicadores', { params: { desde, ate, agrupar: 'setor' } })).data,
   })
 }

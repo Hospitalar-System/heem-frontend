@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { apiClient } from '@/lib/axios'
 
 /** Story 33.1/33.2: notificação do usuário logado (só as próprias). */
@@ -18,6 +18,7 @@ export interface Notificacao {
 }
 
 const chave = ['notificacoes'] as const
+export const TAMANHO_PAGINA_NOTIFICACOES = 20
 
 /** Contagem de não lidas: a cada minuto e ao voltar o foco para a aba. */
 export function useContagemNotificacoes() {
@@ -37,6 +38,26 @@ export function useNotificacoes(enabled: boolean) {
       return Array.isArray(data) ? data : []
     },
     enabled,
+  })
+}
+
+/** Lista paginada da central; a próxima página só é buscada por ação do usuário. */
+export function useCentralNotificacoes() {
+  return useInfiniteQuery({
+    queryKey: [...chave, 'central'],
+    initialPageParam: 0,
+    queryFn: async ({ pageParam }) => {
+      const data = (await apiClient.get<Notificacao[]>('/notificacoes', {
+        params: { pagina: pageParam, tamanho: TAMANHO_PAGINA_NOTIFICACOES },
+      })).data
+      return Array.isArray(data) ? data : []
+    },
+    getNextPageParam: (lastPage, allPages) => {
+      if (lastPage.length < TAMANHO_PAGINA_NOTIFICACOES) return undefined
+      const previousIds = new Set(allPages.slice(0, -1).flatMap((page) => page.map(({ id }) => id)))
+      if (!lastPage.some(({ id }) => !previousIds.has(id))) return undefined
+      return allPages.length
+    },
   })
 }
 
