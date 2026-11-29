@@ -12,6 +12,13 @@ export type TicketSlaStatus = 'no_prazo' | 'em_risco' | 'vencido'
 const count = z.number().nullish()
 
 export const dashboardSummaryResponseSchema = z.object({
+  /** Métricas adicionais descritas no spec; opcionais até o contrato do backend expô-las. */
+  kpis: z.object({
+    activeEquipment: z.object({ value: count, changePercent: count }).partial().nullish(),
+    openWorkOrders: z.object({ value: count, newToday: count }).partial().nullish(),
+    emergencies: z.object({ value: count, criticalOpen: count }).partial().nullish(),
+    availability: z.object({ percent: count, weeklyChangePp: count }).partial().nullish(),
+  }).partial().nullish(),
   agendadas: count,
   emExecucao: count,
   concluidas: count,
@@ -30,7 +37,12 @@ export const dashboardSummaryResponseSchema = z.object({
     abertoEm: z.string().nullish(),
     slaStatus: z.string().nullish(),
   })).nullish(),
-}).refine((value) => Object.values(value).some((field) => field !== undefined), {
+}).refine((value) => {
+  const { kpis, ...legacyFields } = value
+  const nestedKpiValues = Object.values(kpis ?? {}).flatMap((metric) => metric ? Object.values(metric) : [])
+  return Object.values(legacyFields).some((field) => field !== undefined)
+    || nestedKpiValues.some((field) => field !== undefined)
+}, {
   message: 'Resposta sem nenhum campo conhecido do dashboard.',
 })
 
@@ -55,12 +67,18 @@ export interface DashboardTicket {
 
 export interface DashboardSummary {
   activeEquipment: number
+  /** Variação mensal (percentual), quando fornecida pelo agregado. */
+  activeEquipmentChangePercent: number | null
   openWorkOrders: number
+  /** OTs criadas hoje, quando fornecidas pelo agregado. */
+  newWorkOrdersToday: number | null
   inExecutionWorkOrders: number
   openTickets: number
   criticalTicketsOpen: number
   /** null quando o backend não informa a disponibilidade. */
   availabilityPercent: number | null
+  /** Variação semanal em pontos percentuais, quando fornecida pelo agregado. */
+  availabilityWeeklyChangePp: number | null
   overdueSla: number
   overduePreventiveWorkOrders: number
   expiringDocuments: number
@@ -127,12 +145,15 @@ export function normalizeDashboardSummary(response: DashboardSummaryResponse): D
   const statusOrder: WorkOrderStatus[] = ['scheduled', 'inProgress', 'completed', 'canceled']
 
   return {
-    activeEquipment: response.equipamentosAtivos ?? 0,
-    openWorkOrders: statusCounts.scheduled + statusCounts.inProgress,
+    activeEquipment: response.kpis?.activeEquipment?.value ?? response.equipamentosAtivos ?? 0,
+    activeEquipmentChangePercent: response.kpis?.activeEquipment?.changePercent ?? null,
+    openWorkOrders: response.kpis?.openWorkOrders?.value ?? statusCounts.scheduled + statusCounts.inProgress,
+    newWorkOrdersToday: response.kpis?.openWorkOrders?.newToday ?? null,
     inExecutionWorkOrders: statusCounts.inProgress,
     openTickets: severities.reduce((total, severity) => total + (bySeverity.get(severity) ?? 0), 0),
-    criticalTicketsOpen: bySeverity.get('critical') ?? 0,
-    availabilityPercent: response.disponibilidadePercentual ?? null,
+    criticalTicketsOpen: response.kpis?.emergencies?.criticalOpen ?? bySeverity.get('critical') ?? 0,
+    availabilityPercent: response.kpis?.availability?.percent ?? response.disponibilidadePercentual ?? null,
+    availabilityWeeklyChangePp: response.kpis?.availability?.weeklyChangePp ?? null,
     overdueSla: response.chamadosSlaVencido ?? 0,
     overduePreventiveWorkOrders: response.otsPreventivasAtrasadas ?? 0,
     expiringDocuments: response.documentosVencendo30d ?? 0,

@@ -54,6 +54,26 @@ describe('normalizeDashboardSummary', () => {
     expect(isDashboardSummaryEmpty(summary)).toBe(false)
   })
 
+  it('normaliza variações operacionais opcionais do contrato proposto no spec', () => {
+    const summary = normalize({
+      ...realPayload,
+      kpis: {
+        activeEquipment: { value: 5, changePercent: 4.2 },
+        openWorkOrders: { value: 3, newToday: 2 },
+        availability: { percent: 98.6, weeklyChangePp: -0.4 },
+      },
+    })
+
+    expect(summary).toMatchObject({
+      activeEquipment: 5,
+      activeEquipmentChangePercent: 4.2,
+      openWorkOrders: 3,
+      newWorkOrdersToday: 2,
+      availabilityPercent: 98.6,
+      availabilityWeeklyChangePp: -0.4,
+    })
+  })
+
   it('degrada com graça para vazio e nulos', () => {
     const summary = normalize({ chamadosAbertosPorSeveridade: null, disponibilidadePercentual: null, chamadosRecentes: [{ id: 'z', abertoEm: 'lixo', severidade: null, status: 'aguardando_peca', slaStatus: 'vencido' }] })
     expect(summary.availabilityPercent).toBeNull()

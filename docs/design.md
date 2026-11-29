@@ -27,7 +27,8 @@ Para suportar **Dark**, **Light** e **Auto (Sistema)** sem duplicação de códi
 | `--primary-hover` | `#129A76` | `#095F49` | Hover do botão primário [4] |
 | `--primary-soft` | `rgba(23,184,142,.12)` | `rgba(12,122,94,.12)` | Fundo suave de chips e realces do primário |
 | `--danger` | `#FF4E4E` | `#DC2626` | Severidade crítica, chamado vencido, ação destrutiva [4] |
-| `--warning` | `#F5A623` | `#D97706` | Manutenção devida, severidade alta/média, atenção [4] |
+| `--warning` | `#F5A623` | `#D97706` | Manutenção devida, severidade alta, atenção [4] |
+| `--severity-medium` | `#F4D35E` | `#A16207` | Severidade média, visualmente distinta da alta |
 
 ---
 
@@ -46,6 +47,7 @@ Para suportar **Dark**, **Light** e **Auto (Sistema)** sem duplicação de códi
     --primary-hover: #249666;
     --danger: #DC2626;
     --warning: #D97706;
+    --severity-medium: #A16207;
   }
 
   /* Tema Escuro (Padrão) */
@@ -61,6 +63,7 @@ Para suportar **Dark**, **Light** e **Auto (Sistema)** sem duplicação de códi
     --primary-soft: rgba(23, 184, 142, 0.12);
     --danger: #FF4E4E;
     --warning: #F5A623;
+    --severity-medium: #F4D35E;
   }
 }
 

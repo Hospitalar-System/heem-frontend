@@ -1,20 +1,8 @@
-import { AlertTriangle, Bell, Boxes, CalendarClock, ClipboardList, FileWarning, Siren, UserCheck, Wrench, type LucideIcon } from 'lucide-react'
+import { Bell } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { contagemExibida, haQuantoTempo, rotaDaNotificacao, useContagemNotificacoes, useMarcarLida, useMarcarTodasLidas, useNotificacoes, type Notificacao } from '../api/notifications'
-
-const ICONES: Record<string, LucideIcon> = {
-  chamado_aberto: Siren,
-  chamado_aberto_automatico: Siren,
-  chamado_atribuido: UserCheck,
-  chamado_pronto_para_resolver: Wrench,
-  sla_vencido: AlertTriangle,
-  ot_agendada: ClipboardList,
-  ots_agendadas: ClipboardList,
-  plano_preventivo_pendente: CalendarClock,
-  documento_vencendo: FileWarning,
-  estoque_alertas: Boxes,
-}
+import { apresentacaoNotificacao } from './notification-presentation'
 
 /** Story 33.2: sininho do topo com as notificações do usuário (contagem a cada minuto e ao voltar o foco). */
 export function NotificationsPopover() {
@@ -101,7 +89,7 @@ export function NotificationsPopover() {
           ) : (
             <ul aria-label="Notificações" className="max-h-[min(28rem,70vh)] divide-y divide-border overflow-y-auto">
               {itens.map((n) => {
-                const Icone = ICONES[n.tipo] ?? Bell
+                const { Icon: Icone } = apresentacaoNotificacao(n.tipo)
                 const lida = Boolean(n.lidaEm)
                 return <li key={n.id}>
                   <button type="button" onClick={() => abrir(n)} className={`flex w-full gap-3 px-4 py-3 text-left outline-none hover:bg-bg focus-visible:bg-bg focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary ${lida ? '' : 'bg-primary-soft'}`}>
@@ -119,6 +107,15 @@ export function NotificationsPopover() {
               })}
             </ul>
           )}
+          <footer className="border-t border-border p-2">
+            <Link
+              to="/notifications"
+              onClick={() => setOpen(false)}
+              className="flex min-h-9 items-center justify-center rounded-md px-3 text-xs font-semibold text-primary outline-none hover:bg-primary-soft focus-visible:ring-2 focus-visible:ring-primary"
+            >
+              Ver todas as notificações
+            </Link>
+          </footer>
         </section>
       )}
     </div>

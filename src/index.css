@@ -21,6 +21,7 @@
     --danger: #ff4e4e;
     --danger-text: #ff8080;
     --warning: #f5a623;
+    --severity-medium: #f4d35e;
     --obsoleto: #b89a6c;
     --info: #5aa9ff;
   }
@@ -43,6 +44,7 @@
     --danger: #dc2626;
     --danger-text: #b91c1c;
     --warning: #d97706;
+    --severity-medium: #a16207;
     --obsoleto: #5b4a2e;
     --info: #2563eb;
   }
@@ -64,6 +66,7 @@
       --danger: #ff4e4e;
       --danger-text: #ff8080;
       --warning: #f5a623;
+      --severity-medium: #f4d35e;
       --obsoleto: #b89a6c;
       --info: #5aa9ff;
     }

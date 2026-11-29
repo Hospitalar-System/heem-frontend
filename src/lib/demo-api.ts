@@ -282,9 +282,9 @@ function demoIndicators(agrupar: unknown) {
   const sinais = { estoque: indicadoresEstoqueDemo(), chamadosResolvidosComOt: 6, chamadosResolvidosSemOt: 4, resolvidosSemOtPct: 40, assinaturasPendentes: { ots: 2, chamados: 1, campanhas: 0 }, esperaPorMotivo: [{ motivo: 'aguardando_orcamento', chamados: 2, horasTotais: 52, horasMedias: 26 }, { motivo: 'fornecedor_externo', chamados: 1, horasTotais: 18, horasMedias: 18 }], chamadosDePreventiva: { manuais: 2, automaticos: 1 } }
   const groups = agrupar === 'setor'
     ? [
-      { grupoId: 'sector-demo-1', grupoNome: 'UTI Adulto', ...total, mttaHoras: 1.2, mttrHoras: 4.1, qtdOtsPreventivas: 10, qtdOtsCorretivas: 3 },
-      { grupoId: 'sector-demo-2', grupoNome: 'Centro Cirúrgico', ...total, mttaHoras: 2.1, mttrHoras: 6.3, qtdOtsPreventivas: 8, qtdOtsCorretivas: 3 },
-      { grupoId: 'sector-demo-3', grupoNome: 'Emergência', ...total, mttaHoras: 2.4, mttrHoras: 6.9, qtdOtsPreventivas: 6, qtdOtsCorretivas: 2 },
+      { grupoId: 'sector-demo-1', grupoNome: 'UTI Adulto', ...total, mtbfHoras: 240, mttaHoras: 1.2, mttrHoras: 4.1, qtdOtsPreventivas: 10, qtdOtsCorretivas: 3 },
+      { grupoId: 'sector-demo-2', grupoNome: 'Centro Cirúrgico', ...total, mtbfHoras: 190, mttaHoras: 2.1, mttrHoras: 6.3, qtdOtsPreventivas: 8, qtdOtsCorretivas: 3 },
+      { grupoId: 'sector-demo-3', grupoNome: 'Emergência', ...total, mtbfHoras: 118, mttaHoras: 2.4, mttrHoras: 6.9, qtdOtsPreventivas: 6, qtdOtsCorretivas: 2 },
     ]
     : agrupar === 'hospital'
       ? [
@@ -1080,6 +1080,13 @@ function demoPartReplacements() {
 function makeId(prefix: string) { return `${prefix}-${Math.random().toString(36).slice(2, 9)}` }
 
 const dashboard = {
+  // Valores sintéticos de tendência para demonstrar os detalhes do dashboard no modo demo.
+  kpis: {
+    activeEquipment: { value: equipment.length, changePercent: 2.4 },
+    openWorkOrders: { value: 2, newToday: 1 },
+    emergencies: { value: 2, criticalOpen: 0 },
+    availability: { percent: 98.6, weeklyChangePp: 0.8 },
+  },
   agendadas: 1,
   emExecucao: 1,
   concluidas: 4,

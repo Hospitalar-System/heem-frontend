@@ -9,28 +9,19 @@ import {
   ClipboardCheck,
   ClipboardList,
   LayoutDashboard,
-  LogOut,
   Package,
   Settings,
   UsersRound,
 } from 'lucide-react'
 import { createPortal } from 'react-dom'
 import { useId, useState, useSyncExternalStore, type FocusEvent, type MouseEvent } from 'react'
-import { NavLink, useNavigate } from 'react-router-dom'
+import { NavLink } from 'react-router-dom'
 import { BrandMark } from '@/components/brand/BrandMark'
-import { logout } from '@/features/auth/api/logout'
 import { getAuthState, subscribeAuthState } from '@/features/auth/session'
 import type { UserRole } from '@/features/auth/types'
 import { canSeeSettings } from '@/features/settings/access'
 import { NOME_PRODUTO } from '@/features/landing/brand'
 import { preloadRoute } from '@/lib/route-preload'
-
-const roleLabels: Record<UserRole, string> = {
-  super_admin: 'Super Admin',
-  admin_cliente: 'Admin do Cliente',
-  tecnico: 'Técnico',
-  interno_hospital: 'Interno do Hospital',
-}
 
 /** Epic 30: o estoque é do Admin do Cliente e do Técnico. */
 const canSeeEstoque = (roles: UserRole[]) => roles.includes('admin_cliente') || roles.includes('tecnico')
@@ -84,7 +75,7 @@ function SidebarItem({ label, to, Icon, collapsed, onNavigate, onTooltipChange }
       className={({ isActive }) => `flex min-h-[39px] items-center rounded-md text-[14px] font-medium leading-[17px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-primary ${collapsed ? 'justify-center px-0' : 'gap-3 px-3'} ${isActive ? 'bg-primary/15 text-primary' : 'text-text-secondary hover:bg-surface hover:text-text-primary'}`}
     >
       <Icon aria-hidden="true" className="size-[16px] shrink-0" strokeWidth={1.8} />
-      {!collapsed && <span>{label}</span>}
+      {!collapsed && <span className={to === '/tickets' ? 'whitespace-nowrap text-[13px] tracking-tight' : undefined}>{label}</span>}
       {collapsed && <span id={descriptionId} className="sr-only">{label}</span>}
     </NavLink>
   )
@@ -99,26 +90,14 @@ export function DashboardSidebar({
   collapsed?: boolean
   onToggleCollapsed?: () => void
 }) {
-  const navigate = useNavigate()
   const auth = useSyncExternalStore(subscribeAuthState, getAuthState, getAuthState)
   const [tooltip, setTooltip] = useState<TooltipState | null>(null)
   const menuId = useId()
-  const logoutDescriptionId = useId()
-  const user = auth.user
-  const roles = user?.roles ?? []
+  const roles = auth.user?.roles ?? []
   const isSuperAdmin = roles.includes('super_admin')
-  const roleLabel = roles.map((role) => roleLabels[role]).find(Boolean) ?? 'Usuário'
-  const personName = user?.name?.trim() || user?.email?.trim() || ''
-  const displayName = personName || roleLabel
   const visibleNavItems = navItems.filter(({ to }) =>
     (to !== '/settings' || canSeeSettings(roles)) && (to !== '/estoque' || canSeeEstoque(roles)),
   )
-
-  function handleLogout() {
-    void logout()
-    onNavigate?.()
-    navigate('/login', { replace: true })
-  }
 
   return (
     <aside aria-label="Navegação principal" className={`relative flex h-full max-h-dvh w-full shrink-0 flex-col overflow-hidden border-r border-border bg-bg-brand transition-[width] duration-200 motion-reduce:transition-none ${collapsed ? 'items-center' : ''}`}>
@@ -143,18 +122,6 @@ export function DashboardSidebar({
         </nav>
       </div>
 
-      <div className={`flex min-h-[60px] w-full shrink-0 items-center border-t border-border ${collapsed ? 'justify-between px-1' : 'gap-2 px-3'}`}>
-        <span aria-hidden="true" className={`grid shrink-0 place-items-center rounded-full bg-primary font-semibold text-bg-brand ${collapsed ? 'size-[30px] text-[10px]' : 'size-[34px] text-[11px]'}`}>{getInitials(personName || roleLabel)}</span>
-        {!collapsed && <span className="min-w-0 flex-1">
-          <span title={user?.email || undefined} className="block truncate text-[11px] font-semibold text-text-primary">{displayName}</span>
-          {personName ? <span className="block truncate text-[11px] text-text-muted">{roleLabel}</span> : null}
-        </span>}
-        <button type="button" aria-label="Sair" aria-describedby={collapsed ? `${logoutDescriptionId} ${logoutDescriptionId}-tooltip` : undefined} title="Sair" onClick={handleLogout} onMouseEnter={(event) => { if (collapsed) { const rect = event.currentTarget.getBoundingClientRect(); setTooltip({ label: 'Sair', id: `${logoutDescriptionId}-tooltip`, top: rect.top + rect.height / 2, left: rect.right + 10 }) } }} onMouseLeave={() => setTooltip(null)} onFocus={(event) => { if (collapsed) { const rect = event.currentTarget.getBoundingClientRect(); setTooltip({ label: 'Sair', id: `${logoutDescriptionId}-tooltip`, top: rect.top + rect.height / 2, left: rect.right + 10 }) } }} onBlur={() => setTooltip(null)} className={`grid shrink-0 place-items-center rounded-md text-text-secondary outline-none hover:bg-surface hover:text-danger focus-visible:ring-2 focus-visible:ring-primary ${collapsed ? 'size-7' : 'size-8'}`}>
-          <LogOut aria-hidden="true" size={15} />
-        </button>
-        {collapsed && <span id={logoutDescriptionId} className="sr-only">Sair</span>}
-      </div>
-
       {onToggleCollapsed && <div className="flex h-[48px] w-full shrink-0 items-center justify-center border-t border-border">
         <button type="button" aria-label={collapsed ? 'Expandir menu lateral' : 'Recolher menu lateral'} aria-expanded={!collapsed} aria-controls={menuId} onClick={onToggleCollapsed} className="grid size-9 place-items-center rounded-md text-text-secondary outline-none transition-colors hover:bg-surface hover:text-text-primary focus-visible:ring-2 focus-visible:ring-primary motion-reduce:transition-none">
           {collapsed ? <ChevronsRight aria-hidden="true" size={17} /> : <ChevronsLeft aria-hidden="true" size={17} />}
@@ -169,10 +136,4 @@ export function DashboardSidebar({
       )}
     </aside>
   )
-}
-
-function getInitials(value: string) {
-  const words = value.trim().split('@')[0].split(/[\s._-]+/).filter(Boolean)
-  if (words.length > 1) return `${words[0][0]}${words[words.length - 1][0]}`.toLocaleUpperCase()
-  return (words[0] ?? 'U').slice(0, 2).toLocaleUpperCase()
 }

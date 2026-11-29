@@ -21,7 +21,7 @@ Multi-surface: **Web** (painel de gestão — Super Admin e Admin do Cliente, de
 ## Information Architecture
 
 **Web — Admin do Cliente** (sidebar completa, vista nos mockups):
-Login · Dashboard · Equipamentos · Ordens de Trabalho · Chamados de Emergência · Checklists · Hospitais · Setores · Relatórios (& Indicadores) · Usuários & Papéis
+Login · Dashboard · Equipamentos · Ordens de Trabalho · Chamados de Emergência · Checklists · Hospitais · Setores · Relatórios (& Indicadores) · Usuários & Papéis. A central de Notificações fica disponível no menu da conta e no popover do sino do cabeçalho.
 
 **Web — Super Admin**: Clientes (tenants) · Usuários internos da plataforma. `[ASSUMPTION]` só a tela "Clientes / Novo cliente" apareceu no mockup — resto da IA do Super Admin (ex. lista de usuários internos) não foi mockado; inferir estrutura análoga ao painel do Admin do Cliente quando implementar.
 

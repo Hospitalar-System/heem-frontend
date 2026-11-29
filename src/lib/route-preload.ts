@@ -1,6 +1,7 @@
 /** Carregadores dos chunks das rotas do menu: o router usa os mesmos (lazy) e o menu pré-carrega ao passar o mouse/foco. */
 export const routeLoaders = {
   '/dashboard': () => import('@/features/dashboard/pages/DashboardPage'),
+  '/notifications': () => import('@/features/dashboard/pages/NotificationsPage'),
   '/assets': () => import('@/features/assets/pages/AssetsPage'),
   '/work-orders': () => import('@/features/maintenance/pages/WorkOrdersPage'),
   '/tickets': () => import('@/features/maintenance/pages/TicketsPage'),

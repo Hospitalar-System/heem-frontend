@@ -23,6 +23,12 @@ const adminUser: UserProfileDTO = {
 
 function response() {
   return {
+    kpis: {
+      activeEquipment: { value: 1284, changePercent: 2.4 },
+      openWorkOrders: { value: 3, newToday: 1 },
+      emergencies: { value: 3, criticalOpen: 1 },
+      availability: { percent: 77.68, weeklyChangePp: -0.4 },
+    },
     agendadas: 2,
     emExecucao: 1,
     concluidas: 4,
@@ -47,7 +53,21 @@ function response() {
 }
 
 function indicators() {
-  return { mttaHoras: 1.5, mttrHoras: 12.25, mtbfHoras: 340, severidadesConsideradas: [] }
+  return {
+    mttaHoras: 1.5,
+    mttrHoras: 12.25,
+    mtbfHoras: 340,
+    severidadesConsideradas: [],
+    grupos: [
+      { grupoId: 'sector-1', grupoNome: 'UTI Adulto', mtbfHoras: 240 },
+      { grupoId: 'sector-2', grupoNome: 'Centro Cirúrgico', mtbfHoras: 190 },
+      { grupoId: 'sector-3', grupoNome: 'Emergência', mtbfHoras: 118 },
+    ],
+  }
+}
+
+function mockDashboardResponse(payload: unknown) {
+  get.mockImplementation(async (path: string) => ({ data: path === '/relatorios/indicadores' ? indicators() : payload }))
 }
 
 function renderDashboard() {
@@ -92,6 +112,10 @@ describe('DashboardPage', () => {
     expect(await screen.findByRole('region', { name: 'Indicadores operacionais' })).toBeInTheDocument()
     expect(get).toHaveBeenCalledWith('/relatorios/dashboard')
     expect(screen.getByText('1.284')).toBeInTheDocument()
+    expect(screen.getByText('+2,4% vs mês anterior')).toBeInTheDocument()
+    expect(screen.getByText('1 nova OT hoje')).toBeInTheDocument()
+    expect(screen.getByText('−0,4 p.p. nesta semana')).toBeInTheDocument()
+    expect(within(screen.getByRole('article', { name: 'Chamados abertos' })).getByText('3')).toHaveClass('text-text-primary')
     expect(screen.getByText('77,68%')).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Chamados recentes' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'CH-5' })).toHaveAttribute('href', '/tickets/ticket-uuid-5')
@@ -109,9 +133,11 @@ describe('DashboardPage', () => {
     const call = get.mock.calls.find(([path]) => path === '/relatorios/indicadores')
     expect(call?.[1].params.desde).toMatch(/^\d{4}-\d{2}-\d{2}T00:00:00\.000Z$/)
     expect(call?.[1].params.ate).toMatch(/T23:59:59.999Z$/)
+    expect(call?.[1].params.agrupar).toBe('setor')
     const help = within(section).getByRole('button', { name: 'O que é MTBF' })
     expect(help).toHaveAttribute('aria-describedby', 'dashboard-mtbfHoras-hint')
     expect(within(section).getAllByRole('tooltip')[2]).toHaveTextContent('Tempo médio entre falhas')
+    expect(await screen.findByRole('img', { name: 'MTBF por setor nos últimos 30 dias: UTI Adulto: 240 h, Centro Cirúrgico: 190 h, Emergência: 118 h' })).toBeInTheDocument()
   })
 
   it('indica sem dados no período quando o indicador é nulo', async () => {
@@ -120,6 +146,14 @@ describe('DashboardPage', () => {
     renderDashboard()
     const section = await screen.findByRole('region', { name: 'Tempos de manutenção' })
     await waitFor(() => expect(within(section).getByText('Sem dados no período')).toBeInTheDocument())
+  })
+
+  it('mostra estado vazio no gráfico quando não há MTBF agrupado por setor', async () => {
+    get.mockImplementation(async (path: string) => ({ data: path === '/relatorios/indicadores' ? { ...indicators(), grupos: [] } : response() }))
+    setAuthSession('access-token', adminUser)
+    renderDashboard()
+
+    expect(await screen.findByText('Sem dados de MTBF por setor')).toBeInTheDocument()
   })
 
   it('falha dos indicadores não derruba o restante do painel e permite tentar de novo', async () => {
@@ -154,7 +188,7 @@ describe('DashboardPage', () => {
 
   it('apresenta o empty state para um agregado sem atividade', async () => {
     const empty = { agendadas: 0, emExecucao: 0, concluidas: 0, canceladas: 0, equipamentosAtivos: 0, chamadosAbertosPorSeveridade: {}, chamadosSlaVencido: 0, disponibilidadePercentual: null, otsPreventivasAtrasadas: 0, documentosVencendo30d: 0, chamadosRecentes: [] }
-    get.mockResolvedValueOnce({ data: empty })
+    mockDashboardResponse(empty)
     setAuthSession('access-token', adminUser)
     renderDashboard()
 
@@ -164,7 +198,14 @@ describe('DashboardPage', () => {
 
   it('mostra erro de contrato/API e tenta novamente sem recarregar a página', async () => {
     const user = userEvent.setup()
-    get.mockRejectedValueOnce(new Error('falha de rede')).mockResolvedValueOnce({ data: response() })
+    let shouldFail = true
+    get.mockImplementation(async (path: string) => {
+      if (path === '/relatorios/dashboard' && shouldFail) {
+        shouldFail = false
+        throw new Error('falha de rede')
+      }
+      return { data: path === '/relatorios/indicadores' ? indicators() : response() }
+    })
     setAuthSession('access-token', adminUser)
     renderDashboard()
 
@@ -177,7 +218,7 @@ describe('DashboardPage', () => {
   })
 
   it('não renderiza como real uma resposta fora do contrato do agregado', async () => {
-    get.mockResolvedValueOnce({ data: { kpis: {} } })
+    mockDashboardResponse({ kpis: {} })
     setAuthSession('access-token', adminUser)
     renderDashboard()
 
@@ -188,7 +229,7 @@ describe('DashboardPage', () => {
   })
 
   it('não quebra com campos nulos, ausentes ou desconhecidos', async () => {
-    get.mockResolvedValueOnce({ data: { equipamentosAtivos: 3, disponibilidadePercentual: null, chamadosRecentes: [{ id: 'x', codigo: null, severidade: 'desconhecida', slaStatus: 'novo' }], campoNovo: true } })
+    mockDashboardResponse({ equipamentosAtivos: 3, disponibilidadePercentual: null, chamadosRecentes: [{ id: 'x', codigo: null, severidade: 'desconhecida', slaStatus: 'novo' }], campoNovo: true })
     setAuthSession('access-token', adminUser)
     renderDashboard()
 
@@ -205,7 +246,7 @@ describe('DashboardPage', () => {
 
     await user.click(screen.getByRole('button', { name: 'Notificações' }))
     expect(screen.getByRole('dialog', { name: 'Notificações' })).toBeInTheDocument()
-    expect(screen.getByText('Notificações indisponíveis')).toBeInTheDocument()
+    expect(screen.getByText('Nenhuma notificação')).toBeInTheDocument()
 
     expect(screen.getByRole('button', { name: /^Mudar para o tema (claro|escuro)$/ })).toBeInTheDocument()
     expect(screen.queryByRole('menu')).not.toBeInTheDocument()
