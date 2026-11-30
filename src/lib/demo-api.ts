@@ -4,6 +4,7 @@ import { isValidCnpj } from '@/lib/br-documents'
 import { demoExportDataUrl } from '@/lib/demo-export-files'
 import type { DemoExportFormat } from '@/lib/demo-export-files'
 import { handleEstoque, indicadoresEstoqueDemo } from '@/lib/demo-estoque'
+import { chamadoAguardaOrcamento, handleOrcamentos } from '@/lib/demo-custos'
 
 
 type RecordValue = Record<string, unknown>
@@ -336,6 +337,10 @@ function handleRequest(method: string, path: string, body: RecordValue, params?:
   const signatureResult = handleSignatures(method, path, body)
   if (signatureResult !== undefined) return signatureResult
   if (path.startsWith('/estoque/')) return handleEstoque(method, path, body, params)
+  // Épico K: orçamentos; o selo do chamado acompanha os orçamentos pendentes
+  const orcamentoResult = handleOrcamentos(method, path, body, params)
+  if (orcamentoResult !== undefined) return orcamentoResult
+  for (const ticket of tickets) ticket.aguardandoOrcamento = chamadoAguardaOrcamento(String(ticket.id))
   if (path.startsWith('/campanhas-preventivas')) return handleCampaigns(method, path, body, params)
   if (path === '/planos-preventivos' && method === 'get') {
     return preventivePlans.filter((plan) => (!params?.equipamentoId || plan.equipamentoId === params.equipamentoId) && (params?.ativo === undefined || plan.ativo === params.ativo)).map(planView)

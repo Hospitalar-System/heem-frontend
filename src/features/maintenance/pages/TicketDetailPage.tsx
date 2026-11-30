@@ -25,6 +25,7 @@ import { EXPORT_BACKEND_SUPPORT } from '@/features/dashboard/components/export-b
 import { GenerateDocumentButton } from '@/features/dashboard/components/GenerateDocumentButton'
 import { FinalizeSignatureModal } from '../components/FinalizeSignatureModal'
 import { SignaturesSection } from '../components/SignaturesSection'
+import { OrcamentosSection } from '../components/OrcamentosSection'
 import { hasSignature } from '../types/signatures'
 
 const fieldClass = 'h-10 w-full rounded-md border border-border bg-bg px-3 text-sm text-text-primary outline-none focus:border-primary focus:ring-2 focus:ring-primary/20'
@@ -362,6 +363,8 @@ export function TicketDetailPage() {
               : <p className="mt-4 rounded-md border border-dashed border-border px-4 py-6 text-center text-xs text-text-muted">Nenhuma peça trocada registrada neste chamado.</p>}
         {isPartReplacement && !isClosed && !parts.isLoading && partList.length === 0 && <p role="status" className="mt-3 text-xs text-warning">Chamado de peça de reposição: registre a peça trocada antes de resolver.</p>}
       </section>
+
+      <OrcamentosSection alvo={{ chamadoId: ticket.data.id }} aberto={!isClosed} />
 
       {isResolved ? <SignaturesSection signatures={ticket.data.assinaturas} emptyText="Chamado resolvido sem assinatura." actions={canSign && !managerSigned ? <button type="button" onClick={() => setIsSignOpen(true)} className={primaryButton}>{technicianSigned ? 'Assinatura do responsável' : 'Finalizar e assinar'}</button> : null} /> : null}
     </div>

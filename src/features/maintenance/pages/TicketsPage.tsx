@@ -158,6 +158,7 @@ export function TicketsPage() {
       <Link to={`/tickets/${ticket.id}`} aria-label={`Abrir chamado ${ticketCode(ticket)}`} className="whitespace-nowrap text-sm font-semibold text-text-primary outline-none hover:text-primary focus-visible:ring-2 focus-visible:ring-primary">Chamado {ticketCode(ticket)}</Link>
       <p title={ticket.descricao || undefined} className="mt-0.5 line-clamp-2 text-xs leading-5 text-text-secondary">{ticket.descricao || 'Sem descrição'}</p>
       {canonicalStatus(ticket.status) === 'PAUSADO' ? <p className="mt-0.5 text-[11px] leading-4 text-text-muted">{pauseReasonLabel(ticket.pausaMotivo)}{ticket.pausadoEm ? ` · parado ${pausedFor(ticket.pausadoEm)}` : ''}{ticket.pausadoPorNome ? ` · por ${ticket.pausadoPorNome}` : ''}</p> : null}
+      {ticket.aguardandoOrcamento ? <p className="mt-1"><StatusBadge tone="warning">Aguardando aprovação de orçamento</StatusBadge></p> : null}
     </> },
     { key: 'severidade', header: 'Severidade', cell: (ticket) => <StatusBadge tone={severityTone(ticket.severidade)}>{severityText[ticket.severidade] ?? 'Severidade não informada'}</StatusBadge> },
     { key: 'status', header: 'Status', cell: (ticket) => { const status = canonicalStatus(ticket.status); return <StatusBadge tone={ticketStatusTone(ticket.status)}>{statusText[status] ?? ticket.status}</StatusBadge> } },
