@@ -654,6 +654,10 @@ function demoUploadUrls(prefix: string, body: RecordValue) {
 }
 
 function handlePhotos(method: string, path: string, body: RecordValue): unknown {
+  // Foto de perfil (Épico K): a demo guarda só a versão; a imagem é a de exemplo.
+  if (path === '/me/foto/upload-url' && method === 'post') return demoUploadUrls('me', body)
+  if (path === '/me/foto' && method === 'put') { const fotoVersao = new Date().toISOString(); return { fotoVersao, fotoUrl: demoPhotoUrl(`me${fotoVersao}`, 160) } }
+  if (path === '/me/foto' && method === 'delete') return null
   const equipmentPhoto = path.match(/^\/equipamentos\/([^/]+)\/foto(\/upload-url|\/miniatura)?$/)
   if (equipmentPhoto) {
     const record = equipment.find((item) => item.id === equipmentPhoto[1])

@@ -62,6 +62,7 @@ function normalizeCurrentUser(data: CurrentUserResponse): UserProfileDTO {
     roles: roles.map(normalizeRole).filter(isUserRole),
     tenantId,
     tenantName: data.tenantNome ?? null,
+    fotoUrl: data.fotoUrl ?? null,
   }
 }
 

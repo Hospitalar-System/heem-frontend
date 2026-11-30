@@ -11,6 +11,8 @@ export interface UserProfileDTO {
   roles: UserRole[]
   tenantId?: string | null
   tenantName?: string | null
+  /** Foto de perfil (miniatura, URL assinada de TTL curto); nulo = iniciais. Opcional (LGPD). */
+  fotoUrl?: string | null
 }
 
 export interface CurrentUserResponse {
@@ -26,6 +28,7 @@ export interface CurrentUserResponse {
   papeis?: unknown[]
   tenantId?: string | null
   tenantNome?: string | null
+  fotoUrl?: string | null
   tenant_id?: string | null
   'https://heem.app/roles'?: unknown[]
   'https://heem.app/tenant_id'?: string | null

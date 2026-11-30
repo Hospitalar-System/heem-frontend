@@ -1,9 +1,10 @@
-import { Bell, LogOut } from 'lucide-react'
+import { Bell, Camera, LogOut } from 'lucide-react'
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { logout } from '@/features/auth/api/logout'
 import { getAuthState, subscribeAuthState } from '@/features/auth/session'
 import type { UserRole } from '@/features/auth/types'
+import { ProfilePhotoModal, UserAvatar } from '@/features/auth/components/ProfilePhotoModal'
 
 const roleLabels: Record<UserRole, string> = {
   super_admin: 'Super Admin',
@@ -16,6 +17,7 @@ export function DashboardUserMenu() {
   const navigate = useNavigate()
   const auth = useSyncExternalStore(subscribeAuthState, getAuthState, getAuthState)
   const [open, setOpen] = useState(false)
+  const [foto, setFoto] = useState(false)
   const containerRef = useRef<HTMLDivElement>(null)
   const triggerRef = useRef<HTMLButtonElement>(null)
   const menuId = useId()
@@ -63,7 +65,7 @@ export function DashboardUserMenu() {
         onClick={() => setOpen((current) => !current)}
         className="grid size-9 place-items-center rounded-full bg-primary text-xs font-semibold text-bg-brand outline-none ring-offset-2 ring-offset-bg transition-shadow hover:ring-2 hover:ring-primary/50 focus-visible:ring-2 focus-visible:ring-primary"
       >
-        {getInitials(name)}
+        <UserAvatar name={name} fotoUrl={user?.fotoUrl} size={36} />
       </button>
 
       {open && (
@@ -89,6 +91,14 @@ export function DashboardUserMenu() {
             </Link>
             <button
               type="button"
+              onClick={() => { setOpen(false); setFoto(true) }}
+              className="flex min-h-10 w-full items-center gap-2 rounded-md px-3 text-left text-sm text-text-primary outline-none hover:bg-surface-hi focus-visible:ring-2 focus-visible:ring-primary"
+            >
+              <Camera aria-hidden="true" size={16} />
+              <span>Foto de perfil</span>
+            </button>
+            <button
+              type="button"
               onClick={handleLogout}
               className="flex min-h-10 w-full items-center gap-2 rounded-md px-3 text-left text-sm text-danger outline-none hover:bg-danger/10 focus-visible:ring-2 focus-visible:ring-primary"
             >
@@ -98,12 +108,8 @@ export function DashboardUserMenu() {
           </div>
         </section>
       )}
+      {foto && <ProfilePhotoModal onClose={() => setFoto(false)} />}
     </div>
   )
 }
 
-function getInitials(value: string) {
-  const words = value.trim().split('@')[0].split(/[\s._-]+/).filter(Boolean)
-  if (words.length > 1) return `${words[0][0]}${words[words.length - 1][0]}`.toLocaleUpperCase()
-  return (words[0] ?? 'U').slice(0, 2).toLocaleUpperCase()
-}
