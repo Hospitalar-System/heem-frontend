@@ -1,3 +1,4 @@
+import { labelAcaoAuditoria } from '@/lib/audit-actions'
 /** Story 29.3/29.5: motivos da pausa do atendimento (o técnico pausa pelo app). */
 export const pauseReasonLabels: Record<string, string> = {
   aguardando_orcamento: 'Aguardando orçamento',
@@ -33,7 +34,7 @@ export const ticketSeverityOptions = [
 
 /** Story 29.5: rótulo de cada linha da linha do tempo do chamado (início, pausas, retomadas e resolução). */
 export function timelineLabel(event: { acao: string; statusAnterior?: string | null; statusNovo?: string | null; pausaMotivo?: string | null }, fallback: Record<string, string>): string {
-  if (event.acao !== 'TRANSICIONAR_CHAMADO' || !event.statusNovo) return fallback[event.acao] ?? event.acao.replaceAll('_', ' ').toLocaleLowerCase('pt-BR')
+  if (event.acao !== 'TRANSICIONAR_CHAMADO' || !event.statusNovo) return labelAcaoAuditoria(event.acao, fallback)
   const from = event.statusAnterior ?? ''
   switch (event.statusNovo) {
     case 'EM_ANDAMENTO': return from === 'PAUSADO' || from === 'AGUARDANDO_PECA' ? 'Atendimento retomado' : from === 'RESOLVIDO' ? 'Chamado reaberto' : 'Atendimento iniciado'

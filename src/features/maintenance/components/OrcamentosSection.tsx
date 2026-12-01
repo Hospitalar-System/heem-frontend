@@ -2,6 +2,7 @@ import { FileText, Receipt } from 'lucide-react'
 import { useRef, useState, useSyncExternalStore, type FormEvent } from 'react'
 import { toast } from 'sonner'
 import { Badge } from '@/components/ui/Badge'
+import { humanizarAcao } from '@/lib/audit-actions'
 import { DatePicker } from '@/components/ui/DatePicker'
 import { Modal } from '@/components/ui/Modal'
 import { Select } from '@/components/ui/Select'
@@ -266,7 +267,7 @@ function EventoHistorico({ evento }: { evento: OrcamentoEvento }) {
   if (tipo === 'edicao') return <li className="text-text-secondary"><span className="font-medium text-text-primary">Orçamento editado</span>{quando}
     {evento.alteracoes?.length ? <ul className="mt-0.5 space-y-0.5 text-[11px]">{evento.alteracoes.map((alteracao, index) => <li key={`${alteracao.campo}-${index}`} className="break-words">{campoLabels[alteracao.campo] ?? alteracao.campo}: <span className="line-through">{valorCampo(alteracao.campo, alteracao.antes)}</span> → {valorCampo(alteracao.campo, alteracao.depois)}</li>)}</ul> : null}</li>
   if (tipo === 'anexo_adicionado' || tipo === 'anexo_removido') return <li className="text-text-secondary"><span className="font-medium text-text-primary">{tipo === 'anexo_adicionado' ? 'Anexo adicionado' : 'Anexo removido'}</span>{evento.anexoNome ? `: ${evento.anexoNome}` : ''}{quando}</li>
-  if (tipo !== 'situacao') return <li className="text-text-secondary"><span className="font-medium text-text-primary">{tipo.replaceAll('_', ' ')}</span>{quando}</li>
+  if (tipo !== 'situacao') return <li className="text-text-secondary"><span className="font-medium text-text-primary">{humanizarAcao(tipo)}</span>{quando}</li>
   return <li className="text-text-secondary"><span className="font-medium text-text-primary">{evento.de ? `${orcamentoSituacaoLabel(evento.de)} → ` : ''}{evento.para ? orcamentoSituacaoLabel(evento.para) : ''}</span>{quando}{evento.motivo ? <span className="block break-words text-[11px]">{evento.motivo}</span> : null}</li>
 }
 
