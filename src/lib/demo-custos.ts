@@ -87,3 +87,175 @@ export function handleOrcamentos(method: string, path: string, body: Rec, params
   eventos[String(o.id)]?.push({ de: 'pendente', para: o.situacao, atorId: ator, motivo: o.motivo, ocorridoEm: iso() })
   return view(o, true)
 }
+
+// ---- Epic 32: aquisição, lançamentos, notas fiscais e configuração ----------------------------------------------------
+
+const VIDA_UTIL_PADRAO = 10
+const DEMO_FILE = `data:text/plain,${encodeURIComponent('Arquivo de demonstração')}`
+const aquisicoes: Record<string, Rec> = {
+  'equipment-demo-1': { valorAquisicao: 85000, dataAquisicao: '2021-03-15', fornecedor: 'Philips Medical', vidaUtilInformadaAnos: 8, notaFiscalId: null, atualizadoEm: iso(400), atualizadoPor: 'user-demo-1' },
+  'equipment-demo-2': { valorAquisicao: 120000, dataAquisicao: '2014-06-01', fornecedor: 'Dräger', vidaUtilInformadaAnos: null, notaFiscalId: null, atualizadoEm: iso(800), atualizadoPor: 'user-demo-1' },
+}
+const historicos: Record<string, Rec[]> = {
+  'aquisicao:equipment-demo-1': [{ campo: 'vidaUtilAnos', valorAntigo: null, valorNovo: '8', motivo: null, alteradoPor: 'user-demo-1', alteradoEm: iso(400) }],
+  'lancamento:custo-demo-2': [{ campo: 'valor', valorAntigo: '400.00', valorNovo: '450.00', motivo: null, alteradoPor: 'user-demo-1', alteradoEm: iso(60) }],
+}
+const lancamentoBase = { hospitalId: 'hospital-demo-1', setorId: null, fornecedor: null, ordemTrabalhoId: null, chamadoId: null, origemId: null, itemEstoqueId: null, quantidade: null, notaFiscalId: null, cancelado: false, canceladoEm: null, motivoCancelamento: null, anexos: [] as Rec[] }
+const lancamentos: Rec[] = [
+  { ...lancamentoBase, id: 'custo-demo-1', equipamentoId: 'equipment-demo-1', tipo: 'peca', valor: 320, data: day(-20), descricao: 'Sensor de SpO2 (baixa do estoque)', origem: 'baixa_estoque', quantidade: 1, criadoPor: 'user-demo-2', criadoEm: iso(480), atualizadoEm: iso(480), anexos: [] },
+  { ...lancamentoBase, id: 'custo-demo-2', equipamentoId: 'equipment-demo-1', tipo: 'mao_de_obra', valor: 450, data: day(-10), fornecedor: 'Biotec Assistência', descricao: 'Calibração em bancada', origem: 'manual', criadoPor: 'user-demo-1', criadoEm: iso(240), atualizadoEm: iso(60), anexos: [{ id: 'anexo-demo-1', nome: 'comprovante-biotec.pdf', url: DEMO_FILE, criadoEm: iso(240) }] },
+  { ...lancamentoBase, id: 'custo-demo-3', equipamentoId: 'equipment-demo-1', tipo: 'outro', valor: 90, data: day(-5), descricao: 'Frete duplicado', origem: 'manual', cancelado: true, canceladoEm: iso(100), motivoCancelamento: 'Lançado em dobro.', criadoPor: 'user-demo-1', criadoEm: iso(120), atualizadoEm: iso(100), anexos: [] },
+  { ...lancamentoBase, id: 'custo-demo-4', equipamentoId: 'equipment-demo-2', tipo: 'peca', valor: 640.5, data: day(-1), fornecedor: 'Respira Peças', descricao: 'Válvula exalatória (orçamento aprovado)', ordemTrabalhoId: 'order-demo-2', origem: 'orcamento', origemId: 'orcamento-demo-3', criadoPor: null, criadoEm: iso(18), atualizadoEm: iso(18), anexos: [] },
+]
+let razaoLimite = 0.5
+const notas: Rec[] = [
+  {
+    id: 'nota-demo-1', chaveAcesso: '35261112345678000195550010000012341000012345', cnpjEmitente: '12345678000195', nomeEmitente: 'Respira Peças Ltda', numero: '1234', serie: '1', dataEmissao: day(-3), valorTotal: 1281, xmlChave: 'demo/notas/1234.xml', pdfChave: null, entradaEstoqueEm: null, criadoEm: iso(70),
+    itens: [{ indice: 1, codigo: 'VLV-01', descricao: 'Válvula exalatória', quantidade: 2, unidade: 'un', valorUnitario: 320.25, valorTotal: 640.5 }, { indice: 2, codigo: 'FLT-09', descricao: 'Filtro bacteriológico', quantidade: 10, unidade: 'un', valorUnitario: 64.05, valorTotal: 640.5 }],
+  },
+]
+const itemLido = { indice: 1, codigo: 'SNS-SPO2', descricao: 'Sensor de SpO2 adulto', quantidade: 4, unidade: 'un', valorUnitario: 245, valorTotal: 980 }
+
+const anosEntre = (desde: string) => (Date.now() - Date.parse(`${desde}T12:00:00`)) / (365.25 * 86400000)
+function aquisicaoView(equipamentoId: string) {
+  const a = aquisicoes[equipamentoId] ?? {}
+  const vida = Number(a.vidaUtilInformadaAnos ?? VIDA_UTIL_PADRAO)
+  const valor = typeof a.valorAquisicao === 'number' ? a.valorAquisicao : null
+  const data = typeof a.dataAquisicao === 'string' ? a.dataAquisicao : null
+  const decorrido = valor !== null && data ? Math.min(100, Math.max(0, (anosEntre(data) / vida) * 100)) : null
+  return {
+    equipamentoId, valorAquisicao: valor, dataAquisicao: data, fornecedor: a.fornecedor ?? null, vidaUtilInformadaAnos: a.vidaUtilInformadaAnos ?? null, vidaUtilAnos: vida, notaFiscalId: a.notaFiscalId ?? null,
+    valorDepreciado: decorrido === null || valor === null ? null : Math.round(valor * decorrido) / 100, vidaUtilDecorridaPercentual: decorrido === null ? null : Math.round(decorrido * 10) / 10,
+    vidaUtilEsgotada: decorrido !== null && decorrido >= 100, atualizadoEm: a.atualizadoEm ?? null, atualizadoPor: a.atualizadoPor ?? null,
+  }
+}
+const textoHistorico = (campo: string, value: unknown) => (value === null || value === undefined || value === '' ? null : typeof value === 'number' && /valor/i.test(campo) ? value.toFixed(2) : String(value))
+function anotar(chave: string, campo: string, antigo: unknown, novo: unknown, motivo: string | null = null) {
+  const a = textoHistorico(campo, antigo)
+  const n = textoHistorico(campo, novo)
+  if (a === n) return
+  historicos[chave] = [...(historicos[chave] ?? []), { campo, valorAntigo: a, valorNovo: n, motivo, alteradoPor: getAuthState().user?.id ?? null, alteradoEm: iso() }]
+}
+const ativos = (lista: Rec[]) => lista.filter((l) => !l.cancelado)
+const soma = (lista: Rec[]) => Math.round(ativos(lista).reduce((total, l) => total + Number(l.valor), 0) * 100) / 100
+
+/** Indicadores de custo da demo (aditivo em /relatorios/indicadores). */
+export function indicadoresCustosDemo() {
+  const porEquipamento = new Map<string, number>()
+  for (const l of ativos(lancamentos)) porEquipamento.set(String(l.equipamentoId), (porEquipamento.get(String(l.equipamentoId)) ?? 0) + Number(l.valor))
+  const nomes: Record<string, [string, string, string]> = { 'equipment-demo-1': ['EQ-1001', 'Monitor multiparamétrico', 'UTI Adulto'], 'equipment-demo-2': ['EQ-1002', 'Ventilador pulmonar', 'Centro Cirúrgico'] }
+  const lista = [...porEquipamento.entries()].map(([equipamentoId, valor]) => {
+    const aquisicao = aquisicaoView(equipamentoId).valorAquisicao
+    return { equipamentoId, codigo: nomes[equipamentoId]?.[0] ?? equipamentoId, nome: nomes[equipamentoId]?.[1] ?? 'Equipamento', setorNome: nomes[equipamentoId]?.[2] ?? null, valor, valorAquisicao: aquisicao, razao: aquisicao ? Math.round((valor / aquisicao) * 1000) / 1000 : null }
+  }).sort((a, b) => b.valor - a.valor)
+  const custoPeriodo = soma(lancamentos)
+  const acima = lista.filter((item) => item.razao !== null && item.razao > razaoLimite)
+  return { custoPeriodo, equipamentosComCusto: lista.length, custoMedioPorEquipamento: lista.length ? Math.round((custoPeriodo / lista.length) * 100) / 100 : 0, maisCaros: lista.slice(0, 10), acimaDoLimite: acima.length, acimaDoLimiteLista: acima, razaoLimite }
+}
+
+function handleAquisicao(method: string, eq: string, historico: boolean, body: Rec): unknown {
+  if (historico) return historicos[`aquisicao:${eq}`] ?? []
+  if (method === 'get') return aquisicaoView(eq)
+  if (method !== 'put') return undefined
+  if (body.vidaUtilAnos !== null && body.vidaUtilAnos !== undefined && (Number(body.vidaUtilAnos) < 1 || Number(body.vidaUtilAnos) > 50)) throw problem(400, 'VIDA_UTIL_INVALIDA')
+  const atual = aquisicoes[eq] ?? {}
+  anotar(`aquisicao:${eq}`, 'valorAquisicao', atual.valorAquisicao, body.valorAquisicao)
+  anotar(`aquisicao:${eq}`, 'dataAquisicao', atual.dataAquisicao, body.dataAquisicao)
+  anotar(`aquisicao:${eq}`, 'fornecedor', atual.fornecedor, body.fornecedor)
+  anotar(`aquisicao:${eq}`, 'vidaUtilAnos', atual.vidaUtilInformadaAnos, body.vidaUtilAnos)
+  aquisicoes[eq] = { ...atual, valorAquisicao: body.valorAquisicao ?? null, dataAquisicao: body.dataAquisicao ?? null, fornecedor: body.fornecedor ?? null, vidaUtilInformadaAnos: body.vidaUtilAnos ?? null, notaFiscalId: body.notaFiscalId ?? null, atualizadoEm: iso(), atualizadoPor: getAuthState().user?.id ?? null }
+  return aquisicaoView(eq)
+}
+
+function handleLancamento(method: string, l: Rec, acao: string | undefined, body: Rec): unknown {
+  if (acao === '/historico') return historicos[`lancamento:${l.id}`] ?? []
+  if (acao === '/anexos' && method === 'post') {
+    const anexo = { id: id('anexo-demo'), nome: String(body.nome ?? 'anexo'), url: DEMO_FILE, criadoEm: iso() }
+    l.anexos = [...(l.anexos as Rec[]), anexo]
+    return anexo
+  }
+  if (method === 'get') return l
+  if (l.cancelado) throw problem(409, 'LANCAMENTO_CANCELADO')
+  if (acao === '/cancelar' && method === 'post') {
+    const motivo = texto(body.motivo, 'MOTIVO_OBRIGATORIO')
+    anotar(`lancamento:${l.id}`, 'cancelado', null, 'sim', motivo)
+    Object.assign(l, { cancelado: true, canceladoEm: iso(), motivoCancelamento: motivo, atualizadoEm: iso() })
+    return l
+  }
+  if (method === 'put') {
+    for (const campo of ['tipo', 'valor', 'data', 'fornecedor', 'descricao']) anotar(`lancamento:${l.id}`, campo, l[campo], body[campo])
+    Object.assign(l, body, { atualizadoEm: iso() })
+    return l
+  }
+  return undefined
+}
+
+export function handleCustos(method: string, path: string, body: Rec): unknown {
+  const aquisicao = path.match(/^\/equipamentos\/([^/]+)\/aquisicao(\/historico)?$/)
+  if (aquisicao) return handleAquisicao(method, aquisicao[1], Boolean(aquisicao[2]), body)
+  const doEquipamento = path.match(/^\/equipamentos\/([^/]+)\/custos$/)
+  if (doEquipamento && method === 'get') {
+    const lista = lancamentos.filter((l) => l.equipamentoId === doEquipamento[1])
+    return { custoAcumulado: soma(lista), lancamentos: [...lista].sort((a, b) => String(b.data).localeCompare(String(a.data))) }
+  }
+  if (doEquipamento && method === 'post') {
+    if (!body.data) throw problem(400, 'DATA_OBRIGATORIA')
+    const novo: Rec = { ...lancamentoBase, id: id('custo-demo'), equipamentoId: doEquipamento[1], origem: 'manual', criadoPor: getAuthState().user?.id ?? null, criadoEm: iso(), atualizadoEm: iso(), anexos: [], ...body }
+    lancamentos.push(novo)
+    return novo
+  }
+  if (path === '/custos/anexos/upload-url' && method === 'post') return { url: 'demo://custos', chave: `demo/custos/${id('anexo')}`, expiraEm: iso() }
+  if (path === '/custos/configuracao') {
+    if (method === 'put') {
+      const valor = Number(body.razaoLimite)
+      if (!(valor > 0 && valor <= 10)) throw problem(400, 'RAZAO_INVALIDA')
+      razaoLimite = valor
+    }
+    return { razaoLimite }
+  }
+  const custo = path.match(/^\/custos\/([^/]+)(\/historico|\/cancelar|\/anexos)?$/)
+  if (custo) {
+    const l = lancamentos.find((item) => item.id === custo[1])
+    if (!l) throw problem(404, 'NAO_ENCONTRADO')
+    return handleLancamento(method, l, custo[2], body)
+  }
+  return handleNotas(method, path, body)
+}
+
+function notaView(n: Rec, comUrls: boolean) {
+  const { xmlChave, pdfChave, ...rest } = n
+  return { ...rest, xmlUrl: comUrls ? url(xmlChave) : null, pdfUrl: comUrls ? url(pdfChave) : null }
+}
+
+function handleNotas(method: string, path: string, body: Rec): unknown {
+  if (path === '/notas-fiscais/upload-url' && method === 'post') return { url: 'demo://notas', chave: `demo/notas/${id('arquivo')}-${String(body.nomeArquivo ?? 'arquivo')}`, expiraEm: iso() }
+  if (path === '/notas-fiscais/ler-xml' && method === 'post') {
+    if (!body.xmlChave) throw problem(400, 'XML_OBRIGATORIO')
+    // A demo "lê" sempre a mesma NF-e de exemplo, com número novo para não duplicar a chave.
+    const sufixo = String(Date.now()).slice(-6)
+    return { chaveAcesso: `3526119876543200019055001000${sufixo}1000098765`, cnpjEmitente: '98765432000190', nomeEmitente: 'Biotec Assistência Ltda', numero: sufixo, serie: '1', dataEmissao: day(-1), valorTotal: 980, itens: [itemLido] }
+  }
+  if (path === '/notas-fiscais' && method === 'get') return [...notas].sort((a, b) => String(b.criadoEm).localeCompare(String(a.criadoEm))).map((n) => notaView(n, false))
+  if (path === '/notas-fiscais' && method === 'post') {
+    if (!/^\d{44}$/.test(String(body.chaveAcesso ?? ''))) throw problem(400, 'CHAVE_INVALIDA')
+    if (notas.some((n) => n.chaveAcesso === body.chaveAcesso)) throw problem(409, 'NOTA_FISCAL_DUPLICADA')
+    const nova: Rec = { id: id('nota-demo'), ...body, itens: body.xmlChave ? [itemLido] : [], entradaEstoqueEm: null, criadoEm: iso() }
+    notas.push(nova)
+    return notaView(nova, false)
+  }
+  const nota = path.match(/^\/notas-fiscais\/([^/]+)(\/entrada-estoque(?:\/sugestoes)?)?$/)
+  if (!nota) return undefined
+  const n = notas.find((item) => item.id === nota[1])
+  if (!n) throw problem(404, 'NAO_ENCONTRADO')
+  if (!nota[2] && method === 'get') return notaView(n, true)
+  if (nota[2] === '/entrada-estoque/sugestoes') return (n.itens as Rec[]).map((i) => ({ ...i, itemSugeridoId: null, itemSugeridoNome: null, motivo: null }))
+  if (nota[2] === '/entrada-estoque' && method === 'post') {
+    if (n.entradaEstoqueEm) throw problem(409, 'NOTA_JA_DEU_ENTRADA')
+    if (!body.localId) throw problem(400, 'LOCAL_OBRIGATORIO')
+    const linhas = ((body.itens as Rec[] | undefined) ?? []).filter((l) => !l.ignorar)
+    if (!linhas.length) throw problem(400, 'NENHUM_ITEM')
+    n.entradaEstoqueEm = iso()
+    return { entradas: linhas.length }
+  }
+  return undefined
+}
