@@ -36,7 +36,7 @@ export function QualityWindowPage() {
     save.mutate(parsed, { onSuccess: () => toast.success('Janela salva. Vale para os próximos cálculos.') })
   }
 
-  return <AdminPageShell tabs={<SettingsNav />} title="Regras do cliente" subtitle="Qualidade da análise, selo de reincidência, chamado da preventiva Não apto e aviso de vencimento do estoque">
+  return <AdminPageShell help="configuracoes" tabs={<SettingsNav />} title="Regras do cliente" subtitle="Qualidade da análise, selo de reincidência, chamado da preventiva Não apto e aviso de vencimento do estoque">
     <div className="mx-auto max-w-3xl space-y-4">
       <section className="rounded-lg border border-border bg-surface p-4 md:p-5">
         <div className="mb-4">

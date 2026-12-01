@@ -34,7 +34,7 @@ export function EstoqueContagensPage() {
     { key: 'obs', header: 'Observação', hideBelow: 'lg', cell: (c) => <span className="text-xs text-text-muted">{c.observacao || '—'}</span> },
   ]
 
-  return <AdminPageShell tabs={<EstoqueNav />} title="Contagens de inventário" subtitle="Contar o que está na prateleira e acertar as diferenças" action={isAdmin ? <PageAction onClick={() => setAbrindo(true)} collapseLabelOnMobile>Nova contagem</PageAction> : null}>
+  return <AdminPageShell help="estoque" tabs={<EstoqueNav />} title="Contagens de inventário" subtitle="Contar o que está na prateleira e acertar as diferenças" action={isAdmin ? <PageAction onClick={() => setAbrindo(true)} collapseLabelOnMobile>Nova contagem</PageAction> : null}>
     <FilterBar label="Filtros de contagens" className="mb-4">
       <label className="min-w-0"><span className="sr-only">Filtrar por situação</span><Select size="sm" aria-label="Filtrar por situação" value={status} onChange={setStatus} options={[{ value: '', label: 'Todas as situações' }, ...(Object.keys(STATUS_CONTAGEM_LABEL) as StatusContagem[]).map((s) => ({ value: s, label: STATUS_CONTAGEM_LABEL[s] }))]} /></label>
     </FilterBar>

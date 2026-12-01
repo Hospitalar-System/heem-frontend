@@ -34,6 +34,8 @@ export interface EquipmentMovement {
   movimentadoPorNome: string | null
   motivo: string | null
   tipoMotivo: string | null
+  /** Story 24.6: devolução prevista do empréstimo. */
+  devolucaoPrevista?: string | null
 }
 
 export interface TransferInput {
@@ -44,6 +46,8 @@ export interface TransferInput {
   movimentadoEm?: string
   /** Idempotência: o reenvio do mesmo pedido não duplica a movimentação. */
   clientId: string
+  /** Story 24.6: data prevista de devolução (AAAA-MM-DD), só no empréstimo. */
+  devolucaoPrevista?: string
 }
 
 /** Histórico de movimentação, paginado no servidor (`pagina` 0-based, total em X-Total-Count). */
@@ -77,6 +81,8 @@ export function transferErrorMessage(error: unknown): string {
     DATA_ANTERIOR_AO_CADASTRO: 'A data é anterior ao cadastro do equipamento.',
     DATA_INVALIDA: 'A data da movimentação não pode estar no futuro.',
     MOTIVO_OBRIGATORIO: 'Informe o motivo da transferência.',
+    DEVOLUCAO_PREVISTA_OBRIGATORIA: 'Informe a data prevista de devolução do empréstimo.',
+    DEVOLUCAO_PREVISTA_INVALIDA: 'A data prevista de devolução não pode ser anterior ao empréstimo.',
     TIPO_MOTIVO_INVALIDO: 'Escolha o tipo do motivo.',
     CLIENT_ID_EM_USO: 'Esta transferência já foi registrada.',
   }

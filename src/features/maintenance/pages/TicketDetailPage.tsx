@@ -261,10 +261,10 @@ export function TicketDetailPage() {
     }
   }
 
-  if (ticket.isLoading) return <AdminPageShell title="Chamados de Emergência" subtitle="Detalhe do chamado"><DetailSkeleton /></AdminPageShell>
-  if (ticket.isError || !ticket.data) return <AdminPageShell title="Chamados de Emergência" subtitle="Detalhe do chamado"><section role="alert" className="grid min-h-64 place-items-center rounded-lg border border-border bg-surface p-8 text-center"><div><h2 className="text-base font-semibold text-text-primary">Não foi possível carregar este chamado</h2><p className="mt-2 max-w-md text-sm text-text-secondary">{getErrorMessage(ticket.error)}</p><div className="mt-4 flex justify-center gap-2"><button type="button" onClick={() => void ticket.refetch()} className="h-9 rounded-md border border-border px-3 text-xs font-medium hover:bg-bg">Tentar novamente</button><button type="button" onClick={() => navigate('/tickets')} className="h-9 rounded-md bg-primary px-3 text-xs font-semibold text-bg-brand">Voltar à lista</button></div></div></section></AdminPageShell>
+  if (ticket.isLoading) return <AdminPageShell help="chamados" title="Chamados de Emergência" subtitle="Detalhe do chamado"><DetailSkeleton /></AdminPageShell>
+  if (ticket.isError || !ticket.data) return <AdminPageShell help="chamados" title="Chamados de Emergência" subtitle="Detalhe do chamado"><section role="alert" className="grid min-h-64 place-items-center rounded-lg border border-border bg-surface p-8 text-center"><div><h2 className="text-base font-semibold text-text-primary">Não foi possível carregar este chamado</h2><p className="mt-2 max-w-md text-sm text-text-secondary">{getErrorMessage(ticket.error)}</p><div className="mt-4 flex justify-center gap-2"><button type="button" onClick={() => void ticket.refetch()} className="h-9 rounded-md border border-border px-3 text-xs font-medium hover:bg-bg">Tentar novamente</button><button type="button" onClick={() => navigate('/tickets')} className="h-9 rounded-md bg-primary px-3 text-xs font-semibold text-bg-brand">Voltar à lista</button></div></div></section></AdminPageShell>
 
-  return <AdminPageShell title="Chamados de Emergência" subtitle="Detalhe e histórico do chamado">
+  return <AdminPageShell help="chamados" title="Chamados de Emergência" subtitle="Detalhe e histórico do chamado">
     <div className="space-y-4">
       <Link to="/tickets" className="inline-flex items-center gap-2 rounded text-xs font-medium text-text-secondary outline-none hover:text-primary focus-visible:ring-2 focus-visible:ring-primary"><ArrowLeft aria-hidden="true" size={15} />Voltar aos chamados</Link>
 
@@ -298,6 +298,8 @@ export function TicketDetailPage() {
         <div>
           <div className="flex flex-wrap items-center gap-2"><h3 className="text-sm font-semibold text-text-primary">Acordo de nível de serviço</h3><TicketSlaBadge status={ticket.data.slaStatus} /></div>
           <p className="mt-1 text-[11px] text-text-muted">Situação calculada pelo backend; os prazos são congelados na abertura do chamado.</p>
+          {/* Story 35.1: a política gravada na abertura (contrato do hospital ou a do cliente). */}
+          {ticket.data.slaContratoId !== undefined ? <p className="mt-1 text-xs text-text-secondary">Política aplicada: <span className="font-medium text-text-primary">{ticket.data.slaContratoId ? (ticket.data.slaContratoIdentificacao ?? 'Contrato do hospital') : 'Política do cliente'}</span></p> : null}
         </div>
         <dl className="grid gap-x-6 gap-y-2 text-xs sm:grid-cols-2">
           <div><dt className="text-text-muted">Atendimento até</dt><dd className="mt-0.5 font-medium text-text-primary">{formatSlaDeadline(ticket.data.slaAtendimentoAte) ?? '—'}</dd></div>

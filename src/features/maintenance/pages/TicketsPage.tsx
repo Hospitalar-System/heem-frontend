@@ -187,7 +187,7 @@ export function TicketsPage() {
       </div>
     } },
   ]
-  return <AdminPageShell title="Chamados de Emergência" subtitle="Fila de atendimento do tenant" action={isAdmin ? <PageAction onClick={() => setShowNewTicket(true)} collapseLabelOnMobile>Novo chamado</PageAction> : undefined}>
+  return <AdminPageShell help="chamados" title="Chamados de Emergência" subtitle="Fila de atendimento do tenant" action={isAdmin ? <PageAction onClick={() => setShowNewTicket(true)} collapseLabelOnMobile>Novo chamado</PageAction> : undefined}>
     <div className="space-y-4">
       {urgentOpenCount > 0 && <section role="status" className="flex items-center gap-3 rounded-lg border border-danger/30 bg-danger/10 px-4 py-3">
         <AlertTriangle aria-hidden="true" size={18} className="shrink-0 text-danger" />

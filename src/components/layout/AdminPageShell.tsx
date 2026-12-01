@@ -8,8 +8,10 @@ import { NotificationsPopover } from '@/features/dashboard/components/Notificati
 import { useBodyScrollLock } from '@/components/ui/useBodyScrollLock'
 import { isDemoMode } from '@/lib/demo-mode'
 import { Badge } from '@/components/ui/Badge'
+import { HelpButton } from '@/features/help/HelpButton'
+import type { TopicoAjuda } from '@/features/help/conteudo'
 
-export function AdminPageShell({ title, subtitle, action, tabs, children }: PropsWithChildren<{ title: string; subtitle?: string; action?: ReactNode; tabs?: ReactNode }>) {
+export function AdminPageShell({ title, subtitle, action, tabs, help, children }: PropsWithChildren<{ title: string; subtitle?: string; action?: ReactNode; tabs?: ReactNode; /** Story 34.2: tópico da ajuda curta da tela (botão "?" no cabeçalho). */ help?: TopicoAjuda }>) {
   const [mobileNavOpen, setMobileNavOpen] = useState(false)
   const { collapsed, toggleCollapsed } = useSidebarPreference()
   useBodyScrollLock(mobileNavOpen)
@@ -32,7 +34,7 @@ export function AdminPageShell({ title, subtitle, action, tabs, children }: Prop
           <div className="flex shrink-0 items-center gap-2">
             <label className="relative hidden h-[38px] w-[240px] xl:block"><Search aria-hidden="true" className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted" size={14} /><input type="search" aria-label="Pesquisar" placeholder="Pesquisar" className="h-full w-full rounded-md border border-border bg-surface pl-8 pr-3 text-[13px] outline-none placeholder:text-text-muted focus:border-primary focus:ring-2 focus:ring-primary/20" /></label>
             {isDemoMode && <Badge variant="warning" className="hidden sm:inline-flex">Demonstração · dados locais</Badge>}
-            <NotificationsPopover /><ThemeSwitcher />{action}<DashboardUserMenu />
+            <NotificationsPopover /><ThemeSwitcher />{help ? <HelpButton topico={help} /> : null}{action}<DashboardUserMenu />
           </div>
         </header>
         <div className="min-w-0 flex-1 p-4 md:p-6 xl:px-8 xl:py-7">{tabs}{children}</div>

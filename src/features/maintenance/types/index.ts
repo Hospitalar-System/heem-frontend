@@ -45,6 +45,9 @@ export interface Ticket {
   abertoAutomaticamente?: boolean
   /** Épico K (28.2): há orçamento pendente de decisão (selo na lista e no detalhe). */
   aguardandoOrcamento?: boolean
+  /** Story 35.1: contrato de SLA do hospital usado na abertura; nulo = política do cliente. */
+  slaContratoId?: string | null
+  slaContratoIdentificacao?: string | null
 }
 
 /** Story 25.1 (FR-I1): tipos de chamado aceitos pela API. */

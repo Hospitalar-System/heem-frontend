@@ -79,7 +79,7 @@ export function ReportsPage() {
   const metrics = indicators.data
 
   return (
-    <AdminPageShell title="Relatórios & Indicadores" subtitle="Indicadores de manutenção e conformidade">
+    <AdminPageShell help="relatorios" title="Relatórios & Indicadores" subtitle="Indicadores de manutenção e conformidade">
       <div className="space-y-5">
         <FilterBar label="Filtros do relatório" className="items-end" dense>
           <label className="grid min-w-0 gap-1 text-xs text-text-secondary">
