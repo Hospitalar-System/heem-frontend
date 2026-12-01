@@ -6,7 +6,8 @@ import { DatePicker } from '@/components/ui/DatePicker'
 import { useCampaigns } from '@/features/maintenance/api/preventive-campaigns'
 import { useTenantUsers } from '@/features/tenants-users/api/users'
 import { otStatusOptions, otTipoOptions } from '../api/documents'
-import { MOVIMENTACAO_ESTOQUE_CONTEUDO, POSICAO_PARQUE_CONTEUDO, PRODUTIVIDADE_CONTEUDO } from '../api/reports'
+import { MOVIMENTACAO_ESTOQUE_CONTEUDO, ORCAMENTOS_CONTEUDO, POSICAO_PARQUE_CONTEUDO, PRODUTIVIDADE_CONTEUDO, SITUACOES_ORCAMENTO } from '../api/reports'
+import { orcamentoSituacaoLabel } from '@/features/maintenance/api/orcamentos'
 import { caminhoDoLocal, CATEGORIA_LABEL, useLocaisEstoque } from '@/features/estoque/api/estoque'
 import type { CategoriaItem } from '@/features/estoque/types'
 import type { ExportRequest } from '../api/reports'
@@ -57,6 +58,8 @@ export function ExportBuilder({ filters, onContentChange }: { filters: ExportFil
   // Story 30.8: movimentação do estoque filtra por local e categoria (opcionais).
   const isEstoque = conteudo === MOVIMENTACAO_ESTOQUE_CONTEUDO
   const locaisEstoque = useLocaisEstoque(undefined, isEstoque)
+  // Story 28.3: orçamentos filtram pela situação (opcional).
+  const isOrcamentos = conteudo === ORCAMENTOS_CONTEUDO
   const mapaLocais = new Map((locaisEstoque.data ?? []).map((l) => [l.id, l]))
   const users = useTenantUsers()
   const technicians = (users.data ?? []).filter((user) => user.role === 'tecnico' && user.ativo !== false)
@@ -155,6 +158,12 @@ export function ExportBuilder({ filters, onContentChange }: { filters: ExportFil
               <Select size="sm" aria-label="Categoria do item" value={values.categoriaEstoque} onChange={(next) => patch({ categoriaEstoque: next as ExportBuilderValues['categoriaEstoque'] })} options={[{ value: '', label: 'Todas' }, ...(Object.keys(CATEGORIA_LABEL) as CategoriaItem[]).map((value) => ({ value, label: CATEGORIA_LABEL[value] }))]} />
             </label>
           </>
+        )}
+        {isOrcamentos && (
+          <label className={`${fieldLabel} w-full min-[480px]:w-auto min-[480px]:min-w-44`}>
+            <span>Situação</span>
+            <Select size="sm" aria-label="Situação do orçamento" value={values.situacaoOrcamento} onChange={(next) => patch({ situacaoOrcamento: next as ExportBuilderValues['situacaoOrcamento'] })} options={[{ value: '', label: 'Todas' }, ...SITUACOES_ORCAMENTO.map((value) => ({ value, label: orcamentoSituacaoLabel(value) }))]} />
+          </label>
         )}
         {isPosition && (
           <label className={`${fieldLabel} w-full min-[480px]:w-auto min-[480px]:min-w-40`}>
