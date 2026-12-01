@@ -146,10 +146,15 @@ function withDocumentStats(collection: RecordValue[], params?: Record<string, un
   const until = typeof params?.vencendoEm === 'string' ? params.vencendoEm : null
   return withStats.filter((item) => {
     if (params?.documentoVencido && item.documentosVencidos === 0) return false
+    // Story 24.6: emprestimo=aberto|atrasado
+    const emprestimo = (item as RecordValue).emprestimo as { atrasado?: boolean } | null | undefined
+    if (params?.emprestimo === 'aberto' && !emprestimo) return false
+    if (params?.emprestimo === 'atrasado' && !emprestimo?.atrasado) return false
     if (until && !(item.proximaValidade && item.proximaValidade <= until)) return false
     return true
   })
 }
+equipment[1].emprestimo = { movimentacaoId: 'mov-demo-emprestimo', devolucaoPrevista: dayIso(-3), atrasado: true, diasDeAtraso: 3 }
 const history: Record<string, RecordValue[]> = {
   [tickets[0].id as string]: [{ acao: 'Chamado aberto', atorId: 'user-demo-1', ocorridoEm: now }],
   [tickets[1].id as string]: [{ acao: 'Chamado atribuído à equipe técnica', atorId: 'user-demo-1', ocorridoEm: now }],
@@ -465,9 +470,12 @@ function handleRequest(method: string, path: string, body: RecordValue, params?:
       setorDestinoId: destino.id, setorDestinoNome: destino.nome, hospitalDestinoId: destino.hospitalId, hospitalDestinoNome: hospitalNome(destino.hospitalId),
       movimentadoPor: getAuthState().user?.id ?? null, movimentadoPorNome: getAuthState().user?.name ?? null, motivo: body.motivo ?? null, tipoMotivo: body.tipoMotivo ?? 'outro', clientId: body.clientId ?? null,
     }
-    movements.push(entry)
+    movements.push({ ...entry, devolucaoPrevista: body.devolucaoPrevista ?? null })
     record.setorId = destino.id
-    return entry
+    // Story 24.6: empréstimo em aberto até a devolução
+    if (body.tipoMotivo === 'emprestimo') record.emprestimo = { movimentacaoId: entry.id, devolucaoPrevista: body.devolucaoPrevista ?? null, atrasado: false, diasDeAtraso: 0 }
+    if (body.tipoMotivo === 'devolucao_emprestimo') record.emprestimo = null
+    return { ...entry, devolucaoPrevista: body.devolucaoPrevista ?? null }
   }
   const movementsMatch = path.match(/^\/equipamentos\/([^/]+)\/movimentacoes$/)
   if (movementsMatch && method === 'get') return movements.filter((item) => item.equipamentoId === movementsMatch[1]).sort((a, b) => String(b.movimentadoEm).localeCompare(String(a.movimentadoEm))).map(({ equipamentoId, clientId, ...entry }) => { void equipamentoId; void clientId; return entry })

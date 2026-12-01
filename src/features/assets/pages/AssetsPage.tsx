@@ -38,6 +38,14 @@ const documentsOptions: Array<{ value: DocumentsFilter; label: string }> = [
 ]
 const sortFields = ['nome', 'codigo', 'categoria'] as const
 const parseDocumentsFilter = (value: string | null): DocumentsFilter => (value === 'vencendo' || value === 'vencido' ? value : '')
+/** Story 24.6: emprestados ou em atraso (devolução prevista vencida), na URL como ?emprestimo=. */
+type LoanFilter = '' | 'aberto' | 'atrasado'
+const loanOptions: Array<{ value: LoanFilter; label: string }> = [
+  { value: '', label: 'Empréstimo: todos' },
+  { value: 'aberto', label: 'Emprestados' },
+  { value: 'atrasado', label: 'Empréstimo em atraso' },
+]
+const parseLoanFilter = (value: string | null): LoanFilter => (value === 'aberto' || value === 'atrasado' ? value : '')
 
 export function AssetsPage() {
   const auth = useSyncExternalStore(subscribeAuthState, getAuthState, getAuthState)
@@ -57,6 +65,8 @@ export function AssetsPage() {
     setDocumentsFilter(next)
     setSearchParams((current) => { const params = new URLSearchParams(current); if (next) params.set('documentos', next); else params.delete('documentos'); params.delete('pagina'); return params }, { replace: true })
   }
+  const loanFilter = parseLoanFilter(searchParams.get('emprestimo'))
+  const changeLoanFilter = (next: LoanFilter) => setSearchParams((current) => { const params = new URLSearchParams(current); if (next) params.set('emprestimo', next); else params.delete('emprestimo'); params.delete('pagina'); return params }, { replace: true })
   const expiringUntil = documentsFilter === 'vencendo' ? isoOf(addDays(todayCivil(), EXPIRING_WINDOW_DAYS)) : undefined
   const equipment = useEquipmentsPage({
     ...pagination.apiParams,
@@ -69,14 +79,15 @@ export function AssetsPage() {
     status: status || undefined,
     vencendoEm: expiringUntil,
     documentoVencido: documentsFilter === 'vencido' ? true : undefined,
+    emprestimo: loanFilter || undefined,
   })
   const sectors = useSectorsForHospitals(hospitals.data?.map(({ id }) => id) ?? [])
   const sectorNameById = useMemo(() => new Map((sectors.data ?? []).map((sector) => [sector.id, sector.nome])), [sectors.data])
   const total = equipment.data?.total ?? 0
   usePageClamp(pagination, equipment.data?.total, !equipment.isPlaceholderData)
   // Com filtro ativo, lista vazia significa "nada encontrado" (o filtro agora é do servidor), não "nada cadastrado".
-  const hasEquipment = (equipment.data?.items.length ?? 0) > 0 || Boolean(status || search.term || hospitalId || sectorId || categoryFilter || documentsFilter)
-  const clearFilters = () => { setHospitalId(''); setSectorId(''); setCategoryFilter(''); search.clear(); setSearchParams((current) => { const params = new URLSearchParams(current); params.delete('documentos'); params.delete('status'); params.delete('q'); params.delete('pagina'); return params }, { replace: true }); setDocumentsFilter('') }
+  const hasEquipment = (equipment.data?.items.length ?? 0) > 0 || Boolean(status || search.term || hospitalId || sectorId || categoryFilter || documentsFilter || loanFilter)
+  const clearFilters = () => { setHospitalId(''); setSectorId(''); setCategoryFilter(''); search.clear(); setSearchParams((current) => { const params = new URLSearchParams(current); params.delete('documentos'); params.delete('emprestimo'); params.delete('status'); params.delete('q'); params.delete('pagina'); return params }, { replace: true }); setDocumentsFilter('') }
 
   return <AdminPageShell title="Equipamentos" subtitle="Ativos dos hospitais do tenant" action={isAdmin ? <PageAction to="/assets/new" collapseLabelOnMobile>Novo equipamento</PageAction> : undefined}>
     <FilterBar label="Filtros de equipamentos" className="mb-4">
@@ -99,6 +110,10 @@ export function AssetsPage() {
         <label className="min-w-0">
           <span className="sr-only">Filtrar por documentos</span>
           <Select size="sm" aria-label="Filtrar por documentos" value={documentsFilter} onChange={(next) => changeDocumentsFilter(parseDocumentsFilter(next))} options={documentsOptions} />
+        </label>
+        <label className="min-w-0">
+          <span className="sr-only">Filtrar por empréstimo</span>
+          <Select size="sm" aria-label="Filtrar por empréstimo" value={loanFilter} onChange={(next) => changeLoanFilter(parseLoanFilter(next))} options={loanOptions} />
         </label>
         <label className="relative min-w-0 sm:col-span-2">
           <span className="sr-only">Buscar equipamento</span>

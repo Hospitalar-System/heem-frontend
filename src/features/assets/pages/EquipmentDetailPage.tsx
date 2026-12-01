@@ -22,6 +22,7 @@ import { dossieEquipamentoBody } from '@/features/dashboard/api/documents'
 import { EXPORT_BACKEND_SUPPORT } from '@/features/dashboard/components/export-builder-model'
 import { GenerateDocumentButton } from '@/features/dashboard/components/GenerateDocumentButton'
 import { EquipmentCostsSection } from '@/features/custos/components/EquipmentCostsSection'
+import { EmprestimoBadge } from '../components/EmprestimoBadge'
 
 type EquipmentTab = 'dados' | 'medicoes' | 'checklists' | 'ots' | 'pecas' | 'documentos' | 'estados' | 'movimentacoes' | 'custos'
 const tabs: Array<{ id: EquipmentTab; label: string; Icon: typeof Gauge }> = [
@@ -67,7 +68,7 @@ export function EquipmentDetailPage() {
       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
         <div className="min-w-0">
           <p className="text-xs text-text-muted">{equipment.data.codigo} · {hospital.data?.nome ?? 'Hospital'}{sector.data?.nome ? ` › ${sector.data.nome}` : ''}</p>
-          <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1.5"><h2 className="min-w-0 break-words text-xl font-semibold">{equipment.data.nome}</h2><EquipmentStateSummary equipment={equipment.data} /></div>
+          <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1.5"><h2 className="min-w-0 break-words text-xl font-semibold">{equipment.data.nome}</h2><EquipmentStateSummary equipment={equipment.data} /><EmprestimoBadge emprestimo={equipment.data.emprestimo} /></div>
           <EquipmentStateNote equipment={equipment.data} />
         </div>
         <div role="group" aria-label="Ações do equipamento" className="grid w-full grid-cols-2 items-start gap-2 sm:flex sm:w-auto sm:flex-wrap">

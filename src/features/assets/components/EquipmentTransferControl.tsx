@@ -10,8 +10,8 @@ import { useHospitals, useSectors } from '../api/assets'
 import { MOTIVO_MAX, TIPOS_MOTIVO, tipoMotivoLabels, transferErrorMessage, useTransferEquipment, type TipoMotivo } from '../api/movements'
 import type { Equipment } from '../types'
 
-type FieldErrors = Partial<Record<'hospital' | 'setor' | 'tipo' | 'motivo', string>>
-const fieldIds = { hospital: 'transfer-hospital', setor: 'transfer-setor', tipo: 'transfer-tipo', motivo: 'transfer-motivo' } as const
+type FieldErrors = Partial<Record<'hospital' | 'setor' | 'tipo' | 'motivo' | 'devolucao', string>>
+const fieldIds = { hospital: 'transfer-hospital', setor: 'transfer-setor', tipo: 'transfer-tipo', motivo: 'transfer-motivo', devolucao: 'transfer-devolucao' } as const
 const errorId = (key: keyof typeof fieldIds) => `${fieldIds[key]}-error`
 
 /**
@@ -36,6 +36,8 @@ function TransferModal({ equipment, currentHospitalId, isAdmin, onClose }: { equ
   const [tipo, setTipo] = useState<TipoMotivo | ''>('')
   const [motivo, setMotivo] = useState('')
   const [data, setData] = useState('')
+  // Story 24.6: no empréstimo, a data prevista de devolução é obrigatória (a partir do dia do empréstimo).
+  const [devolucao, setDevolucao] = useState('')
   const [errors, setErrors] = useState<FieldErrors>({})
   const [error, setError] = useState<string | null>(null)
   // Um clientId por diálogo aberto: o reenvio (ex.: rede caiu depois de gravar) não duplica a movimentação.
@@ -48,6 +50,9 @@ function TransferModal({ equipment, currentHospitalId, isAdmin, onClose }: { equ
     if (!setorId) next.setor = 'Escolha o setor de destino.'
     if (!tipo) next.tipo = 'Escolha o tipo do motivo.'
     if (!motivo.trim()) next.motivo = 'Descreva o motivo da transferência.'
+    const inicioEmprestimo = data && data < today ? data : today
+    if (tipo === 'emprestimo' && !devolucao) next.devolucao = 'Informe a data prevista de devolução.'
+    else if (tipo === 'emprestimo' && devolucao < inicioEmprestimo) next.devolucao = 'A devolução não pode ser antes do empréstimo.'
     setErrors(next)
     const first = (Object.keys(fieldIds) as (keyof typeof fieldIds)[]).find((key) => next[key])
     if (first) { requestAnimationFrame(() => document.getElementById(fieldIds[first])?.focus()); return }
@@ -59,6 +64,7 @@ function TransferModal({ equipment, currentHospitalId, isAdmin, onClose }: { equ
       // Hoje ou vazio = agora; um dia anterior vai como o fim daquele dia (nunca no futuro).
       ...(data && data < today ? { movimentadoEm: endOfSystemDay(data) } : {}),
       clientId,
+      ...(tipo === 'emprestimo' ? { devolucaoPrevista: devolucao } : {}),
     }, {
       onSuccess: () => {
         const nome = destinos.find((sector) => sector.id === setorId)?.nome
@@ -95,6 +101,11 @@ function TransferModal({ equipment, currentHospitalId, isAdmin, onClose }: { equ
         <textarea id={fieldIds.motivo} value={motivo} maxLength={MOTIVO_MAX} rows={3} aria-required disabled={mutation.isPending} onChange={(event) => { setMotivo(event.target.value); setErrors((current) => ({ ...current, motivo: undefined })) }} className={fieldClass('motivo')} {...invalid('motivo')} />
         <div className="flex justify-between gap-2">{fieldError('motivo') ?? <span />}<p className="text-[11px] text-text-muted" aria-live="polite">{motivo.length}/{MOTIVO_MAX}</p></div>
       </div>
+      {tipo === 'emprestimo' ? <div className="grid gap-1.5">
+        <span id={fieldIds.devolucao} className="text-xs font-medium text-text-secondary">Devolução prevista</span>
+        <DatePicker aria-labelledby={fieldIds.devolucao} size="sm" required value={devolucao} min={data && data < today ? data : today} disabled={mutation.isPending} onChange={(next) => { setDevolucao(next); setErrors((current) => ({ ...current, devolucao: undefined })) }} {...invalid('devolucao')} />
+        {fieldError('devolucao') ?? <span className="text-[11px] text-text-muted">Passada a data, o equipamento aparece como em atraso e o administrador é avisado.</span>}
+      </div> : null}
       <label className="grid gap-1.5 text-xs font-medium text-text-secondary">Data da movimentação (opcional)
         <DatePicker aria-label="Data da movimentação" size="sm" value={data} max={today} disabled={mutation.isPending} onChange={setData} />
         <span className="text-[11px] font-normal text-text-muted">Vazia ou hoje: vale a partir de agora.</span>

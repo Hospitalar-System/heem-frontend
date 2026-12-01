@@ -9,6 +9,7 @@ import { clearAuthSession, setAuthSession } from '@/features/auth/session'
 import type { UserRole } from '@/features/auth/types'
 import { apiClient } from '@/lib/axios'
 import { chooseOption } from '@/test/select-helpers'
+import { chooseDate } from '@/test/date-helpers'
 import { transferErrorMessage } from '../api/movements'
 import { EquipmentDetailPage } from '../pages/EquipmentDetailPage'
 
@@ -75,11 +76,18 @@ describe('Transferir equipamento e Movimentações (Stories 24.1, 24.2 e 24.5)',
     await user.click(screen.getByRole('option', { name: 'Centro Cirúrgico' }))
     await chooseOption(user, 'Tipo do motivo', 'Empréstimo')
     await user.type(within(dialog).getByLabelText('Motivo'), '  Leito novo  ')
+    // Story 24.6: no empréstimo a devolução prevista é obrigatória
+    await user.click(within(dialog).getByRole('button', { name: 'Transferir' }))
+    expect(within(dialog).getByText('Informe a data prevista de devolução.')).toBeInTheDocument()
+    expect(apiClient.post).not.toHaveBeenCalled()
+    const daqui10 = new Date(Date.now() + 10 * 86400000)
+    const devolucao = `${daqui10.getFullYear()}-${String(daqui10.getMonth() + 1).padStart(2, '0')}-${String(daqui10.getDate()).padStart(2, '0')}`
+    await chooseDate(user, 'Devolução prevista', devolucao)
     await user.click(within(dialog).getByRole('button', { name: 'Transferir' }))
     await waitFor(() => expect(apiClient.post).toHaveBeenCalled())
     const [url, body] = lastPost()
     expect(url).toBe('/equipamentos/eq-1/transferencias')
-    expect(body).toMatchObject({ setorDestinoId: 's-cc', tipoMotivo: 'emprestimo', motivo: 'Leito novo' })
+    expect(body).toMatchObject({ setorDestinoId: 's-cc', tipoMotivo: 'emprestimo', motivo: 'Leito novo', devolucaoPrevista: devolucao })
     expect(body.clientId).toMatch(/^[0-9a-f-]{36}$/)
     expect(body).not.toHaveProperty('movimentadoEm')
     await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Equipamento transferido para Centro Cirúrgico.'))
@@ -97,6 +105,7 @@ describe('Transferir equipamento e Movimentações (Stories 24.1, 24.2 e 24.5)',
     await user.click(within(dialog).getByRole('button', { name: 'Transferir' }))
     expect(await within(dialog).findByRole('alert')).toHaveTextContent('anterior à última movimentação')
     expect(lastPost()[1]).toMatchObject({ setorDestinoId: 's-em' })
+    expect(lastPost()[1]).not.toHaveProperty('devolucaoPrevista') // só no empréstimo
   })
 
   it('técnico transfere só no mesmo hospital (sem o seletor de hospital); interno não vê o botão', async () => {

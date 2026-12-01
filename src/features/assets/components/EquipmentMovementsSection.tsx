@@ -3,6 +3,9 @@ import { DataTable, type DataColumn } from '@/components/ui/DataTable'
 import { PAGINATION_SIZES, Pagination } from '@/components/ui/Pagination'
 import { tipoMotivoLabel, useEquipmentMovements, type EquipmentMovement } from '../api/movements'
 
+/** Story 24.6: AAAA-MM-DD em dd/mm/aaaa. */
+const devolucaoCurta = (iso: string) => iso.split('-').reverse().join('/')
+
 const dateFormat = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
 function formatDateTime(value: string) {
   const date = new Date(value)
@@ -35,7 +38,7 @@ export function EquipmentMovementsSection({ equipmentId }: { equipmentId: string
     { key: 'data', header: 'Data', className: 'whitespace-nowrap', cell: (row) => <span className="text-text-secondary">{formatDateTime(row.movimentadoEm)}</span> },
     { key: 'de', header: 'De', className: 'max-w-[220px]', cell: (row) => { const entre = row.hospitalOrigemId !== row.hospitalDestinoId; return <span className="block break-words text-text-secondary">{lugar(row.setorOrigemNome, row.hospitalOrigemNome, entre)}</span> } },
     { key: 'para', header: 'Para', className: 'max-w-[220px]', cell: (row) => { const entre = row.hospitalOrigemId !== row.hospitalDestinoId; return <span className="block break-words font-medium text-text-primary">{lugar(row.setorDestinoNome, row.hospitalDestinoNome, entre)}</span> } },
-    { key: 'tipo', header: 'Tipo', className: 'whitespace-nowrap', cell: (row) => <span className={row.tipoMotivo ? 'text-text-secondary' : 'text-text-muted'}>{tipoMotivoLabel(row.tipoMotivo)}</span> },
+    { key: 'tipo', header: 'Tipo', className: 'whitespace-nowrap', cell: (row) => <><span className={row.tipoMotivo ? 'text-text-secondary' : 'text-text-muted'}>{tipoMotivoLabel(row.tipoMotivo)}</span>{row.devolucaoPrevista ? <span className="block text-[11px] text-text-muted">Devolução prevista {devolucaoCurta(row.devolucaoPrevista)}</span> : null}</> },
     { key: 'motivo', header: 'Motivo', className: 'max-w-[320px]', cell: (row) => <span className="block break-words text-text-secondary">{row.motivo || '—'}</span> },
     { key: 'por', header: 'Por', cell: (row) => <span className="text-text-secondary">{row.movimentadoPorNome || '—'}</span> },
   ]
@@ -80,6 +83,6 @@ function MovementCard({ row }: { row: EquipmentMovement }) {
       <span className="truncate text-text-muted">{row.movimentadoPorNome || '—'}</span>
     </div>
     <p className="mt-1 text-text-secondary"><Lugar setor={row.setorOrigemNome} hospital={row.hospitalOrigemNome} mostrarHospital={entre} /> → <span className="font-semibold text-text-primary"><Lugar setor={row.setorDestinoNome} hospital={row.hospitalDestinoNome} mostrarHospital={entre} /></span></p>
-    <p className="mt-1"><span className={row.tipoMotivo ? 'font-semibold text-text-primary' : 'text-text-muted'}>{tipoMotivoLabel(row.tipoMotivo)}</span>{row.motivo ? <span className="text-text-muted"> · {row.motivo}</span> : null}</p>
+    <p className="mt-1"><span className={row.tipoMotivo ? 'font-semibold text-text-primary' : 'text-text-muted'}>{tipoMotivoLabel(row.tipoMotivo)}</span>{row.motivo ? <span className="text-text-muted"> · {row.motivo}</span> : null}{row.devolucaoPrevista ? <span className="block text-[11px] text-text-muted">Devolução prevista {devolucaoCurta(row.devolucaoPrevista)}</span> : null}</p>
   </li>
 }

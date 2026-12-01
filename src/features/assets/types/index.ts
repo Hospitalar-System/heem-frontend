@@ -65,6 +65,16 @@ export interface Equipment {
   estadoAtualizadoEm?: string | null
   /** Story 23.8: selo de reincidência; nulo = não reincidente (ou backend antigo). */
   reincidencia?: EquipmentRecurrence | null
+  /** Story 24.6: empréstimo em aberto; nulo = não emprestado (ou backend antigo). */
+  emprestimo?: EquipmentLoan | null
+}
+
+/** Story 24.6: empréstimo em aberto do equipamento. `devolucaoPrevista` nula = sem data prevista. */
+export interface EquipmentLoan {
+  movimentacaoId: string
+  devolucaoPrevista?: string | null
+  atrasado: boolean
+  diasDeAtraso: number
 }
 
 /** Story 23.8: N chamados de falha (ou sem tipo) nos últimos D dias. */
@@ -196,6 +206,8 @@ export interface EquipmentFilters {
   q?: string
   /** Ciclo de vida em minúsculas: ativo, em_manutencao, inativo ou descartado. */
   status?: string
+  /** Story 24.6: aberto (emprestados) ou atrasado (devolução prevista vencida). */
+  emprestimo?: 'aberto' | 'atrasado'
 }
 
 export type EquipmentSortField = 'nome' | 'codigo' | 'categoria' | 'criadoEm'
