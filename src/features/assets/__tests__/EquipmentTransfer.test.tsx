@@ -82,7 +82,7 @@ describe('Transferir equipamento e Movimentações (Stories 24.1, 24.2 e 24.5)',
     expect(apiClient.post).not.toHaveBeenCalled()
     const daqui10 = new Date(Date.now() + 10 * 86400000)
     const devolucao = `${daqui10.getFullYear()}-${String(daqui10.getMonth() + 1).padStart(2, '0')}-${String(daqui10.getDate()).padStart(2, '0')}`
-    await chooseDate(user, 'Devolução prevista', devolucao)
+    await chooseDate(user, 'Devolução prevista (obrigatória)', devolucao)
     await user.click(within(dialog).getByRole('button', { name: 'Transferir' }))
     await waitFor(() => expect(apiClient.post).toHaveBeenCalled())
     const [url, body] = lastPost()

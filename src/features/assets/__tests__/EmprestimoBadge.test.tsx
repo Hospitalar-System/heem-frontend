@@ -19,4 +19,13 @@ describe('EmprestimoBadge (Story 24.6)', () => {
     rerender(<EmprestimoBadge emprestimo={null} />)
     expect(container).toBeEmptyDOMElement()
   })
+
+  it('versão curta na lista, com o texto completo no title (390 px)', () => {
+    const { rerender } = render(<EmprestimoBadge compact emprestimo={{ movimentacaoId: 'm', devolucaoPrevista: '2026-11-28', atrasado: true, diasDeAtraso: 3 }} />)
+    expect(screen.getByText('Atrasado 3 d')).toHaveAttribute('title', 'Em atraso desde 28/11 (3 dias)')
+    rerender(<EmprestimoBadge compact emprestimo={{ movimentacaoId: 'm', devolucaoPrevista: '2026-12-15', atrasado: false, diasDeAtraso: 0 }} />)
+    expect(screen.getByText('Emprestado até 15/12')).toBeInTheDocument()
+    rerender(<EmprestimoBadge compact emprestimo={{ movimentacaoId: 'm', devolucaoPrevista: null, atrasado: false, diasDeAtraso: 0 }} />)
+    expect(screen.getByText('Emprestado')).toBeInTheDocument()
+  })
 })

@@ -43,7 +43,7 @@ describe('Contrato de SLA por hospital (Story 35.1)', () => {
   it('mostra o contrato vigente com os prazos por severidade', async () => {
     render(<HospitalSlaContracts hospitalId="h-1" />, { wrapper: Providers })
     expect(await screen.findByText('Vigente')).toBeInTheDocument()
-    expect(screen.getByText(/Hoje vale o contrato Contrato 045\/2026/)).toBeInTheDocument()
+    expect(screen.getByText(/Hoje vale: Contrato 045\/2026/)).toBeInTheDocument()
     expect(screen.getByText('30 min / 4 h')).toBeInTheDocument()
     expect(formatPrazo(90)).toBe('1 h 30 min')
   })
@@ -71,7 +71,7 @@ describe('Contrato de SLA por hospital (Story 35.1)', () => {
   it('valida resolução menor que o atendimento antes de enviar', async () => {
     const user = userEvent.setup()
     render(<HospitalSlaContracts hospitalId="h-1" />, { wrapper: Providers })
-    await user.click(await screen.findByRole('button', { name: 'Editar contrato Contrato 045/2026' }))
+    await user.click(await screen.findByRole('button', { name: 'Editar Contrato 045/2026' }))
     const dialog = screen.getByRole('dialog', { name: 'Editar contrato de SLA' })
     await user.clear(within(dialog).getByLabelText('Resolução Baixa em horas'))
     await user.type(within(dialog).getByLabelText('Resolução Baixa em horas'), '2')

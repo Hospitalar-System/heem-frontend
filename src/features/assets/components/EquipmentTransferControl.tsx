@@ -102,7 +102,7 @@ function TransferModal({ equipment, currentHospitalId, isAdmin, onClose }: { equ
         <div className="flex justify-between gap-2">{fieldError('motivo') ?? <span />}<p className="text-[11px] text-text-muted" aria-live="polite">{motivo.length}/{MOTIVO_MAX}</p></div>
       </div>
       {tipo === 'emprestimo' ? <div className="grid gap-1.5">
-        <span id={fieldIds.devolucao} className="text-xs font-medium text-text-secondary">Devolução prevista</span>
+        <span id={fieldIds.devolucao} className="text-xs font-medium text-text-secondary">Devolução prevista (obrigatória)</span>
         <DatePicker aria-labelledby={fieldIds.devolucao} size="sm" required value={devolucao} min={data && data < today ? data : today} disabled={mutation.isPending} onChange={(next) => { setDevolucao(next); setErrors((current) => ({ ...current, devolucao: undefined })) }} {...invalid('devolucao')} />
         {fieldError('devolucao') ?? <span className="text-[11px] text-text-muted">Passada a data, o equipamento aparece como em atraso e o administrador é avisado.</span>}
       </div> : null}

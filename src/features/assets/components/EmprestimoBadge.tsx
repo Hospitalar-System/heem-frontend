@@ -13,8 +13,16 @@ function emprestimoTexto(emprestimo: EquipmentLoan) {
   return `Emprestado até ${dataCurta(emprestimo.devolucaoPrevista)}`
 }
 
-/** Selo do empréstimo em aberto; nada quando o equipamento não está emprestado. */
-export function EmprestimoBadge({ emprestimo }: { emprestimo?: EquipmentLoan | null }) {
+/** Versão curta para a lista (coluna estreita): "Atrasado 3 d", "Emprestado até dd/mm" ou "Emprestado". */
+function emprestimoTextoCurto(emprestimo: EquipmentLoan) {
+  if (!emprestimo.devolucaoPrevista) return 'Emprestado'
+  if (emprestimo.atrasado) return emprestimo.diasDeAtraso > 0 ? `Atrasado ${emprestimo.diasDeAtraso} d` : 'Atrasado'
+  return `Emprestado até ${dataCurta(emprestimo.devolucaoPrevista)}`
+}
+
+/** Selo do empréstimo em aberto; nada quando o equipamento não está emprestado. `compact` = texto curto da lista. */
+export function EmprestimoBadge({ emprestimo, compact = false }: { emprestimo?: EquipmentLoan | null; compact?: boolean }) {
   if (!emprestimo) return null
-  return <Badge variant={emprestimo.atrasado ? 'danger' : 'info'}>{emprestimoTexto(emprestimo)}</Badge>
+  const completo = emprestimoTexto(emprestimo)
+  return <Badge variant={emprestimo.atrasado ? 'danger' : 'info'} title={compact ? completo : undefined} aria-label={compact ? completo : undefined}>{compact ? emprestimoTextoCurto(emprestimo) : completo}</Badge>
 }

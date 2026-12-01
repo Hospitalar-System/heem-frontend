@@ -38,7 +38,7 @@ export function HospitalSlaContracts({ hospitalId }: { hospitalId: string }) {
     <div className="flex flex-wrap items-start justify-between gap-3">
       <div>
         <h2 id="sla-contratos-title" className="text-sm font-semibold text-text-primary">Contrato de SLA</h2>
-        <p className="mt-1 max-w-2xl text-xs text-text-muted">{vigente ? `Hoje vale o contrato ${vigente.identificacao}, até ${dataBr(vigente.vigenciaFim)}.` : 'Sem contrato vigente: os chamados deste hospital seguem a política do cliente (Configurações > Política de SLA).'} A política usada fica gravada em cada chamado na abertura.</p>
+        <p className="mt-1 max-w-2xl text-xs text-text-muted">{vigente ? `Hoje vale: ${vigente.identificacao}, até ${dataBr(vigente.vigenciaFim)}.` : 'Sem contrato vigente: os chamados deste hospital seguem a política do cliente (Configurações > Política de SLA).'} A política usada fica gravada em cada chamado na abertura.</p>
       </div>
       <button type="button" onClick={() => setForm('novo')} className={primaryButton}><Plus aria-hidden="true" size={14} />Novo contrato</button>
     </div>
@@ -54,7 +54,7 @@ export function HospitalSlaContracts({ hospitalId }: { hospitalId: string }) {
             return <div key={s}><dt className="text-text-muted">{severidadeContratoLabels[s]}</dt><dd className="font-medium text-text-primary">{p ? `${formatPrazo(p.atendimentoMin)} / ${formatPrazo(p.resolucaoMin)}` : '—'}</dd></div>
           })}</dl>
         </div>
-        <button type="button" onClick={() => setForm(c)} className="self-start text-xs font-medium text-primary hover:underline" aria-label={`Editar contrato ${c.identificacao}`}>Editar</button>
+        <button type="button" onClick={() => setForm(c)} className="self-start text-xs font-medium text-primary hover:underline" aria-label={`Editar ${c.identificacao}`}>Editar</button>
       </li>)}</ul>}
     <p className="mt-3 text-[11px] text-text-muted">Prazos: atendimento / resolução.</p>
     {form ? <ContratoModal hospitalId={hospitalId} contrato={form === 'novo' ? null : form} onClose={() => setForm(null)} /> : null}
