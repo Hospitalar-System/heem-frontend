@@ -1,5 +1,5 @@
 import { Activity, ClipboardCheck, QrCode, TriangleAlert, type LucideIcon } from 'lucide-react'
-import fotoLeonardo from '../assets/leonardo-schmidt-borges.png'
+import fotoLeonardo from '../assets/leonardo-schmidt-borges.jpeg'
 import fotoPedro from '../assets/pedro-costa-widholzer.jpeg'
 
 export interface EtapaFluxo {
