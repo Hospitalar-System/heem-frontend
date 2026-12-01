@@ -144,7 +144,8 @@ export interface TicketHistoryEvent {
 
 /** Corpo de POST /chamados (Story 18.1); `tecnicoResponsavelId` só para admin_cliente. */
 export interface CreateTicketInput {
-  id: string
+  /** Ignorado: o id de idempotência é do useCreateTicket (estável por formulário). */
+  id?: string
   equipamentoId: string
   descricao: string
   severidade: 'CRITICA' | 'ALTA' | 'MEDIA' | 'BAIXA'

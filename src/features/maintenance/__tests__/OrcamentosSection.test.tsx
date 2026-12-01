@@ -129,7 +129,7 @@ describe('OrcamentosSection', () => {
       if (url === '/orcamentos/orc-1') return { data: { ...pendente, anexos, qtdAnexos: 2 } } as never
       if (url === '/orcamentos/orc-1/historico') return { data: [
         { tipo: 'situacao', de: null, para: 'pendente', ocorridoEm: '2026-11-29T10:00:00Z' },
-        { tipo: 'edicao', alteracoes: [{ campo: 'valor', antes: '1850.00', depois: '1700.00' }], ocorridoEm: '2026-11-29T11:00:00Z' },
+        { tipo: 'edicao', atorNome: 'Rafael Costa', alteracoes: [{ campo: 'valor', antes: '1850.00', depois: '1700.00' }], ocorridoEm: '2026-11-29T11:00:00Z' },
         { tipo: 'anexo_adicionado', anexoNome: 'extra.pdf', ocorridoEm: '2026-11-30T10:00:00Z' },
         { tipo: 'tipo_novo', ocorridoEm: '2026-11-30T11:00:00Z' },
       ] } as never
@@ -151,6 +151,9 @@ describe('OrcamentosSection', () => {
     expect(within(dialog).getByText('Orçamento editado')).toBeInTheDocument()
     expect(within(dialog).getByText(/1\.700,00/)).toBeInTheDocument()
     expect(within(dialog).getByText('Anexo adicionado')).toBeInTheDocument()
+    // #314: "Nome · data"; sem ator = Sistema
+    expect(within(dialog).getByText(/^Rafael Costa · /)).toBeInTheDocument()
+    expect(within(dialog).getAllByText(/^Sistema · /).length).toBeGreaterThan(0)
     expect(within(dialog).getByText('tipo novo')).toBeInTheDocument()
 
     await user.click(within(dialog).getByRole('button', { name: 'Remover anexo cotacao.pdf' }))

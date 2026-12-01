@@ -8,7 +8,6 @@ import type { CreateTicketInput, WorkOrderDetail } from '../types'
 import { ticketSeverityOptions } from '../utils/pausa'
 
 const DESCRIPTION_MAX = 1000
-const newId = () => (typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(16).slice(2)}`)
 
 /**
  * Story 29.6: a preventiva concluída como Não apto sugere abrir o chamado já preenchido (equipamento, OT de origem, itens
@@ -47,7 +46,7 @@ function SuggestedTicketModal({ draft, onClose }: { draft: NonNullable<ReturnTyp
   const submit = () => {
     const text = descricao.trim()
     if (!text) { setError('Informe a descrição do chamado.'); return }
-    const input: CreateTicketInput = { id: newId(), equipamentoId: draft.equipamentoId, descricao: text, severidade: severidade as CreateTicketInput['severidade'], tipo: 'falha', otOrigemId: draft.otOrigemId }
+    const input: CreateTicketInput = { equipamentoId: draft.equipamentoId, descricao: text, severidade: severidade as CreateTicketInput['severidade'], tipo: 'falha', otOrigemId: draft.otOrigemId }
     create.mutate(input, {
       onSuccess: (ticket) => { toast.success('Chamado aberto a partir da preventiva.'); onClose(); navigate(`/tickets/${ticket.id}`) },
       onError: (failure) => {

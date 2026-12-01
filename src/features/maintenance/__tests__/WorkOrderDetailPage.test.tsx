@@ -180,7 +180,7 @@ describe('WorkOrderDetailPage: chamado sugerido pela preventiva Não apto (Story
     expect(within(dialog).getByLabelText(/Descrição/)).toHaveValue('Itens não conformes: Alarme sem som.')
     expect(within(dialog).getByRole('combobox', { name: 'Severidade' })).toHaveTextContent('Alta')
     await user.click(within(dialog).getByRole('button', { name: 'Abrir chamado' }))
-    await waitFor(() => expect(apiClient.post).toHaveBeenCalledWith('/chamados', expect.objectContaining({ equipamentoId: 'equipment-1', descricao: 'Itens não conformes: Alarme sem som.', severidade: 'ALTA', tipo: 'falha', otOrigemId: 'order-1' })))
+    await waitFor(() => expect(apiClient.post).toHaveBeenCalledWith('/chamados', expect.objectContaining({ equipamentoId: 'equipment-1', descricao: 'Itens não conformes: Alarme sem som.', severidade: 'ALTA', tipo: 'falha', otOrigemId: 'order-1' }), expect.objectContaining({ headers: expect.objectContaining({ 'Idempotency-Key': expect.any(String) }) })))
   })
 
   it('com chamado já aberto para a OT, mostra o link em vez de abrir outro', async () => {

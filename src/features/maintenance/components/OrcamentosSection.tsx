@@ -261,7 +261,8 @@ function valorCampo(campo: string, value?: string | null) {
 /** Linha do histórico (V113): situação, edição com antes e depois, anexo adicionado ou removido. Tipo desconhecido: cru. */
 function EventoHistorico({ evento }: { evento: OrcamentoEvento }) {
   const tipo = evento.tipo ?? 'situacao'
-  const quando = <span className="text-[11px] text-text-muted"> · {formatDateTime(evento.ocorridoEm)}</span>
+  // "Nome · data", como na linha do tempo do chamado; ator nulo = o sistema (#314)
+  const quando = <span className="block text-[11px] text-text-muted">{evento.atorNome ?? 'Sistema'} · {formatDateTime(evento.ocorridoEm)}</span>
   if (tipo === 'edicao') return <li className="text-text-secondary"><span className="font-medium text-text-primary">Orçamento editado</span>{quando}
     {evento.alteracoes?.length ? <ul className="mt-0.5 space-y-0.5 text-[11px]">{evento.alteracoes.map((alteracao, index) => <li key={`${alteracao.campo}-${index}`} className="break-words">{campoLabels[alteracao.campo] ?? alteracao.campo}: <span className="line-through">{valorCampo(alteracao.campo, alteracao.antes)}</span> → {valorCampo(alteracao.campo, alteracao.depois)}</li>)}</ul> : null}</li>
   if (tipo === 'anexo_adicionado' || tipo === 'anexo_removido') return <li className="text-text-secondary"><span className="font-medium text-text-primary">{tipo === 'anexo_adicionado' ? 'Anexo adicionado' : 'Anexo removido'}</span>{evento.anexoNome ? `: ${evento.anexoNome}` : ''}{quando}</li>
