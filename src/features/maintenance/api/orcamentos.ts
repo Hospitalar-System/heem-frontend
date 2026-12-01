@@ -23,6 +23,11 @@ export interface Orcamento {
   situacao: string
   anexoNome?: string | null
   anexoUrl?: string | null
+  /** Ajuste do Épico K (V113): vários anexos; só no detalhe e nas ações (nulo na lista). anexoNome/anexoUrl = o primeiro. */
+  anexos?: AnexoOrcamento[] | null
+  qtdAnexos?: number | null
+  /** Última edição do pendente; nulo = nunca editado. */
+  editadoEm?: string | null
   registradoPor?: string | null
   registradoEm: string
   decididoPor?: string | null
@@ -35,7 +40,38 @@ export interface Orcamento {
   assinanteCargo?: string | null
 }
 
-export interface OrcamentoEvento { de?: string | null; para: string; atorId?: string | null; motivo?: string | null; ocorridoEm: string }
+export const CATEGORIAS_ANEXO = ['cotacao', 'proposta_revisada', 'outro'] as const
+export type CategoriaAnexo = (typeof CATEGORIAS_ANEXO)[number]
+const categoriaAnexoLabels: Record<string, string> = { cotacao: 'Cotação', proposta_revisada: 'Proposta revisada', outro: 'Outro' }
+export const categoriaAnexoLabel = (value?: string | null) => (value ? categoriaAnexoLabels[value] ?? value.replaceAll('_', ' ') : 'Outro')
+
+/** Anexo do orçamento (V113). `aposDecisao`: complemento enviado depois da aprovação/reprovação. */
+export interface AnexoOrcamento {
+  id: string
+  categoria?: string | null
+  nome: string
+  url?: string | null
+  adicionadoPor?: string | null
+  adicionadoPorNome?: string | null
+  adicionadoEm?: string | null
+  aposDecisao?: boolean
+}
+
+/**
+ * Evento do histórico. `tipo` (V113): situacao (de/para), edicao (alteracoes com antes/depois; o valor não vem para o
+ * técnico nem para o interno), anexo_adicionado e anexo_removido (anexoNome). Ausente = situacao (backend antigo).
+ */
+export interface OrcamentoEvento {
+  de?: string | null
+  para?: string | null
+  atorId?: string | null
+  motivo?: string | null
+  ocorridoEm: string
+  tipo?: string | null
+  alteracoes?: { campo: string; antes?: string | null; depois?: string | null }[] | null
+  anexoId?: string | null
+  anexoNome?: string | null
+}
 export interface ResumoOrcamentosChamado { aguardandoAprovacao: boolean; segundosPausado: number; orcamentos: Orcamento[] }
 
 export const orcamentoSituacaoLabels: Record<string, string> = { pendente: 'Aguardando aprovação', aprovado: 'Aprovado', reprovado: 'Reprovado', vencido: 'Vencido', cancelado: 'Cancelado' }
@@ -129,6 +165,44 @@ export function useDecidirOrcamento(alvo: OrcamentoAlvo) {
   })
 }
 
+/** PUT /orcamentos/{id}: campo ausente mantém; o técnico não manda o valor. */
+export interface EdicaoOrcamentoInput { tipo?: OrcamentoTipo; fornecedor?: string; descricao?: string; validade?: string; valor?: number }
+
+/** Edita o orçamento pendente (PUT /orcamentos/{id}); cada campo alterado vai para o histórico. */
+export function useEditarOrcamento(alvo: OrcamentoAlvo) {
+  const invalidate = useInvalidate(alvo)
+  return useMutation({
+    mutationFn: async ({ id, ...input }: EdicaoOrcamentoInput & { id: string }) => (await apiClient.put<Orcamento>(`/orcamentos/${id}`, input)).data,
+    onSuccess: invalidate,
+  })
+}
+
+/** Adiciona um anexo em qualquer situação: upload pela URL assinada e registro em POST /orcamentos/{id}/anexos. */
+export function useAdicionarAnexoOrcamento(alvo: OrcamentoAlvo) {
+  const invalidate = useInvalidate(alvo)
+  return useMutation({
+    mutationFn: async ({ id, file, categoria }: { id: string; file: File; categoria: CategoriaAnexo }) => {
+      const chave = await enviarArquivoOrcamento(file, file.name)
+      return (await apiClient.post<AnexoOrcamento>(`/orcamentos/${id}/anexos`, { chave, nome: file.name, categoria })).data
+    },
+    onSuccess: invalidate,
+  })
+}
+
+/** Lista de anexos (do mais antigo ao mais novo). */
+export function useAnexosOrcamento(id: string | null) {
+  return useQuery({ queryKey: [...orcamentosKey, 'anexos', id], enabled: Boolean(id), queryFn: async () => (await apiClient.get<AnexoOrcamento[]>(`/orcamentos/${id}/anexos`)).data })
+}
+
+/** Remove um anexo (só com o orçamento pendente). */
+export function useRemoverAnexoOrcamento(alvo: OrcamentoAlvo) {
+  const invalidate = useInvalidate(alvo)
+  return useMutation({
+    mutationFn: async ({ id, anexoId }: { id: string; anexoId: string }) => { await apiClient.delete(`/orcamentos/${id}/anexos/${anexoId}`) },
+    onSuccess: invalidate,
+  })
+}
+
 export function useCancelarOrcamento(alvo: OrcamentoAlvo) {
   const invalidate = useInvalidate(alvo)
   return useMutation({
@@ -151,6 +225,7 @@ const errorMessages: Record<string, string> = {
   EVIDENCIA_OBRIGATORIA: 'Anexe a evidência da decisão recebida do hospital.',
   MOTIVO_OBRIGATORIO: 'Informe o motivo.',
   CHAVE_INVALIDA: 'O arquivo enviado não foi aceito. Envie de novo.',
+  VALIDACAO_FALHOU: 'Confira os campos do orçamento.',
 }
 
 export function orcamentoErrorMessage(error: unknown, fallback = 'Não foi possível concluir. Tente novamente.') {

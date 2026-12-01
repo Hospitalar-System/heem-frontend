@@ -29,9 +29,16 @@ const pausado: Record<string, number> = { 'ticket-demo-3': 22 * 3600 }
 export const chamadoAguardaOrcamento = (chamadoId: string) => orcamentos.some((o) => o.chamadoId === chamadoId && o.situacao === 'pendente')
 
 const url = (chave: unknown) => (typeof chave === 'string' && chave ? `data:text/plain,${encodeURIComponent('Arquivo de demonstração')}` : null)
+// Ajuste do Épico K (V113): vários anexos por orçamento; o primeiro também sai em anexoNome/anexoUrl.
+const anexosOrc: Record<string, Rec[]> = {
+  'orcamento-demo-1': [{ id: 'anexo-orc-1', categoria: 'cotacao', nome: 'orcamento-biotec.pdf', chave: 'demo/orcamentos/biotec.pdf', adicionadoPor: 'user-demo-2', adicionadoPorNome: 'Rafael Costa', adicionadoEm: iso(30), aposDecisao: false }],
+  'orcamento-demo-3': [{ id: 'anexo-orc-3', categoria: 'cotacao', nome: 'cotacao-valvula.pdf', chave: 'demo/orcamentos/valvula.pdf', adicionadoPor: 'user-demo-2', adicionadoPorNome: 'Rafael Costa', adicionadoEm: iso(20), aposDecisao: false }],
+}
+const anexoView = ({ chave, ...a }: Rec) => ({ ...a, url: url(chave) })
 function view(o: Rec, comUrls: boolean) {
   const { anexoChave, evidenciaChave, assinaturaChave, ...rest } = o
-  return { ...rest, valor: veValor() ? o.valor : null, anexoUrl: comUrls ? url(anexoChave) : null, evidenciaUrl: comUrls ? url(evidenciaChave) : null, assinaturaUrl: comUrls ? url(assinaturaChave) : null }
+  const anexos = anexosOrc[String(o.id)] ?? []
+  return { ...rest, valor: veValor() ? o.valor : null, anexoNome: anexos[0]?.nome ?? o.anexoNome ?? null, anexoUrl: comUrls ? url(anexos[0]?.chave ?? anexoChave) : null, evidenciaUrl: comUrls ? url(evidenciaChave) : null, assinaturaUrl: comUrls ? url(assinaturaChave) : null, anexos: comUrls ? anexos.map(anexoView) : null, qtdAnexos: anexos.length, editadoEm: o.editadoEm ?? null }
 }
 const texto = (value: unknown, code: string) => { const t = typeof value === 'string' ? value.trim() : ''; if (!t) throw problem(400, code); return t }
 
@@ -55,14 +62,46 @@ export function handleOrcamentos(method: string, path: string, body: Rec, params
       situacao: 'pendente', anexoNome: body.anexoNome ?? null, anexoChave: body.anexoChave ?? null, registradoPor: getAuthState().user?.id ?? null, registradoEm: iso(), decididoPor: null, decididoEm: null, decisaoOrigem: null, motivo: null, assinanteNome: null, assinanteCargo: null,
     }
     orcamentos.push(novo)
-    eventos[String(novo.id)] = [{ de: null, para: 'pendente', atorId: novo.registradoPor, motivo: null, ocorridoEm: novo.registradoEm }]
+    eventos[String(novo.id)] = [{ tipo: 'situacao', de: null, para: 'pendente', atorId: novo.registradoPor, motivo: null, ocorridoEm: novo.registradoEm }]
+    if (body.anexoChave) anexosOrc[String(novo.id)] = [{ id: id('anexo-orc'), categoria: 'cotacao', nome: body.anexoNome ?? 'anexo', chave: body.anexoChave, adicionadoPor: novo.registradoPor, adicionadoPorNome: getAuthState().user?.name ?? null, adicionadoEm: iso(), aposDecisao: false }]
     return view(novo, true)
+  }
+  const anexo = path.match(/^\/orcamentos\/([^/]+)\/anexos(?:\/([^/]+))?$/)
+  if (anexo) {
+    const o = orcamentos.find((item) => item.id === anexo[1])
+    if (!o) throw problem(404, 'NAO_ENCONTRADO')
+    const lista = anexosOrc[String(o.id)] ?? []
+    if (method === 'get') return lista.map(anexoView)
+    if (method === 'post') {
+      const novo = { id: id('anexo-orc'), categoria: body.categoria ?? 'outro', nome: String(body.nome ?? 'anexo'), chave: body.chave, adicionadoPor: getAuthState().user?.id ?? null, adicionadoPorNome: getAuthState().user?.name ?? null, adicionadoEm: iso(), aposDecisao: o.situacao !== 'pendente' }
+      anexosOrc[String(o.id)] = [...lista, novo]
+      eventos[String(o.id)]?.push({ tipo: 'anexo_adicionado', anexoId: novo.id, anexoNome: novo.nome, atorId: novo.adicionadoPor, ocorridoEm: iso() })
+      return anexoView(novo)
+    }
+    if (method === 'delete' && anexo[2]) {
+      if (o.situacao !== 'pendente') throw problem(409, 'ORCAMENTO_JA_DECIDIDO')
+      const alvo = lista.find((a) => a.id === anexo[2])
+      anexosOrc[String(o.id)] = lista.filter((a) => a.id !== anexo[2])
+      eventos[String(o.id)]?.push({ tipo: 'anexo_removido', anexoId: anexo[2], anexoNome: alvo?.nome ?? null, atorId: getAuthState().user?.id ?? null, ocorridoEm: iso() })
+      return null
+    }
   }
   const um = path.match(/^\/orcamentos\/([^/]+)(\/historico|\/aprovar|\/reprovar|\/cancelar)?$/)
   if (!um) return undefined
   const o = orcamentos.find((item) => item.id === um[1])
   if (!o) throw problem(404, 'NAO_ENCONTRADO')
   if (!um[2] && method === 'get') return view(o, true)
+  if (!um[2] && method === 'put') {
+    if (o.situacao !== 'pendente') throw problem(409, 'ORCAMENTO_JA_DECIDIDO')
+    const campos = ['tipo', 'fornecedor', 'descricao', 'validade', ...(veValor() ? ['valor'] : [])]
+    const alteracoes = campos.filter((c) => body[c] !== undefined && body[c] !== null && body[c] !== o[c]).map((c) => ({ campo: c, antes: o[c] === null || o[c] === undefined ? null : String(o[c]), depois: String(body[c]) }))
+    if (alteracoes.length) {
+      for (const a of alteracoes) o[a.campo] = body[a.campo]
+      o.editadoEm = iso()
+      eventos[String(o.id)]?.push({ tipo: 'edicao', alteracoes: veValor() ? alteracoes : alteracoes.filter((a) => a.campo !== 'valor'), atorId: getAuthState().user?.id ?? null, ocorridoEm: iso() })
+    }
+    return view(o, true)
+  }
   if (um[2] === '/historico' && method === 'get') return eventos[String(o.id)] ?? []
   if (method !== 'post') return undefined
   if (o.situacao !== 'pendente') throw problem(409, 'ORCAMENTO_JA_DECIDIDO')

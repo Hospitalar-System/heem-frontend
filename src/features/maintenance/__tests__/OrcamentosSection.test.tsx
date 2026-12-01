@@ -8,7 +8,7 @@ import { apiClient } from '@/lib/axios'
 import { OrcamentosSection } from '../components/OrcamentosSection'
 import { chooseDate } from '@/test/date-helpers'
 
-vi.mock('@/lib/axios', () => ({ apiClient: { get: vi.fn(), put: vi.fn(), post: vi.fn() } }))
+vi.mock('@/lib/axios', () => ({ apiClient: { get: vi.fn(), put: vi.fn(), post: vi.fn(), delete: vi.fn() } }))
 vi.mock('sonner', () => ({ toast: { success: vi.fn() } }))
 
 const pendente = { id: 'orc-1', equipamentoId: 'eq-1', hospitalId: 'h-1', chamadoId: 'ticket-1', ordemTrabalhoId: null, tipo: 'servico_externo', fornecedor: 'Biotec', descricao: 'Troca do sensor', valor: 1850, validade: '2026-12-20', situacao: 'pendente', registradoPor: 'tech-1', registradoEm: '2026-11-29T10:00:00Z' }
@@ -101,5 +101,62 @@ describe('OrcamentosSection', () => {
     vi.mocked(apiClient.get).mockResolvedValue({ data: { aguardandoAprovacao: false, segundosPausado: 0, orcamentos: [{ ...pendente, situacao: 'em_revisao' }] } } as never)
     renderSection()
     expect(await screen.findByText('em revisao')).toBeInTheDocument()
+  })
+
+  it('técnico edita o pendente que registrou sem o campo valor (PUT sem valor)', async () => {
+    login('tech-1', 'tecnico')
+    vi.mocked(apiClient.put).mockResolvedValue({ data: pendente } as never)
+    const user = userEvent.setup()
+    renderSection()
+    await user.click(await screen.findByRole('button', { name: 'Editar orçamento de Biotec' }))
+    const dialog = screen.getByRole('dialog', { name: 'Editar orçamento' })
+    expect(within(dialog).queryByLabelText('Valor (R$)')).not.toBeInTheDocument()
+    expect(within(dialog).getByLabelText('Fornecedor')).toHaveValue('Biotec')
+    await user.clear(within(dialog).getByLabelText('Descrição'))
+    await user.type(within(dialog).getByLabelText('Descrição'), 'Troca do sensor e cabo')
+    await user.click(within(dialog).getByRole('button', { name: 'Salvar' }))
+    await waitFor(() => expect(apiClient.put).toHaveBeenCalledWith('/orcamentos/orc-1', { tipo: 'servico_externo', fornecedor: 'Biotec', descricao: 'Troca do sensor e cabo', validade: '2026-12-20' }))
+  })
+
+  it('detalhe: anexos com categoria e selo após a decisão, adicionar, remover no pendente e histórico com antes e depois', async () => {
+    login('admin-1', 'admin_cliente')
+    const anexos = [
+      { id: 'a-1', categoria: 'cotacao', nome: 'cotacao.pdf', url: 'https://x/c.pdf', adicionadoPor: 'tech-1', adicionadoPorNome: 'Rafael', adicionadoEm: '2026-11-29T10:00:00Z', aposDecisao: false },
+      { id: 'a-2', categoria: 'novo_tipo', nome: 'extra.pdf', url: 'https://x/e.pdf', adicionadoPor: 'admin-1', adicionadoPorNome: 'Ana', adicionadoEm: '2026-11-30T10:00:00Z', aposDecisao: true },
+    ]
+    vi.mocked(apiClient.get).mockImplementation(async (url) => {
+      if (url === '/chamados/ticket-1/orcamentos') return { data: { aguardandoAprovacao: true, segundosPausado: 0, orcamentos: [pendente] } } as never
+      if (url === '/orcamentos/orc-1') return { data: { ...pendente, anexos, qtdAnexos: 2 } } as never
+      if (url === '/orcamentos/orc-1/historico') return { data: [
+        { tipo: 'situacao', de: null, para: 'pendente', ocorridoEm: '2026-11-29T10:00:00Z' },
+        { tipo: 'edicao', alteracoes: [{ campo: 'valor', antes: '1850.00', depois: '1700.00' }], ocorridoEm: '2026-11-29T11:00:00Z' },
+        { tipo: 'anexo_adicionado', anexoNome: 'extra.pdf', ocorridoEm: '2026-11-30T10:00:00Z' },
+        { tipo: 'tipo_novo', ocorridoEm: '2026-11-30T11:00:00Z' },
+      ] } as never
+      throw new Error('GET inesperado ' + String(url))
+    })
+    vi.mocked(apiClient.post).mockImplementation(async (url) => {
+      if (url === '/orcamentos/upload-url') return { data: { url: 'demo://x', chave: 'k/nova.pdf' } } as never
+      return { data: { id: 'a-3' } } as never
+    })
+    vi.mocked(apiClient.delete).mockResolvedValue({ data: undefined } as never)
+    const user = userEvent.setup()
+    renderSection()
+    await user.click(await screen.findByRole('button', { name: 'Ver orçamento de Biotec' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Orçamento' })
+    const lista = await within(dialog).findByRole('list', { name: 'Anexos do orçamento' })
+    expect(within(lista).getByText('Cotação')).toBeInTheDocument()
+    expect(within(lista).getByText('novo tipo')).toBeInTheDocument()
+    expect(within(lista).getByText('Após a decisão')).toBeInTheDocument()
+    expect(within(dialog).getByText('Orçamento editado')).toBeInTheDocument()
+    expect(within(dialog).getByText(/1\.700,00/)).toBeInTheDocument()
+    expect(within(dialog).getByText('Anexo adicionado')).toBeInTheDocument()
+    expect(within(dialog).getByText('tipo novo')).toBeInTheDocument()
+
+    await user.click(within(dialog).getByRole('button', { name: 'Remover anexo cotacao.pdf' }))
+    await waitFor(() => expect(apiClient.delete).toHaveBeenCalledWith('/orcamentos/orc-1/anexos/a-1'))
+    await user.upload(within(dialog).getByLabelText('Arquivo do anexo'), new File(['x'], 'nova.pdf', { type: 'application/pdf' }))
+    await user.click(within(dialog).getByRole('button', { name: 'Adicionar anexo' }))
+    await waitFor(() => expect(apiClient.post).toHaveBeenCalledWith('/orcamentos/orc-1/anexos', { chave: 'k/nova.pdf', nome: 'nova.pdf', categoria: 'cotacao' }))
   })
 })
