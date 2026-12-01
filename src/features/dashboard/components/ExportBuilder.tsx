@@ -6,8 +6,9 @@ import { DatePicker } from '@/components/ui/DatePicker'
 import { useCampaigns } from '@/features/maintenance/api/preventive-campaigns'
 import { useTenantUsers } from '@/features/tenants-users/api/users'
 import { otStatusOptions, otTipoOptions } from '../api/documents'
-import { MOVIMENTACAO_ESTOQUE_CONTEUDO, ORCAMENTOS_CONTEUDO, POSICAO_PARQUE_CONTEUDO, PRODUTIVIDADE_CONTEUDO, SITUACOES_ORCAMENTO } from '../api/reports'
+import { CUSTOS_CONTEUDO, MOVIMENTACAO_ESTOQUE_CONTEUDO, ORCAMENTOS_CONTEUDO, POSICAO_PARQUE_CONTEUDO, PRODUTIVIDADE_CONTEUDO, SITUACOES_ORCAMENTO } from '../api/reports'
 import { orcamentoSituacaoLabel } from '@/features/maintenance/api/orcamentos'
+import { useCategories } from '@/features/assets/api/categories'
 import { caminhoDoLocal, CATEGORIA_LABEL, useLocaisEstoque } from '@/features/estoque/api/estoque'
 import type { CategoriaItem } from '@/features/estoque/types'
 import type { ExportRequest } from '../api/reports'
@@ -41,10 +42,11 @@ export interface ExportFiltersSummary {
  * Exportação compacta: "Conteúdo [tipo] [opções] [Excel] [CSV] [PDF]". Nível, orientação e filtros de OT ficam
  * num popover do botão de opções. Período, hospital e setor vêm dos filtros da página.
  */
-export function ExportBuilder({ filters, onContentChange }: { filters: ExportFiltersSummary; /** Avisa a página do conteúdo escolhido (ex.: a posição do parque desliga Desde e Até). */ onContentChange?: (conteudo: ExportBuilderValues['conteudo']) => void }) {
+export function ExportBuilder({ filters, onContentChange, conteudos }: { filters: ExportFiltersSummary; /** Avisa a página do conteúdo escolhido (ex.: a posição do parque desliga Desde e Até). */ onContentChange?: (conteudo: ExportBuilderValues['conteudo']) => void; /** Restringe os conteúdos (ex.: a tela de Custos só exporta custos); o primeiro é o inicial. */ conteudos?: readonly ExportBuilderValues['conteudo'][] }) {
   const { desde, ate, hospitalId, setorId, invalidRange } = filters
   const ids = useId()
-  const [values, setValues] = useState<ExportBuilderValues>(() => defaultExportValues())
+  const [values, setValues] = useState<ExportBuilderValues>(() => defaultExportValues(new Date(), conteudos?.[0]))
+  const contentOptions = conteudos ?? visibleExportContents()
   const [campaignError, setCampaignError] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
@@ -60,6 +62,9 @@ export function ExportBuilder({ filters, onContentChange }: { filters: ExportFil
   const locaisEstoque = useLocaisEstoque(undefined, isEstoque)
   // Story 28.3: orçamentos filtram pela situação (opcional).
   const isOrcamentos = conteudo === ORCAMENTOS_CONTEUDO
+  // Story 32.6: custos filtram pela categoria do equipamento (opcional).
+  const isCustos = conteudo === CUSTOS_CONTEUDO
+  const categorias = useCategories({}, isCustos)
   const mapaLocais = new Map((locaisEstoque.data ?? []).map((l) => [l.id, l]))
   const users = useTenantUsers()
   const technicians = (users.data ?? []).filter((user) => user.role === 'tecnico' && user.ativo !== false)
@@ -139,7 +144,7 @@ export function ExportBuilder({ filters, onContentChange }: { filters: ExportFil
       <div className="relative flex flex-wrap items-end justify-end gap-2">
         <label className={`${fieldLabel} w-full min-[480px]:w-auto min-[480px]:min-w-44`}>
           <span>Conteúdo</span>
-          <Select size="sm" aria-label="Conteúdo da exportação" value={conteudo} onChange={(next) => { setCampaignError(false); setDateError(null); patch({ conteudo: next as ExportBuilderValues['conteudo'] }) }} options={visibleExportContents().map((value) => ({ value, label: exportContentLabels[value] }))} />
+          <Select size="sm" aria-label="Conteúdo da exportação" value={conteudo} onChange={(next) => { setCampaignError(false); setDateError(null); patch({ conteudo: next as ExportBuilderValues['conteudo'] }) }} options={contentOptions.map((value) => ({ value, label: exportContentLabels[value] }))} />
         </label>
         {isProductivity && (
           <label className={`${fieldLabel} w-full min-[480px]:w-auto min-[480px]:min-w-44`}>
@@ -158,6 +163,12 @@ export function ExportBuilder({ filters, onContentChange }: { filters: ExportFil
               <Select size="sm" aria-label="Categoria do item" value={values.categoriaEstoque} onChange={(next) => patch({ categoriaEstoque: next as ExportBuilderValues['categoriaEstoque'] })} options={[{ value: '', label: 'Todas' }, ...(Object.keys(CATEGORIA_LABEL) as CategoriaItem[]).map((value) => ({ value, label: CATEGORIA_LABEL[value] }))]} />
             </label>
           </>
+        )}
+        {isCustos && (
+          <label className={`${fieldLabel} w-full min-[480px]:w-auto min-[480px]:min-w-44`}>
+            <span>Categoria do equipamento</span>
+            <Select size="sm" aria-label="Categoria do equipamento" value={values.categoriaEquipamentoId} onChange={(next) => patch({ categoriaEquipamentoId: next })} options={[{ value: '', label: 'Todas' }, ...(categorias.data ?? []).map((categoria) => ({ value: categoria.id, label: categoria.nome }))]} />
+          </label>
         )}
         {isOrcamentos && (
           <label className={`${fieldLabel} w-full min-[480px]:w-auto min-[480px]:min-w-44`}>

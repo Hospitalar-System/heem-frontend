@@ -48,6 +48,8 @@ export interface IndicatorValues {
   estoque?: import('@/features/estoque/types').IndicadoresEstoque | null
   /** Story 28.3 (aditivo): orçamentos no período. */
   orcamentos?: import('../components/ReportBudgetIndicators').IndicadoresOrcamentos | null
+  /** Story 32.6 (aditivo): custos de manutenção no período (só o Admin do Cliente). */
+  custos?: import('@/features/custos/api/custos').IndicadoresCustos | null
 }
 
 export interface IndicatorGroup extends IndicatorValues {
@@ -112,7 +114,9 @@ export const MOVIMENTACAO_ESTOQUE_CONTEUDO = 'movimentacao_estoque'
 /** Story 28.3 (VERON-OC): orçamentos registrados no período; filtro opcional de situação, sem setor. */
 export const ORCAMENTOS_CONTEUDO = 'orcamentos'
 export const SITUACOES_ORCAMENTO = ['pendente', 'aprovado', 'reprovado', 'vencido', 'cancelado'] as const
-export const EXPORT_CONTENTS = ['chamados', 'ordens_trabalho', 'medicoes', 'indicadores', 'campanha', EMERGENCIAS_CONTEUDO, PRODUTIVIDADE_CONTEUDO, EVOLUCAO_PARQUE_CONTEUDO, POSICAO_PARQUE_CONTEUDO, MOVIMENTACAO_ESTOQUE_CONTEUDO, ORCAMENTOS_CONTEUDO] as const
+/** Story 32.6 (VERON-CU): custos lançados no período; hospital, setor e categoria do equipamento opcionais. */
+export const CUSTOS_CONTEUDO = 'custos'
+export const EXPORT_CONTENTS = ['chamados', 'ordens_trabalho', 'medicoes', 'indicadores', 'campanha', EMERGENCIAS_CONTEUDO, PRODUTIVIDADE_CONTEUDO, EVOLUCAO_PARQUE_CONTEUDO, POSICAO_PARQUE_CONTEUDO, MOVIMENTACAO_ESTOQUE_CONTEUDO, ORCAMENTOS_CONTEUDO, CUSTOS_CONTEUDO] as const
 export const EXPORT_FORMATS = ['pdf', 'xlsx', 'csv'] as const
 
 /**
@@ -141,6 +145,8 @@ export const exportRequestSchema = z.object({
   categoriaEstoque: z.enum(['peca', 'insumo', 'ferramenta', 'equipamento_reserva']).optional(),
   /** Só com conteudo=orcamentos. */
   situacaoOrcamento: z.enum(SITUACOES_ORCAMENTO).optional(),
+  /** Só com conteudo=custos. */
+  categoriaEquipamentoId: z.string().optional(),
 }).superRefine((value, ctx) => {
   if (value.conteudo === 'campanha') {
     if (!value.campanhaId) ctx.addIssue({ code: 'custom', path: ['campanhaId'], message: 'Escolha a campanha.' })

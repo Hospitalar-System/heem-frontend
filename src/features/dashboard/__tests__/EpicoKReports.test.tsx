@@ -34,6 +34,13 @@ describe('Épico K em Relatórios', () => {
     expect(buildExportBody({ ...base, conteudo: 'orcamentos' })).not.toHaveProperty('situacaoOrcamento')
   })
 
+  it('modelo: custos levam hospital, setor e categoria do equipamento (Story 32.6)', () => {
+    const base = { ...defaultExportValues(new Date(2026, 10, 12)), hospitalId: 'hospital-1', setorId: 'sector-1', formato: 'pdf' as const }
+    expect(buildExportBody({ ...base, conteudo: 'custos', categoriaEquipamentoId: 'cat-1' })).toMatchObject({ conteudo: 'custos', hospitalId: 'hospital-1', setorId: 'sector-1', categoriaEquipamentoId: 'cat-1' })
+    expect(buildExportBody({ ...base, conteudo: 'custos' })).not.toHaveProperty('categoriaEquipamentoId')
+    expect(defaultExportValues(new Date(2026, 10, 12), 'custos').conteudo).toBe('custos')
+  })
+
   it('orçamentos: escolhe a situação e envia sem setor', async () => {
     const user = userEvent.setup()
     render(<ExportBuilder filters={filters} />, { wrapper: TestProviders })

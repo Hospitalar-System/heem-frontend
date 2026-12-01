@@ -16,11 +16,12 @@ function filterParams(filters: CategoryFilters) {
 }
 
 /** Lista COMPLETA (sem `pagina`/`tamanho`): seletores, filtros e mesclagem. A tela de categorias usa `useCategoriesPage`. */
-export function useCategories(filters: CategoryFilters = {}) {
+export function useCategories(filters: CategoryFilters = {}, enabled = true) {
   const params = filterParams(filters)
   return useQuery({
     queryKey: [...categoryKey, params],
     queryFn: async () => (await apiClient.get<EquipmentCategory[]>('/categorias-equipamento', { params })).data,
+    enabled,
   })
 }
 
