@@ -131,6 +131,8 @@ export interface TicketHistoryEvent {
   atorId: string | null
   /** Nome de exibição de quem fez a ação (nulo se não é usuário do cliente). */
   atorNome?: string | null
+  /** Épico K: miniatura da foto de perfil de quem fez (opcional). */
+  atorFotoUrl?: string | null
   ocorridoEm: string
   /** Story 29.5 (aditivo): só nas linhas TRANSICIONAR_CHAMADO. */
   statusAnterior?: string | null
