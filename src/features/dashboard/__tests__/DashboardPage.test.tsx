@@ -116,7 +116,7 @@ describe('DashboardPage', () => {
     expect(screen.getByText('1 nova OT hoje')).toBeInTheDocument()
     expect(screen.getByText('−0,4 p.p. nesta semana')).toBeInTheDocument()
     expect(within(screen.getByRole('article', { name: 'Chamados abertos' })).getByText('3')).toHaveClass('text-text-primary')
-    expect(screen.getByText('77,68%')).toBeInTheDocument()
+    expect(screen.getByText('77,7%')).toBeInTheDocument() // no máximo 1 casa decimal
     expect(screen.getByRole('heading', { name: 'Chamados recentes' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'CH-5' })).toHaveAttribute('href', '/tickets/ticket-uuid-5')
     expect(screen.getByText('SLAs vencidos')).toBeInTheDocument()

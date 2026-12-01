@@ -1,11 +1,15 @@
 import type { DashboardSummary } from '../types'
+import { formatMetric, formatPercent } from './report-format'
+
+/** Sem dado do período anterior para comparar. */
+const NO_COMPARISON = 'Sem comparação ainda'
 
 export function DashboardKpis({ data }: { data: DashboardSummary }) {
   const statusTone = { success: 'badge-success', warning: 'badge-warning', danger: 'badge-danger', info: 'badge-info', neutral: 'badge-neutral' } as const
   const statusDot = { success: 'bg-primary', warning: 'bg-warning', danger: 'bg-danger', info: 'bg-info', neutral: 'bg-text-muted' } as const
   const formatDelta = (value: number, unit: string, period: string) => {
     const sign = value > 0 ? '+' : value < 0 ? '−' : ''
-    const formattedValue = Math.abs(value).toLocaleString('pt-BR')
+    const formattedValue = formatMetric(Math.abs(value))
     return `${sign}${formattedValue}${unit === '%' ? '%' : ` ${unit}`} ${period}`
   }
   const availabilityDeltaTone = data.availabilityWeeklyChangePp === null
@@ -16,7 +20,7 @@ export function DashboardKpis({ data }: { data: DashboardSummary }) {
       label: 'Equipamentos ativos',
       value: data.activeEquipment.toLocaleString('pt-BR'),
       note: data.activeEquipmentChangePercent === null
-        ? null
+        ? NO_COMPARISON
         : formatDelta(data.activeEquipmentChangePercent, '%', 'vs mês anterior'),
       noteTone: data.activeEquipmentChangePercent === null ? 'neutral' : 'info',
     },
@@ -36,9 +40,9 @@ export function DashboardKpis({ data }: { data: DashboardSummary }) {
     },
     {
       label: 'Disponibilidade',
-      value: data.availabilityPercent === null ? '—' : `${data.availabilityPercent.toLocaleString('pt-BR')}%`,
+      value: formatPercent(data.availabilityPercent),
       note: data.availabilityWeeklyChangePp === null
-        ? null
+        ? NO_COMPARISON
         : formatDelta(data.availabilityWeeklyChangePp, 'p.p.', 'nesta semana'),
       noteTone: availabilityDeltaTone,
     },
@@ -52,7 +56,7 @@ export function DashboardKpis({ data }: { data: DashboardSummary }) {
           <p className="mt-1 text-[26px] font-semibold leading-8 tracking-tight text-text-primary">{value}</p>
           <p className={`mt-auto inline-flex w-fit max-w-full items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-medium leading-4 ${statusTone[noteTone]}`}>
             <span aria-hidden="true" className={`size-1.5 shrink-0 rounded-full ${statusDot[noteTone]}`} />
-            <span className="truncate">{note ?? '—'}</span>
+            <span className="truncate">{note}</span>
           </p>
         </article>
       ))}

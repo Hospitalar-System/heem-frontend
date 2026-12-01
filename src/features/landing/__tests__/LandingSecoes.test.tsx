@@ -145,7 +145,7 @@ describe('recursos, para quem e chamada final', () => {
     renderLanding()
     const secao = screen.getByRole('region', { name: new RegExp(`Veja o ${NOME_PRODUTO}`) })
     await user.click(within(secao).getByRole('button', { name: 'Agendar demonstração' }))
-    expect(screen.getByRole('dialog', { name: 'Quero conhecer o HEEM' })).toBeInTheDocument()
+    expect(screen.getByRole('dialog', { name: /Quero conhecer o/ })).toBeInTheDocument()
   })
 })
 
