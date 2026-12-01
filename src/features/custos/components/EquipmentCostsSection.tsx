@@ -152,7 +152,8 @@ function LancamentosCard({ equipmentId }: { equipmentId: string }) {
   const [form, setForm] = useState<Lancamento | 'novo' | null>(null)
   const [cancelar, setCancelar] = useState<Lancamento | null>(null)
   const [historico, setHistorico] = useState<Lancamento | null>(null)
-  const lancamentos = query.data?.lancamentos ?? []
+  // Cancelados vão para o fim (ajuste da Gislene); a ordem do servidor vale dentro de cada grupo.
+  const lancamentos = [...(query.data?.lancamentos ?? [])].sort((a, b) => Number(a.cancelado) - Number(b.cancelado))
   return <section aria-labelledby="lancamentos-title" className="rounded-lg border border-border bg-surface p-5">
     <div className="flex flex-wrap items-start justify-between gap-3">
       <div>

@@ -81,11 +81,13 @@ function RazaoLimiteForm() {
   return <section aria-labelledby="razao-title" className="rounded-lg border border-border bg-surface px-5 py-4">
     <h2 id="razao-title" className="text-sm font-semibold text-text-primary">Limite de custo por equipamento</h2>
     <p className="mt-1 max-w-2xl text-xs text-text-muted">O equipamento entra em "Acima do limite" quando o custo de manutenção no período passa deste percentual do valor de aquisição. Padrão: 50%.</p>
-    <form className="mt-3 flex flex-wrap items-end gap-2" onSubmit={(event) => void submit(event)}>
-      <label className="grid gap-1 text-xs text-text-secondary">Percentual do valor de aquisição
-        <span className="flex items-center gap-1.5"><input inputMode="decimal" aria-label="Limite em percentual" value={valor} disabled={config.isLoading || salvar.isPending} onChange={(event) => setPercentual(event.target.value)} className="h-9 w-24 rounded-md border border-border bg-bg px-3 text-sm text-text-primary outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" /><span className="text-sm text-text-secondary">%</span></span>
-      </label>
-      <button type="submit" disabled={salvar.isPending || percentual === null} className="h-9 rounded-md bg-primary px-3 text-xs font-semibold text-bg-brand disabled:cursor-not-allowed disabled:opacity-50">{salvar.isPending ? 'Salvando…' : 'Salvar limite'}</button>
+    {/* O botão fica na mesma linha do campo, colado ao "%" (ajuste da Gislene). */}
+    <form className="mt-3 grid justify-start gap-1 text-xs text-text-secondary" onSubmit={(event) => void submit(event)}>
+      <label htmlFor="razao-limite">Percentual do valor de aquisição</label>
+      <span className="flex flex-wrap items-center gap-2">
+        <span className="flex items-center gap-1.5"><input id="razao-limite" inputMode="decimal" aria-label="Limite em percentual" value={valor} disabled={config.isLoading || salvar.isPending} onChange={(event) => setPercentual(event.target.value)} className="h-9 w-24 rounded-md border border-border bg-bg px-3 text-sm text-text-primary outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" /><span className="text-sm text-text-secondary">%</span></span>
+        <button type="submit" disabled={salvar.isPending || percentual === null} className="h-9 rounded-md bg-primary px-3 text-xs font-semibold text-bg-brand disabled:cursor-not-allowed disabled:opacity-50">{salvar.isPending ? 'Salvando…' : 'Salvar limite'}</button>
+      </span>
     </form>
     {config.isError ? <p role="alert" className="mt-2 text-xs text-danger">Não foi possível carregar o limite.</p> : null}
     {erro ? <p role="alert" className="mt-2 text-xs text-danger">{erro}</p> : null}

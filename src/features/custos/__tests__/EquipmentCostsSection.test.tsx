@@ -26,7 +26,7 @@ describe('EquipmentCostsSection (Stories 32.1 e 32.2)', () => {
     vi.mocked(apiClient.get).mockImplementation(async (url) => {
       if (url === '/equipamentos/eq-1/aquisicao') return { data: aquisicao } as never
       if (url === '/equipamentos/eq-1/aquisicao/historico') return { data: [{ campo: 'valorAquisicao', valorAntigo: '80000.00', valorNovo: '85000.00', alteradoEm: '2026-11-01T10:00:00Z' }] } as never
-      if (url === '/equipamentos/eq-1/custos') return { data: { custoAcumulado: 770, lancamentos: [manual, automatico, cancelado] } } as never
+      if (url === '/equipamentos/eq-1/custos') return { data: { custoAcumulado: 770, lancamentos: [cancelado, manual, automatico] } } as never
       if (url === '/custos/c-1/historico') return { data: [{ campo: 'valor', valorAntigo: '400.00', valorNovo: '450.00', alteradoEm: '2026-11-21T10:00:00Z' }] } as never
       throw new Error(`GET inesperado ${String(url)}`)
     })
@@ -49,6 +49,9 @@ describe('EquipmentCostsSection (Stories 32.1 e 32.2)', () => {
     expect(screen.getByText('Motivo do cancelamento: Em dobro')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'nota.pdf' })).toHaveAttribute('href', 'https://x/nota.pdf')
     expect(screen.getAllByRole('button', { name: /^Editar custo/ })).toHaveLength(2)
+    // cancelado vai para o fim, mesmo vindo primeiro do servidor
+    const itens = screen.getAllByText(/^(Frete|Calibração|Sensor)/)
+    expect(itens[itens.length - 1]).toHaveTextContent('Frete')
   })
 
   it('lança custo com valor em reais e mostra o histórico de edição', async () => {

@@ -81,14 +81,14 @@ export function OrcamentosSection({ alvo, aberto, className = '' }: { alvo: Orca
       : <ul className="mt-4 divide-y divide-border">{orcamentos.map((item) => {
         const pendente = item.situacao === 'pendente'
         const podeCancelar = pendente && (isAdmin || (isTechnician && item.registradoPor === auth.user?.id))
-        return <li key={item.id} className="flex flex-wrap items-start justify-between gap-3 py-3 first:pt-0 last:pb-0">
-          <div className="min-w-0 flex-1">
+        return <li key={item.id} className="flex flex-col gap-2 py-3 first:pt-0 last:pb-0 sm:flex-row sm:items-start sm:justify-between sm:gap-3">
+          <div className="min-w-0 sm:flex-1">
             <div className="flex flex-wrap items-center gap-2"><Badge variant={orcamentoSituacaoTone(item.situacao)}>{orcamentoSituacaoLabel(item.situacao)}</Badge><Badge>{orcamentoTipoLabel(item.tipo)}</Badge><span className="text-xs font-semibold text-text-primary">{item.fornecedor}</span></div>
             <p className="mt-1 break-words text-xs text-text-secondary">{item.descricao}</p>
             <p className="mt-1 text-[11px] text-text-muted">{item.valor !== null && item.valor !== undefined ? <><span className="font-semibold text-text-primary">{formatBRL(item.valor)}</span> · </> : null}Válido até {formatDate(item.validade)} · registrado em {formatDateTime(item.registradoEm)}</p>
             {item.motivo && !pendente ? <p className="mt-1 break-words text-[11px] text-text-secondary">Motivo: {item.motivo}</p> : null}
           </div>
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 sm:shrink-0 sm:gap-x-3">
             <button type="button" onClick={() => setDetalheId(item.id)} className={linkButton} aria-label={`Ver orçamento de ${item.fornecedor}`}>Ver detalhes</button>
             {pendente && canDecide ? <>
               <button type="button" onClick={() => setDecisao({ orcamento: item, aprovar: true })} className={linkButton} aria-label={`Aprovar orçamento de ${item.fornecedor}`}>Aprovar</button>

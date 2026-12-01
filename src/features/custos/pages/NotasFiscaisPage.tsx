@@ -23,7 +23,8 @@ const onlyDigits = (value: string) => value.replace(/\D/g, '')
 /** Story 32.4: notas fiscais de entrada (só registro, sem SEFAZ). Só o Admin do Cliente. */
 export function NotasFiscaisPage() {
   const [page, setPage] = useState(1)
-  const [size, setSize] = useState(20)
+  // 25 é um dos tamanhos do seletor (10, 25, 50); 20 deixava o seletor vazio ("Sel...")
+  const [size, setSize] = useState(25)
   const [registrar, setRegistrar] = useState(false)
   const query = useNotasFiscais(page - 1, size)
   const notas = query.data?.items ?? []
