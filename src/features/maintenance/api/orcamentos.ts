@@ -65,6 +65,8 @@ export interface OrcamentoEvento {
   de?: string | null
   para?: string | null
   atorId?: string | null
+  /** Ajuste (#314): nome de quem fez; nulo = o sistema. */
+  atorNome?: string | null
   motivo?: string | null
   ocorridoEm: string
   tipo?: string | null

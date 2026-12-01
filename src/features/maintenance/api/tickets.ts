@@ -1,6 +1,8 @@
+import { useRef } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { apiClient } from '@/lib/axios'
 import { fetchPaged, usePagedQuery } from '@/lib/pagination'
+import { newClientId } from '@/lib/client-id'
 import type { ChangeTicketStatusInput, CreateTicketInput, CorrectiveWorkOrder, CorrectiveWorkOrderInput, EquipmentPart, SuggestedTicket, Ticket, TicketHistoryEvent, TicketPart, TicketPartInput, TicketType } from '../types'
 
 export const ticketsKey = ['tickets'] as const
@@ -90,12 +92,26 @@ function useInvalidateTicket() {
   }
 }
 
-/** Admin do cliente registra um chamado; com `tecnicoResponsavelId` o chamado já nasce atribuído. */
+/**
+ * Admin do cliente registra um chamado; com `tecnicoResponsavelId` o chamado já nasce atribuído.
+ * Idempotência (como o app, M1.4): um id gerado quando o formulário monta vai no corpo (`id`) e no header
+ * `Idempotency-Key`; as novas tentativas do mesmo formulário reusam o id (um 500 depois do commit seguido de "tentar de
+ * novo" devolve o mesmo chamado, sem duplicar). Depois do sucesso, o próximo envio ganha um id novo.
+ */
 export function useCreateTicket() {
   const client = useQueryClient()
+  const idRef = useRef<string | null>(null)
+  if (idRef.current === null) idRef.current = newClientId()
   return useMutation({
-    mutationFn: async (input: CreateTicketInput) => (await apiClient.post<Ticket>('/chamados', input)).data,
-    onSuccess: () => client.invalidateQueries({ queryKey: ticketsKey }),
+    mutationFn: async (input: CreateTicketInput) => {
+      const id = idRef.current as string
+      // o id do hook vale sempre: mesmo id nas tentativas do mesmo formulário
+      return (await apiClient.post<Ticket>('/chamados', { ...input, id }, { headers: { 'Idempotency-Key': id } })).data
+    },
+    onSuccess: () => {
+      idRef.current = newClientId()
+      return client.invalidateQueries({ queryKey: ticketsKey })
+    },
   })
 }
 

@@ -24,22 +24,12 @@ function Row({ id, label, error, hint, children }: { id: string; label: string; 
   </div>
 }
 
-function newId() {
-  if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) return crypto.randomUUID()
-  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (char) => {
-    const r = Math.floor(Math.random() * 16)
-    return (char === 'x' ? r : (r & 0x3) | 0x8).toString(16)
-  })
-}
-
 /** Admin do cliente registra um chamado recebido por telefone/mensagem; o hospital vem do equipamento. */
 export function NewTicketModal({ onClose }: { onClose: () => void }) {
   const uid = useId()
   const navigate = useNavigate()
   const create = useCreateTicket()
   const submitting = useRef(false)
-  // Mesmo id em todas as tentativas desta abertura: reenviar após falha de rede não duplica o chamado.
-  const [ticketId] = useState(newId)
   const [formError, setFormError] = useState('')
   const form = useForm<NewTicketFormValues>({
     resolver: zodResolver(newTicketSchema),
@@ -74,7 +64,6 @@ export function NewTicketModal({ onClose }: { onClose: () => void }) {
     submitting.current = true
     setFormError('')
     const body: CreateTicketInput = {
-      id: ticketId,
       equipamentoId: values.equipamentoId,
       descricao: values.descricao.trim(),
       severidade: values.severidade,

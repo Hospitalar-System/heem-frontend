@@ -172,7 +172,7 @@ describe('Novo chamado (admin)', () => {
     await user.click(screen.getByRole('radio', { name: /Crítica/ }))
     const callsBefore = ticketListCalls
     await user.click(screen.getByRole('button', { name: 'Abrir chamado' }))
-    await waitFor(() => expect(apiClient.post).toHaveBeenCalledWith('/chamados', { id: TICKET_ID, equipamentoId: 'e1', descricao: 'Bomba não liga', severidade: 'CRITICA' }))
+    await waitFor(() => expect(apiClient.post).toHaveBeenCalledWith('/chamados', { id: TICKET_ID, equipamentoId: 'e1', descricao: 'Bomba não liga', severidade: 'CRITICA' }, { headers: { 'Idempotency-Key': TICKET_ID } }))
     expect(vi.mocked(apiClient.post).mock.calls[0][1]).not.toHaveProperty('tecnicoResponsavelId')
     expect(await screen.findByTestId('route')).toHaveTextContent(`/tickets/${TICKET_ID}`)
     expect(ticketListCalls).toBeGreaterThanOrEqual(callsBefore)
@@ -186,7 +186,23 @@ describe('Novo chamado (admin)', () => {
     await waitFor(async () => expect(await listOptions(user, /Atribuir a um técnico/)).toContain('Rafael'))
     await chooseOption(user, /Atribuir a um técnico/, 'Rafael')
     await user.click(screen.getByRole('button', { name: 'Abrir chamado' }))
-    await waitFor(() => expect(apiClient.post).toHaveBeenCalledWith('/chamados', { id: TICKET_ID, equipamentoId: 'e1', descricao: 'Bomba não liga', severidade: 'MEDIA', tecnicoResponsavelId: 't1' }))
+    await waitFor(() => expect(apiClient.post).toHaveBeenCalledWith('/chamados', { id: TICKET_ID, equipamentoId: 'e1', descricao: 'Bomba não liga', severidade: 'MEDIA', tecnicoResponsavelId: 't1' }, { headers: { 'Idempotency-Key': TICKET_ID } }))
+  })
+
+  it('500 seguido de tentar de novo reusa o mesmo id (Idempotency-Key), sem duplicar', async () => {
+    const user = userEvent.setup()
+    render(<TicketsPage />, { wrapper: Providers })
+    await openModal(user)
+    await fillValid(user)
+    vi.mocked(apiClient.post).mockRejectedValueOnce(Object.assign(new Error('x'), { response: { status: 500, data: {} } }))
+    vi.mocked(crypto.randomUUID).mockReturnValue('22222222-2222-4222-8222-222222222222')
+    await user.click(screen.getByRole('button', { name: 'Abrir chamado' }))
+    await waitFor(() => expect(apiClient.post).toHaveBeenCalledTimes(1))
+    await user.click(screen.getByRole('button', { name: 'Abrir chamado' }))
+    await waitFor(() => expect(apiClient.post).toHaveBeenCalledTimes(2))
+    const [primeira, segunda] = vi.mocked(apiClient.post).mock.calls
+    expect(segunda[1]).toMatchObject({ id: TICKET_ID })
+    expect(segunda[2]).toEqual(primeira[2])
   })
 
   it('sucesso refaz a listagem de chamados', async () => {

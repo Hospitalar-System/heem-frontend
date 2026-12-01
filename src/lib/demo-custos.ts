@@ -102,7 +102,8 @@ export function handleOrcamentos(method: string, path: string, body: Rec, params
     }
     return view(o, true)
   }
-  if (um[2] === '/historico' && method === 'get') return eventos[String(o.id)] ?? []
+  // #314: atorNome (nulo = sistema)
+  if (um[2] === '/historico' && method === 'get') return (eventos[String(o.id)] ?? []).map((e) => ({ ...e, atorNome: e.atorNome ?? (e.atorId === 'user-demo-2' ? 'Rafael Costa' : e.atorId === 'user-demo-1' ? 'Marta Ribeiro' : e.atorId ? getAuthState().user?.name ?? null : null) }))
   if (method !== 'post') return undefined
   if (o.situacao !== 'pendente') throw problem(409, 'ORCAMENTO_JA_DECIDIDO')
   const ator = getAuthState().user?.id ?? null
