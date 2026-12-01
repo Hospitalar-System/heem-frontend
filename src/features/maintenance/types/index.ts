@@ -43,6 +43,8 @@ export interface Ticket {
   /** Story 29.6: OT preventiva (Não apto) que originou o chamado; aberto automaticamente pela regra do cliente. */
   otOrigemId?: string | null
   abertoAutomaticamente?: boolean
+  /** Épico K (28.2): há orçamento pendente de decisão (selo na lista e no detalhe). */
+  aguardandoOrcamento?: boolean
 }
 
 /** Story 25.1 (FR-I1): tipos de chamado aceitos pela API. */
@@ -129,6 +131,8 @@ export interface TicketHistoryEvent {
   atorId: string | null
   /** Nome de exibição de quem fez a ação (nulo se não é usuário do cliente). */
   atorNome?: string | null
+  /** Épico K: miniatura da foto de perfil de quem fez (opcional). */
+  atorFotoUrl?: string | null
   ocorridoEm: string
   /** Story 29.5 (aditivo): só nas linhas TRANSICIONAR_CHAMADO. */
   statusAnterior?: string | null

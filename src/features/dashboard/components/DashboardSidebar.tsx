@@ -12,6 +12,7 @@ import {
   Package,
   Settings,
   UsersRound,
+  Wallet,
 } from 'lucide-react'
 import { createPortal } from 'react-dom'
 import { useId, useState, useSyncExternalStore, type FocusEvent, type MouseEvent } from 'react'
@@ -25,6 +26,8 @@ import { preloadRoute } from '@/lib/route-preload'
 
 /** Epic 30: o estoque é do Admin do Cliente e do Técnico. */
 const canSeeEstoque = (roles: UserRole[]) => roles.includes('admin_cliente') || roles.includes('tecnico')
+/** Epic 32: custos só para o Admin do Cliente. */
+const canSeeCustos = (roles: UserRole[]) => roles.includes('admin_cliente')
 
 const navItems = [
   { label: 'Dashboard', to: '/dashboard', Icon: LayoutDashboard },
@@ -33,6 +36,7 @@ const navItems = [
   { label: 'Chamados de Emergência', to: '/tickets', Icon: Activity },
   { label: 'Checklists', to: '/checklists', Icon: ClipboardCheck },
   { label: 'Estoque', to: '/estoque', Icon: Boxes },
+  { label: 'Custos', to: '/custos', Icon: Wallet },
   { label: 'Hospitais', to: '/hospitals', Icon: Building2 },
   { label: 'Relatórios', to: '/reports', Icon: ChartNoAxesColumn },
   { label: 'Configurações', to: '/settings', Icon: Settings },
@@ -96,7 +100,7 @@ export function DashboardSidebar({
   const roles = auth.user?.roles ?? []
   const isSuperAdmin = roles.includes('super_admin')
   const visibleNavItems = navItems.filter(({ to }) =>
-    (to !== '/settings' || canSeeSettings(roles)) && (to !== '/estoque' || canSeeEstoque(roles)),
+    (to !== '/settings' || canSeeSettings(roles)) && (to !== '/estoque' || canSeeEstoque(roles)) && (to !== '/custos' || canSeeCustos(roles)),
   )
 
   return (

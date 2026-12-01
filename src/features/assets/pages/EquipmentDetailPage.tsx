@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
-import { ArrowLeft, CalendarClock, ClipboardList, Edit3, FileText, Gauge, History, ListChecks, MoveRight, ChevronLeft, ChevronRight, Wrench } from 'lucide-react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { ArrowLeft, CalendarClock, ClipboardList, Edit3, FileText, Gauge, History, ListChecks, MoveRight, ChevronLeft, ChevronRight, Wallet, Wrench } from 'lucide-react'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { AdminPageShell } from '@/components/layout/AdminPageShell'
 import { getAuthState } from '@/features/auth/session'
 import { EquipmentStateControl, EquipmentStateNote, EquipmentStateSummary } from '../components/EquipmentStateControl'
@@ -21,8 +21,9 @@ import { Badge } from '@/components/ui/Badge'
 import { dossieEquipamentoBody } from '@/features/dashboard/api/documents'
 import { EXPORT_BACKEND_SUPPORT } from '@/features/dashboard/components/export-builder-model'
 import { GenerateDocumentButton } from '@/features/dashboard/components/GenerateDocumentButton'
+import { EquipmentCostsSection } from '@/features/custos/components/EquipmentCostsSection'
 
-type EquipmentTab = 'dados' | 'medicoes' | 'checklists' | 'ots' | 'pecas' | 'documentos' | 'estados' | 'movimentacoes'
+type EquipmentTab = 'dados' | 'medicoes' | 'checklists' | 'ots' | 'pecas' | 'documentos' | 'estados' | 'movimentacoes' | 'custos'
 const tabs: Array<{ id: EquipmentTab; label: string; Icon: typeof Gauge }> = [
   { id: 'dados', label: 'Dados', Icon: Gauge },
   { id: 'medicoes', label: 'Histórico de medições', Icon: History },
@@ -36,7 +37,9 @@ const tabs: Array<{ id: EquipmentTab; label: string; Icon: typeof Gauge }> = [
 export function EquipmentDetailPage() {
   const { id = '' } = useParams()
   const navigate = useNavigate()
-  const [activeTab, setActiveTab] = useState<EquipmentTab>('dados')
+  // ?aba=custos abre direto a aba (links dos indicadores de custo, Epic 32)
+  const [searchParams] = useSearchParams()
+  const [activeTab, setActiveTab] = useState<EquipmentTab>(searchParams.get('aba') === 'custos' && getAuthState().user?.roles.includes('admin_cliente') ? 'custos' : 'dados')
   const equipment = useEquipment(id)
   const sector = useSector(equipment.data?.setorId ?? '')
   const hospital = useHospital(sector.data?.hospitalId ?? '')
@@ -47,7 +50,8 @@ export function EquipmentDetailPage() {
   // Backend: documentos só para admin_cliente e tecnico; alterar validade/excluir só admin_cliente.
   const canReadDocuments = isAdmin || roles.includes('tecnico')
   const canGenerateDossier = EXPORT_BACKEND_SUPPORT.dossieEquipamento && canReadDocuments
-  const visibleTabs = [...tabs, ...(canReadDocuments ? [{ id: 'documentos' as const, label: 'Documentos', Icon: FileText }] : [])]
+  // Epic 32: custos só para o Admin do Cliente.
+  const visibleTabs = [...tabs, ...(canReadDocuments ? [{ id: 'documentos' as const, label: 'Documentos', Icon: FileText }] : []), ...(isAdmin ? [{ id: 'custos' as const, label: 'Custos', Icon: Wallet }] : [])]
   const nextPreventive = useMemo(() => (orders.data ?? [])
     .filter((order) => order.tipo === 'PREVENTIVA' && order.status === 'AGENDADA' && order.dataAgendada)
     .sort((left, right) => Date.parse(left.dataAgendada ?? '') - Date.parse(right.dataAgendada ?? ''))[0], [orders.data])
@@ -86,6 +90,7 @@ export function EquipmentDetailPage() {
         {activeTab === 'ots' ? <WorkOrdersPanel orders={orders.data ?? []} loading={orders.isLoading} error={orders.isError} retry={() => void orders.refetch()} /> : null}
         {activeTab === 'pecas' ? <EquipmentPartsSection equipmentId={id} /> : null}
         {activeTab === 'movimentacoes' ? <EquipmentMovementsSection equipmentId={id} /> : null}
+        {activeTab === 'custos' && isAdmin ? <EquipmentCostsSection equipmentId={id} /> : null}
         {activeTab === 'documentos' && canReadDocuments ? <EquipmentDocumentsSection equipmentId={id} canWrite={canReadDocuments} canManage={isAdmin} /> : null}
       </section>
     </div>

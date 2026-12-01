@@ -7,7 +7,7 @@ import type {
   MovimentacaoEstoque, SaldoEstoque, TipoLocal, TipoMovimentacao, TransferenciaInput, UnidadeEstoque, UnidadeEstoqueInput,
 } from '../types'
 
-const estoqueKey = ['estoque'] as const
+export const estoqueKey = ['estoque'] as const
 
 export const TIPO_LOCAL_LABEL: Record<TipoLocal, string> = { almoxarifado: 'Almoxarifado', setor: 'Setor', veiculo: 'Veículo', outro: 'Outro' }
 export const CATEGORIA_LABEL: Record<CategoriaItem, string> = { peca: 'Peça', insumo: 'Insumo', ferramenta: 'Ferramenta', equipamento_reserva: 'Equipamento reserva' }

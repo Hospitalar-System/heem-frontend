@@ -104,3 +104,45 @@ function render(source: Decoded, width: number, height: number, tipo: PhotoType,
     canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new PhotoError('Não foi possível processar a imagem.'))), tipo, quality)
   })
 }
+
+/** Foto de perfil: original até 1 MB e miniatura até 200 KB (limites do backend). */
+export const PROFILE_PHOTO_LIMITS = { originalSide: 512, originalMaxBytes: 1024 * 1024, thumbSide: 128, thumbMaxBytes: 200 * 1024 } as const
+
+/**
+ * Foto de perfil: recorte quadrado no centro e compressão (original 512 px e miniatura 128 px). Como a saída vem do
+ * canvas, EXIF/GPS do arquivo original nunca são enviados.
+ */
+export async function prepareSquareImage(file: File): Promise<PreparedPhoto> {
+  validateImageFile(file)
+  const tipo: PhotoType = file.type === 'image/png' ? 'image/png' : 'image/jpeg'
+  const bitmap = await decode(file)
+  try {
+    if (!bitmap.width || !bitmap.height) throw new PhotoError('Não foi possível ler a imagem. O arquivo pode estar corrompido.')
+    const lado = Math.min(bitmap.width, bitmap.height)
+    const recorte = { sx: Math.round((bitmap.width - lado) / 2), sy: Math.round((bitmap.height - lado) / 2), lado }
+    const original = await encodeSquare(bitmap, recorte, tipo, PROFILE_PHOTO_LIMITS.originalSide, PROFILE_PHOTO_LIMITS.originalMaxBytes)
+    const miniatura = await encodeSquare(bitmap, recorte, tipo, PROFILE_PHOTO_LIMITS.thumbSide, PROFILE_PHOTO_LIMITS.thumbMaxBytes)
+    return { original, miniatura, tipo }
+  } finally {
+    bitmap.close?.()
+  }
+}
+
+async function encodeSquare(source: Decoded, recorte: { sx: number; sy: number; lado: number }, tipo: PhotoType, side: number, maxBytes: number): Promise<Blob> {
+  let lado = Math.min(side, recorte.lado)
+  let quality = 0.85
+  for (let attempt = 0; attempt < 10; attempt += 1) {
+    const canvas = document.createElement('canvas')
+    canvas.width = lado
+    canvas.height = lado
+    const context = canvas.getContext('2d')
+    if (!context) throw new PhotoError('Seu navegador não consegue processar imagens.')
+    if (tipo === 'image/jpeg') { context.fillStyle = '#ffffff'; context.fillRect(0, 0, lado, lado) }
+    context.drawImage(source as CanvasImageSource, recorte.sx, recorte.sy, recorte.lado, recorte.lado, 0, 0, lado, lado)
+    const blob = await new Promise<Blob>((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new PhotoError('Não foi possível processar a imagem.'))), tipo, quality))
+    if (blob.size <= maxBytes) return blob
+    quality = Math.max(0.4, quality - 0.15)
+    if (tipo === 'image/png' || quality <= 0.4) lado = Math.round(lado * 0.8)
+  }
+  throw new PhotoError('Não foi possível reduzir a imagem ao tamanho permitido. Escolha uma foto menor.')
+}

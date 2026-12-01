@@ -44,6 +44,9 @@ const EstoqueMovimentacoesPage = lazy(() => import('@/features/estoque/pages/Est
 const EstoqueRetiradasPage = lazy(() => import('@/features/estoque/pages/EstoqueRetiradasPage').then((module) => ({ default: module.EstoqueRetiradasPage })))
 const EstoqueContagensPage = lazy(() => import('@/features/estoque/pages/EstoqueContagensPage').then((module) => ({ default: module.EstoqueContagensPage })))
 const EstoqueContagemDetailPage = lazy(() => import('@/features/estoque/pages/EstoqueContagemDetailPage').then((module) => ({ default: module.EstoqueContagemDetailPage })))
+const CustosPage = lazy(() => import('@/features/custos/pages/CustosPage').then((module) => ({ default: module.CustosPage })))
+const NotasFiscaisPage = lazy(() => import('@/features/custos/pages/NotasFiscaisPage').then((module) => ({ default: module.NotasFiscaisPage })))
+const NotaFiscalDetailPage = lazy(() => import('@/features/custos/pages/NotaFiscalDetailPage').then((module) => ({ default: module.NotaFiscalDetailPage })))
 const EstoqueAlertasPage = lazy(() => import('@/features/estoque/pages/EstoqueAlertasPage').then((module) => ({ default: module.EstoqueAlertasPage })))
 
 const PreventiveCampaignsPage = lazy(() => import('@/features/maintenance/pages/PreventiveCampaignsPage').then((module) => ({ default: module.PreventiveCampaignsPage })))
@@ -109,6 +112,10 @@ export const routes = [
   { path: '/estoque/contagens', element: <RequireRole allowPlatformAdmin={false} deniedTo="/access-denied"><RequireEquipmentRole><Suspense fallback={<RouteContentFallback />}><EstoqueContagensPage /></Suspense></RequireEquipmentRole></RequireRole> },
   { path: '/estoque/contagens/:id', element: <RequireRole allowPlatformAdmin={false} deniedTo="/access-denied"><RequireEquipmentRole><Suspense fallback={<RouteContentFallback />}><EstoqueContagemDetailPage /></Suspense></RequireEquipmentRole></RequireRole> },
   { path: '/estoque/alertas', element: <RequireRole role="admin_cliente" allowPlatformAdmin={false} deniedTo="/access-denied"><Suspense fallback={<RouteContentFallback />}><EstoqueAlertasPage /></Suspense></RequireRole> },
+  // Epic 32: custos, notas fiscais e indicadores. Só o Admin do Cliente.
+  { path: '/custos', element: <RequireRole role="admin_cliente" allowPlatformAdmin={false} deniedTo="/access-denied"><Suspense fallback={<RouteContentFallback />}><CustosPage /></Suspense></RequireRole> },
+  { path: '/custos/notas', element: <RequireRole role="admin_cliente" allowPlatformAdmin={false} deniedTo="/access-denied"><Suspense fallback={<RouteContentFallback />}><NotasFiscaisPage /></Suspense></RequireRole> },
+  { path: '/custos/notas/:id', element: <RequireRole role="admin_cliente" allowPlatformAdmin={false} deniedTo="/access-denied"><Suspense fallback={<RouteContentFallback />}><NotaFiscalDetailPage /></Suspense></RequireRole> },
   { path: '/checklists', element: <RequireRole role="admin_cliente"><Suspense fallback={<RouteContentFallback />}><ChecklistsPage /></Suspense></RequireRole> },
   {
     path: '/dashboard',

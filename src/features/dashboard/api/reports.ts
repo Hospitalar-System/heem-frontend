@@ -46,6 +46,10 @@ export interface IndicatorValues {
   chamadosDePreventiva?: { manuais: number; automaticos: number } | null
   /** Story 30.8 (aditivo): indicadores do estoque no escopo do hospital. */
   estoque?: import('@/features/estoque/types').IndicadoresEstoque | null
+  /** Story 28.3 (aditivo): orçamentos no período. */
+  orcamentos?: import('../components/ReportBudgetIndicators').IndicadoresOrcamentos | null
+  /** Story 32.6 (aditivo): custos de manutenção no período (só o Admin do Cliente). */
+  custos?: import('@/features/custos/api/custos').IndicadoresCustos | null
 }
 
 export interface IndicatorGroup extends IndicatorValues {
@@ -107,7 +111,12 @@ export const EVOLUCAO_PARQUE_CONTEUDO = 'evolucao_parque'
 export const POSICAO_PARQUE_CONTEUDO = 'posicao_parque'
 /** Story 30.8 (HEEM-ME): movimentação do estoque no período; filtros opcionais de local e categoria, sem setor. */
 export const MOVIMENTACAO_ESTOQUE_CONTEUDO = 'movimentacao_estoque'
-export const EXPORT_CONTENTS = ['chamados', 'ordens_trabalho', 'medicoes', 'indicadores', 'campanha', EMERGENCIAS_CONTEUDO, PRODUTIVIDADE_CONTEUDO, EVOLUCAO_PARQUE_CONTEUDO, POSICAO_PARQUE_CONTEUDO, MOVIMENTACAO_ESTOQUE_CONTEUDO] as const
+/** Story 28.3 (VERON-OC): orçamentos registrados no período; filtro opcional de situação, sem setor. */
+export const ORCAMENTOS_CONTEUDO = 'orcamentos'
+export const SITUACOES_ORCAMENTO = ['pendente', 'aprovado', 'reprovado', 'vencido', 'cancelado'] as const
+/** Story 32.6 (VERON-CU): custos lançados no período; hospital, setor e categoria do equipamento opcionais. */
+export const CUSTOS_CONTEUDO = 'custos'
+export const EXPORT_CONTENTS = ['chamados', 'ordens_trabalho', 'medicoes', 'indicadores', 'campanha', EMERGENCIAS_CONTEUDO, PRODUTIVIDADE_CONTEUDO, EVOLUCAO_PARQUE_CONTEUDO, POSICAO_PARQUE_CONTEUDO, MOVIMENTACAO_ESTOQUE_CONTEUDO, ORCAMENTOS_CONTEUDO, CUSTOS_CONTEUDO] as const
 export const EXPORT_FORMATS = ['pdf', 'xlsx', 'csv'] as const
 
 /**
@@ -134,6 +143,10 @@ export const exportRequestSchema = z.object({
   /** Só com conteudo=movimentacao_estoque: o local (com os de baixo) e a categoria do item. */
   localEstoqueId: z.string().optional(),
   categoriaEstoque: z.enum(['peca', 'insumo', 'ferramenta', 'equipamento_reserva']).optional(),
+  /** Só com conteudo=orcamentos. */
+  situacaoOrcamento: z.enum(SITUACOES_ORCAMENTO).optional(),
+  /** Só com conteudo=custos. */
+  categoriaEquipamentoId: z.string().optional(),
 }).superRefine((value, ctx) => {
   if (value.conteudo === 'campanha') {
     if (!value.campanhaId) ctx.addIssue({ code: 'custom', path: ['campanhaId'], message: 'Escolha a campanha.' })

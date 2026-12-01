@@ -50,6 +50,13 @@ export function setAuthSession(accessToken: string, user: UserProfileDTO, option
   notify()
 }
 
+/** Atualiza só o perfil do usuário logado (ex.: a foto), sem mexer nos tokens. */
+export function patchAuthUser(patch: Partial<UserProfileDTO>) {
+  if (!state.user) return
+  state = { ...state, user: { ...state.user, ...patch } }
+  notify()
+}
+
 export function clearAuthSession() {
   state = { accessToken: null, user: null, isAuthenticated: false }
   refreshToken = null

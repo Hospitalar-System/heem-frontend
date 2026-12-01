@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { endOfSystemDay, startOfSystemDay } from '@/lib/system-day'
 import { AdminPageShell } from '@/components/layout/AdminPageShell'
 import { useHospitals, useSectors } from '@/features/assets/api/assets'
-import { MOVIMENTACAO_ESTOQUE_CONTEUDO, POSICAO_PARQUE_CONTEUDO, useNotDoneVisits, useQualityAnalysis, useRecurrentEquipments, useTicketRatings, useReportBacklog, useReportIndicators, useReportPartReplacements, useReportTopEquipment, useRiskCompliance } from '../api/reports'
+import { MOVIMENTACAO_ESTOQUE_CONTEUDO, ORCAMENTOS_CONTEUDO, POSICAO_PARQUE_CONTEUDO, useNotDoneVisits, useQualityAnalysis, useRecurrentEquipments, useTicketRatings, useReportBacklog, useReportIndicators, useReportPartReplacements, useReportTopEquipment, useRiskCompliance } from '../api/reports'
 import { ReportQualityAnalysis } from '../components/ReportQualityAnalysis'
 import { ReportNotDoneVisits } from '../components/ReportNotDoneVisits'
 import { ReportTicketRatings } from '../components/ReportTicketRatings'
@@ -12,6 +12,7 @@ import { ExportBuilder } from '../components/ExportBuilder'
 import { ReportBacklog } from '../components/ReportBacklog'
 import { ReportGroups } from '../components/ReportGroups'
 import { ReportIndicatorCards } from '../components/ReportIndicatorCards'
+import { ReportBudgetIndicators } from '../components/ReportBudgetIndicators'
 import { ReportStockIndicators } from '../components/ReportStockIndicators'
 import { ReportTopEquipment } from '../components/ReportTopEquipment'
 import { ReportPartReplacements } from '../components/ReportPartReplacements'
@@ -56,7 +57,7 @@ export function ReportsPage() {
   const [exportContent, setExportContent] = useState('')
   const periodOff = exportContent === POSICAO_PARQUE_CONTEUDO
   // Story 30.8: a movimentação do estoque não usa setor nem agrupamento.
-  const estoqueOff = exportContent === MOVIMENTACAO_ESTOQUE_CONTEUDO
+  const estoqueOff = exportContent === MOVIMENTACAO_ESTOQUE_CONTEUDO || exportContent === ORCAMENTOS_CONTEUDO
   const hospitals = useHospitals()
   const sectors = useSectors(hospitalId)
   const filters: ReportFilters = {
@@ -112,6 +113,7 @@ export function ReportsPage() {
           <>
             <ReportIndicatorCards metrics={metrics} />
             {metrics.estoque ? <ReportStockIndicators data={metrics.estoque} /> : null}
+            {metrics.orcamentos ? <ReportBudgetIndicators data={metrics.orcamentos} /> : null}
             <ReportGroups groups={metrics.grupos ?? []} grouping={agrupar} />
           </>
         )}

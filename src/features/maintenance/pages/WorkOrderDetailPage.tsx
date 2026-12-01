@@ -18,6 +18,7 @@ import { EXPORT_BACKEND_SUPPORT } from '@/features/dashboard/components/export-b
 import { GenerateDocumentButton } from '@/features/dashboard/components/GenerateDocumentButton'
 import { SignaturesSection } from '../components/SignaturesSection'
 import { SuggestedTicketCard } from '../components/SuggestedTicketCard'
+import { OrcamentosSection } from '../components/OrcamentosSection'
 
 const statusLabels: Record<string, string> = { AGENDADA: 'Agendada', EM_EXECUCAO: 'Em execução', EM_ANDAMENTO: 'Em andamento', CONCLUIDA: 'Concluída', CONCLUIDO: 'Concluída', CANCELADA: 'Cancelada', CANCELADO: 'Cancelada', NAO_REALIZADA: 'Não realizada' }
 
@@ -127,6 +128,8 @@ export function WorkOrderDetailPage() {
         </section>
 
         {canonical(order.data.tipo) === 'PREVENTIVA' ? <WorkOrderPhotosSection order={order.data} user={getAuthState().user} /> : null}
+
+        <OrcamentosSection className="xl:col-span-2" alvo={{ ordemTrabalhoId: order.data.id }} aberto={!['CONCLUIDA', 'CANCELADA', 'NAO_REALIZADA'].includes(canonical(order.data.status))} />
 
         {isConcluded ? <SignaturesSection className="xl:col-span-2" signatures={order.data.assinaturas} emptyText="OT concluída sem assinatura. A assinatura é feita pelo técnico no app; sem ela, o laudo sai com as linhas para assinatura manual." /> : null}
 
