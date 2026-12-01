@@ -1,4 +1,4 @@
-import { ArrowLeft, Building2, Package, Pencil, Power, PowerOff, Rows3, type LucideIcon } from 'lucide-react'
+import { ArrowLeft, Building2, FileClock, Package, Pencil, Power, PowerOff, Rows3, type LucideIcon } from 'lucide-react'
 import { useMemo, useState, useSyncExternalStore, type KeyboardEvent } from 'react'
 import { toast } from 'sonner'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
@@ -16,12 +16,15 @@ import { EquipmentListTable } from '../components/EquipmentListTable'
 import { HospitalForm, formatCnpj } from '../components/HospitalForm'
 import { SectorForm } from '../components/SectorForm'
 import type { RiscoSetor, Setor, SetorAtivoFiltro } from '../types'
+import { HospitalSlaContracts } from '@/features/sla-policy/components/HospitalSlaContracts'
 
-type HospitalTab = 'dados' | 'setores' | 'equipamentos'
+type HospitalTab = 'dados' | 'setores' | 'equipamentos' | 'sla'
 const tabs: Array<{ id: HospitalTab; label: string; Icon: LucideIcon }> = [
   { id: 'dados', label: 'Dados', Icon: Building2 },
   { id: 'setores', label: 'Setores', Icon: Rows3 },
   { id: 'equipamentos', label: 'Equipamentos', Icon: Package },
+  // Story 35.1: contrato de SLA do hospital, só para o Admin do Cliente.
+  { id: 'sla', label: 'Contrato de SLA', Icon: FileClock },
 ]
 const riskLabels: Record<RiscoSetor, string> = { CRITICO: 'Crítico', SEMI_CRITICO: 'Semicrítico', NAO_CRITICO: 'Não crítico' }
 const groupLabels = { GRUPO_0: 'Grupo 0', GRUPO_1: 'Grupo 1', GRUPO_2: 'Grupo 2' }
@@ -54,6 +57,7 @@ export function HospitalDetailPage() {
   const hospital = useHospital(id)
   const auth = useSyncExternalStore(subscribeAuthState, getAuthState, getAuthState)
   const isAdmin = auth.user?.roles.includes('admin_cliente') ?? false
+  const visibleTabs = tabs.filter((tab) => tab.id !== 'sla' || isAdmin)
   const pagination = usePaginationParams()
   const activeFilter = parseActiveFilter(params.get('ativo'))
   // Aba Setores: o servidor filtra (ativo), pagina e conta equipamentos. Demais abas usam a lista completa (seletor e nomes).
@@ -75,7 +79,7 @@ export function HospitalDetailPage() {
   const onTabKeyDown = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
     if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
     event.preventDefault()
-    const next = tabs[(index + (event.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length].id
+    const next = visibleTabs[(index + (event.key === 'ArrowRight' ? 1 : -1) + visibleTabs.length) % visibleTabs.length].id
     setTab(next)
     document.getElementById(`hospital-tab-${next}`)?.focus()
   }
@@ -107,7 +111,7 @@ export function HospitalDetailPage() {
     <div className="mb-5"><Link to="/hospitals" className="inline-flex items-center gap-2 text-xs text-text-secondary hover:text-primary"><ArrowLeft size={14} /> Hospitais</Link></div>
     {hospital.isError ? <section role="alert" className="rounded-lg border border-border bg-surface p-6"><p>Não foi possível carregar este hospital.</p><button type="button" className="mt-3 text-sm text-primary underline" onClick={() => void hospital.refetch()}>Tentar novamente</button></section> : <>
       <div role="tablist" aria-label="Seções do hospital" className="flex max-w-full gap-1 overflow-x-auto rounded-lg border border-border bg-surface p-1">
-        {tabs.map(({ id: tabId, label, Icon }, index) => <button key={tabId} type="button" role="tab" id={`hospital-tab-${tabId}`} aria-selected={activeTab === tabId} aria-controls="hospital-tab-panel" tabIndex={activeTab === tabId ? 0 : -1} onClick={() => setTab(tabId)} onKeyDown={(event) => onTabKeyDown(event, index)} className={`inline-flex min-h-9 shrink-0 items-center gap-2 rounded-md px-3 text-xs font-medium outline-none focus-visible:ring-2 focus-visible:ring-primary ${activeTab === tabId ? 'bg-primary text-bg-brand' : 'text-text-secondary hover:bg-bg hover:text-text-primary'}`}><Icon size={14} />{label}</button>)}
+        {visibleTabs.map(({ id: tabId, label, Icon }, index) => <button key={tabId} type="button" role="tab" id={`hospital-tab-${tabId}`} aria-selected={activeTab === tabId} aria-controls="hospital-tab-panel" tabIndex={activeTab === tabId ? 0 : -1} onClick={() => setTab(tabId)} onKeyDown={(event) => onTabKeyDown(event, index)} className={`inline-flex min-h-9 shrink-0 items-center gap-2 rounded-md px-3 text-xs font-medium outline-none focus-visible:ring-2 focus-visible:ring-primary ${activeTab === tabId ? 'bg-primary text-bg-brand' : 'text-text-secondary hover:bg-bg hover:text-text-primary'}`}><Icon size={14} />{label}</button>)}
       </div>
       <section role="tabpanel" id="hospital-tab-panel" aria-labelledby={`hospital-tab-${activeTab}`} className="mt-4">
         {activeTab === 'dados' ? <div className="max-w-xl rounded-lg border border-border bg-surface p-5">
@@ -116,6 +120,8 @@ export function HospitalDetailPage() {
             <div className="mt-5 flex justify-end border-t border-border pt-4"><button type="button" onClick={() => setEditingHospital(true)} className="inline-flex h-9 items-center gap-2 rounded-md border border-border px-3 text-xs font-medium hover:bg-bg"><Pencil size={14} /> Editar hospital</button></div>
           </>}
         </div> : null}
+
+        {activeTab === 'sla' && isAdmin ? <HospitalSlaContracts hospitalId={id} /> : null}
 
         {activeTab === 'setores' ? <>
           <div className="mb-4 max-w-[12rem]"><Select size="sm" aria-label="Filtrar setores por situação" value={activeFilter} onChange={(next) => pagination.setFilters({ ativo: next === 'true' ? undefined : next })} options={activeFilters} /></div>

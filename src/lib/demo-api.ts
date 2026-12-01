@@ -5,6 +5,7 @@ import { demoExportDataUrl } from '@/lib/demo-export-files'
 import type { DemoExportFormat } from '@/lib/demo-export-files'
 import { handleEstoque, indicadoresEstoqueDemo } from '@/lib/demo-estoque'
 import { chamadoAguardaOrcamento, handleCustos, handleOrcamentos, indicadoresCustosDemo } from '@/lib/demo-custos'
+import { contratoVigente, handleSlaContratos } from '@/lib/demo-sla-contratos'
 
 
 type RecordValue = Record<string, unknown>
@@ -348,6 +349,10 @@ function handleRequest(method: string, path: string, body: RecordValue, params?:
   const custoResult = handleCustos(method, path, body)
   if (custoResult !== undefined) return custoResult
   for (const ticket of tickets) ticket.aguardandoOrcamento = chamadoAguardaOrcamento(String(ticket.id))
+  // Stories 35.1 e 34.1: contratos de SLA por hospital e primeiros passos
+  const slaContratoResult = handleSlaContratos(method, path, body)
+  if (slaContratoResult !== undefined) return slaContratoResult
+  for (const ticket of tickets) if (ticket.slaContratoId === undefined) { const c = contratoVigente(ticket.hospitalId); ticket.slaContratoId = c?.id ?? null; ticket.slaContratoIdentificacao = c?.identificacao ?? null }
   if (path.startsWith('/campanhas-preventivas')) return handleCampaigns(method, path, body, params)
   if (path === '/planos-preventivos' && method === 'get') {
     return preventivePlans.filter((plan) => (!params?.equipamentoId || plan.equipamentoId === params.equipamentoId) && (params?.ativo === undefined || plan.ativo === params.ativo)).map(planView)

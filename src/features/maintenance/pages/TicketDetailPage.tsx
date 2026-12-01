@@ -298,6 +298,8 @@ export function TicketDetailPage() {
         <div>
           <div className="flex flex-wrap items-center gap-2"><h3 className="text-sm font-semibold text-text-primary">Acordo de nível de serviço</h3><TicketSlaBadge status={ticket.data.slaStatus} /></div>
           <p className="mt-1 text-[11px] text-text-muted">Situação calculada pelo backend; os prazos são congelados na abertura do chamado.</p>
+          {/* Story 35.1: a política gravada na abertura (contrato do hospital ou a do cliente). */}
+          {ticket.data.slaContratoId !== undefined ? <p className="mt-1 text-xs text-text-secondary">Política aplicada: <span className="font-medium text-text-primary">{ticket.data.slaContratoId ? `contrato ${ticket.data.slaContratoIdentificacao ?? 'do hospital'}` : 'política do cliente'}</span></p> : null}
         </div>
         <dl className="grid gap-x-6 gap-y-2 text-xs sm:grid-cols-2">
           <div><dt className="text-text-muted">Atendimento até</dt><dd className="mt-0.5 font-medium text-text-primary">{formatSlaDeadline(ticket.data.slaAtendimentoAte) ?? '—'}</dd></div>
