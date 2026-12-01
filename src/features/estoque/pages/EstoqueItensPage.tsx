@@ -64,7 +64,7 @@ export function EstoqueItensPage() {
     { key: 'situacao', header: 'Situação', hideBelow: 'sm', cell: (i) => <StatusBadge tone={i.ativo ? 'success' : 'neutral'}>{i.ativo ? 'Ativo' : 'Inativo'}</StatusBadge> },
   ]
 
-  return <AdminPageShell tabs={<EstoqueNav />} title="Estoque" subtitle="Peças, insumos, ferramentas e equipamentos reserva" action={isAdmin ? <PageAction onClick={() => setCriando(true)} collapseLabelOnMobile>Novo item</PageAction> : null}>
+  return <AdminPageShell help="estoque" tabs={<EstoqueNav />} title="Estoque" subtitle="Peças, insumos, ferramentas e equipamentos reserva" action={isAdmin ? <PageAction onClick={() => setCriando(true)} collapseLabelOnMobile>Novo item</PageAction> : null}>
     <div className="mb-4 flex flex-wrap gap-2">
       <button type="button" onClick={() => setRetirando(true)} className="inline-flex h-9 items-center gap-2 rounded-md border border-border px-3 text-xs font-medium text-text-primary hover:bg-surface"><ArrowUpFromLine size={14} aria-hidden="true" />Nova retirada</button>
       {isAdmin ? <button type="button" onClick={() => setEntrada('nova')} className="inline-flex h-9 items-center gap-2 rounded-md border border-border px-3 text-xs font-medium text-text-primary hover:bg-surface"><ArrowDownToLine size={14} aria-hidden="true" />Nova entrada</button> : null}

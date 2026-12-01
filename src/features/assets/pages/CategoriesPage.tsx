@@ -64,7 +64,7 @@ export function CategoriesPage() {
 
   const clearFilters = () => { setStatus(''); setOnlyReview(false); search.clear(); pagination.setFilters({ q: undefined }) }
 
-  return <AdminPageShell tabs={<SettingsNav />} title="Categorias de equipamento" subtitle="Tipos de equipamento e checklist padrão" action={<PageAction onClick={() => setCreating(true)} collapseLabelOnMobile>Nova categoria</PageAction>}>
+  return <AdminPageShell help="configuracoes" tabs={<SettingsNav />} title="Categorias de equipamento" subtitle="Tipos de equipamento e checklist padrão" action={<PageAction onClick={() => setCreating(true)} collapseLabelOnMobile>Nova categoria</PageAction>}>
     <FilterBar label="Filtros de categorias" className="mb-4">
       <label className="min-w-0"><span className="sr-only">Filtrar por situação</span><Select size="sm" aria-label="Filtrar por situação" value={status} onChange={(next) => { setStatus(next); pagination.resetPage() }} options={statusOptions} /></label>
       <Checkbox label="A revisar" checked={onlyReview} onCheckedChange={(next) => { setOnlyReview(next); pagination.resetPage() }} containerClassName="h-9 justify-center rounded-md border border-border bg-bg px-3 text-xs text-text-primary" />

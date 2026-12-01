@@ -89,7 +89,7 @@ export function AssetsPage() {
   const hasEquipment = (equipment.data?.items.length ?? 0) > 0 || Boolean(status || search.term || hospitalId || sectorId || categoryFilter || documentsFilter || loanFilter)
   const clearFilters = () => { setHospitalId(''); setSectorId(''); setCategoryFilter(''); search.clear(); setSearchParams((current) => { const params = new URLSearchParams(current); params.delete('documentos'); params.delete('emprestimo'); params.delete('status'); params.delete('q'); params.delete('pagina'); return params }, { replace: true }); setDocumentsFilter('') }
 
-  return <AdminPageShell title="Equipamentos" subtitle="Ativos dos hospitais do tenant" action={isAdmin ? <PageAction to="/assets/new" collapseLabelOnMobile>Novo equipamento</PageAction> : undefined}>
+  return <AdminPageShell help="equipamento" title="Equipamentos" subtitle="Ativos dos hospitais do tenant" action={isAdmin ? <PageAction to="/assets/new" collapseLabelOnMobile>Novo equipamento</PageAction> : undefined}>
     <FilterBar label="Filtros de equipamentos" className="mb-4">
         <label className="min-w-0">
           <span className="sr-only">Filtrar por hospital</span>

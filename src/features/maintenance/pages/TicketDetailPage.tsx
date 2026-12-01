@@ -261,10 +261,10 @@ export function TicketDetailPage() {
     }
   }
 
-  if (ticket.isLoading) return <AdminPageShell title="Chamados de Emergência" subtitle="Detalhe do chamado"><DetailSkeleton /></AdminPageShell>
-  if (ticket.isError || !ticket.data) return <AdminPageShell title="Chamados de Emergência" subtitle="Detalhe do chamado"><section role="alert" className="grid min-h-64 place-items-center rounded-lg border border-border bg-surface p-8 text-center"><div><h2 className="text-base font-semibold text-text-primary">Não foi possível carregar este chamado</h2><p className="mt-2 max-w-md text-sm text-text-secondary">{getErrorMessage(ticket.error)}</p><div className="mt-4 flex justify-center gap-2"><button type="button" onClick={() => void ticket.refetch()} className="h-9 rounded-md border border-border px-3 text-xs font-medium hover:bg-bg">Tentar novamente</button><button type="button" onClick={() => navigate('/tickets')} className="h-9 rounded-md bg-primary px-3 text-xs font-semibold text-bg-brand">Voltar à lista</button></div></div></section></AdminPageShell>
+  if (ticket.isLoading) return <AdminPageShell help="chamados" title="Chamados de Emergência" subtitle="Detalhe do chamado"><DetailSkeleton /></AdminPageShell>
+  if (ticket.isError || !ticket.data) return <AdminPageShell help="chamados" title="Chamados de Emergência" subtitle="Detalhe do chamado"><section role="alert" className="grid min-h-64 place-items-center rounded-lg border border-border bg-surface p-8 text-center"><div><h2 className="text-base font-semibold text-text-primary">Não foi possível carregar este chamado</h2><p className="mt-2 max-w-md text-sm text-text-secondary">{getErrorMessage(ticket.error)}</p><div className="mt-4 flex justify-center gap-2"><button type="button" onClick={() => void ticket.refetch()} className="h-9 rounded-md border border-border px-3 text-xs font-medium hover:bg-bg">Tentar novamente</button><button type="button" onClick={() => navigate('/tickets')} className="h-9 rounded-md bg-primary px-3 text-xs font-semibold text-bg-brand">Voltar à lista</button></div></div></section></AdminPageShell>
 
-  return <AdminPageShell title="Chamados de Emergência" subtitle="Detalhe e histórico do chamado">
+  return <AdminPageShell help="chamados" title="Chamados de Emergência" subtitle="Detalhe e histórico do chamado">
     <div className="space-y-4">
       <Link to="/tickets" className="inline-flex items-center gap-2 rounded text-xs font-medium text-text-secondary outline-none hover:text-primary focus-visible:ring-2 focus-visible:ring-primary"><ArrowLeft aria-hidden="true" size={15} />Voltar aos chamados</Link>
 

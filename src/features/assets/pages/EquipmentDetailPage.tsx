@@ -57,10 +57,10 @@ export function EquipmentDetailPage() {
     .filter((order) => order.tipo === 'PREVENTIVA' && order.status === 'AGENDADA' && order.dataAgendada)
     .sort((left, right) => Date.parse(left.dataAgendada ?? '') - Date.parse(right.dataAgendada ?? ''))[0], [orders.data])
 
-  if (equipment.isLoading) return <AdminPageShell title="Equipamento" subtitle="Ativos"><div aria-label="Carregando equipamento" aria-busy="true" className="h-96 animate-pulse rounded-lg border border-border bg-surface" /></AdminPageShell>
-  if (equipment.isError || !equipment.data) return <AdminPageShell title="Equipamento" subtitle="Ativos"><section role="alert" className="rounded-lg border border-danger/40 bg-surface p-5 text-sm"><p>Não foi possível carregar este equipamento. Verifique se ele está disponível para seu perfil.</p><button type="button" onClick={() => void equipment.refetch()} className="mt-3 text-primary underline">Tentar novamente</button><Link to="/assets" className="ml-4 inline-flex items-center gap-2 text-text-secondary underline"><ArrowLeft size={14} />Lista de equipamentos</Link></section></AdminPageShell>
+  if (equipment.isLoading) return <AdminPageShell help="equipamento" title="Equipamento" subtitle="Ativos"><div aria-label="Carregando equipamento" aria-busy="true" className="h-96 animate-pulse rounded-lg border border-border bg-surface" /></AdminPageShell>
+  if (equipment.isError || !equipment.data) return <AdminPageShell help="equipamento" title="Equipamento" subtitle="Ativos"><section role="alert" className="rounded-lg border border-danger/40 bg-surface p-5 text-sm"><p>Não foi possível carregar este equipamento. Verifique se ele está disponível para seu perfil.</p><button type="button" onClick={() => void equipment.refetch()} className="mt-3 text-primary underline">Tentar novamente</button><Link to="/assets" className="ml-4 inline-flex items-center gap-2 text-text-secondary underline"><ArrowLeft size={14} />Lista de equipamentos</Link></section></AdminPageShell>
 
-  return <AdminPageShell title={equipment.data.nome} subtitle="Detalhe do equipamento">
+  return <AdminPageShell help="equipamento" title={equipment.data.nome} subtitle="Detalhe do equipamento">
     <div className="mx-auto max-w-6xl">
       <div className="mb-4">
         <Link to="/assets" className="inline-flex items-center gap-2 text-xs font-medium text-text-secondary hover:text-text-primary"><ArrowLeft size={14} />Equipamentos</Link>

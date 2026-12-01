@@ -53,7 +53,7 @@ export function EstoqueAlertasPage() {
     { key: 'saldo', header: 'Saldo', align: 'right', cell: (s) => <span className="tabular-nums font-semibold text-danger">{formatQtd(s.quantidade)} {itemPorId.get(s.itemId)?.unidade ?? ''}</span> },
   ]
 
-  return <AdminPageShell tabs={<EstoqueNav />} title="Alertas do estoque" subtitle="O que está acabando, vencendo ou com o saldo divergente">
+  return <AdminPageShell help="estoque" tabs={<EstoqueNav />} title="Alertas do estoque" subtitle="O que está acabando, vencendo ou com o saldo divergente">
     <div className="space-y-6">
       <section aria-labelledby="alerta-minimo-title">
         <h2 id="alerta-minimo-title" className="mb-2 flex items-center gap-2 text-sm font-semibold text-text-primary"><AlertTriangle aria-hidden="true" size={15} className="text-warning" />Abaixo do mínimo</h2>

@@ -41,7 +41,7 @@ export function EstoqueRetiradasPage() {
     { key: 'pendente', header: 'Falta devolver', align: 'right', cell: (r) => !r.voltaAoEstoque ? <span className="text-xs text-text-muted">Consumível</span> : Number(r.pendente) > 0 ? <StatusBadge tone="warning">{formatQtd(r.pendente)} {itemPorId.get(r.itemId)?.unidade ?? ''}</StatusBadge> : <StatusBadge tone="success">Devolvida</StatusBadge> },
   ]
 
-  return <AdminPageShell tabs={<EstoqueNav />} title="Retiradas" subtitle="O que saiu do estoque, com quem está e para quê" action={<PageAction onClick={() => setNova(true)} collapseLabelOnMobile>Nova retirada</PageAction>}>
+  return <AdminPageShell help="estoque" tabs={<EstoqueNav />} title="Retiradas" subtitle="O que saiu do estoque, com quem está e para quê" action={<PageAction onClick={() => setNova(true)} collapseLabelOnMobile>Nova retirada</PageAction>}>
     <FilterBar label="Filtros de retiradas" className="mb-4">
       {isAdmin ? <label className="min-w-0"><span className="sr-only">Filtrar por técnico</span><Select size="sm" aria-label="Filtrar por técnico" value={tecnicoId} onChange={setTecnicoId} options={[{ value: '', label: 'Todos os técnicos' }, ...tecnicos.map((u) => ({ value: u.id, label: u.nome }))]} /></label> : null}
       <Checkbox label="Só pendentes de devolução" checked={soPendentes} onCheckedChange={setSoPendentes} containerClassName="h-9 justify-center whitespace-nowrap rounded-md border border-border bg-bg px-3 text-xs text-text-primary sm:col-span-2" />

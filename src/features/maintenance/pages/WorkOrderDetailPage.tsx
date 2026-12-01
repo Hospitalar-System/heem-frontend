@@ -78,10 +78,10 @@ export function WorkOrderDetailPage() {
     }
   }
 
-  if (order.isLoading) return <AdminPageShell title="Ordens de Trabalho" subtitle="Detalhe da ordem"><DetailSkeleton /></AdminPageShell>
-  if (order.isError || !order.data) return <AdminPageShell title="Ordens de Trabalho" subtitle="Detalhe da ordem"><section role="alert" className="grid min-h-64 place-items-center rounded-lg border border-border bg-surface p-8 text-center"><div><h2 className="text-base font-semibold text-text-primary">Não foi possível carregar esta OT</h2><p className="mt-2 max-w-md text-sm text-text-secondary">{getErrorMessage(order.error)}</p><div className="mt-4 flex justify-center gap-2"><button type="button" onClick={() => void order.refetch()} className="h-9 rounded-md border border-border px-3 text-xs font-medium text-text-primary hover:bg-bg">Tentar novamente</button><button type="button" onClick={() => navigate('/work-orders')} className="h-9 rounded-md bg-primary px-3 text-xs font-semibold text-bg-brand">Voltar à lista</button></div></div></section></AdminPageShell>
+  if (order.isLoading) return <AdminPageShell help="ots" title="Ordens de Trabalho" subtitle="Detalhe da ordem"><DetailSkeleton /></AdminPageShell>
+  if (order.isError || !order.data) return <AdminPageShell help="ots" title="Ordens de Trabalho" subtitle="Detalhe da ordem"><section role="alert" className="grid min-h-64 place-items-center rounded-lg border border-border bg-surface p-8 text-center"><div><h2 className="text-base font-semibold text-text-primary">Não foi possível carregar esta OT</h2><p className="mt-2 max-w-md text-sm text-text-secondary">{getErrorMessage(order.error)}</p><div className="mt-4 flex justify-center gap-2"><button type="button" onClick={() => void order.refetch()} className="h-9 rounded-md border border-border px-3 text-xs font-medium text-text-primary hover:bg-bg">Tentar novamente</button><button type="button" onClick={() => navigate('/work-orders')} className="h-9 rounded-md bg-primary px-3 text-xs font-semibold text-bg-brand">Voltar à lista</button></div></div></section></AdminPageShell>
 
-  return <AdminPageShell title="Ordens de Trabalho" subtitle="Detalhe e execução">
+  return <AdminPageShell help="ots" title="Ordens de Trabalho" subtitle="Detalhe e execução">
     <div className="space-y-4">
       <Link to="/work-orders" className="inline-flex items-center gap-2 text-xs font-medium text-text-secondary outline-none hover:text-primary focus-visible:ring-2 focus-visible:ring-primary"><ArrowLeft aria-hidden="true" size={15} />Voltar às ordens</Link>
 

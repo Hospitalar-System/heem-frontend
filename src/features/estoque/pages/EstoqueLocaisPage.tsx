@@ -43,7 +43,7 @@ export function EstoqueLocaisPage() {
     { key: 'situacao', header: 'Situação', hideBelow: 'sm', cell: ({ local }) => <StatusBadge tone={local.ativo ? 'success' : 'neutral'}>{local.ativo ? 'Ativo' : 'Desativado'}</StatusBadge> },
   ]
 
-  return <AdminPageShell tabs={<EstoqueNav />} title="Locais de estoque" subtitle="Almoxarifados, setores, veículos e outros locais, em hierarquia" action={isAdmin ? <PageAction onClick={() => setCriando(true)} collapseLabelOnMobile>Novo local</PageAction> : null}>
+  return <AdminPageShell help="estoque" tabs={<EstoqueNav />} title="Locais de estoque" subtitle="Almoxarifados, setores, veículos e outros locais, em hierarquia" action={isAdmin ? <PageAction onClick={() => setCriando(true)} collapseLabelOnMobile>Novo local</PageAction> : null}>
     <FilterBar label="Filtros de locais" className="mb-4">
       <label className="min-w-0"><span className="sr-only">Filtrar por situação</span><Select size="sm" aria-label="Filtrar por situação" value={situacao} onChange={setSituacao} options={situacoes} /></label>
     </FilterBar>

@@ -20,7 +20,7 @@ export function EstoqueMovimentacoesPage() {
   const movimentacoes = useMovimentacoesEstoque({ itemId: itemId || undefined, localId: localId || undefined })
   const mapaLocais = useMemo(() => new Map((locais.data ?? []).map((l) => [l.id, l])), [locais.data])
 
-  return <AdminPageShell tabs={<EstoqueNav />} title="Movimentações do estoque" subtitle="Entradas, saídas e transferências, das mais recentes para as mais antigas">
+  return <AdminPageShell help="estoque" tabs={<EstoqueNav />} title="Movimentações do estoque" subtitle="Entradas, saídas e transferências, das mais recentes para as mais antigas">
     <div className="mb-4 flex flex-wrap gap-2">
       {isAdmin ? <button type="button" onClick={() => setEntrada(true)} className="inline-flex h-9 items-center gap-2 rounded-md border border-border px-3 text-xs font-medium text-text-primary hover:bg-surface"><ArrowDownToLine size={14} aria-hidden="true" />Nova entrada</button> : null}
       <button type="button" onClick={() => setTransferindo(true)} className="inline-flex h-9 items-center gap-2 rounded-md border border-border px-3 text-xs font-medium text-text-primary hover:bg-surface"><ArrowLeftRight size={14} aria-hidden="true" />Transferir</button>

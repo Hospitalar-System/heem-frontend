@@ -31,8 +31,8 @@ export function EstoqueContagemDetailPage() {
   const mapa = useMemo(() => new Map((locais.data ?? []).map((l) => [l.id, l])), [locais.data])
   const nomeDe = useMemo(() => new Map((usuarios.data ?? []).map((u) => [u.id, u.nome])), [usuarios.data])
 
-  if (detalhe.isLoading) return <AdminPageShell title="Contagem" subtitle="Estoque"><p aria-busy="true" className="text-sm text-text-muted">Carregando contagem…</p></AdminPageShell>
-  if (detalhe.isError || !detalhe.data) return <AdminPageShell title="Contagem" subtitle="Estoque"><section role="alert" className="rounded-lg border border-border bg-surface p-5 text-sm"><p>Não foi possível carregar a contagem.</p><button type="button" onClick={() => void detalhe.refetch()} className="mt-3 text-primary underline">Tentar novamente</button><Link to="/estoque/contagens" className="ml-4 inline-flex items-center gap-2 text-text-secondary underline"><ArrowLeft size={14} />Contagens</Link></section></AdminPageShell>
+  if (detalhe.isLoading) return <AdminPageShell help="estoque" title="Contagem" subtitle="Estoque"><p aria-busy="true" className="text-sm text-text-muted">Carregando contagem…</p></AdminPageShell>
+  if (detalhe.isError || !detalhe.data) return <AdminPageShell help="estoque" title="Contagem" subtitle="Estoque"><section role="alert" className="rounded-lg border border-border bg-surface p-5 text-sm"><p>Não foi possível carregar a contagem.</p><button type="button" onClick={() => void detalhe.refetch()} className="mt-3 text-primary underline">Tentar novamente</button><Link to="/estoque/contagens" className="ml-4 inline-flex items-center gap-2 text-text-secondary underline"><ArrowLeft size={14} />Contagens</Link></section></AdminPageShell>
   const { contagem, linhas, ajustes } = detalhe.data
   const aberta = contagem.status === 'aberta'
   const contados = linhas.filter((l) => l.contado !== null).length
@@ -55,7 +55,7 @@ export function EstoqueContagemDetailPage() {
     { key: 'quem', header: 'Contado por', hideBelow: 'lg', cell: (l) => <span className="text-xs text-text-muted">{l.contadoEm ? `${(l.contadoPor && nomeDe.get(l.contadoPor)) || 'Técnico'} · ${dataHora.format(new Date(l.contadoEm))}` : '—'}</span> },
   ]
 
-  return <AdminPageShell title={`Contagem: ${caminhoDoLocal(contagem.localId, mapa)}`} subtitle="Contagem de inventário">
+  return <AdminPageShell help="estoque" title={`Contagem: ${caminhoDoLocal(contagem.localId, mapa)}`} subtitle="Contagem de inventário">
     <div className="mx-auto max-w-6xl space-y-5">
       <Link to="/estoque/contagens" className="inline-flex items-center gap-2 text-xs font-medium text-text-secondary hover:text-text-primary"><ArrowLeft size={14} />Contagens</Link>
       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
