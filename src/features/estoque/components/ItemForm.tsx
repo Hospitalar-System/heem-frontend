@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { parseDecimal } from '@/lib/money'
 import { toast } from 'sonner'
 import { Field, Modal } from '@/components/ui/Modal'
 import { Select } from '@/components/ui/Select'
@@ -32,7 +33,7 @@ export function ItemForm({ item, onClose }: { item?: ItemEstoque; onClose: () =>
     if (!categoria) { setErro('Escolha a categoria.'); return }
     if (!unidade.trim()) { setErro('Informe a unidade de medida.'); return }
     if (!modo) { setErro('Escolha o modo de controle.'); return }
-    const estoqueMinimo = minimo.trim() ? Number(minimo.replace(',', '.')) : null
+    const estoqueMinimo = minimo.trim() ? (parseDecimal(minimo, 3) ?? Number.NaN) : null
     if (estoqueMinimo !== null && (Number.isNaN(estoqueMinimo) || estoqueMinimo < 0)) { setErro('O estoque mínimo não pode ser negativo.'); return }
     try {
       await salvar.mutateAsync({ id: item?.id, data: { nome: nome.trim(), categoria: categoria as CategoriaItem, unidade: unidade.trim(), modoControle: modo, codigoInterno: texto(codigo), fabricante: texto(fabricante), modelo: texto(modelo), fornecedorHabitual: texto(fornecedor), estoqueMinimo, voltaAoEstoque: volta, ...(item ? { ativo } : {}) } })

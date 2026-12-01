@@ -2,6 +2,8 @@ import { useMemo, useState } from 'react'
 import { toast } from 'sonner'
 import { Field, Modal } from '@/components/ui/Modal'
 import { Select } from '@/components/ui/Select'
+import { MoneyInput } from '@/components/ui/MoneyInput'
+import { parseDecimal } from '@/lib/money'
 import { Checkbox } from '@/components/ui/Checkbox'
 import { DatePicker } from '@/components/ui/DatePicker'
 import {
@@ -12,7 +14,7 @@ import type { ItemEstoque } from '../types'
 import { inputClass, primaryButton, secondaryButton } from './estoque-ui'
 
 const texto = (value: string) => (value.trim() ? value.trim() : null)
-const numero = (value: string) => (value.trim() ? Number(value.replace(',', '.')) : null)
+const numero = (value: string) => (value.trim() ? (parseDecimal(value, 3) ?? Number.NaN) : null)
 
 function ItemSelect({ value, onChange, itens }: { value: string; onChange: (id: string) => void; itens: ItemEstoque[] }) {
   return <Field label="Item"><Select aria-label="Item" value={value} onChange={onChange} placeholder="Selecione o item" options={itens.map((i) => ({ value: i.id, label: i.codigoInterno ? `${i.nome} (${i.codigoInterno})` : i.nome }))} /></Field>
@@ -87,7 +89,7 @@ export function EntradaModal({ item, onClose }: { item?: ItemEstoque; onClose: (
         ? <UnidadesEscolha itemId={escolhido.id} emEstoque={false} selecionadas={unidades} onChange={setUnidades} />
         : <Field label={`Quantidade (${escolhido.unidade})`}><input inputMode="decimal" className={inputClass} value={quantidade} onChange={(e) => setQuantidade(e.target.value)} /></Field>) : null}
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Valor unitário de compra (R$)"><input inputMode="decimal" className={inputClass} value={valor} onChange={(e) => setValor(e.target.value)} placeholder="0,00" /></Field>
+        <Field label="Valor unitário de compra (R$)"><MoneyInput className={inputClass} value={valor} onValueChange={setValor} /></Field>
         <Field label="Fornecedor"><input className={inputClass} value={fornecedor} onChange={(e) => setFornecedor(e.target.value)} /></Field>
         <Field label="Nota fiscal (opcional)"><input className={inputClass} value={nota} onChange={(e) => setNota(e.target.value)} placeholder="Número da NF" /></Field>
         <Field label="Lote (opcional)"><input className={inputClass} value={lote} onChange={(e) => setLote(e.target.value)} /></Field>

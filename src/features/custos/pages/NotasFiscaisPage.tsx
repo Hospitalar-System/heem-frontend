@@ -6,6 +6,7 @@ import { AdminPageShell } from '@/components/layout/AdminPageShell'
 import { Badge } from '@/components/ui/Badge'
 import { DatePicker } from '@/components/ui/DatePicker'
 import { Modal } from '@/components/ui/Modal'
+import { MoneyInput } from '@/components/ui/MoneyInput'
 import { Pagination } from '@/components/ui/Pagination'
 import { formatBRL, parseBRL } from '@/lib/money'
 import { custoErrorMessage, enviarArquivoNota, lerXmlNota, useNotasFiscais, useRegistrarNota, type ItemNota } from '../api/custos'
@@ -121,7 +122,7 @@ function RegistrarNotaModal({ onClose }: { onClose: () => void }) {
         <label className={labelClass}>Número<input required maxLength={20} value={numero} onChange={(event) => setNumero(event.target.value)} disabled={pending} className={fieldClass} /></label>
         <label className={labelClass}>Série<input required maxLength={5} value={serie} onChange={(event) => setSerie(event.target.value)} disabled={pending} className={fieldClass} /></label>
         <div className={labelClass}><span id="nota-emissao">Data de emissão</span><DatePicker aria-labelledby="nota-emissao" required value={dataEmissao} onChange={setDataEmissao} disabled={pending} /></div>
-        <label className={labelClass}>Valor total (R$)<input required inputMode="decimal" placeholder="0,00" value={valorTotal} onChange={(event) => setValorTotal(event.target.value)} disabled={pending} className={fieldClass} /></label>
+        <label className={labelClass}>Valor total (R$)<MoneyInput required value={valorTotal} onValueChange={setValorTotal} disabled={pending} className={fieldClass} /></label>
       </div>
       <label className={labelClass}>PDF (DANFE, opcional)<input type="file" accept="application/pdf" disabled={pending} onChange={(event) => setPdf(event.target.files?.[0] ?? null)} className={fileClass} /></label>
       {erro ? <p role="alert" className="text-xs text-danger">{erro}</p> : null}

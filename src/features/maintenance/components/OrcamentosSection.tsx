@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/Badge'
 import { humanizarAcao } from '@/lib/audit-actions'
 import { DatePicker } from '@/components/ui/DatePicker'
 import { Modal } from '@/components/ui/Modal'
+import { MoneyInput } from '@/components/ui/MoneyInput'
 import { Select } from '@/components/ui/Select'
 import { getAuthState, subscribeAuthState } from '@/features/auth/session'
 import { formatBRL, parseBRL } from '@/lib/money'
@@ -162,7 +163,7 @@ function RegistrarModal({ alvo, isTechnician, orcamento, onClose }: { alvo: Orca
       </div>
       <label className="grid gap-1.5 text-xs font-medium text-text-secondary">Descrição<textarea required maxLength={DESCRICAO_MAX} value={descricao} onChange={(event) => setDescricao(event.target.value)} disabled={pending} className={textareaClass} /></label>
       <div className="grid gap-3 sm:grid-cols-2">
-        {mostraValor ? <label className="grid gap-1.5 text-xs font-medium text-text-secondary">Valor (R$)<input required inputMode="decimal" placeholder="0,00" value={valor} onChange={(event) => setValor(event.target.value)} disabled={pending} className={fieldClass} aria-invalid={valor !== '' && valorNumero === null} /></label> : null}
+        {mostraValor ? <label className="grid gap-1.5 text-xs font-medium text-text-secondary">Valor (R$)<MoneyInput required value={valor} onValueChange={setValor} disabled={pending} className={fieldClass} /></label> : null}
         <div className="grid gap-1.5 text-xs font-medium text-text-secondary"><span id="orcamento-validade">Válido até</span><DatePicker aria-labelledby="orcamento-validade" value={validade} onChange={setValidade} required disabled={pending} /></div>
       </div>
       {isTechnician ? <p className="text-[11px] text-text-muted">{editando ? 'O valor não aparece para o técnico e continua o mesmo.' : 'Depois de registrado, o valor fica visível só para quem decide e para o administrador.'}</p> : null}
