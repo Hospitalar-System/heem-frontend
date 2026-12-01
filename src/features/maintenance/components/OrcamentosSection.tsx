@@ -153,7 +153,7 @@ function RegistrarModal({ alvo, isTechnician, orcamento, onClose }: { alvo: Orca
   }
 
   const pending = registrar.isPending || editarMutation.isPending
-  return <Modal title={editando ? 'Editar orçamento' : 'Registrar orçamento'} description={editando ? 'Só o orçamento pendente pode ser editado. Cada campo alterado fica no histórico.' : alvo.chamadoId ? 'Serviço externo pausa o chamado até a decisão (fora do prazo de resolução); peça leva o chamado para "aguardando peça".' : 'O orçamento fica pendente até a decisão do hospital.'} busy={pending} onClose={onClose}>
+  return <Modal title={editando ? 'Editar orçamento' : 'Registrar orçamento'} description={editando ? 'Só o orçamento pendente pode ser editado. Cada campo alterado fica no histórico; mudar o tipo não altera o status do chamado.' : alvo.chamadoId ? 'Serviço externo pausa o chamado até a decisão (fora do prazo de resolução); peça leva o chamado para "aguardando peça".' : 'O orçamento fica pendente até a decisão do hospital.'} busy={pending} onClose={onClose}>
     <form className="space-y-4" onSubmit={(event) => void submit(event)}>
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="grid gap-1.5 text-xs font-medium text-text-secondary">Tipo<Select value={tipo} onChange={(value) => setTipo(value as OrcamentoTipo)} options={[{ value: 'servico_externo', label: 'Serviço externo' }, { value: 'peca', label: 'Peça' }]} /></label>
