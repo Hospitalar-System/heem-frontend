@@ -4,10 +4,6 @@ export default {
   content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
   theme: {
     extend: {
-      screens: {
-        // Painel de TV (Epic 31): grade de 24 colunas em 1536 x 900 ou mais; abaixo, 2 colunas (>=1024) ou 1 coluna.
-        dash: { raw: '(min-width: 1536px) and (min-height: 900px)' },
-      },
       colors: {
         bg: 'var(--bg)',
         surface: 'var(--surface)',

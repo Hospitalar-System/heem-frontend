@@ -63,8 +63,6 @@ export interface DashboardTicket {
   statusLabel: string
   slaStatus: TicketSlaStatus | null
   openedLabel: string
-  /** Abertura curta para o painel: "02/12 09:36". */
-  openedShort: string
 }
 
 export interface DashboardSummary {
@@ -125,14 +123,6 @@ function toStatusLabel(value?: string | null): string {
   return ticketStatusLabels[key] ?? key.replaceAll('_', ' ')
 }
 
-function formatOpenedShort(value?: string | null): string {
-  if (!value) return '—'
-  const date = new Date(value)
-  if (Number.isNaN(date.getTime())) return '—'
-  const part = (n: number) => String(n).padStart(2, '0')
-  return `${part(date.getDate())}/${part(date.getMonth() + 1)} ${part(date.getHours())}:${part(date.getMinutes())}`
-}
-
 function formatOpenedAt(value?: string | null): string {
   if (!value) return '—'
   const date = new Date(value)
@@ -177,7 +167,6 @@ export function normalizeDashboardSummary(response: DashboardSummaryResponse): D
       statusLabel: toStatusLabel(ticket.status),
       slaStatus: ticket.slaStatus && slaStatuses.includes(ticket.slaStatus) ? ticket.slaStatus as TicketSlaStatus : null,
       openedLabel: formatOpenedAt(ticket.abertoEm),
-      openedShort: formatOpenedShort(ticket.abertoEm),
     })),
   }
 }
