@@ -15,8 +15,8 @@ export function AdminExtras({ summary, indicators }: { summary: DashboardSummary
     <StockCard query={indicators} />
     <CostsCard query={indicators} />
     <AgendaCard query={indicators} />
-    <ProductivityCard query={indicators} />
     <ParkCard query={indicators} />
+    <ProductivityCard query={indicators} />
     <AvisosCard avisos={avisosDoAdmin(summary, indicators, extras)} />
   </section>
 }

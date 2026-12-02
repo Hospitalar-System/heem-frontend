@@ -54,6 +54,7 @@ export function StockCard({ query }: { query: IndicatorsQuery }) {
           <ExtraRow label="Lotes vencendo" value={formatCount(e.lotesVencendo)} tone={e.lotesVencendo > 0 ? 'warning' : 'neutral'} to="/estoque/alertas" />
           <ExtraRow label="Pendentes de devolução" value={formatCount(e.retiradasPendentes)} to="/estoque/retiradas" />
           <ExtraRow label="Valor parado" value={e.valorParado == null ? '—' : formatBRL(e.valorParado)} />
+          <ExtraRow label="Última contagem" value={e.ultimaContagem ? `${plural(e.ultimaContagem.itensContados, 'item', 'itens')} · ${plural(e.ultimaContagem.itensComDiferenca, 'diferença', 'diferenças')}` : 'Nenhuma ainda'} />
         </div>
         <ExtraSub title="Mais usados no período">
           {maisUsados.length === 0 ? <p className="text-[11px] text-text-muted">Nenhuma retirada ou baixa no período.</p>
@@ -89,14 +90,25 @@ export function CostsCard({ query }: { query: IndicatorsQuery }) {
 export function ProductivityCard({ query }: { query: IndicatorsQuery }) {
   const lista = (query.data?.produtividadeTecnicos ?? []).slice(0, 5)
   const max = Math.max(1, ...lista.map((t) => t.otsConcluidas))
+  const total = lista.reduce((sum, t) => sum + t.otsConcluidas, 0)
+  const comTempo = lista.filter((t) => t.tempoMedioExecucaoMin != null)
+  const pesoTempo = comTempo.reduce((sum, t) => sum + t.otsConcluidas, 0)
+  const tempoGeral = pesoTempo > 0 ? comTempo.reduce((sum, t) => sum + (t.tempoMedioExecucaoMin as number) * t.otsConcluidas, 0) / pesoTempo : null
   return <ExtraCard id="extra-productivity" title="Produtividade" subtitle="OTs concluídas por técnico" chip={WINDOW}>
     {query.isPending ? <ExtraLoading label="Carregando a produtividade" />
       : query.isError ? <ExtraError message="Não foi possível carregar a produtividade." onRetry={() => void query.refetch()} />
       : lista.length === 0 ? <ExtraEmpty title="Sem OTs concluídas por técnico" hint="Aparecem quando houver OTs concluídas no período." />
-      : <ol aria-label="Produtividade dos técnicos">{lista.map((t, index) => <li key={t.tecnicoId} className="border-b border-border py-2.5 first:pt-0 last:border-b-0 last:pb-0">
+      : <>
+        <div role="group" aria-label="Total de OTs concluídas">
+          <p className="text-xs font-medium text-text-secondary">OTs concluídas pelos técnicos</p>
+          <p className="mt-1 text-[26px] font-semibold leading-8 tracking-tight text-text-primary">{formatCount(total)}</p>
+          <p className="mt-1 text-[11px] font-medium text-text-muted">{tempoGeral == null ? 'Sem tempo de execução registrado' : `${formatMetric(tempoGeral)} min de execução em média`}</p>
+        </div>
+        <ol aria-label="Produtividade dos técnicos" className="mt-3 border-t border-border pt-3">{lista.map((t, index) => <li key={t.tecnicoId} className="border-b border-border py-2.5 first:pt-0 last:border-b-0 last:pb-0">
         <div className="flex items-center gap-2.5 text-[13px]"><span className="min-w-0 flex-1 truncate text-text-secondary">{index + 1}. {t.nome}</span><span className="text-[11px] text-text-muted">{t.tempoMedioExecucaoMin == null ? 'sem tempo' : `${formatMetric(t.tempoMedioExecucaoMin)} min em média`}</span><span className="w-8 text-right text-sm font-semibold tabular-nums text-text-primary">{formatCount(t.otsConcluidas)}</span></div>
         <div aria-hidden="true" className="mt-2 h-1.5 overflow-hidden rounded-full bg-bg"><div className="h-full rounded-full bg-primary" style={{ width: `${(t.otsConcluidas / max) * 100}%` }} /></div>
-      </li>)}</ol>}
+      </li>)}</ol>
+      </>}
   </ExtraCard>
 }
 
@@ -118,6 +130,7 @@ export function ParkCard({ query }: { query: IndicatorsQuery }) {
 }
 
 const toneBorder = { neutral: 'border-border', warning: 'border-warning', danger: 'border-danger' } as const
+const toneTag = { warning: { text: 'Atenção', cls: 'badge-warning' }, danger: { text: 'Crítico', cls: 'badge-danger' } } as const
 const toneValue = { neutral: 'text-text-primary', warning: 'text-warning', danger: 'text-danger' } as const
 
 /** Avisos: um atalho por tema, com o número e a tela de origem (empréstimos, contratos, visitas, reincidentes...). */
@@ -125,10 +138,11 @@ export function AvisosCard({ avisos }: { avisos: Aviso[] }) {
   return <ExtraCard id="extra-avisos" title="Avisos" subtitle="Atalhos para o que pede atenção" chip="Agora">
     <ul aria-label="Avisos" className="grid grid-cols-1 gap-2 sm:grid-cols-2">
       {avisos.map((a) => {
-        const body = <><span className="block text-[11px] font-medium text-text-secondary">{a.label}</span><span className="mt-0.5 flex items-baseline gap-1.5"><span className={`text-sm font-semibold tabular-nums ${toneValue[a.tone]}`}>{a.value}</span>{a.note ? <span className="text-[11px] text-text-muted">{a.note}</span> : null}</span></>
+        const tag = a.tone === 'neutral' ? null : toneTag[a.tone]
+        const body = <><span className="flex items-start justify-between gap-2"><span className="text-[11px] font-medium text-text-secondary">{a.label}</span>{tag ? <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold ${tag.cls}`}>{tag.text}</span> : null}</span><span className="mt-0.5 flex items-baseline gap-1.5"><span className={`text-sm font-semibold tabular-nums ${toneValue[a.tone]}`}>{a.value}</span>{a.note ? <span className="text-[11px] text-text-muted">{a.note}</span> : null}</span></>
         const cls = `block rounded-lg border bg-bg px-3 py-2 ${toneBorder[a.tone]}`
         return <li key={a.key}>{a.to
-          ? <Link to={a.to} aria-label={`${a.label}: ${a.value}${a.note ? `, ${a.note}` : ''}`} className={`${cls} outline-none hover:bg-surface-hi focus-visible:ring-2 focus-visible:ring-primary`}>{body}</Link>
+          ? <Link to={a.to} aria-label={`${a.label}: ${a.value}${a.note ? `, ${a.note}` : ''}${tag ? `, ${tag.text.toLowerCase()}` : ''}`} className={`${cls} outline-none hover:bg-surface-hi focus-visible:ring-2 focus-visible:ring-primary`}>{body}</Link>
           : <div role="group" aria-label={`${a.label}: ${a.value}`} className={cls}>{body}</div>}</li>
       })}
     </ul>
