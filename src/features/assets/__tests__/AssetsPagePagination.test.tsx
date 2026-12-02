@@ -139,14 +139,17 @@ describe('AssetsPage: paginação e ordenação no servidor', () => {
     expect(screen.getByTestId('where')).toHaveTextContent('status=inativo')
     expect(screen.getByTestId('where')).not.toHaveTextContent('pagina=')
     expect(screen.queryByRole('note')).not.toBeInTheDocument()
+    // Os timers falsos ficam ligados até o resultado aparecer: o TanStack Query avisa os componentes com setTimeout(0)
+    // agendado depois da busca. Se voltássemos aos timers reais antes disso, esse aviso ficaria preso num timer falso
+    // que nunca dispara, e o teste falhava só quando a busca terminava depois do avanço dos 300 ms (máquina carregada).
     vi.useFakeTimers({ shouldAdvanceTime: true })
     try {
       const callsBefore = equipmentCalls().length
       fireEvent.change(screen.getByRole('searchbox', { name: 'Buscar equipamento' }), { target: { value: 'equipamento 01' } })
       expect(equipmentCalls()).toHaveLength(callsBefore)
       await act(async () => { await vi.advanceTimersByTimeAsync(300) })
+      expect(await screen.findByText('Mostrando 1–5 de 5')).toBeInTheDocument()
     } finally { vi.useRealTimers() }
-    expect(await screen.findByText('Mostrando 1–5 de 5')).toBeInTheDocument()
     expect(equipmentCalls().at(-1)).toEqual({ pagina: 0, tamanho: 25, status: 'inativo', q: 'equipamento 01' })
     expect(screen.getByTestId('where')).toHaveTextContent('q=equipamento+01')
   })
