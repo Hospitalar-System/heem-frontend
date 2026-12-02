@@ -50,6 +50,8 @@ export interface IndicatorValues {
   orcamentos?: import('../components/ReportBudgetIndicators').IndicadoresOrcamentos | null
   /** Story 32.6 (aditivo): custos de manutenção no período (só o Admin do Cliente). */
   custos?: import('@/features/custos/api/custos').IndicadoresCustos | null
+  /** Story 27.1 (aditivo): aderência e carga por semana da agenda das preventivas. */
+  agendaPreventiva?: import('../components/AgendaPreventivaIndicators').IndicadoresAgendaPreventiva | null
 }
 
 export interface IndicatorGroup extends IndicatorValues {

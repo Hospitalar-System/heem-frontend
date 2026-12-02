@@ -3,6 +3,8 @@ import { NavLink } from 'react-router-dom'
 const tabs = [
   { label: 'OTs', to: '/work-orders', end: true },
   { label: 'Rotinas', to: '/work-orders/rotinas', end: false },
+  // Epic 27: calendário das preventivas
+  { label: 'Agenda', to: '/work-orders/agenda', end: false },
   { label: 'Campanhas', to: '/work-orders/campanhas', end: false },
 ]
 

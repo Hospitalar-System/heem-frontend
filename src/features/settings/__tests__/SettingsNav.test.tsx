@@ -79,7 +79,7 @@ describe('WorkOrdersTabs', () => {
   ])('em %s a aba ativa é %s', (path, active) => {
     render(<MemoryRouter initialEntries={[path]}><WorkOrdersTabs /></MemoryRouter>)
     const links = screen.getAllByRole('link')
-    expect(links.map((a) => a.textContent)).toEqual(['OTs', 'Rotinas', 'Campanhas'])
+    expect(links.map((a) => a.textContent)).toEqual(['OTs', 'Rotinas', 'Agenda', 'Campanhas'])
     expect(links.filter((a) => a.getAttribute('aria-current') === 'page').map((a) => a.textContent)).toEqual([active])
   })
 })
