@@ -36,9 +36,9 @@ export function AvailabilityGauge({ percent, weeklyChangePp }: { percent: number
     </div>
     <div className="min-w-0">
       <h2 id="availability-gauge-title" className="text-base font-semibold leading-6 text-text-primary">Disponibilidade</h2>
-      <p className={`mt-1 inline-flex max-w-full items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium ${pill}`}><span aria-hidden="true" className={`size-1.5 shrink-0 rounded-full ${dot}`} /><span className="break-words">{status.label}</span></p>
-      <p className="mt-1 text-xs text-text-secondary">{delta}</p>
-      <p className="text-xs text-text-muted">Meta: {GAUGE_OK}% · atenção abaixo de {GAUGE_OK}%, crítico abaixo de {GAUGE_WARNING}%</p>
+      <p className={`mt-1 inline-flex max-w-full items-center gap-1.5 rounded-full px-2.5 py-1 text-xs dash:text-[13px] font-medium ${pill}`}><span aria-hidden="true" className={`size-1.5 shrink-0 rounded-full ${dot}`} /><span className="break-words">{status.label}</span></p>
+      <p className="mt-1 text-xs dash:text-[13px] text-text-secondary">{delta}</p>
+      <p className="text-xs dash:text-[13px] text-text-muted">Meta: {GAUGE_OK}% · atenção abaixo de {GAUGE_OK}%, crítico abaixo de {GAUGE_WARNING}%</p>
     </div>
   </section>
 }

@@ -97,6 +97,21 @@ describe('Painel do Epic 31', () => {
     Reflect.deleteProperty(document, 'fullscreenElement')
   })
 
+  it('concordância no singular e abertura curta (dd/MM hh:mm) nos chamados recentes', async () => {
+    get.mockImplementation(async (path: string) => {
+      if (path === '/relatorios/indicadores') return { data: { ...indicators, chamadosDePreventiva: { manuais: 0, automaticos: 1 }, assinaturasPendentes: { ots: 1, chamados: 1, campanhas: 1 } } }
+      if (path === '/relatorios/dashboard') return { data: summary }
+      if (path.startsWith('/notificacoes')) return { data: path.endsWith('contagem') ? { naoLidas: 0 } : [] }
+      return { data: {} }
+    })
+    setAuthSession('t', user(['admin_cliente']))
+    renderPage()
+    expect(await screen.findByText('1 crítico em aberto')).toBeInTheDocument()
+    expect(await screen.findByText('1 automático')).toBeInTheDocument()
+    expect(screen.getByText('1 OT · 1 ch. · 1 camp.')).toBeInTheDocument()
+    expect(screen.getByText(/^\d{2}\/\d{2} \d{2}:\d{2}$/)).toBeInTheDocument()
+  })
+
   it('medidor: meta 95%, atenção abaixo de 95%, crítico abaixo de 85%, sem dado neutro', () => {
     expect(gaugeStatus(95).label).toBe('Dentro da meta')
     expect(gaugeStatus(94.9).label).toBe('Atenção')

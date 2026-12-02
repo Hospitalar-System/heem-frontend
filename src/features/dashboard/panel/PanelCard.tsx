@@ -19,9 +19,9 @@ export function PanelCard({ title, subtitle, chip, id, children, className = '',
     <header className="mb-2 flex shrink-0 flex-wrap items-start justify-between gap-x-3 gap-y-1">
       <div className="min-w-0">
         <h2 id={`${id}-title`} className="text-base font-semibold leading-6 text-text-primary">{title}</h2>
-        {subtitle ? <p className="text-xs leading-4 text-text-muted">{subtitle}</p> : null}
+        {subtitle ? <p className="text-xs dash:text-[13px] leading-4 text-text-muted">{subtitle}</p> : null}
       </div>
-      {chip ? <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-border bg-bg px-2.5 py-1 text-xs font-medium text-text-secondary"><CalendarDays aria-hidden="true" size={12} />{chip}</span> : null}
+      {chip ? <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-border bg-bg px-2.5 py-1 text-xs dash:text-[13px] font-medium text-text-secondary"><CalendarDays aria-hidden="true" size={12} />{chip}</span> : null}
     </header>
     <div className={`min-h-0 flex-1 overflow-y-auto ${bodyClassName}`}>{children}</div>
   </section>
@@ -37,7 +37,7 @@ export function PanelError({ message, onRetry }: { message: string; onRetry?: ()
   return <div role="alert" className="grid h-full min-h-24 place-items-center rounded-lg border border-dashed border-border px-4 text-center">
     <div className="flex flex-col items-center gap-2">
       <p className="flex items-center gap-2 text-sm text-text-secondary"><AlertCircle aria-hidden="true" className="text-danger" size={16} />{message}</p>
-      {onRetry ? <button type="button" onClick={onRetry} className="rounded-md border border-border bg-bg px-3 py-1.5 text-xs font-medium text-text-primary outline-none hover:bg-surface-hi focus-visible:ring-2 focus-visible:ring-primary">Tentar novamente</button> : null}
+      {onRetry ? <button type="button" onClick={onRetry} className="rounded-md border border-border bg-bg px-3 py-1.5 text-xs dash:text-[13px] font-medium text-text-primary outline-none hover:bg-surface-hi focus-visible:ring-2 focus-visible:ring-primary">Tentar novamente</button> : null}
     </div>
   </div>
 }
@@ -45,7 +45,7 @@ export function PanelError({ message, onRetry }: { message: string; onRetry?: ()
 /** Sem dado: o cartão continua, com a explicação (nenhuma informação some). */
 export function PanelEmpty({ title, hint }: { title: string; hint?: string }) {
   return <div role="status" className="grid h-full min-h-24 place-items-center rounded-lg border border-dashed border-border px-4 text-center">
-    <div><p className="text-sm font-medium text-text-secondary">{title}</p>{hint ? <p className="mt-1 text-xs text-text-muted">{hint}</p> : null}</div>
+    <div><p className="text-sm font-medium text-text-secondary">{title}</p>{hint ? <p className="mt-1 text-xs dash:text-[13px] text-text-muted">{hint}</p> : null}</div>
   </div>
 }
 
@@ -55,7 +55,7 @@ export function BigStat({ label, value, note, tone = 'neutral' }: { label: strin
   return <div role="group" aria-label={label} className="min-w-0">
     <p className="break-words text-sm font-medium text-text-secondary">{label}</p>
     <p className={`text-[32px] font-bold leading-9 tracking-tight tabular-nums ${color}`}>{value}</p>
-    {note ? <p className="break-words text-xs text-text-muted">{note}</p> : null}
+    {note ? <p className="break-words text-xs dash:text-[13px] text-text-muted">{note}</p> : null}
   </div>
 }
 

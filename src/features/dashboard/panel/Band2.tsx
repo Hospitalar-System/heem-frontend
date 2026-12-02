@@ -86,13 +86,13 @@ export function TimesCard({ query }: { query: IndicatorsQuery }) {
       : query.isError || !d ? <PanelError message="Não foi possível carregar os tempos." onRetry={() => void query.refetch()} />
       : <>
         <dl className="grid grid-cols-3 gap-x-3 gap-y-2">
-          {times.map(({ key, label, hint }) => <div key={key} className="min-w-0"><dt className="break-words text-xs font-medium text-text-secondary">{label}</dt><dd className="text-[22px] font-bold leading-7 tabular-nums text-text-primary">{formatHours(d[key] ?? null)}</dd><p className="break-words text-xs text-text-muted">{hint}</p></div>)}
-          <div className="min-w-0"><dt className="break-words text-xs font-medium text-text-secondary">Resolvidos sem OT</dt><dd className="text-[22px] font-bold leading-7 tabular-nums text-text-primary">{formatPercent(d.resolvidosSemOtPct ?? null)}</dd><p className="break-words text-xs text-text-muted">{d.chamadosResolvidosSemOt == null ? 'Sem dado' : `${plural(d.chamadosResolvidosSemOt, 'chamado', 'chamados')}`}</p></div>
+          {times.map(({ key, label, hint }) => <div key={key} className="min-w-0"><dt className="break-words text-xs dash:text-[13px] font-medium text-text-secondary">{label}</dt><dd className="text-[22px] font-bold leading-7 tabular-nums text-text-primary">{formatHours(d[key] ?? null)}</dd><p className="break-words text-xs dash:text-[13px] text-text-muted">{hint}</p></div>)}
+          <div className="min-w-0"><dt className="break-words text-xs dash:text-[13px] font-medium text-text-secondary">Resolvidos sem OT</dt><dd className="text-[22px] font-bold leading-7 tabular-nums text-text-primary">{formatPercent(d.resolvidosSemOtPct ?? null)}</dd><p className="break-words text-xs dash:text-[13px] text-text-muted">{d.chamadosResolvidosSemOt == null ? 'Sem dado' : `${plural(d.chamadosResolvidosSemOt, 'chamado', 'chamados')}`}</p></div>
         </dl>
         <div className="mt-3 border-t border-border pt-2">
-          <h3 className="text-xs font-semibold text-text-secondary">Espera por motivo de pausa (média)</h3>
-          {motivos.length === 0 ? <p className="mt-1 text-xs text-text-muted">Nenhum chamado pausado no período.</p>
-            : <ul aria-label="Espera por motivo" className="mt-1 space-y-1">{motivos.map((m) => <li key={m.motivo} className="grid grid-cols-[minmax(0,9rem)_1fr_auto] items-center gap-2 text-xs">
+          <h3 className="text-xs dash:text-[13px] font-semibold text-text-secondary">Espera por motivo de pausa (média)</h3>
+          {motivos.length === 0 ? <p className="mt-1 text-xs dash:text-[13px] text-text-muted">Nenhum chamado pausado no período.</p>
+            : <ul aria-label="Espera por motivo" className="mt-1 space-y-1">{motivos.map((m) => <li key={m.motivo} className="grid grid-cols-[minmax(0,9rem)_1fr_auto] items-center gap-2 text-xs dash:text-[13px]">
               <span className="break-words text-text-primary">{pauseReasonLabel(m.motivo)}</span>
               <span aria-hidden="true" className="h-2 overflow-hidden rounded-full bg-bg"><span className="block h-full rounded-full bg-warning" style={{ width: `${((m.horasMedias ?? 0) / maxMotivo) * 100}%` }} /></span>
               <span className="tabular-nums text-text-secondary">{formatHours(m.horasMedias)} · {plural(m.chamados, 'chamado', 'chamados')}</span>
@@ -113,8 +113,8 @@ export function AgendaCard({ query }: { query: IndicatorsQuery }) {
       : query.isError ? <PanelError message="Não foi possível carregar a agenda." onRetry={() => void query.refetch()} />
       : !a ? <PanelEmpty title="Sem dados da agenda" hint="Aparece quando houver preventivas agendadas." />
       : <>
-        <div role="group" aria-label="Aderência à data prevista"><p className="text-xs font-medium text-text-secondary">Aderência à data prevista</p><p className="text-[32px] font-bold leading-9 tabular-nums text-text-primary">{formatPercent(a.percentualNaDataPrevista ?? null)}</p><p className="text-xs text-text-muted">{a.feitasNaDataPrevista} de {a.concluidas} concluídas no dia previsto</p></div>
-        <ol aria-label="Carga por semana" className="mt-2 space-y-1">{semanas.map((s) => <li key={s.inicio} className="grid grid-cols-[3rem_1fr_auto] items-center gap-2 text-xs">
+        <div role="group" aria-label="Aderência à data prevista"><p className="text-xs dash:text-[13px] font-medium text-text-secondary">Aderência à data prevista</p><p className="text-[32px] font-bold leading-9 tabular-nums text-text-primary">{formatPercent(a.percentualNaDataPrevista ?? null)}</p><p className="text-xs dash:text-[13px] text-text-muted">{a.feitasNaDataPrevista} de {a.concluidas} concluídas no dia previsto</p></div>
+        <ol aria-label="Carga por semana" className="mt-2 space-y-1">{semanas.map((s) => <li key={s.inicio} className="grid grid-cols-[3rem_1fr_auto] items-center gap-2 text-xs dash:text-[13px]">
           <span className="text-text-secondary">{data(s.inicio)}</span>
           <span aria-hidden="true" className="flex h-2 overflow-hidden rounded-full bg-bg"><span className="bg-primary" style={{ width: `${(s.agendadas / maximo) * 100}%` }} /><span className="bg-primary-soft" style={{ width: `${(s.previstas / maximo) * 100}%` }} /></span>
           <span className="tabular-nums text-text-primary">{plural(s.agendadas, 'agendada', 'agendadas')}{s.previstas ? ` + ${plural(s.previstas, 'prevista', 'previstas')}` : ''}</span>

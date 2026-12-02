@@ -112,7 +112,7 @@ describe('DashboardPage', () => {
     expect(await screen.findByRole('article', { name: 'Equipamentos ativos' })).toBeInTheDocument()
     expect(get).toHaveBeenCalledWith('/relatorios/dashboard')
     expect(screen.getByText('1.284')).toBeInTheDocument()
-    expect(screen.getByText('+2,4% vs mês anterior')).toBeInTheDocument()
+    expect(screen.getByText('+2,4% vs mês ant.')).toBeInTheDocument()
     expect(screen.getByText('1 nova OT hoje')).toBeInTheDocument()
     expect(screen.getByText('−0,4 p.p. nesta semana')).toBeInTheDocument()
     expect(within(screen.getByRole('article', { name: 'Chamados abertos' })).getByText('3')).toHaveClass('text-text-primary')

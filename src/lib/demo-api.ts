@@ -1127,7 +1127,7 @@ const dashboard = {
   documentosVencendo30d: 2,
   chamadosRecentes: tickets.map((ticket, index) => ({
     id: ticket.id,
-    codigo: `CH-${index + 1}`,
+    codigo: ticket.codigo ?? `CH-${String(index + 1).padStart(4, '0')}`,
     hospitalId: ticket.hospitalId,
     equipamentoId: ticket.equipamentoId,
     severidade: String(ticket.severidade).toLowerCase(),

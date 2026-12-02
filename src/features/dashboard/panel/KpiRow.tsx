@@ -1,6 +1,7 @@
 import type { UseQueryResult } from '@tanstack/react-query'
 import type { ReportIndicators } from '../api/reports'
 import type { DashboardSummary } from '../types'
+import { plural } from '@/lib/plural'
 import { Slot } from './PanelCard'
 import { formatCount, formatMetric, formatPercent } from '../components/report-format'
 
@@ -16,7 +17,7 @@ function Kpi({ label, value, note, noteTone = 'neutral', valueTone = 'neutral', 
   return <Slot span={3}><article aria-label={label} aria-busy={loading || undefined} className="flex h-full min-w-0 flex-col justify-between rounded-xl border border-border bg-surface p-4 shadow-sm shadow-black/[0.04]">
     <h2 className="break-words text-sm font-medium leading-4 text-text-secondary">{label}</h2>
     {loading ? <div className="h-11 w-24 animate-pulse rounded bg-bg" /> : <p className={`text-[40px] font-bold leading-[44px] tracking-tight tabular-nums ${toneClass[valueTone]}`}>{value}</p>}
-    <p className={`inline-flex w-fit max-w-full items-center gap-1.5 rounded-2xl px-2.5 py-0.5 text-xs font-medium leading-4 ${pillClass[noteTone]}`}><span aria-hidden="true" className={`size-1.5 shrink-0 rounded-full ${dotClass[noteTone]}`} /><span className="break-words">{note}</span></p>
+    <p title={note} className={`inline-flex w-fit max-w-full items-center gap-1.5 whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium leading-4 ${pillClass[noteTone]}`}><span aria-hidden="true" className={`size-1.5 shrink-0 rounded-full ${dotClass[noteTone]}`} /><span className="truncate">{note}</span></p>
   </article></Slot>
 }
 
@@ -32,11 +33,11 @@ export function KpiRow({ data, indicators }: { data: DashboardSummary; indicator
   const indicatorsNote = indicators.isError ? 'Indicadores indisponíveis' : 'Sem dado no período'
   const change = data.activeEquipmentChangePercent
   return <>
-    <Kpi label="Equipamentos ativos" value={formatCount(data.activeEquipment)} note={change === null ? NO_COMPARISON : `${change > 0 ? '+' : change < 0 ? '−' : ''}${formatMetric(Math.abs(change))}% vs mês anterior`} />
+    <Kpi label="Equipamentos ativos" value={formatCount(data.activeEquipment)} note={change === null ? NO_COMPARISON : `${change > 0 ? '+' : change < 0 ? '−' : ''}${formatMetric(Math.abs(change))}% vs mês ant.`} />
     <Kpi label="OT em aberto" value={formatCount(data.openWorkOrders)} note={data.newWorkOrdersToday === null ? `${formatCount(data.inExecutionWorkOrders)} em execução` : `${formatCount(data.newWorkOrdersToday)} ${data.newWorkOrdersToday === 1 ? 'nova OT' : 'novas OTs'} hoje`} noteTone={data.newWorkOrdersToday === null ? 'warning' : 'neutral'} />
-    <Kpi label="Chamados abertos" value={formatCount(data.openTickets)} note={`${formatCount(data.criticalTicketsOpen)} críticos em aberto`} noteTone={data.criticalTicketsOpen > 0 ? 'danger' : 'success'} />
-    <Kpi label="SLA de resolução no prazo" value={formatPercent(sla)} loading={indicators.isPending} note={sla === null ? indicatorsNote : `Atendimento: ${formatPercent(slaAtendimento)} · 30 dias`} noteTone={sla === null ? 'neutral' : sla >= 90 ? 'success' : sla >= 75 ? 'warning' : 'danger'} />
+    <Kpi label="Chamados abertos" value={formatCount(data.openTickets)} note={`${plural(data.criticalTicketsOpen, 'crítico', 'críticos')} em aberto`} noteTone={data.criticalTicketsOpen > 0 ? 'danger' : 'success'} />
+    <Kpi label="SLA de resolução no prazo" value={formatPercent(sla)} loading={indicators.isPending} note={sla === null ? indicatorsNote : `Atend. ${formatPercent(slaAtendimento)}`} noteTone={sla === null ? 'neutral' : sla >= 90 ? 'success' : sla >= 75 ? 'warning' : 'danger'} />
     <Kpi label="Preventivas atrasadas" value={formatCount(data.overduePreventiveWorkOrders)} valueTone={data.overduePreventiveWorkOrders > 0 ? 'warning' : 'neutral'} note={data.overduePreventiveWorkOrders > 0 ? 'Agende as pendentes' : 'Preventivas em dia'} noteTone={data.overduePreventiveWorkOrders > 0 ? 'warning' : 'success'} />
-    <Kpi label="Assinaturas pendentes" value={formatCount(totalAssinaturas)} loading={indicators.isPending} note={assinaturas ? `${assinaturas.ots} OTs · ${assinaturas.chamados} chamados · ${assinaturas.campanhas} campanhas` : indicatorsNote} noteTone={totalAssinaturas ? 'warning' : 'neutral'} valueTone={totalAssinaturas ? 'warning' : 'neutral'} />
+    <Kpi label="Assinaturas pendentes" value={formatCount(totalAssinaturas)} loading={indicators.isPending} note={assinaturas ? `${assinaturas.ots} OT · ${assinaturas.chamados} ch. · ${assinaturas.campanhas} camp.` : indicatorsNote} noteTone={totalAssinaturas ? 'warning' : 'neutral'} valueTone={totalAssinaturas ? 'warning' : 'neutral'} />
   </>
 }
