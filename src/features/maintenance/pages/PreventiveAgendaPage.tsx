@@ -16,12 +16,20 @@ import {
 import { WorkOrdersTabs } from '../components/WorkOrdersTabs'
 
 const SEMANA = ['seg', 'ter', 'qua', 'qui', 'sex', 'sáb', 'dom']
+// Situação por cor E por sinal: glifo na frente (✓ concluída, ▲ atrasada, ○ agendada, ✕ não realizada); a previsão do
+// plano continua tracejada e sem glifo. Bordas fortes para o tema claro.
 const tomChip: Record<string, string> = {
-  em_dia: 'border-info/40 bg-bg text-text-primary',
-  atrasada: 'aviso-alerta text-text-primary',
+  em_dia: 'border-info bg-bg text-text-primary',
+  atrasada: 'border-danger bg-surface text-text-primary',
   concluida: 'border-primary bg-primary-soft text-text-primary',
-  nao_realizada: 'border-border bg-bg text-text-muted',
-  prevista: 'border-dashed border-border bg-bg text-text-secondary',
+  nao_realizada: 'border-text-muted bg-surface-hi text-text-secondary',
+  prevista: 'border-dashed border-text-secondary bg-bg text-text-secondary',
+}
+const glifoSituacao: Record<string, string> = { concluida: '✓', atrasada: '▲', em_dia: '○', nao_realizada: '✕' }
+const corGlifo: Record<string, string> = { concluida: 'text-primary', atrasada: 'text-danger', em_dia: 'text-info', nao_realizada: 'text-text-muted' }
+function Glifo({ situacao }: { situacao: string }) {
+  const g = glifoSituacao[situacao]
+  return g ? <span aria-hidden="true" className={`mr-1 font-bold ${corGlifo[situacao] ?? ''}`}>{g}</span> : null
 }
 const tomBadge = (situacao: string) => situacao === 'concluida' ? 'success' as const : situacao === 'atrasada' ? 'danger' as const : situacao === 'em_dia' ? 'info' as const : 'muted' as const
 const mesLabel = (ano: number, mes: number) => new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric' }).format(new Date(ano, mes, 1))
@@ -84,7 +92,7 @@ export function PreventiveAgendaPage() {
         </div>
         <div className="flex items-center gap-1" role="group" aria-label="Período">
           <button type="button" onClick={() => mover(-1)} aria-label={visao === 'mes' ? 'Mês anterior' : 'Semana anterior'} className="grid size-9 place-items-center rounded-md border border-border text-text-secondary hover:bg-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"><ChevronLeft aria-hidden="true" size={16} /></button>
-          <h2 aria-live="polite" className="min-w-40 text-center text-sm font-semibold capitalize text-text-primary">{rotuloPeriodo}</h2>
+          <h2 aria-live="polite" className="min-w-40 text-center text-sm font-semibold text-text-primary first-letter:uppercase">{rotuloPeriodo}</h2>
           <button type="button" onClick={() => mover(1)} aria-label={visao === 'mes' ? 'Próximo mês' : 'Próxima semana'} className="grid size-9 place-items-center rounded-md border border-border text-text-secondary hover:bg-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"><ChevronRight aria-hidden="true" size={16} /></button>
           <button type="button" onClick={irParaHoje} className="ml-1 h-9 rounded-md border border-border px-3 text-xs font-medium text-text-secondary hover:bg-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">Hoje</button>
         </div>
@@ -94,7 +102,7 @@ export function PreventiveAgendaPage() {
       </div>
 
       <ul aria-label="Legenda" className="flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-text-secondary">
-        {(['em_dia', 'atrasada', 'concluida', 'nao_realizada', 'prevista'] as const).map((s) => <li key={s} className="flex items-center gap-1.5"><span aria-hidden="true" className={`inline-block h-3 w-5 rounded border ${tomChip[s]}`} />{situacaoAgendaLabel(s)}</li>)}
+        {(['em_dia', 'atrasada', 'concluida', 'nao_realizada', 'prevista'] as const).map((s) => <li key={s} className="flex items-center gap-1.5"><span aria-hidden="true" className={`inline-flex h-4 w-7 items-center justify-center rounded border text-[11px] leading-none ${tomChip[s]}`}>{glifoSituacao[s] ? <span className={`font-bold ${corGlifo[s]}`}>{glifoSituacao[s]}</span> : null}</span>{situacaoAgendaLabel(s)}</li>)}
       </ul>
 
       {agenda.isError ? <p role="alert" className="rounded-lg border border-border bg-surface p-4 text-xs text-danger">{agendaErrorMessage(agenda.error)} <button type="button" onClick={() => void agenda.refetch()} className="font-medium text-primary hover:underline">Tentar novamente</button></p> : null}
@@ -121,7 +129,7 @@ export function PreventiveAgendaPage() {
         {agenda.isLoading ? <div aria-busy="true" aria-label="Carregando agenda" className="h-24 animate-pulse rounded-lg bg-surface" />
           : diasComItem.length === 0 ? <p className="rounded-lg border border-dashed border-border bg-surface px-4 py-6 text-center text-xs text-text-muted">{visao === 'mes' ? 'Nenhuma preventiva neste mês.' : 'Nenhuma preventiva nesta semana.'}</p>
           : diasComItem.map((d) => { const iso = isoDia(d); return <section key={iso} aria-label={diaLabel(iso)} className="rounded-lg border border-border bg-surface p-3">
-            <h3 className="text-xs font-semibold capitalize text-text-primary">{diaLabel(iso)}</h3>
+            <h3 className="text-xs font-semibold text-text-primary first-letter:uppercase">{diaLabel(iso)}</h3>
             <ul className="mt-2 space-y-1.5">{(porDia.get(iso) ?? []).map((item, index) => <li key={`${item.otId ?? item.planoId}-${index}`}><ChipAgenda item={item} detalhado /></li>)}</ul>
           </section> })}
       </div>
@@ -138,8 +146,8 @@ export function PreventiveAgendaPage() {
 function ChipAgenda({ item, detalhado = false }: { item: AgendaItem; detalhado?: boolean }) {
   const classe = `block truncate rounded border px-1.5 py-0.5 text-[11px] ${tomChip[item.situacao] ?? tomChip.em_dia}`
   const conteudo = detalhado
-    ? <span className="flex flex-wrap items-center gap-1.5"><span className="font-medium">{itemTexto(item)}</span><span className="min-w-0 truncate text-text-secondary">{item.equipamentoNome}</span><Badge variant={tomBadge(item.situacao)}>{situacaoAgendaLabel(item.situacao)}</Badge></span>
-    : itemTexto(item)
+    ? <span className="flex flex-wrap items-center gap-1.5"><span className="font-medium"><Glifo situacao={item.situacao} />{itemTexto(item)}</span><span className="min-w-0 truncate text-text-secondary">{item.equipamentoNome}</span><Badge variant={tomBadge(item.situacao)}>{situacaoAgendaLabel(item.situacao)}</Badge></span>
+    : <><Glifo situacao={item.situacao} /><span className="sr-only">{situacaoAgendaLabel(item.situacao)}: </span>{itemTexto(item)}</>
   if (item.tipo === 'ot' && item.otId) return <Link to={`/work-orders/${item.otId}`} title={itemTitulo(item)} className={`${classe} outline-none hover:opacity-80 focus-visible:ring-2 focus-visible:ring-primary`}>{conteudo}</Link>
   return <span title={`${itemTitulo(item)}: ainda não virou OT`} className={classe}>{conteudo}</span>
 }

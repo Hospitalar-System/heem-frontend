@@ -54,6 +54,24 @@ describe('Agenda das preventivas (Epic 27)', () => {
     expect(within(celula).getByRole('button', { name: '+2 mais' })).toBeInTheDocument()
   })
 
+  it('a situação tem sinal além da cor: glifo na frente do código e na legenda', async () => {
+    render(<PreventiveAgendaPage />, { wrapper: Providers })
+    const celula = await screen.findByLabelText(/, 5 itens$/)
+    expect(within(celula).getByText('○')).toBeInTheDocument() // agendada (OT-1)
+    expect(within(celula).getByText('▲')).toBeInTheDocument() // atrasada (OT-2)
+    const legenda = screen.getByRole('list', { name: 'Legenda' })
+    for (const glifo of ['○', '▲', '✓', '✕']) expect(within(legenda).getByText(glifo)).toBeInTheDocument()
+    expect(within(legenda).getByText('Previsão do plano')).toBeInTheDocument()
+  })
+
+  it('os rótulos de período usam maiúscula só na 1ª letra (sem Title Case)', async () => {
+    render(<PreventiveAgendaPage />, { wrapper: Providers })
+    const titulo = await screen.findByRole('heading', { level: 2, name: /\d{4}$/ })
+    expect(titulo.className).toContain('first-letter:uppercase')
+    expect(titulo.className).not.toContain('capitalize')
+    expect(titulo.textContent).toMatch(/ de \d{4}$/)
+  })
+
   it('"+N mais" abre o dia com todos os itens; previsão marcada como previsão (sem link)', async () => {
     const user = userEvent.setup()
     render(<PreventiveAgendaPage />, { wrapper: Providers })
