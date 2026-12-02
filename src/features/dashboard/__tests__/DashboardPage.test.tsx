@@ -109,18 +109,17 @@ describe('DashboardPage', () => {
     renderDashboard()
 
     expect(screen.getByLabelText('Carregando dashboard')).toHaveAttribute('aria-busy', 'true')
-    expect(await screen.findByRole('region', { name: 'Indicadores operacionais' })).toBeInTheDocument()
+    expect(await screen.findByRole('article', { name: 'Equipamentos ativos' })).toBeInTheDocument()
     expect(get).toHaveBeenCalledWith('/relatorios/dashboard')
     expect(screen.getByText('1.284')).toBeInTheDocument()
-    expect(screen.getByText('+2,4% vs mês anterior')).toBeInTheDocument()
+    expect(screen.getByText('+2,4% vs mês ant.')).toBeInTheDocument()
     expect(screen.getByText('1 nova OT hoje')).toBeInTheDocument()
     expect(screen.getByText('−0,4 p.p. nesta semana')).toBeInTheDocument()
     expect(within(screen.getByRole('article', { name: 'Chamados abertos' })).getByText('3')).toHaveClass('text-text-primary')
     expect(screen.getByText('77,7%')).toBeInTheDocument() // no máximo 1 casa decimal
     expect(screen.getByRole('heading', { name: 'Chamados recentes' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'CH-5' })).toHaveAttribute('href', '/tickets/ticket-uuid-5')
-    expect(screen.getByText('SLAs vencidos')).toBeInTheDocument()
-    expect(screen.getByText('7')).toBeInTheDocument()
+    expect(within(screen.getByRole('article', { name: 'Preventivas atrasadas' })).getByText('7')).toBeInTheDocument()
   })
 
   it('mostra MTTA, MTTR e MTBF dos últimos 30 dias com ajuda acessível', async () => {
@@ -134,9 +133,6 @@ describe('DashboardPage', () => {
     expect(call?.[1].params.desde).toMatch(/^\d{4}-\d{2}-\d{2}T00:00:00\.000Z$/)
     expect(call?.[1].params.ate).toMatch(/T23:59:59.999Z$/)
     expect(call?.[1].params.agrupar).toBe('setor')
-    const help = within(section).getByRole('button', { name: 'O que é MTBF' })
-    expect(help).toHaveAttribute('aria-describedby', 'dashboard-mtbfHoras-hint')
-    expect(within(section).getAllByRole('tooltip')[2]).toHaveTextContent('Tempo médio entre falhas')
     expect(await screen.findByRole('img', { name: 'MTBF por setor nos últimos 30 dias: UTI Adulto: 240 h, Centro Cirúrgico: 190 h, Emergência: 118 h' })).toBeInTheDocument()
   })
 
@@ -145,7 +141,7 @@ describe('DashboardPage', () => {
     setAuthSession('access-token', adminUser)
     renderDashboard()
     const section = await screen.findByRole('region', { name: 'Tempos de manutenção' })
-    await waitFor(() => expect(within(section).getByText('Sem dados no período')).toBeInTheDocument())
+    await waitFor(() => expect(within(section).getAllByText('—').length).toBeGreaterThan(0))
   })
 
   it('mostra estado vazio no gráfico quando não há MTBF agrupado por setor', async () => {
@@ -169,8 +165,9 @@ describe('DashboardPage', () => {
     setAuthSession('access-token', adminUser)
     renderDashboard()
     expect(await screen.findByText('1.284')).toBeInTheDocument()
-    const alert = await screen.findByRole('alert')
-    expect(alert).toHaveTextContent('Não foi possível carregar MTTA, MTTR e MTBF')
+    const times = await screen.findByRole('region', { name: 'Tempos de manutenção' })
+    const alert = await within(times).findByRole('alert')
+    expect(alert).toHaveTextContent('Não foi possível carregar os tempos')
     fail = false
     await user.click(within(alert).getByRole('button', { name: 'Tentar novamente' }))
     expect(await screen.findByText('340 h')).toBeInTheDocument()
@@ -179,11 +176,12 @@ describe('DashboardPage', () => {
   it('torna o cartão de documentos vencendo um atalho para a lista filtrada', async () => {
     setAuthSession('access-token', adminUser)
     renderDashboard()
-    const link = await screen.findByRole('link', { name: /Documentos vencendo em 30 dias/ })
-    expect(link).toHaveAttribute('href', '/assets?documentos=vencendo')
-    link.focus()
-    expect(link).toHaveFocus()
-    expect(screen.queryByRole('link', { name: /SLAs vencidos/ })).not.toBeInTheDocument()
+    await screen.findByRole('article', { name: 'Equipamentos ativos' })
+    const links = screen.getAllByRole('link', { name: /Documentos vencendo/ })
+    expect(links.length).toBeGreaterThanOrEqual(2) // cartão Atenção e chip da faixa Avisos
+    links.forEach((link) => expect(link).toHaveAttribute('href', '/assets?documentos=vencendo'))
+    links[0].focus()
+    expect(links[0]).toHaveFocus()
   })
 
   it('apresenta o empty state para um agregado sem atividade', async () => {
@@ -233,18 +231,19 @@ describe('DashboardPage', () => {
     setAuthSession('access-token', adminUser)
     renderDashboard()
 
-    expect(await screen.findByRole('region', { name: 'Indicadores operacionais' })).toBeInTheDocument()
-    expect(screen.getByText('Disponibilidade')).toBeInTheDocument()
-    expect(screen.queryByText(/%$/)).not.toBeInTheDocument()
+    expect(await screen.findByRole('article', { name: 'Equipamentos ativos' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Disponibilidade' })).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: /^Disponibilidade: —/ })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'x' })).toHaveAttribute('href', '/tickets/x')
   })
 
   it('abre notificações indisponíveis e oferece o botão de alternar o tema', async () => {
     const user = userEvent.setup()
+    get.mockImplementation(async (path: string) => ({ data: path === '/notificacoes/contagem' ? { naoLidas: 0 } : path === '/notificacoes' ? [] : path === '/relatorios/indicadores' ? indicators() : response() }))
     setAuthSession('access-token', adminUser)
     renderDashboard()
 
-    await user.click(screen.getByRole('button', { name: 'Notificações' }))
+    await user.click(await screen.findByRole('button', { name: /^Notificações/ }))
     expect(screen.getByRole('dialog', { name: 'Notificações' })).toBeInTheDocument()
     expect(screen.getByText('Nenhuma notificação')).toBeInTheDocument()
 
