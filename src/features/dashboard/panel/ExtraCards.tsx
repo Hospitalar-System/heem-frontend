@@ -137,11 +137,13 @@ const toneValue = { neutral: 'text-text-primary', warning: 'text-warning', dange
 export function AvisosCard({ avisos }: { avisos: Aviso[] }) {
   return <ExtraCard id="extra-avisos" title="Avisos" subtitle="Atalhos para o que pede atenção" chip="Agora">
     <ul aria-label="Avisos" className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-      {avisos.map((a) => {
+      {avisos.map((a, index) => {
         const tag = a.tone === 'neutral' ? null : toneTag[a.tone]
         const body = <><span className="flex items-start justify-between gap-2"><span className="text-[11px] font-medium text-text-secondary">{a.label}</span>{tag ? <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold ${tag.cls}`}>{tag.text}</span> : null}</span><span className="mt-0.5 flex items-baseline gap-1.5"><span className={`text-sm font-semibold tabular-nums ${toneValue[a.tone]}`}>{a.value}</span>{a.note ? <span className="text-[11px] text-text-muted">{a.note}</span> : null}</span></>
         const cls = `block rounded-lg border bg-bg px-3 py-2 ${toneBorder[a.tone]}`
-        return <li key={a.key}>{a.to
+        // quantidade ímpar: o último atalho ocupa as duas colunas, sem deixar a célula da direita vazia
+        const ultimoImpar = index === avisos.length - 1 && avisos.length % 2 === 1
+        return <li key={a.key} className={ultimoImpar ? 'sm:col-span-2' : undefined}>{a.to
           ? <Link to={a.to} aria-label={`${a.label}: ${a.value}${a.note ? `, ${a.note}` : ''}${tag ? `, ${tag.text.toLowerCase()}` : ''}`} className={`${cls} outline-none hover:bg-surface-hi focus-visible:ring-2 focus-visible:ring-primary`}>{body}</Link>
           : <div role="group" aria-label={`${a.label}: ${a.value}`} className={cls}>{body}</div>}</li>
       })}

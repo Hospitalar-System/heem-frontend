@@ -8,7 +8,7 @@ import { clearAuthSession, setAuthSession } from '@/features/auth/session'
 import type { UserProfileDTO } from '@/features/auth/types'
 import { DashboardPage } from '../pages/DashboardPage'
 import { contratosVencendo } from '../panel/avisos'
-import { ParkCard, ProductivityCard } from '../panel/ExtraCards'
+import { AvisosCard, ParkCard, ProductivityCard } from '../panel/ExtraCards'
 
 const { get } = vi.hoisted(() => ({ get: vi.fn() }))
 vi.mock('@/lib/axios', () => ({ apiClient: { get } }))
@@ -103,6 +103,17 @@ describe('Painel do Epic 31', () => {
     setAuthSession('t', user(['admin_cliente']))
     renderPage()
     expect(await screen.findByText('1 automático')).toBeInTheDocument()
+  })
+
+  it('avisos: com quantidade ímpar o último tile ocupa as duas colunas; com par, nenhum', () => {
+    const make = (n: number) => Array.from({ length: n }, (_, i) => ({ key: `k${i}`, label: `Aviso ${i}`, value: String(i), tone: 'neutral' as const }))
+    const spans = (n: number) => { const { unmount } = render(<MemoryRouter><AvisosCard avisos={make(n)} /></MemoryRouter>); const r = within(screen.getByRole('list', { name: 'Avisos' })).queryAllByRole('listitem').map((li) => li.className.includes('sm:col-span-2')); unmount(); return r }
+    expect(spans(9).filter(Boolean)).toHaveLength(1)
+    expect(spans(9).at(-1)).toBe(true)
+    expect(spans(8).some(Boolean)).toBe(false)
+    expect(spans(10).some(Boolean)).toBe(false)
+    expect(spans(1)).toEqual([true])
+    expect(spans(0)).toEqual([])
   })
 
   it('contratos de SLA vencendo contam só contrato com fim em até 30 dias', () => {
