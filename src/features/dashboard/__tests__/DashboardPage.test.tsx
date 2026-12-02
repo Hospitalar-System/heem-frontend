@@ -169,7 +169,7 @@ describe('DashboardPage', () => {
     setAuthSession('access-token', adminUser)
     renderDashboard()
     expect(await screen.findByText('1.284')).toBeInTheDocument()
-    const alert = await screen.findByRole('alert')
+    const alert = await screen.findByRole('alert', { name: 'Tempos de manutenção' })
     expect(alert).toHaveTextContent('Não foi possível carregar MTTA, MTTR e MTBF')
     fail = false
     await user.click(within(alert).getByRole('button', { name: 'Tentar novamente' }))

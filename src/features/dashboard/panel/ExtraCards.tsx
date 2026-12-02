@@ -1,0 +1,152 @@
+import type { UseQueryResult } from '@tanstack/react-query'
+import { Link } from 'react-router-dom'
+import { formatBRL } from '@/lib/money'
+import { plural } from '@/lib/plural'
+import type { ReportIndicators } from '../api/reports'
+import { formatCount, formatMetric, formatPercent } from '../components/report-format'
+import type { Aviso } from './avisos'
+import { ExtraCard, ExtraEmpty, ExtraError, ExtraLoading, ExtraRow, ExtraSub } from './ExtraCard'
+
+export type IndicatorsQuery = Pick<UseQueryResult<ReportIndicators>, 'data' | 'isPending' | 'isError' | 'refetch'>
+const WINDOW = 'Últimos 30 dias'
+
+const estadoLabels: Record<string, string> = { ativo: 'Apto', nao_apto: 'Não apto', em_manutencao: 'Em manutenção', inativo: 'Inativo', desativado: 'Desativado', descartado: 'Descartado', obsoleto: 'Obsoleto' }
+const estadoColors: Record<string, string> = { ativo: 'var(--primary)', nao_apto: 'var(--danger)', em_manutencao: 'var(--warning)', obsoleto: 'var(--obsoleto)' }
+/** Estado desconhecido aparece cru (humanizado); nunca some. */
+const estadoLabel = (estado: string) => estadoLabels[estado] ?? estado.replaceAll('_', ' ')
+
+/** Agenda das preventivas (Epic 27): aderência à data prevista e carga das próximas semanas. */
+export function AgendaCard({ query }: { query: IndicatorsQuery }) {
+  const a = query.data?.agendaPreventiva ?? null
+  const semanas = a?.cargaPorSemana ?? []
+  const maximo = Math.max(1, ...semanas.map((s) => s.agendadas + s.previstas))
+  const data = (iso: string) => iso.split('-').reverse().slice(0, 2).join('/')
+  return <ExtraCard id="extra-agenda" title="Agenda das preventivas" subtitle="Aderência e carga por semana" chip="Próximas semanas">
+    {query.isPending ? <ExtraLoading label="Carregando a agenda das preventivas" />
+      : query.isError ? <ExtraError message="Não foi possível carregar a agenda." onRetry={() => void query.refetch()} />
+      : !a ? <ExtraEmpty title="Sem dados da agenda" hint="Aparece quando houver preventivas agendadas." />
+      : <>
+        <div role="group" aria-label="Aderência à data prevista">
+          <p className="text-xs font-medium text-text-secondary">Aderência à data prevista</p>
+          <p className="mt-1 text-[26px] font-semibold leading-8 tracking-tight text-text-primary">{formatPercent(a.percentualNaDataPrevista ?? null)}</p>
+          <p className="mt-1 text-[11px] font-medium text-text-muted">{a.feitasNaDataPrevista} de {a.concluidas} concluídas no dia previsto</p>
+        </div>
+        <ol aria-label="Carga por semana" className="mt-3 border-t border-border pt-3">{semanas.map((s) => <li key={s.inicio} className="grid grid-cols-[3rem_1fr_auto] items-center gap-2.5 py-1 text-[13px]">
+          <span className="text-text-secondary">{data(s.inicio)}</span>
+          <span aria-hidden="true" className="flex h-1.5 overflow-hidden rounded-full bg-bg"><span className="bg-primary" style={{ width: `${(s.agendadas / maximo) * 100}%` }} /><span className="bg-primary-soft" style={{ width: `${(s.previstas / maximo) * 100}%` }} /></span>
+          <span className="tabular-nums text-text-primary">{plural(s.agendadas, 'agendada', 'agendadas')}{s.previstas ? ` + ${plural(s.previstas, 'prevista', 'previstas')}` : ''}</span>
+        </li>)}</ol>
+      </>}
+  </ExtraCard>
+}
+
+/** Estoque (Epic 30): alertas, valor parado e itens mais usados. */
+export function StockCard({ query }: { query: IndicatorsQuery }) {
+  const e = query.data?.estoque ?? null
+  const maisUsados = Array.isArray(e?.maisUsados) ? e.maisUsados.slice(0, 3) : []
+  return <ExtraCard id="extra-stock" title="Estoque" subtitle="Alertas e consumo" chip={WINDOW}>
+    {query.isPending ? <ExtraLoading label="Carregando o estoque" />
+      : query.isError ? <ExtraError message="Não foi possível carregar o estoque." onRetry={() => void query.refetch()} />
+      : !e ? <ExtraEmpty title="Sem dados de estoque" hint="Aparecem quando houver itens e movimentações." />
+      : <>
+        <div>
+          <ExtraRow label="Abaixo do mínimo" value={formatCount(e.itensAbaixoDoMinimo)} tone={e.itensAbaixoDoMinimo > 0 ? 'warning' : 'neutral'} to="/estoque/alertas" />
+          <ExtraRow label="Lotes vencendo" value={formatCount(e.lotesVencendo)} tone={e.lotesVencendo > 0 ? 'warning' : 'neutral'} to="/estoque/alertas" />
+          <ExtraRow label="Pendentes de devolução" value={formatCount(e.retiradasPendentes)} to="/estoque/retiradas" />
+          <ExtraRow label="Valor parado" value={e.valorParado == null ? '—' : formatBRL(e.valorParado)} />
+          <ExtraRow label="Última contagem" value={e.ultimaContagem ? `${plural(e.ultimaContagem.itensContados, 'item', 'itens')} · ${plural(e.ultimaContagem.itensComDiferenca, 'diferença', 'diferenças')}` : 'Nenhuma ainda'} />
+        </div>
+        <ExtraSub title="Mais usados no período">
+          {maisUsados.length === 0 ? <p className="text-[11px] text-text-muted">Nenhuma retirada ou baixa no período.</p>
+            : <ol aria-label="Itens mais usados">{maisUsados.map((i, index) => <li key={i.itemId} className="flex justify-between gap-3 py-1 text-[13px]"><span className="min-w-0 truncate text-text-primary" title={`${index + 1}. ${i.nome}`}>{index + 1}. {i.nome}</span><span className="shrink-0 tabular-nums text-text-secondary">{formatCount(i.quantidade)} {i.unidade}</span></li>)}</ol>}
+        </ExtraSub>
+      </>}
+  </ExtraCard>
+}
+
+/** Custos e orçamentos (Epics 28 e 32). */
+export function CostsCard({ query }: { query: IndicatorsQuery }) {
+  const c = query.data?.custos ?? null
+  const o = query.data?.orcamentos ?? null
+  const maisCaros = (c?.maisCaros ?? []).slice(0, 3)
+  return <ExtraCard id="extra-costs" title="Custos e orçamentos" subtitle="Manutenção e aprovações" chip={WINDOW}>
+    {query.isPending ? <ExtraLoading label="Carregando custos e orçamentos" />
+      : query.isError ? <ExtraError message="Não foi possível carregar custos e orçamentos." onRetry={() => void query.refetch()} />
+      : !c && !o ? <ExtraEmpty title="Sem custos nem orçamentos" hint="Aparecem quando houver lançamentos ou orçamentos no período." />
+      : <>
+        <div>
+          <ExtraRow label="Custo no período" value={c ? formatBRL(c.custoPeriodo) : '—'} to="/custos" />
+          <ExtraRow label="Equipamentos acima do limite" value={c ? formatCount(c.acimaDoLimite) : '—'} tone={c && c.acimaDoLimite > 0 ? 'warning' : 'neutral'} to="/custos" />
+          <ExtraRow label="Orçamentos aguardando" value={o ? formatCount(o.aguardandoAprovacao) : '—'} tone={o && o.aguardandoAprovacao > 0 ? 'warning' : 'neutral'} />
+          <ExtraRow label="Taxa de aprovação" value={o ? formatPercent(o.taxaAprovacaoPercentual ?? null) : '—'} />
+          <ExtraRow label="Valor aprovado" value={o ? formatBRL(o.valorAprovadoNoPeriodo) : '—'} />
+        </div>
+        {maisCaros.length ? <ExtraSub title="Equipamentos mais caros"><ol aria-label="Equipamentos mais caros">{maisCaros.map((i, index) => <li key={i.equipamentoId} className="flex justify-between gap-3 py-1 text-[13px]"><span className="min-w-0 truncate text-text-primary" title={`${index + 1}. ${i.codigo} · ${i.nome}`}>{index + 1}. {i.codigo} · {i.nome}</span><span className="shrink-0 tabular-nums text-text-secondary">{formatBRL(i.valor)}</span></li>)}</ol></ExtraSub> : null}
+      </>}
+  </ExtraCard>
+}
+
+/** Produtividade (Epic 23): top 5 técnicos por OTs concluídas e o tempo médio de execução. */
+export function ProductivityCard({ query }: { query: IndicatorsQuery }) {
+  const lista = (query.data?.produtividadeTecnicos ?? []).slice(0, 5)
+  const max = Math.max(1, ...lista.map((t) => t.otsConcluidas))
+  const total = lista.reduce((sum, t) => sum + t.otsConcluidas, 0)
+  const comTempo = lista.filter((t) => t.tempoMedioExecucaoMin != null)
+  const pesoTempo = comTempo.reduce((sum, t) => sum + t.otsConcluidas, 0)
+  const tempoGeral = pesoTempo > 0 ? comTempo.reduce((sum, t) => sum + (t.tempoMedioExecucaoMin as number) * t.otsConcluidas, 0) / pesoTempo : null
+  return <ExtraCard id="extra-productivity" title="Produtividade" subtitle="OTs concluídas por técnico" chip={WINDOW}>
+    {query.isPending ? <ExtraLoading label="Carregando a produtividade" />
+      : query.isError ? <ExtraError message="Não foi possível carregar a produtividade." onRetry={() => void query.refetch()} />
+      : lista.length === 0 ? <ExtraEmpty title="Sem OTs concluídas por técnico" hint="Aparecem quando houver OTs concluídas no período." />
+      : <>
+        <div role="group" aria-label="Total de OTs concluídas">
+          <p className="text-xs font-medium text-text-secondary">OTs concluídas pelos técnicos</p>
+          <p className="mt-1 text-[26px] font-semibold leading-8 tracking-tight text-text-primary">{formatCount(total)}</p>
+          <p className="mt-1 text-[11px] font-medium text-text-muted">{tempoGeral == null ? 'Sem tempo de execução registrado' : `${formatMetric(tempoGeral)} min de execução em média`}</p>
+        </div>
+        <ol aria-label="Produtividade dos técnicos" className="mt-3 border-t border-border pt-3">{lista.map((t, index) => <li key={t.tecnicoId} className="border-b border-border py-2.5 first:pt-0 last:border-b-0 last:pb-0">
+        <div className="flex items-center gap-2.5 text-[13px]"><span className="min-w-0 flex-1 truncate text-text-secondary">{index + 1}. {t.nome}</span><span className="text-[11px] text-text-muted">{t.tempoMedioExecucaoMin == null ? 'sem tempo' : `${formatMetric(t.tempoMedioExecucaoMin)} min em média`}</span><span className="w-8 text-right text-sm font-semibold tabular-nums text-text-primary">{formatCount(t.otsConcluidas)}</span></div>
+        <div aria-hidden="true" className="mt-2 h-1.5 overflow-hidden rounded-full bg-bg"><div className="h-full rounded-full bg-primary" style={{ width: `${(t.otsConcluidas / max) * 100}%` }} /></div>
+      </li>)}</ol>
+      </>}
+  </ExtraCard>
+}
+
+/** Parque por estado (Epic 24): equipamentos hoje em cada estado. */
+export function ParkCard({ query }: { query: IndicatorsQuery }) {
+  const lista = query.data?.parquePorEstado ?? []
+  const total = lista.reduce((sum, i) => sum + i.quantidade, 0)
+  return <ExtraCard id="extra-park" title="Parque por estado" subtitle={total ? `${formatCount(total)} equipamentos` : 'Equipamentos por estado'} chip="Agora">
+    {query.isPending ? <ExtraLoading label="Carregando o parque" />
+      : query.isError ? <ExtraError message="Não foi possível carregar o parque." onRetry={() => void query.refetch()} />
+      : lista.length === 0 ? <ExtraEmpty title="Sem dados do parque" hint="Aparecem quando houver equipamentos cadastrados." />
+      : <ul aria-label="Equipamentos por estado">{lista.map((i) => <li key={i.estado} className="flex items-center gap-2.5 border-b border-border py-2.5 first:pt-0 last:border-b-0 last:pb-0">
+        <span aria-hidden="true" className="size-2.5 shrink-0 rounded-full" style={{ backgroundColor: estadoColors[i.estado] ?? 'var(--text-muted)' }} />
+        <span className="min-w-0 flex-1 text-[13px] text-text-secondary">{estadoLabel(i.estado)}</span>
+        <span className="text-sm font-semibold tabular-nums text-text-primary">{formatCount(i.quantidade)}</span>
+        <span className="w-12 text-right text-[11px] tabular-nums text-text-muted">{total ? formatPercent((i.quantidade / total) * 100) : '—'}</span>
+      </li>)}</ul>}
+  </ExtraCard>
+}
+
+const toneBorder = { neutral: 'border-transparent', warning: 'border-warning', danger: 'border-danger' } as const
+const toneTag = { warning: { text: 'Atenção', cls: 'badge-warning' }, danger: { text: 'Crítico', cls: 'badge-danger' } } as const
+const toneValue = { neutral: 'text-text-primary', warning: 'text-warning', danger: 'text-danger' } as const
+
+/** Avisos: um atalho por tema, com o número e a tela de origem (empréstimos, contratos, visitas, reincidentes...). */
+export function AvisosCard({ avisos }: { avisos: Aviso[] }) {
+  return <ExtraCard id="extra-avisos" title="Avisos" subtitle="Atalhos para o que pede atenção" chip="Agora">
+    <ul aria-label="Avisos" className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+      {avisos.map((a, index) => {
+        const tag = a.tone === 'neutral' ? null : toneTag[a.tone]
+        const body = <><span className="flex items-start justify-between gap-2"><span className="text-[11px] font-medium text-text-secondary">{a.label}</span>{tag ? <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold ${tag.cls}`}>{tag.text}</span> : null}</span><span className="mt-0.5 flex items-baseline gap-1.5"><span className={`text-sm font-semibold tabular-nums ${toneValue[a.tone]}`}>{a.value}</span>{a.note ? <span className="text-[11px] text-text-muted">{a.note}</span> : null}</span></>
+        const cls = `block rounded-lg border bg-bg px-3 py-2 ${toneBorder[a.tone]}`
+        // quantidade ímpar: o último atalho ocupa as duas colunas, sem deixar a célula da direita vazia
+        const ultimoImpar = index === avisos.length - 1 && avisos.length % 2 === 1
+        return <li key={a.key} className={ultimoImpar ? 'sm:col-span-2' : undefined}>{a.to
+          ? <Link to={a.to} aria-label={`${a.label}: ${a.value}${a.note ? `, ${a.note}` : ''}${tag ? `, ${tag.text.toLowerCase()}` : ''}`} className={`${cls} outline-none hover:bg-surface-hi focus-visible:ring-2 focus-visible:ring-primary`}>{body}</Link>
+          : <div role="group" aria-label={`${a.label}: ${a.value}`} className={cls}>{body}</div>}</li>
+      })}
+    </ul>
+  </ExtraCard>
+}

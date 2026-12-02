@@ -1,3 +1,4 @@
+import { plural } from '@/lib/plural'
 /** Story 27.1 (aditivo em /relatorios/indicadores): aderência e carga por semana da agenda das preventivas. */
 export interface IndicadoresAgendaPreventiva {
   concluidas: number
@@ -27,7 +28,7 @@ export function AgendaPreventivaIndicators({ data }: { data: IndicadoresAgendaPr
         : <ol aria-label="Carga por semana" className="mt-2 space-y-1.5">{semanas.map((s) => <li key={s.inicio} className="grid grid-cols-[4.5rem_1fr_auto] items-center gap-2 text-xs">
           <span className="text-text-secondary">Sem. {dataCurta(s.inicio)}</span>
           <span aria-hidden="true" className="flex h-2 overflow-hidden rounded-full bg-bg"><span className="bg-primary" style={{ width: `${(s.agendadas / maximo) * 100}%` }} /><span className="bg-primary-soft" style={{ width: `${(s.previstas / maximo) * 100}%` }} /></span>
-          <span className="tabular-nums text-text-primary">{s.agendadas} agendadas{s.previstas ? ` + ${s.previstas} previstas` : ''}</span>
+          <span className="tabular-nums text-text-primary">{plural(s.agendadas, 'agendada', 'agendadas')}{s.previstas ? ` + ${plural(s.previstas, 'prevista', 'previstas')}` : ''}</span>
         </li>)}</ol>}
     </div>
   </section>

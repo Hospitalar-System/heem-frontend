@@ -67,7 +67,7 @@ export function DashboardAttention({ data }: { data: DashboardSummary }) {
               >
                 <Info aria-hidden="true" className="size-4" />
               </button>
-              <span id="dashboard-severity-hint" role="tooltip" className="pointer-events-none absolute left-0 top-7 z-20 w-56 rounded-md border border-border bg-surface p-2 text-[11px] font-normal leading-4 text-text-primary opacity-0 shadow-lg transition-opacity group-focus-within:opacity-100 group-hover:opacity-100">
+              <span id="dashboard-severity-hint" role="tooltip" className="pointer-events-none absolute right-0 top-7 z-20 w-56 sm:left-0 sm:right-auto rounded-md border border-border bg-surface p-2 text-[11px] font-normal leading-4 text-text-primary opacity-0 shadow-lg transition-opacity group-focus-within:opacity-100 group-hover:opacity-100">
                 Distribuição dos chamados abertos por severidade. As barras comparam cada quantidade com a severidade que tem mais chamados.
               </span>
             </span>
