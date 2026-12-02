@@ -47,6 +47,7 @@ const EstoqueContagemDetailPage = lazy(() => import('@/features/estoque/pages/Es
 const CustosPage = lazy(() => import('@/features/custos/pages/CustosPage').then((module) => ({ default: module.CustosPage })))
 const NotasFiscaisPage = lazy(() => import('@/features/custos/pages/NotasFiscaisPage').then((module) => ({ default: module.NotasFiscaisPage })))
 const NotaFiscalDetailPage = lazy(() => import('@/features/custos/pages/NotaFiscalDetailPage').then((module) => ({ default: module.NotaFiscalDetailPage })))
+const PreventiveAgendaPage = lazy(() => import('@/features/maintenance/pages/PreventiveAgendaPage').then((module) => ({ default: module.PreventiveAgendaPage })))
 const EstoqueAlertasPage = lazy(() => import('@/features/estoque/pages/EstoqueAlertasPage').then((module) => ({ default: module.EstoqueAlertasPage })))
 
 const PreventiveCampaignsPage = lazy(() => import('@/features/maintenance/pages/PreventiveCampaignsPage').then((module) => ({ default: module.PreventiveCampaignsPage })))
@@ -99,6 +100,7 @@ export const routes = [
   { path: '/work-orders', element: <RequireRole role="admin_cliente"><Suspense fallback={<RouteContentFallback />}><WorkOrdersPage /></Suspense></RequireRole> },
   { path: '/work-orders/new', element: <RequireRole role="admin_cliente"><Suspense fallback={<RouteContentFallback />}><WorkOrdersPage /></Suspense></RequireRole> },
   { path: '/work-orders/rotinas', element: <RequireRole role="admin_cliente" allowPlatformAdmin={false} deniedTo="/access-denied"><Suspense fallback={<RouteContentFallback />}><PreventiveRoutinesPage /></Suspense></RequireRole> },
+  { path: '/work-orders/agenda', element: <RequireRole role="admin_cliente" allowPlatformAdmin={false} deniedTo="/access-denied"><Suspense fallback={<RouteContentFallback />}><PreventiveAgendaPage /></Suspense></RequireRole> },
   { path: '/work-orders/campanhas', element: <RequireRole role="admin_cliente" allowPlatformAdmin={false} deniedTo="/access-denied"><Suspense fallback={<RouteContentFallback />}><PreventiveCampaignsPage /></Suspense></RequireRole> },
   { path: '/work-orders/campanhas/new', element: <RequireRole role="admin_cliente" allowPlatformAdmin={false} deniedTo="/access-denied"><Suspense fallback={<RouteContentFallback />}><PreventiveCampaignFormPage /></Suspense></RequireRole> },
   { path: '/work-orders/campanhas/:id', element: <RequireRole role="admin_cliente" allowPlatformAdmin={false} deniedTo="/access-denied"><Suspense fallback={<RouteContentFallback />}><PreventiveCampaignDetailPage /></Suspense></RequireRole> },
