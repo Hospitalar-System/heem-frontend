@@ -5,9 +5,9 @@ export const fullscreenSupported = () => typeof document !== 'undefined' && Bool
 
 /** Tela cheia de um elemento, sincronizada com `fullscreenchange` (Esc sai e o estado acompanha). */
 export function useFullscreen(target: RefObject<HTMLElement | null>) {
-  const [active, setActive] = useState(() => typeof document !== 'undefined' && document.fullscreenElement !== null)
+  const [active, setActive] = useState(() => typeof document !== 'undefined' && Boolean(document.fullscreenElement))
   useEffect(() => {
-    const onChange = () => setActive(document.fullscreenElement !== null)
+    const onChange = () => setActive(Boolean(document.fullscreenElement))
     document.addEventListener('fullscreenchange', onChange)
     return () => document.removeEventListener('fullscreenchange', onChange)
   }, [])

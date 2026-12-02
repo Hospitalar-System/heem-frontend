@@ -31,7 +31,8 @@ export function useAutoRefresh(enabled: boolean, intervalMs = AUTO_REFRESH_MS) {
 export function useLastUpdated(): number | null {
   const client = useQueryClient()
   const cache = client.getQueryCache()
-  const subscribe = (listener: () => void) => cache.subscribe(listener)
+  // só "updated": "added" dispara durante a renderização de outro componente
+  const subscribe = (listener: () => void) => cache.subscribe((event) => { if (event.type === 'updated') listener() })
   // o snapshot é um número (estável entre leituras iguais)
   const snapshot = () => {
     const times = cache.findAll({ predicate: (query) => isPanelQuery(query.queryKey) }).map((query) => query.state.dataUpdatedAt).filter(Boolean)

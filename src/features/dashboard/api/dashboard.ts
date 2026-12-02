@@ -25,10 +25,11 @@ export function dashboardIndicatorsWindow(now = new Date()) {
 }
 
 /** Indicadores de manutenção dos últimos 30 dias, agrupados por setor para alimentar os cards e o gráfico de MTBF. */
-export function useDashboardIndicators() {
+export function useDashboardIndicators(enabled = true) {
   const { desde, ate } = dashboardIndicatorsWindow()
   return useQuery({
     queryKey: ['dashboard-indicators', desde, ate, 'setor'],
+    enabled,
     queryFn: async () => (await apiClient.get<ReportIndicators>('/relatorios/indicadores', { params: { desde, ate, agrupar: 'setor' } })).data,
   })
 }

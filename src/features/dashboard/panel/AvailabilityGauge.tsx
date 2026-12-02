@@ -1,8 +1,8 @@
 import { formatMetric, formatPercent } from '../components/report-format'
 import { GAUGE_OK, GAUGE_WARNING, gaugeStatus } from './gauge'
 
-const SIZE = 132
-const STROKE = 14
+const SIZE = 114
+const STROKE = 12
 const R = (SIZE - STROKE) / 2
 const CENTER = SIZE / 2
 // anel de 270°, aberto embaixo: começa em 135° e termina em 405°
@@ -32,7 +32,7 @@ export function AvailabilityGauge({ percent, weeklyChangePp }: { percent: number
         <path d={arc(START, START + SWEEP)} fill="none" stroke="var(--border)" strokeWidth={STROKE} strokeLinecap="round" />
         {percent !== null && clamped > 0 ? <path d={arc(START, Math.max(end, START + 0.5))} fill="none" stroke={status.color} strokeWidth={STROKE} strokeLinecap="round" /> : null}
       </svg>
-      <span className="absolute inset-0 grid place-items-center text-[30px] font-bold tabular-nums leading-none text-text-primary">{formatPercent(percent)}</span>
+      <span className="absolute inset-0 grid place-items-center text-[26px] font-bold tabular-nums leading-none text-text-primary">{formatPercent(percent)}</span>
     </div>
     <div className="min-w-0">
       <h2 id="availability-gauge-title" className="text-base font-semibold leading-6 text-text-primary">Disponibilidade</h2>
