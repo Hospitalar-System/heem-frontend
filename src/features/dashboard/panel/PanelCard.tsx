@@ -16,7 +16,7 @@ export function PanelCard({ title, subtitle, chip, id, children, className = '',
   bodyClassName?: string
 }) {
   return <section aria-labelledby={`${id}-title`} className={`flex h-full min-h-0 min-w-0 flex-col rounded-xl border border-border bg-surface p-4 shadow-sm shadow-black/[0.04] ${className}`}>
-    <header className="mb-2 flex shrink-0 items-start justify-between gap-3">
+    <header className="mb-2 flex shrink-0 flex-wrap items-start justify-between gap-x-3 gap-y-1">
       <div className="min-w-0">
         <h2 id={`${id}-title`} className="text-base font-semibold leading-6 text-text-primary">{title}</h2>
         {subtitle ? <p className="text-xs leading-4 text-text-muted">{subtitle}</p> : null}
@@ -53,9 +53,9 @@ export function PanelEmpty({ title, hint }: { title: string; hint?: string }) {
 export function BigStat({ label, value, note, tone = 'neutral' }: { label: string; value: string; note?: string; tone?: 'neutral' | 'danger' | 'warning' | 'success' }) {
   const color = tone === 'danger' ? 'text-danger' : tone === 'warning' ? 'text-warning' : 'text-text-primary'
   return <div role="group" aria-label={label} className="min-w-0">
-    <p className="truncate text-sm font-medium text-text-secondary">{label}</p>
+    <p className="break-words text-sm font-medium text-text-secondary">{label}</p>
     <p className={`text-[32px] font-bold leading-9 tracking-tight tabular-nums ${color}`}>{value}</p>
-    {note ? <p className="truncate text-xs text-text-muted">{note}</p> : null}
+    {note ? <p className="break-words text-xs text-text-muted">{note}</p> : null}
   </div>
 }
 

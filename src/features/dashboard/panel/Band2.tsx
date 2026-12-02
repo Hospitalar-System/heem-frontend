@@ -12,6 +12,12 @@ type IndicatorsQuery = Pick<UseQueryResult<ReportIndicators>, 'data' | 'isPendin
 const WINDOW_CHIP = 'Últimos 30 dias'
 const TICK = { fill: 'var(--text-secondary)', fontSize: 12 }
 
+/** Rótulo do eixo X que quebra em linhas ("Em execução" vira duas) em vez de sobrepor o vizinho. */
+function WrapTick({ x, y, payload }: { x?: number; y?: number; payload?: { value: string } }) {
+  const words = String(payload?.value ?? '').split(' ')
+  return <text x={x} y={y} textAnchor="middle" fill="var(--text-secondary)" fontSize={12}>{words.map((word, index) => <tspan key={word} x={x} dy={index === 0 ? 12 : 14}>{word}</tspan>)}</text>
+}
+
 const statusColors: Record<WorkOrderStatus, string> = {
   scheduled: 'var(--text-secondary)',
   inProgress: 'var(--warning)',
@@ -27,7 +33,7 @@ export function OtStatusCard({ data }: { data: DashboardSummary['workOrdersBySta
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={data} margin={{ top: 22, right: 8, left: 0, bottom: 2 }} barCategoryGap="24%">
           <CartesianGrid vertical={false} stroke="var(--border)" strokeDasharray="3 6" opacity={0.55} />
-          <XAxis dataKey="label" axisLine={false} tickLine={false} tick={TICK} tickMargin={8} interval={0} />
+          <XAxis dataKey="label" axisLine={false} tickLine={false} tick={<WrapTick />} interval={0} height={44} />
           <YAxis axisLine={false} tickLine={false} tick={{ ...TICK, fill: 'var(--text-muted)' }} allowDecimals={false} width={34} />
           <Tooltip {...chartTooltipProps} formatter={(value) => [value, 'Ordens']} />
           <Bar dataKey="count" radius={[7, 7, 2, 2]} maxBarSize={72} isAnimationActive={false}>
@@ -80,14 +86,14 @@ export function TimesCard({ query }: { query: IndicatorsQuery }) {
       : query.isError || !d ? <PanelError message="Não foi possível carregar os tempos." onRetry={() => void query.refetch()} />
       : <>
         <dl className="grid grid-cols-3 gap-x-3 gap-y-2">
-          {times.map(({ key, label, hint }) => <div key={key} className="min-w-0"><dt className="truncate text-xs font-medium text-text-secondary">{label}</dt><dd className="text-[22px] font-bold leading-7 tabular-nums text-text-primary">{formatHours(d[key] ?? null)}</dd><p className="truncate text-xs text-text-muted">{hint}</p></div>)}
-          <div className="min-w-0"><dt className="truncate text-xs font-medium text-text-secondary">Resolvidos sem OT</dt><dd className="text-[22px] font-bold leading-7 tabular-nums text-text-primary">{formatPercent(d.resolvidosSemOtPct ?? null)}</dd><p className="truncate text-xs text-text-muted">{d.chamadosResolvidosSemOt == null ? 'Sem dado' : `${plural(d.chamadosResolvidosSemOt, 'chamado', 'chamados')}`}</p></div>
+          {times.map(({ key, label, hint }) => <div key={key} className="min-w-0"><dt className="break-words text-xs font-medium text-text-secondary">{label}</dt><dd className="text-[22px] font-bold leading-7 tabular-nums text-text-primary">{formatHours(d[key] ?? null)}</dd><p className="break-words text-xs text-text-muted">{hint}</p></div>)}
+          <div className="min-w-0"><dt className="break-words text-xs font-medium text-text-secondary">Resolvidos sem OT</dt><dd className="text-[22px] font-bold leading-7 tabular-nums text-text-primary">{formatPercent(d.resolvidosSemOtPct ?? null)}</dd><p className="break-words text-xs text-text-muted">{d.chamadosResolvidosSemOt == null ? 'Sem dado' : `${plural(d.chamadosResolvidosSemOt, 'chamado', 'chamados')}`}</p></div>
         </dl>
         <div className="mt-3 border-t border-border pt-2">
           <h3 className="text-xs font-semibold text-text-secondary">Espera por motivo de pausa (média)</h3>
           {motivos.length === 0 ? <p className="mt-1 text-xs text-text-muted">Nenhum chamado pausado no período.</p>
             : <ul aria-label="Espera por motivo" className="mt-1 space-y-1">{motivos.map((m) => <li key={m.motivo} className="grid grid-cols-[minmax(0,9rem)_1fr_auto] items-center gap-2 text-xs">
-              <span className="truncate text-text-primary">{pauseReasonLabel(m.motivo)}</span>
+              <span className="break-words text-text-primary">{pauseReasonLabel(m.motivo)}</span>
               <span aria-hidden="true" className="h-2 overflow-hidden rounded-full bg-bg"><span className="block h-full rounded-full bg-warning" style={{ width: `${((m.horasMedias ?? 0) / maxMotivo) * 100}%` }} /></span>
               <span className="tabular-nums text-text-secondary">{formatHours(m.horasMedias)} · {plural(m.chamados, 'chamado', 'chamados')}</span>
             </li>)}</ul>}

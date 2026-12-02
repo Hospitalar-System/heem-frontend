@@ -19,7 +19,7 @@ const severityOrder: TicketSeverity[] = ['critical', 'high', 'medium', 'low']
 
 function Row({ label, value, to, tone = 'neutral' }: { label: string; value: string; to?: string; tone?: 'neutral' | 'danger' | 'warning' }) {
   const color = tone === 'danger' ? 'text-danger' : tone === 'warning' ? 'text-warning' : 'text-text-primary'
-  const body = <><span className="min-w-0 flex-1 truncate text-sm text-text-secondary">{label}</span><span className={`text-base font-bold tabular-nums ${color}`}>{value}</span></>
+  const body = <><span className="min-w-0 flex-1 break-words text-sm text-text-secondary">{label}</span><span className={`text-base font-bold tabular-nums ${color}`}>{value}</span></>
   return to
     ? <Link to={to} className="flex items-baseline gap-2 rounded px-1 py-0.5 outline-none hover:bg-bg focus-visible:ring-2 focus-visible:ring-primary">{body}</Link>
     : <div className="flex items-baseline gap-2 px-1 py-0.5">{body}</div>
@@ -63,7 +63,7 @@ export function StockCard({ query }: { query: IndicatorsQuery }) {
         <div className="mt-2 border-t border-border pt-2">
           <h3 className="text-xs font-semibold text-text-secondary">Mais usados no período</h3>
           {maisUsados.length === 0 ? <p className="mt-1 text-xs text-text-muted">Nenhuma retirada ou baixa no período.</p>
-            : <ol aria-label="Itens mais usados" className="mt-1 space-y-0.5 text-xs">{maisUsados.map((i, index) => <li key={i.itemId} className="flex justify-between gap-2"><span className="min-w-0 truncate text-text-primary">{index + 1}. {i.nome}</span><span className="tabular-nums text-text-secondary">{formatCount(i.quantidade)} {i.unidade}</span></li>)}</ol>}
+            : <ol aria-label="Itens mais usados" className="mt-1 space-y-0.5 text-xs">{maisUsados.map((i, index) => <li key={i.itemId} className="flex justify-between gap-2"><span className="min-w-0 break-words text-text-primary">{index + 1}. {i.nome}</span><span className="tabular-nums text-text-secondary">{formatCount(i.quantidade)} {i.unidade}</span></li>)}</ol>}
         </div>
       </>}
   </PanelCard>
@@ -86,7 +86,7 @@ export function CostsCard({ query }: { query: IndicatorsQuery }) {
           <Row label="Taxa de aprovação" value={o ? formatPercent(o.taxaAprovacaoPercentual ?? null) : '—'} />
           <Row label="Valor aprovado" value={o ? formatBRL(o.valorAprovadoNoPeriodo) : '—'} />
         </div>
-        {maisCaros.length ? <div className="mt-2 border-t border-border pt-2"><h3 className="text-xs font-semibold text-text-secondary">Mais caros</h3><ol aria-label="Equipamentos mais caros" className="mt-1 space-y-0.5 text-xs">{maisCaros.map((i, index) => <li key={i.equipamentoId} className="flex justify-between gap-2"><span className="min-w-0 truncate text-text-primary">{index + 1}. {i.codigo} · {i.nome}</span><span className="tabular-nums text-text-secondary">{formatBRL(i.valor)}</span></li>)}</ol></div> : null}
+        {maisCaros.length ? <div className="mt-2 border-t border-border pt-2"><h3 className="text-xs font-semibold text-text-secondary">Mais caros</h3><ol aria-label="Equipamentos mais caros" className="mt-1 space-y-0.5 text-xs">{maisCaros.map((i, index) => <li key={i.equipamentoId} className="flex justify-between gap-2"><span className="min-w-0 break-words text-text-primary">{index + 1}. {i.codigo} · {i.nome}</span><span className="tabular-nums text-text-secondary">{formatBRL(i.valor)}</span></li>)}</ol></div> : null}
       </>}
   </PanelCard>
 }
@@ -100,7 +100,7 @@ export function ProductivityCard({ query }: { query: IndicatorsQuery }) {
       : query.isError ? <PanelError message="Não foi possível carregar a produtividade." onRetry={() => void query.refetch()} />
       : lista.length === 0 ? <PanelEmpty title="—" hint="Sem OTs concluídas por técnico no período (ou o dado ainda não chegou)." />
       : <ol aria-label="Produtividade dos técnicos" className="space-y-1.5">{lista.map((t, index) => <li key={t.tecnicoId}>
-        <div className="flex items-baseline justify-between gap-2 text-sm"><span className="min-w-0 truncate text-text-primary">{index + 1}. {t.nome}</span><span className="shrink-0 tabular-nums text-text-secondary"><span className="font-bold text-text-primary">{formatCount(t.otsConcluidas)}</span> · {t.tempoMedioExecucaoMin == null ? 'sem tempo' : `${formatMetric(t.tempoMedioExecucaoMin)} min`}</span></div>
+        <div className="flex items-baseline justify-between gap-2 text-sm"><span className="min-w-0 break-words text-text-primary">{index + 1}. {t.nome}</span><span className="shrink-0 tabular-nums text-text-secondary"><span className="font-bold text-text-primary">{formatCount(t.otsConcluidas)}</span> · {t.tempoMedioExecucaoMin == null ? 'sem tempo' : `${formatMetric(t.tempoMedioExecucaoMin)} min`}</span></div>
         <div aria-hidden="true" className="mt-0.5 h-1.5 overflow-hidden rounded-full bg-bg"><div className="h-full rounded-full bg-primary" style={{ width: `${(t.otsConcluidas / max) * 100}%` }} /></div>
       </li>)}</ol>}
   </PanelCard>
@@ -120,7 +120,7 @@ export function ParkCard({ query }: { query: IndicatorsQuery }) {
       : query.isError ? <PanelError message="Não foi possível carregar o parque." onRetry={() => void query.refetch()} />
       : lista.length === 0 ? <PanelEmpty title="—" hint="O parque por estado ainda não chegou." />
       : <ul aria-label="Equipamentos por estado" className="space-y-1.5">{lista.map((i) => <li key={i.estado}>
-        <div className="flex items-center gap-2 text-sm"><span aria-hidden="true" className="size-2.5 shrink-0 rounded-full" style={{ backgroundColor: estadoColors[i.estado] ?? 'var(--text-muted)' }} /><span className="min-w-0 flex-1 truncate text-text-secondary">{estadoLabel(i.estado)}</span><span className="font-bold tabular-nums text-text-primary">{formatCount(i.quantidade)}</span><span className="w-12 text-right text-xs tabular-nums text-text-muted">{total ? formatPercent((i.quantidade / total) * 100) : '—'}</span></div>
+        <div className="flex items-center gap-2 text-sm"><span aria-hidden="true" className="size-2.5 shrink-0 rounded-full" style={{ backgroundColor: estadoColors[i.estado] ?? 'var(--text-muted)' }} /><span className="min-w-0 flex-1 break-words text-text-secondary">{estadoLabel(i.estado)}</span><span className="font-bold tabular-nums text-text-primary">{formatCount(i.quantidade)}</span><span className="w-12 text-right text-xs tabular-nums text-text-muted">{total ? formatPercent((i.quantidade / total) * 100) : '—'}</span></div>
       </li>)}</ul>}
   </PanelCard>
 }
@@ -136,7 +136,7 @@ export function RecentTicketsCard({ tickets, query }: { tickets: DashboardSummar
   return <PanelCard id="recent-tickets" title="Chamados recentes" subtitle="Últimos abertos" chip="Agora" bodyClassName="-mx-1">
     <table className="w-full border-collapse text-left text-xs tabular-nums">
       <thead className="table-head text-xs"><tr className="h-7"><th scope="col" className="px-1 font-medium">Chamado</th><th scope="col" className="px-1 font-medium">Severidade</th><th scope="col" className="px-1 font-medium">SLA</th><th scope="col" className="px-1 font-medium">Status</th></tr></thead>
-      <tbody>
+      <tbody className="[&_*]:text-xs">
         {visible.map((t) => {
           const s = t.severity ? severityStyle[t.severity] : null
           return <tr key={t.id} className="row-divider h-9 hover:bg-surface-hi">

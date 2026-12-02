@@ -14,9 +14,9 @@ const dotClass: Record<Tone, string> = { neutral: 'bg-text-muted', danger: 'bg-d
 
 function Kpi({ label, value, note, noteTone = 'neutral', valueTone = 'neutral', loading = false }: { label: string; value: string; note: string; noteTone?: Tone; valueTone?: Tone; loading?: boolean }) {
   return <Slot span={3}><article aria-label={label} aria-busy={loading || undefined} className="flex h-full min-w-0 flex-col justify-between rounded-xl border border-border bg-surface p-4 shadow-sm shadow-black/[0.04]">
-    <h2 className="truncate text-sm font-medium leading-5 text-text-secondary">{label}</h2>
+    <h2 className="break-words text-sm font-medium leading-4 text-text-secondary">{label}</h2>
     {loading ? <div className="h-11 w-24 animate-pulse rounded bg-bg" /> : <p className={`text-[40px] font-bold leading-[44px] tracking-tight tabular-nums ${toneClass[valueTone]}`}>{value}</p>}
-    <p className={`inline-flex w-fit max-w-full items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium ${pillClass[noteTone]}`}><span aria-hidden="true" className={`size-1.5 shrink-0 rounded-full ${dotClass[noteTone]}`} /><span className="truncate">{note}</span></p>
+    <p className={`inline-flex w-fit max-w-full items-center gap-1.5 rounded-2xl px-2.5 py-0.5 text-xs font-medium leading-4 ${pillClass[noteTone]}`}><span aria-hidden="true" className={`size-1.5 shrink-0 rounded-full ${dotClass[noteTone]}`} /><span className="break-words">{note}</span></p>
   </article></Slot>
 }
 

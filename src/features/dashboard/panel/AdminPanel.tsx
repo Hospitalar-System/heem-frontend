@@ -30,11 +30,11 @@ export function AdminPanel({ summary, search, fullscreen }: { summary: Dashboard
     <Slot span={7} wide><TimesCard query={indicators} /></Slot>
     <Slot span={6}><AgendaCard query={indicators} /></Slot>
 
-    <Slot span={4}><AttentionCard data={summary} /></Slot>
+    <Slot span={3}><AttentionCard data={summary} /></Slot>
     <Slot span={4}><StockCard query={indicators} /></Slot>
     <Slot span={4}><CostsCard query={indicators} /></Slot>
     <Slot span={4}><ProductivityCard query={indicators} /></Slot>
-    <Slot span={3}><ParkCard query={indicators} /></Slot>
+    <Slot span={4}><ParkCard query={indicators} /></Slot>
     <Slot span={5} wide><RecentTicketsCard tickets={summary.recentTickets} query={search} /></Slot>
 
     <Slot span={24} wide><AvisosStrip avisos={avisosDoAdmin(summary, indicators, extras)} /></Slot>

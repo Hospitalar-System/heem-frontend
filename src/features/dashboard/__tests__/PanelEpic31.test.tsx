@@ -66,7 +66,7 @@ describe('Painel do Epic 31', () => {
   })
 
   it('técnico e interno recebem o resumo sem pedir os indicadores do administrador (nada de erro nem cartão em branco)', async () => {
-    for (const role of ['tecnico', 'interno'] as const) {
+    for (const role of ['tecnico', 'interno_hospital'] as const) {
       get.mockClear()
       clearAuthSession()
       setAuthSession('t', user([role]))
