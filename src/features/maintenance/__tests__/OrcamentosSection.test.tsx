@@ -154,7 +154,7 @@ describe('OrcamentosSection', () => {
     // #314: "Nome · data"; sem ator = Sistema
     expect(within(dialog).getByText(/^Rafael Costa · /)).toBeInTheDocument()
     expect(within(dialog).getAllByText(/^Sistema · /).length).toBeGreaterThan(0)
-    expect(within(dialog).getByText('tipo novo')).toBeInTheDocument()
+    expect(within(dialog).getByText('Tipo novo')).toBeInTheDocument()
 
     await user.click(within(dialog).getByRole('button', { name: 'Remover anexo cotacao.pdf' }))
     await waitFor(() => expect(apiClient.delete).toHaveBeenCalledWith('/orcamentos/orc-1/anexos/a-1'))

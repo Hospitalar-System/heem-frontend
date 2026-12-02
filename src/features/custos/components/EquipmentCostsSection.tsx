@@ -4,6 +4,7 @@ import { toast } from 'sonner'
 import { Badge } from '@/components/ui/Badge'
 import { DatePicker } from '@/components/ui/DatePicker'
 import { Modal } from '@/components/ui/Modal'
+import { MoneyInput } from '@/components/ui/MoneyInput'
 import { Select } from '@/components/ui/Select'
 import { formatBRL, parseBRL } from '@/lib/money'
 import {
@@ -117,7 +118,7 @@ function AquisicaoModal({ equipmentId, aquisicao, onClose }: { equipmentId: stri
   return <Modal title="Aquisição e vida útil" description="Cada campo alterado fica no histórico. Sem vida útil informada, o cálculo usa 10 anos." busy={salvar.isPending} onClose={onClose}>
     <form className="space-y-4" onSubmit={(event) => void submit(event)}>
       <div className="grid gap-3 sm:grid-cols-2">
-        <label className={labelClass}>Valor de aquisição (R$)<input inputMode="decimal" placeholder="0,00" value={valor} onChange={(event) => setValor(event.target.value)} className={fieldClass} /></label>
+        <label className={labelClass}>Valor de aquisição (R$)<MoneyInput value={valor} onValueChange={setValor} className={fieldClass} /></label>
         <div className={labelClass}><span id="aquisicao-data">Data de aquisição</span><DatePicker aria-labelledby="aquisicao-data" value={data} onChange={setData} /></div>
         <label className={labelClass}>Fornecedor<input maxLength={150} value={fornecedor} onChange={(event) => setFornecedor(event.target.value)} className={fieldClass} /></label>
         <label className={labelClass}>Vida útil (anos)<input inputMode="numeric" placeholder="10" value={vidaUtil} onChange={(event) => setVidaUtil(event.target.value.replace(/\D/g, ''))} className={fieldClass} /></label>
@@ -224,7 +225,7 @@ function LancamentoModal({ equipmentId, lancamento, onClose }: { equipmentId: st
     <form className="space-y-4" onSubmit={(event) => void submit(event)}>
       <div className="grid gap-3 sm:grid-cols-2">
         <label className={labelClass}>Tipo<Select value={tipo} onChange={(next) => setTipo(next as TipoCusto)} options={TIPOS_CUSTO.map((value) => ({ value, label: tipoCustoLabel(value) }))} /></label>
-        <label className={labelClass}>Valor (R$)<input required inputMode="decimal" placeholder="0,00" value={valor} onChange={(event) => setValor(event.target.value)} disabled={pending} className={fieldClass} /></label>
+        <label className={labelClass}>Valor (R$)<MoneyInput required value={valor} onValueChange={setValor} disabled={pending} className={fieldClass} /></label>
         <div className={labelClass}><span id="lancamento-data">Data</span><DatePicker aria-labelledby="lancamento-data" required value={data} onChange={setData} disabled={pending} /></div>
         <label className={labelClass}>Fornecedor (opcional)<input maxLength={150} value={fornecedor} onChange={(event) => setFornecedor(event.target.value)} disabled={pending} className={fieldClass} /></label>
       </div>

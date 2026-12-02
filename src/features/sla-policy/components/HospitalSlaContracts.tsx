@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/Badge'
 import { Checkbox } from '@/components/ui/Checkbox'
 import { DatePicker } from '@/components/ui/DatePicker'
 import { Modal } from '@/components/ui/Modal'
+import { parseDecimal } from '@/lib/money'
 import { useSlaPolicy } from '../api/sla-policy'
 import {
   contratoSlaErrorMessage, formatPrazo, SEVERIDADES_CONTRATO, severidadeContratoLabels, useContratosSla, useSalvarContratoSla,
@@ -18,7 +19,7 @@ const dataBr = (iso: string) => iso.split('-').reverse().join('/')
 
 /** Horas digitadas ("4", "0,5", "1.5") em minutos; null se inválido. */
 function horasParaMin(texto: string): number | null {
-  const n = Number(texto.trim().replace(',', '.'))
+  const n = parseDecimal(texto, 2) ?? Number.NaN
   if (!Number.isFinite(n) || n <= 0) return null
   return Math.round(n * 60)
 }

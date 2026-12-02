@@ -7,6 +7,7 @@ import { Select } from '@/components/ui/Select'
 import { useHospitals, useSectors } from '@/features/assets/api/assets'
 import { useReportIndicators } from '@/features/dashboard/api/reports'
 import { ExportBuilder } from '@/features/dashboard/components/ExportBuilder'
+import { parseDecimal } from '@/lib/money'
 import { endOfSystemDay, startOfSystemDay } from '@/lib/system-day'
 import { custoErrorMessage, useConfiguracaoCustos, useSalvarConfiguracaoCustos } from '../api/custos'
 import { CostIndicators } from '../components/CostIndicators'
@@ -67,7 +68,7 @@ function RazaoLimiteForm() {
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setErro(null)
-    const n = Number(valor.replace(',', '.'))
+    const n = parseDecimal(valor, 2) ?? Number.NaN
     if (!Number.isFinite(n) || n <= 0 || n > 1000) { setErro('Informe um percentual maior que 0 e até 1000%.'); return }
     try {
       await salvar.mutateAsync(Math.round(n * 100) / 10000)

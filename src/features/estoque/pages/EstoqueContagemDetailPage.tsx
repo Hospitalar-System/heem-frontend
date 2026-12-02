@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { parseDecimal } from '@/lib/money'
 import { Link, useParams } from 'react-router-dom'
 import { ArrowLeft, ClipboardCheck } from 'lucide-react'
 import { toast } from 'sonner'
@@ -98,7 +99,7 @@ function RegistrarContagemModal({ contagemId, linha, onClose }: { contagemId: st
   const [erro, setErro] = useState('')
   async function salvar() {
     setErro('')
-    const qtd = quantidade.trim() ? Number(quantidade.replace(',', '.')) : null
+    const qtd = quantidade.trim() ? (parseDecimal(quantidade, 3) ?? Number.NaN) : null
     if (!identificado && (qtd === null || Number.isNaN(qtd) || qtd < 0)) { setErro('Informe o que foi contado (zero ou mais).'); return }
     try {
       await registrar.mutateAsync({ contagemId, data: { itemId: linha.itemId, quantidade: identificado ? null : qtd, unidadeIds: identificado ? achadas : null, clientId } })

@@ -4,6 +4,7 @@ import { toast } from 'sonner'
 import { apiClient } from '@/lib/axios'
 import { Field, Modal } from '@/components/ui/Modal'
 import { Select } from '@/components/ui/Select'
+import { parseDecimal } from '@/lib/money'
 import { Checkbox } from '@/components/ui/Checkbox'
 import {
   caminhoDoLocal, descricaoUnidade, FINALIDADE_LABEL, formatQtd, getEstoqueErrorMessage, MOTIVO_NAO_DEVOLVIDO_LABEL, novoClientId, useDevolver,
@@ -12,7 +13,7 @@ import {
 import type { FinalidadeRetirada, ItemEstoque, MotivoNaoDevolvido, Retirada } from '../types'
 import { inputClass, primaryButton, secondaryButton } from './estoque-ui'
 
-const numero = (value: string) => (value.trim() ? Number(value.replace(',', '.')) : null)
+const numero = (value: string) => (value.trim() ? (parseDecimal(value, 3) ?? Number.NaN) : null)
 type Alvo = { id: string; codigo?: string | null; descricao?: string | null }
 
 /** OTs em execução e chamados em andamento para a finalidade da retirada (o servidor filtra o escopo; sem acesso = lista vazia). */
