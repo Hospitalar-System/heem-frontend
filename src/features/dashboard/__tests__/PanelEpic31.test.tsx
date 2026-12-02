@@ -7,7 +7,7 @@ import { ThemeProvider } from '@/app/theme-provider'
 import { clearAuthSession, setAuthSession } from '@/features/auth/session'
 import type { UserProfileDTO } from '@/features/auth/types'
 import { DashboardPage } from '../pages/DashboardPage'
-import { avisosBasicos, contratosVencendo } from '../panel/avisos'
+import { contratosVencendo } from '../panel/avisos'
 import { ParkCard, ProductivityCard } from '../panel/ExtraCards'
 
 const { get } = vi.hoisted(() => ({ get: vi.fn() }))
@@ -105,7 +105,7 @@ describe('Painel do Epic 31', () => {
     expect(await screen.findByText('1 automático')).toBeInTheDocument()
   })
 
-  it('contratos de SLA vencendo contam só contrato com fim em até 30 dias; avisos básicos sempre existem', () => {
+  it('contratos de SLA vencendo contam só contrato com fim em até 30 dias', () => {
     const now = Date.parse('2026-12-02T12:00:00')
     expect(contratosVencendo([
       { hospitalId: '1', hospitalNome: 'A', politica: 'contrato', vigenciaFim: '2026-12-20' },
@@ -113,7 +113,6 @@ describe('Painel do Epic 31', () => {
       { hospitalId: '3', hospitalNome: 'C', politica: 'cliente', vigenciaFim: '2026-12-10' },
       { hospitalId: '4', hospitalNome: 'D', politica: 'contrato', vigenciaFim: null },
     ], now)).toBe(1)
-    expect(avisosBasicos({ overdueSla: 0, criticalTicketsOpen: 0, expiringDocuments: 0, expiringDocumentsWithinDays: 30 } as never)).toHaveLength(3)
   })
 
   it('cartões novos: produtividade e parque tratam carregando, erro e vazio sem sumir', () => {

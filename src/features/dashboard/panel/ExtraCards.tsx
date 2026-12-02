@@ -129,7 +129,7 @@ export function ParkCard({ query }: { query: IndicatorsQuery }) {
   </ExtraCard>
 }
 
-const toneBorder = { neutral: 'border-border', warning: 'border-warning', danger: 'border-danger' } as const
+const toneBorder = { neutral: 'border-transparent', warning: 'border-warning', danger: 'border-danger' } as const
 const toneTag = { warning: { text: 'Atenção', cls: 'badge-warning' }, danger: { text: 'Crítico', cls: 'badge-danger' } } as const
 const toneValue = { neutral: 'text-text-primary', warning: 'text-warning', danger: 'text-danger' } as const
 

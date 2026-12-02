@@ -3,7 +3,6 @@ import { plural } from '@/lib/plural'
 import type { ReportIndicators } from '../api/reports'
 import type { useDashboardExtras } from '../api/panel'
 import { formatCount, formatMetric, formatPercent } from '../components/report-format'
-import type { DashboardSummary } from '../types'
 
 type IndicatorsQuery = Pick<UseQueryResult<ReportIndicators>, 'data' | 'isPending' | 'isError'>
 type Extras = ReturnType<typeof useDashboardExtras>
@@ -21,7 +20,7 @@ const loading = '…'
 const unknown = '—'
 
 /** Avisos do administrador (Epics 22 a 30 e 33 que não cabem nos cartões): um chip por tema, com o número e o destino. */
-export function avisosDoAdmin(summary: DashboardSummary, ind: IndicatorsQuery, extras: Extras, now = Date.now()): Aviso[] {
+export function avisosDoAdmin(ind: IndicatorsQuery, extras: Extras, now = Date.now()): Aviso[] {
   const d = ind.data
   const pick = (q: { isPending: boolean; isError: boolean }, ok: string) => (q.isPending ? loading : q.isError ? unknown : ok)
   const sla = d?.slaPorHospital ?? null
@@ -38,16 +37,6 @@ export function avisosDoAdmin(summary: DashboardSummary, ind: IndicatorsQuery, e
     { key: 'preventiva', label: 'Chamados de preventiva', value: pick(ind, d?.chamadosDePreventiva ? formatCount(d.chamadosDePreventiva.manuais + d.chamadosDePreventiva.automaticos) : unknown), note: d?.chamadosDePreventiva ? plural(d.chamadosDePreventiva.automaticos, 'automático', 'automáticos') : undefined, tone: 'neutral', to: '/tickets' },
     { key: 'pecas', label: 'Peças trocadas', value: pick(extras.parts, pecas ? formatCount(pecas.reduce((sum, p) => sum + p.pecas, 0)) : unknown), note: pecas ? plural(pecas.reduce((sum, p) => sum + p.trocas, 0), 'troca', 'trocas') : undefined, tone: 'neutral', to: '/reports' },
     { key: 'avaliacao', label: 'Avaliação média', value: pick(extras.ratings, ratings?.media == null ? unknown : `${formatMetric(ratings.media)} / 5`), note: ratings ? plural(ratings.quantidade, 'avaliação', 'avaliações') : undefined, tone: 'neutral', to: '/reports' },
-    { key: 'documentos', label: 'Documentos vencendo', value: formatCount(summary.expiringDocuments), note: `em ${summary.expiringDocumentsWithinDays} dias`, tone: summary.expiringDocuments > 0 ? 'warning' : 'neutral', to: '/assets?documentos=vencendo' },
-    { key: 'estoque', label: 'Estoque em alerta', value: pick(ind, estoque ? formatCount(estoque.itensAbaixoDoMinimo + estoque.lotesVencendo) : unknown), note: estoque ? `${formatCount(estoque.itensAbaixoDoMinimo)} abaixo do mínimo` : undefined, tone: estoque && estoque.itensAbaixoDoMinimo + estoque.lotesVencendo > 0 ? 'warning' : 'neutral', to: '/estoque/alertas' },
-  ]
-}
-
-/** Avisos dos demais papéis: só o que o agregado do dashboard já traz. */
-export function avisosBasicos(summary: DashboardSummary): Aviso[] {
-  return [
-    { key: 'sla', label: 'SLAs vencidos', value: formatCount(summary.overdueSla), tone: summary.overdueSla > 0 ? 'danger' : 'neutral', to: '/tickets' },
-    { key: 'criticos', label: 'Chamados críticos', value: formatCount(summary.criticalTicketsOpen), tone: summary.criticalTicketsOpen > 0 ? 'danger' : 'neutral', to: '/tickets' },
-    { key: 'documentos', label: 'Documentos vencendo', value: formatCount(summary.expiringDocuments), note: `em ${summary.expiringDocumentsWithinDays} dias`, tone: summary.expiringDocuments > 0 ? 'warning' : 'neutral', to: '/assets?documentos=vencendo' },
+    { key: 'estoque', label: 'Estoque em alerta', value: pick(ind, estoque ? formatCount(estoque.itensAbaixoDoMinimo + estoque.lotesVencendo) : unknown), note: estoque ? `${formatCount(estoque.itensAbaixoDoMinimo)} abaixo do mínimo · ${plural(estoque.lotesVencendo, 'lote vencendo', 'lotes vencendo')}` : undefined, tone: estoque && estoque.itensAbaixoDoMinimo + estoque.lotesVencendo > 0 ? 'warning' : 'neutral', to: '/estoque/alertas' },
   ]
 }

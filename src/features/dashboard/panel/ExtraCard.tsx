@@ -49,5 +49,5 @@ export function ExtraRow({ label, value, to, tone = 'neutral' }: { label: string
 
 /** Seção interna do cartão (ex.: "Mais usados"). */
 export function ExtraSub({ title, children }: { title: string; children: ReactNode }) {
-  return <div className="mt-3 border-t border-border pt-3"><h3 className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-text-muted">{title}</h3>{children}</div>
+  return <div className="mt-3 border-t border-border pt-3"><h3 className="mb-2 text-xs font-medium text-text-secondary">{title}</h3>{children}</div>
 }

@@ -107,7 +107,7 @@ export function DashboardPage() {
                 {isAdmin ? <MtbfBySectorChart query={indicators} windowDays={DASHBOARD_INDICATORS_WINDOW_DAYS} /> : null}
               </div>
               <RecentTicketsTable tickets={summary.recentTickets} query={search} />
-              {isAdmin ? <AdminExtras summary={summary} indicators={indicators} /> : null}
+              {isAdmin ? <AdminExtras indicators={indicators} /> : null}
             </div>
           )}
         </div>
