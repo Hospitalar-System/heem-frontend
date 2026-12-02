@@ -52,14 +52,6 @@ export interface IndicatorValues {
   custos?: import('@/features/custos/api/custos').IndicadoresCustos | null
   /** Story 27.1 (aditivo): aderência e carga por semana da agenda das preventivas. */
   agendaPreventiva?: import('../components/AgendaPreventivaIndicators').IndicadoresAgendaPreventiva | null
-  /** Story 24.6 (aditivo, só no total): empréstimos de equipamento em aberto, atrasados e sem data prevista. */
-  emprestimos?: { abertos: number; atrasados: number; semDataPrevista: number } | null
-  /** Story 35.1 (aditivo, só no total): política de SLA aplicada hoje em cada hospital (contrato vigente ou a do cliente). */
-  slaPorHospital?: { hospitalId: string; hospitalNome: string; politica: string; contratoId?: string | null; identificacao?: string | null; vigenciaFim?: string | null }[] | null
-  /** Story 23.3 (Epic 31, aditivo, só no total): top técnicos por OTs concluídas no período. Ausente até o backend expor. */
-  produtividadeTecnicos?: { tecnicoId: string; nome: string; otsConcluidas: number; tempoMedioExecucaoMin: number | null }[] | null
-  /** Story 24.3 (Epic 31, aditivo, só no total): equipamentos por estado hoje. Ausente até o backend expor. */
-  parquePorEstado?: { estado: string; quantidade: number }[] | null
 }
 
 export interface IndicatorGroup extends IndicatorValues {
