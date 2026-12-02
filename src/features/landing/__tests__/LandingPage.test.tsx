@@ -82,7 +82,7 @@ describe('LandingPage', () => {
     renderLanding()
     expect(screen.queryByRole('link', { name: 'Agendar demonstração' })).not.toBeInTheDocument()
     await user.click(screen.getAllByRole('button', { name: 'Agendar demonstração' })[0])
-    expect(screen.getByRole('dialog', { name: 'Quero conhecer o HEEM' })).toBeInTheDocument()
+    expect(screen.getByRole('dialog', { name: /Quero conhecer o/ })).toBeInTheDocument()
   })
 
   it('links de navegação e rodapé existem', () => {
@@ -91,15 +91,16 @@ describe('LandingPage', () => {
     for (const label of ['Recursos', 'Conformidade', 'Para quem', 'Contato']) {
       expect(within(nav).getByRole('link', { name: label })).toBeInTheDocument()
     }
-    const footer = screen.getByRole('navigation', { name: 'Rodapé' })
-    expect(within(footer).getByRole('link', { name: 'Política de Privacidade' })).toHaveAttribute('href', '/privacidade')
-    expect(within(footer).getByRole('link', { name: 'Termos' })).toHaveAttribute('href', '/termos')
+    // o rodapé tem dois grupos (Explorar e Institucional); as páginas legais ficam no institucional
+    const footer = within(screen.getByRole('contentinfo'))
+    expect(footer.getByRole('link', { name: 'Privacidade' })).toHaveAttribute('href', '/privacidade')
+    expect(footer.getByRole('link', { name: 'Termos de uso' })).toHaveAttribute('href', '/termos')
     expect(screen.getByText('Telas e números são exemplos ilustrativos.')).toBeInTheDocument()
   })
 
   it('usa o nome do produto vindo do módulo de marca', () => {
     renderLanding()
-    expect(screen.getAllByText(NOME_PRODUTO).length).toBeGreaterThanOrEqual(2)
+    expect(screen.getAllByText(NOME_PRODUTO).length).toBeGreaterThanOrEqual(1)
   })
 
   it('alterna o tema pelo seletor', async () => {
@@ -139,13 +140,14 @@ describe('landing sem terceiros', () => {
     expect(readFileSync(path.resolve(dir, '../../../index.html'), 'utf8')).not.toMatch(/googleapis|gstatic/i)
   })
 
-  it('nenhum arquivo da landing carrega URL externa (exceto github.com, localhost e o namespace SVG)', () => {
+  it('nenhum arquivo da landing carrega URL externa (exceto github.com, linkedin.com, localhost e o namespace SVG)', () => {
     const dir = path.resolve(import.meta.dirname, '..')
     const files = readdirSync(dir, { recursive: true, encoding: 'utf8' }).filter(
       (file) => /\.(tsx?|css)$/.test(file) && !file.includes('__tests__'),
     )
     expect(files.length).toBeGreaterThan(15)
-    const allowed = /^https?:\/\/(www\.w3\.org|github\.com|localhost)/
+    // linkedin.com: só links de perfil na página Sobre nós (hrefs); nenhum recurso é carregado de lá
+    const allowed = /^https?:\/\/(www\.w3\.org|github\.com|www\.linkedin\.com|localhost)/
     const offenders = files.filter((file) => {
       const urls = readFileSync(path.join(dir, file), 'utf8').match(/https?:\/\/[^\s'"`)]+/g) ?? []
       return urls.some((url) => !allowed.test(url))

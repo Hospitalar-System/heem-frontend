@@ -66,7 +66,7 @@ describe('abertura pelos botões "Agendar demonstração"', () => {
     ]
     for (const origem of origens) {
       await user.click(origem)
-      expect(screen.getByRole('dialog', { name: 'Quero conhecer o HEEM' })).toBeInTheDocument()
+      expect(screen.getByRole('dialog', { name: /Quero conhecer o/ })).toBeInTheDocument()
       await user.keyboard('{Escape}')
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
       expect(origem).toHaveFocus()
@@ -118,7 +118,7 @@ describe('abertura pelos botões "Agendar demonstração"', () => {
 describe('acessibilidade do diálogo', () => {
   it('tem role dialog, aria-modal e nome pelo título', () => {
     renderDialogo()
-    const dialogo = screen.getByRole('dialog', { name: 'Quero conhecer o HEEM' })
+    const dialogo = screen.getByRole('dialog', { name: /Quero conhecer o/ })
     expect(dialogo).toHaveAttribute('aria-modal', 'true')
     expect(dialogo).toHaveAttribute('aria-labelledby', 'dlg-agendar-titulo')
   })

@@ -4,7 +4,7 @@ import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
-import { DashboardSidebar } from '@/features/dashboard/components/DashboardSidebar'
+import { DashboardUserMenu } from '@/features/dashboard/components/DashboardUserMenu'
 import { AuthSessionCacheCleanup } from '../components/AuthSessionCacheCleanup'
 import { apiClient } from '@/lib/axios'
 import { KeycloakAuthError, logoutSession } from '../api/keycloak'
@@ -28,7 +28,7 @@ function CurrentPath() {
   return <p data-testid="current-path">{location.pathname}</p>
 }
 
-function renderSidebar() {
+function renderSidebar() { // o botão de sair vive no menu da conta (#179)
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   })
@@ -39,7 +39,7 @@ function renderSidebar() {
       <AuthSessionCacheCleanup />
       <MemoryRouter initialEntries={['/dashboard']} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
         <Routes>
-          <Route path="/dashboard" element={<DashboardSidebar />} />
+          <Route path="/dashboard" element={<DashboardUserMenu />} />
           <Route path="/login" element={<CurrentPath />} />
         </Routes>
       </MemoryRouter>
@@ -63,7 +63,9 @@ describe('authenticated session logout', () => {
 
   it('revokes the refresh token, clears memory, storages and query cache, then goes to login', async () => {
     const { client } = renderSidebar()
-    await userEvent.setup().click(screen.getByRole('button', { name: 'Sair' }))
+    const actor = userEvent.setup()
+    await actor.click(screen.getByRole('button', { name: 'Conta de Clara Mendes' }))
+    await actor.click(screen.getByRole('button', { name: 'Sair da conta' }))
 
     expect(logoutSession).toHaveBeenCalledWith('refresh-token')
     expect(getAuthState()).toEqual({ accessToken: null, user: null, isAuthenticated: false })
@@ -76,7 +78,9 @@ describe('authenticated session logout', () => {
   it('still clears the local session when revoking the token fails on the network', async () => {
     vi.mocked(logoutSession).mockRejectedValue(new KeycloakAuthError('network'))
     const { client } = renderSidebar()
-    await userEvent.setup().click(screen.getByRole('button', { name: 'Sair' }))
+    const actor = userEvent.setup()
+    await actor.click(screen.getByRole('button', { name: 'Conta de Clara Mendes' }))
+    await actor.click(screen.getByRole('button', { name: 'Sair da conta' }))
 
     await waitFor(() => expect(logoutSession).toHaveBeenCalledWith('refresh-token'))
     expect(getAuthState().isAuthenticated).toBe(false)

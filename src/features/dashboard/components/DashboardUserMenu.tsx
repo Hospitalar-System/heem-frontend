@@ -100,7 +100,7 @@ export function DashboardUserMenu() {
             <button
               type="button"
               onClick={handleLogout}
-              className="flex min-h-10 w-full items-center gap-2 rounded-md px-3 text-left text-sm text-danger outline-none hover:bg-danger/10 focus-visible:ring-2 focus-visible:ring-primary"
+              className="flex min-h-10 w-full items-center gap-2 rounded-md px-3 text-left text-sm text-danger outline-none hover:bg-surface-hi focus-visible:ring-2 focus-visible:ring-primary"
             >
               <LogOut aria-hidden="true" size={16} />
               <span>Sair da conta</span>

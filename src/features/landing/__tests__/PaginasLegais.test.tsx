@@ -33,12 +33,12 @@ describe.each([
   ['/privacidade', politicaPrivacidade],
   ['/termos', termosDeUso],
 ] as const)('rota %s', (caminho, documento) => {
-  it('existe, renderiza o título, o aviso provisório e a versão', async () => {
+  it('existe e renderiza o título (a página não exibe mais o aviso provisório); a versão segue no conteúdo', async () => {
     await abrir(caminho)
     expect(await screen.findByRole('heading', { level: 1, name: documento.titulo })).toBeInTheDocument()
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
-    expect(screen.getByRole('note')).toHaveTextContent(AVISO_PROVISORIO)
-    expect(screen.getByRole('note')).toHaveTextContent(`Versão: ${VERSAO_POLITICA}.`)
+    expect(screen.queryByRole('note')).not.toBeInTheDocument()
+    expect(AVISO_PROVISORIO).toContain(`Versão: ${VERSAO_POLITICA}.`)
     expect(VERSAO_POLITICA).toBe('provisoria-1')
     expect(screen.queryByText(/ainda está em desenvolvimento/)).not.toBeInTheDocument()
   })
@@ -89,9 +89,9 @@ describe.each([
     await screen.findByRole('heading', { level: 1, name: documento.titulo })
     const nav = screen.getByRole('navigation', { name: 'Seções da página' })
     expect(within(nav).getByRole('link', { name: 'Recursos' })).toHaveAttribute('href', '/#recursos')
-    const rodape = screen.getByRole('navigation', { name: 'Rodapé' })
-    expect(within(rodape).getByRole('link', { name: 'Política de Privacidade' })).toHaveAttribute('href', '/privacidade')
-    expect(within(rodape).getByRole('link', { name: 'Termos' })).toHaveAttribute('href', '/termos')
+    const rodape = screen.getByRole('contentinfo')
+    expect(within(rodape).getByRole('link', { name: 'Privacidade' })).toHaveAttribute('href', '/privacidade')
+    expect(within(rodape).getByRole('link', { name: 'Termos de uso' })).toHaveAttribute('href', '/termos')
   })
 })
 
@@ -99,11 +99,11 @@ describe('ligações e vazamento de metas', () => {
   it('o rodapé da landing leva às duas páginas legais', async () => {
     const user = userEvent.setup()
     await abrir('/')
-    const rodape = await screen.findByRole('navigation', { name: 'Rodapé' })
-    await user.click(within(rodape).getByRole('link', { name: 'Termos' }))
+    const rodape = await screen.findByRole('contentinfo')
+    await user.click(within(rodape).getByRole('link', { name: 'Termos de uso' }))
     expect(await screen.findByRole('heading', { level: 1, name: 'Termos de Uso' })).toBeInTheDocument()
     expect(window.location.pathname).toBe('/termos')
-    await user.click(within(screen.getByRole('navigation', { name: 'Rodapé' })).getByRole('link', { name: 'Política de Privacidade' }))
+    await user.click(within(screen.getByRole('contentinfo')).getByRole('link', { name: 'Privacidade' }))
     expect(await screen.findByRole('heading', { level: 1, name: 'Política de Privacidade' })).toBeInTheDocument()
     expect(window.location.pathname).toBe('/privacidade')
   })

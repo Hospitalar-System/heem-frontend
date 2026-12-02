@@ -29,8 +29,7 @@ export function DashboardPage() {
 
   return (
     <main className="flex min-h-screen w-full bg-bg text-text-primary">
-      <div className={`fixed inset-0 z-40 bg-bg/80 transition-opacity motion-reduce:transition-none lg:hidden ${mobileNavOpen ? 'opacity-100' : 'pointer-events-none opacity-0'}`}>
-        tetse</div>
+      <div className={`fixed inset-0 z-40 bg-bg/80 transition-opacity motion-reduce:transition-none lg:hidden ${mobileNavOpen ? 'opacity-100' : 'pointer-events-none opacity-0'}`} />
       <div className={`sticky top-0 hidden h-screen h-dvh shrink-0 self-start transition-[width] duration-200 motion-reduce:transition-none lg:flex ${collapsed ? 'w-[72px]' : 'w-[248px]'}`}>
         <DashboardSidebar collapsed={collapsed} onToggleCollapsed={toggleCollapsed} />
       </div>
