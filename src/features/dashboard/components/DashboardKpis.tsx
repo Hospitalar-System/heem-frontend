@@ -1,4 +1,5 @@
 import type { DashboardSummary } from '../types'
+import { plural } from '@/lib/plural'
 import { formatMetric, formatPercent } from './report-format'
 
 /** Sem dado do período anterior para comparar. */
@@ -35,7 +36,7 @@ export function DashboardKpis({ data }: { data: DashboardSummary }) {
     {
       label: 'Chamados abertos',
       value: data.openTickets.toLocaleString('pt-BR'),
-      note: `${data.criticalTicketsOpen.toLocaleString('pt-BR')} críticos em aberto`,
+      note: `${plural(data.criticalTicketsOpen, 'crítico', 'críticos')} em aberto`,
       noteTone: data.criticalTicketsOpen > 0 ? 'danger' : 'success',
     },
     {
