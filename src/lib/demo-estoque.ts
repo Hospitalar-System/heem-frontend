@@ -201,6 +201,7 @@ export function handleEstoque(method: string, path: string, body: Rec, params?: 
     if (q > 0) movimentacoes.push(linha)
     return linha
   }
+  if (path === '/estoque/visao-geral') return visaoGeralDemo(params)
   // Story 30.6 e 30.5: alertas e divergencias
   if (path === '/estoque/alertas') return alertas()
   if (path === '/estoque/divergencias') return saldos().filter((x) => Number(x.quantidade) < 0)
@@ -299,5 +300,96 @@ export function indicadoresEstoqueDemo(): Rec {
     retiradasPendentes: pendentes,
     ultimaContagem: { contagemId: 'cont-demo-0', localId: 'local-demo-central', localNome: 'Almoxarifado central', aprovadaEm: ago(13), itensContados: 2, itensComDiferenca: 1, ajustes: 1 },
     valorParado: 43280.5,
+  }
+}
+
+/** Story 36.1: visão geral do estoque no modo demonstração, derivada das mesmas movimentações (administrador: com valores). */
+function visaoGeralDemo(params?: Record<string, unknown>): Rec {
+  const dias = Number(params?.dias ?? 30)
+  const noEscopo = new Set<string>(locais.map((l) => l.id as string))
+  if (params?.localId) {
+    noEscopo.clear()
+    const fila = [params.localId as string]
+    while (fila.length) {
+      const atual = fila.pop() as string
+      if (noEscopo.has(atual)) continue
+      noEscopo.add(atual)
+      locais.filter((l) => l.paiId === atual).forEach((l) => fila.push(l.id as string))
+    }
+  }
+  const custo = (itemId: unknown): number | null => {
+    const entradas = movimentacoes.filter((m) => m.tipo === 'entrada' && m.itemId === itemId && m.valorUnitario !== null)
+    const qtd = entradas.reduce((t, m) => t + Number(m.quantidade), 0)
+    return qtd ? entradas.reduce((t, m) => t + Number(m.quantidade) * Number(m.valorUnitario), 0) / qtd : null
+  }
+  const doEscopo = saldos().filter((x) => noEscopo.has(x.localId as string) && Number(x.quantidade) > 0)
+  const porLocal = new Map<string, { itens: number; quantidade: number; valor: number | null; divergentes: number }>()
+  for (const x of saldos().filter((y) => noEscopo.has(y.localId as string))) {
+    const atual = porLocal.get(x.localId as string) ?? { itens: 0, quantidade: 0, valor: null, divergentes: 0 }
+    const q = Number(x.quantidade)
+    if (q < 0) {
+      atual.divergentes += 1
+    } else {
+      const c = custo(x.itemId)
+      atual.itens += 1
+      atual.quantidade += q
+      if (c !== null) atual.valor = (atual.valor ?? 0) + q * c
+    }
+    porLocal.set(x.localId as string, atual)
+  }
+  const semCusto = new Set(doEscopo.filter((x) => custo(x.itemId) === null).map((x) => x.itemId)).size
+  const comCusto = doEscopo.filter((x) => custo(x.itemId) !== null)
+  const valorParado = comCusto.length ? comCusto.reduce((t, x) => t + Number(x.quantidade) * (custo(x.itemId) as number), 0) : null
+  const limite = Date.now() - dias * 86400000
+  const ehUso = (m: Rec) => m.tipo === 'retirada' || m.tipo === 'baixa'
+  const usos = movimentacoes.filter((m) => ehUso(m) && noEscopo.has(m.localOrigemId as string) && Date.parse(String(m.ocorridoEm)) >= limite)
+  const porItem = new Map<string, number>()
+  usos.forEach((m) => porItem.set(m.itemId as string, (porItem.get(m.itemId as string) ?? 0) + Number(m.quantidade)))
+  const agora = new Date()
+  const serie = Array.from({ length: 12 }, (_, n) => {
+    const mes = new Date(Date.UTC(agora.getUTCFullYear(), agora.getUTCMonth() - (11 - n), 1)).toISOString().slice(0, 10)
+    const doMes = movimentacoes.filter((m) => ehUso(m) && String(m.ocorridoEm).slice(0, 7) === mes.slice(0, 7))
+    return { mes, usos: doMes.length, quantidade: doMes.reduce((t, m) => t + Number(m.quantidade), 0), valor: null }
+  })
+  const a = alertas()
+  const pendentes = movimentacoes.filter((m) => m.tipo === 'retirada').map(retiradaView).filter((r) => r.voltaAoEstoque && Number(r.pendente) > 0).length
+  const parados = itens.filter((i) => i.ativo && totalDoItem(i.id) > 0 && !movimentacoes.some((m) => m.itemId === i.id && Date.parse(String(m.ocorridoEm)) >= Date.now() - 90 * 86400000))
+  return {
+    desde: new Date(limite).toISOString(),
+    ate: new Date().toISOString(),
+    dias,
+    hospitalId: null,
+    localId: params?.localId ?? null,
+    comValores: true,
+    resumo: {
+      valorParado,
+      itensSemCusto: semCusto,
+      itensAbaixoDoMinimo: a.filter((x) => x.tipo === 'minimo').length,
+      lotesVencendo: a.filter((x) => x.tipo === 'vencimento').length,
+      retiradasPendentes: pendentes,
+      ultimaContagem: { contagemId: 'cont-demo-0', localId: 'local-demo-central', localNome: 'Almoxarifado central', aprovadaEm: ago(13), itensContados: 2, itensComDiferenca: 1, ajustes: 1 },
+      saldosNegativos: saldos().filter((x) => Number(x.quantidade) < 0).length,
+    },
+    saldoPorLocal: [...porLocal.entries()]
+      .map(([localId, v]) => ({ localId, nome: String(locais.find((l) => l.id === localId)?.nome ?? 'Local'), hospitalId: locais.find((l) => l.id === localId)?.hospitalId ?? null, ...v }))
+      .sort((x, y) => (y.valor ?? 0) - (x.valor ?? 0)),
+    consumo: {
+      maisUsados: [...porItem.entries()].sort((x, y) => y[1] - x[1]).slice(0, 10).map(([itemId, quantidade]) => {
+        const i = itens.find((y) => y.id === itemId)!
+        const c = custo(itemId)
+        return { itemId, nome: i.nome, unidade: i.unidade, quantidade, valor: c === null ? null : quantidade * c }
+      }),
+      porSetor: [{ id: 'sector-demo-1', codigo: 'UTI', nome: 'UTI Adulto', usos: 2, valor: 640 }],
+      porEquipamento: [{ id: 'equipment-demo-2', codigo: 'EQ-0002', nome: 'Monitor multiparamétrico', setorId: 'sector-demo-1', setorNome: 'UTI Adulto', usos: 2, valor: 640 }],
+      serieMensal: serie,
+    },
+    parados: {
+      dias: 90,
+      total: parados.length,
+      itens: parados.map((i) => {
+        const c = custo(i.id)
+        return { itemId: i.id, nome: i.nome, unidade: i.unidade, saldo: totalDoItem(i.id), valor: c === null ? null : totalDoItem(i.id) * c, ultimaMovimentacao: null }
+      }),
+    },
   }
 }
