@@ -4,7 +4,7 @@ import type { StatusTone } from '@/components/ui/StatusBadge'
 import type {
   AlertaEstoque, Contagem, DetalheContagem, DevolucaoInput, FinalidadeRetirada, MotivoNaoDevolvido, RegistroContagemInput, Retirada, RetiradaInput, SituacaoUnidade, StatusContagem,
   CategoriaItem, EntradaInput, ItemEstoque, ItemEstoqueInput, LocalEstoque, LocalEstoqueInput, LocalizacaoUnidade,
-  MovimentacaoEstoque, SaldoEstoque, TipoLocal, TipoMovimentacao, TransferenciaInput, UnidadeEstoque, UnidadeEstoqueInput,
+  MovimentacaoEstoque, SaldoEstoque, TipoLocal, TipoMovimentacao, TransferenciaInput, UnidadeEstoque, UnidadeEstoqueInput, VisaoGeralEstoque,
 } from '../types'
 
 export const estoqueKey = ['estoque'] as const
@@ -232,6 +232,12 @@ export function useDevolver() {
 }
 
 /** Story 30.6: só o Admin; mínimo e vencimento calculados na leitura. */
+/** Story 36.1: o retrato do estoque numa leitura só (período em dias, hospital e local opcionais). */
+export function useVisaoGeralEstoque(filters: { dias?: number; hospitalId?: string; localId?: string } = {}) {
+  const params = { ...(filters.dias ? { dias: filters.dias } : {}), ...(filters.hospitalId ? { hospitalId: filters.hospitalId } : {}), ...(filters.localId ? { localId: filters.localId } : {}) }
+  return useQuery({ queryKey: [...estoqueKey, 'visao-geral', params], queryFn: async () => (await apiClient.get<VisaoGeralEstoque>('/estoque/visao-geral', { params })).data })
+}
+
 export function useAlertasEstoque(enabled = true) {
   return useQuery({ queryKey: [...estoqueKey, 'alertas'], queryFn: async () => (await apiClient.get<AlertaEstoque[]>('/estoque/alertas')).data, enabled })
 }

@@ -7,6 +7,7 @@ import { SettingsNav } from '../components/SettingsNav'
 import { RecurrenceRuleSection } from '../components/RecurrenceRuleSection'
 import { AutoOpenTicketSection } from '../components/AutoOpenTicketSection'
 import { StockExpirySection } from '../components/StockExpirySection'
+import { StockIdleSection } from '../components/StockIdleSection'
 import { clientConfigErrorMessage, JANELA_MAX, JANELA_MIN, JANELA_PADRAO, useClientConfig, useSaveClientConfig } from '../api/client-config'
 
 const dateFormat = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
@@ -72,6 +73,7 @@ export function QualityWindowPage() {
       {typeof config.data?.abrirChamadoAutomatico === 'boolean' ? <AutoOpenTicketSection config={config.data} /> : null}
       {/* Story 30.6: só aparece quando o backend já devolve o prazo. */}
       {typeof config.data?.estoqueVencimentoDias === 'number' ? <StockExpirySection config={config.data} /> : null}
+      {typeof config.data?.estoqueParadoDias === 'number' ? <StockIdleSection config={config.data} /> : null}
     </div>
   </AdminPageShell>
 }

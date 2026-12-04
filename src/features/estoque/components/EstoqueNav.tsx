@@ -7,7 +7,8 @@ const linkClass = ({ isActive }: { isActive: boolean }) => `inline-flex min-h-[3
 export function EstoqueNav() {
   const isAdmin = useEhAdminEstoque()
   return <nav aria-label="Estoque" className="-mx-1 mb-5 flex gap-1 overflow-x-auto border-b border-border px-1 pb-3">
-    <NavLink to="/estoque" end className={linkClass}>Itens</NavLink>
+    <NavLink to="/estoque" end className={linkClass}>Visão geral</NavLink>
+    <NavLink to="/estoque/itens" className={linkClass}>Itens</NavLink>
     <NavLink to="/estoque/locais" className={linkClass}>Locais</NavLink>
     <NavLink to="/estoque/movimentacoes" className={linkClass}>Movimentações</NavLink>
     <NavLink to="/estoque/retiradas" className={linkClass}>Retiradas</NavLink>

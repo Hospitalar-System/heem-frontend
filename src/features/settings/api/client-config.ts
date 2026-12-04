@@ -16,6 +16,8 @@ export interface ClientConfig {
   abrirChamadoAutomatico?: boolean
   /** Story 30.6 (aditivo): dias do aviso de lote vencendo no estoque (1 a 365, padrão 30). */
   estoqueVencimentoDias?: number
+  /** Story 36.1 (aditivo): dias sem movimentação para o item aparecer como parado (7 a 730, padrão 90). */
+  estoqueParadoDias?: number
 }
 
 export const JANELA_MIN = 7
