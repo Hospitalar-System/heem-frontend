@@ -26,7 +26,7 @@ const rotas: Record<string, string> = {
   equipamentos: '/assets',
   checklist: '/checklists',
   plano_preventivo: '/work-orders/rotinas',
-  usuarios_tecnicos: '/settings/users',
+  usuarios_tecnicos: '/settings/empresa/usuarios',
 }
 
 /**

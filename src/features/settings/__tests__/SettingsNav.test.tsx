@@ -5,6 +5,7 @@ import { DashboardSidebar } from '@/features/dashboard/components/DashboardSideb
 import { clearAuthSession, setAuthSession } from '@/features/auth/session'
 import type { UserRole } from '@/features/auth/types'
 import { WorkOrdersTabs } from '@/features/maintenance/components/WorkOrdersTabs'
+import { getSettingsGroups, getSettingsSections, settingsSections } from '../access'
 import { SettingsNav } from '../components/SettingsNav'
 
 function login(roles: UserRole[]) {
@@ -14,23 +15,46 @@ function login(roles: UserRole[]) {
 
 afterEach(() => clearAuthSession())
 
-describe('SettingsNav', () => {
-  it('admin_cliente vê as seis seções e a ativa tem aria-current', () => {
+describe('SettingsNav (Story 37.5)', () => {
+  it('admin_cliente vê as três seções com os itens disponíveis e a ativa tem aria-current', () => {
     login(['admin_cliente'])
-    render(<MemoryRouter initialEntries={['/settings/sla-policy']}><SettingsNav /></MemoryRouter>)
+    render(<MemoryRouter initialEntries={['/settings/regras/sla']}><SettingsNav /></MemoryRouter>)
     const nav = screen.getByRole('navigation', { name: 'Configurações' })
-    expect(within(nav).getAllByRole('link')).toHaveLength(6)
-    expect(screen.getByRole('link', { name: 'Regras do cliente' })).toHaveAttribute('href', '/settings/quality-analysis')
+    expect(within(nav).getAllByRole('group').map((g) => g.getAttribute('aria-labelledby'))).toEqual(['settings-group-cadastros', 'settings-group-regras', 'settings-group-empresa'])
+    expect(within(nav).getAllByRole('link').map((a) => a.textContent)).toEqual(['Categorias', 'Importação em lote', 'Política de SLA', 'Qualidade da análise e avisos', 'Perfil da empresa', 'Usuários e papéis'])
     expect(screen.getByRole('link', { name: 'Política de SLA' })).toHaveAttribute('aria-current', 'page')
     expect(screen.getByRole('link', { name: 'Categorias' })).not.toHaveAttribute('aria-current')
-    expect(screen.getByRole('link', { name: 'Usuários e papéis' })).toHaveAttribute('href', '/settings/users')
-    expect(screen.getByRole('link', { name: 'Perfil da empresa' })).toHaveAttribute('href', '/settings/company')
+    expect(screen.getByRole('link', { name: 'Qualidade da análise e avisos' })).toHaveAttribute('href', '/settings/regras/qualidade-da-analise')
+    expect(screen.getByRole('link', { name: 'Usuários e papéis' })).toHaveAttribute('href', '/settings/empresa/usuarios')
+    expect(screen.getByRole('link', { name: 'Perfil da empresa' })).toHaveAttribute('href', '/settings/empresa/perfil')
   })
 
-  it('super_admin vê só Usuários e papéis', () => {
+  it('Fornecedores e Contratos de manutenção ainda não aparecem (flag disponivel desligada)', () => {
+    login(['admin_cliente'])
+    render(<MemoryRouter><SettingsNav /></MemoryRouter>)
+    expect(screen.queryByRole('link', { name: 'Fornecedores' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Contratos de manutenção' })).not.toBeInTheDocument()
+    expect(settingsSections.filter((s) => !s.disponivel).map((s) => s.label)).toEqual(['Fornecedores', 'Contratos de manutenção'])
+  })
+
+  it('item só aparece quando disponivel e permitido; seção sem item some', () => {
+    const fornecedores = settingsSections.find((s) => s.label === 'Fornecedores')!
+    fornecedores.disponivel = true
+    try {
+      expect(getSettingsGroups(['admin_cliente']).find((g) => g.id === 'cadastros')!.items.map((i) => i.label)).toEqual(['Fornecedores', 'Categorias', 'Importação em lote'])
+      expect(getSettingsSections(['tecnico'])).toEqual([])
+    } finally {
+      fornecedores.disponivel = false
+    }
+    expect(getSettingsGroups(['super_admin']).map((g) => g.id)).toEqual(['empresa'])
+  })
+
+  it('super_admin vê só Usuários e papéis, dentro de Empresa e acesso', () => {
     login(['super_admin'])
-    render(<MemoryRouter initialEntries={['/settings/users']}><SettingsNav /></MemoryRouter>)
+    render(<MemoryRouter initialEntries={['/settings/empresa/usuarios']}><SettingsNav /></MemoryRouter>)
     expect(screen.getAllByRole('link').map((a) => a.textContent)).toEqual(['Usuários e papéis'])
+    expect(screen.getAllByRole('group')).toHaveLength(1)
+    expect(screen.getByText('Empresa e acesso')).toBeInTheDocument()
   })
 
   it.each([['tecnico'], ['interno_hospital']] as [UserRole][])('%s não vê nada', (role) => {

@@ -62,7 +62,7 @@ export function EstoqueAlertasPage() {
       </section>
       <section aria-labelledby="alerta-vencimento-title">
         <h2 id="alerta-vencimento-title" className="mb-1 flex items-center gap-2 text-sm font-semibold text-text-primary"><CalendarClock aria-hidden="true" size={15} className="text-warning" />Lotes vencendo</h2>
-        <p className="mb-2 text-xs text-text-muted">O prazo do aviso fica em <Link to="/settings/quality-analysis" className="font-medium text-primary underline">Regras do cliente</Link> (padrão: 30 dias).</p>
+        <p className="mb-2 text-xs text-text-muted">O prazo do aviso fica em <Link to="/settings/regras/qualidade-da-analise" className="font-medium text-primary underline">Regras do cliente</Link> (padrão: 30 dias).</p>
         <DataTable label="Lotes vencendo" columns={colunasVencimento} rows={vencimentos} getRowId={(a) => `${a.itemId}-${a.lote ?? ''}-${a.validade ?? ''}`} rowLabel={(a) => a.itemNome} mobileCard={(a) => <><p className="flex items-baseline justify-between gap-3"><span className="min-w-0 font-semibold text-text-primary">{a.itemNome}</span>{colunasVencimento[2].cell(a)}</p><p className="mt-0.5 text-text-secondary">Lote {a.lote ?? '—'} · validade {colunasVencimento[1].cell(a)} · {formatQtd(a.quantidadeLote)} {a.unidade}</p></>} isLoading={alertas.isLoading} loadingLabel="Carregando alertas" error={erro}
           empty={{ title: 'Nenhum lote vencendo', description: 'Lotes com saldo que vencem no prazo do aviso aparecem aqui.' }} />
       </section>

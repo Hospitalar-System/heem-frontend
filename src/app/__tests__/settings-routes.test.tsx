@@ -39,11 +39,15 @@ afterEach(() => clearAuthSession())
 describe('redirecionamento das rotas antigas', () => {
   it.each([
     ['/sectors?hospitalId=h1', '/hospitals?hospitalId=h1', 'pagina-hospitais'],
-    ['/categories?q=raio#topo', '/settings/categories?q=raio#topo', 'pagina-categorias'],
-    ['/settings/sla?x=1', '/settings/sla-policy?x=1', 'pagina-sla'],
-    ['/sla-policy', '/settings/sla-policy', 'pagina-sla'],
-    ['/imports?aba=csv', '/settings/imports?aba=csv', 'pagina-importacao'],
-    ['/users?busca=ana#lista', '/settings/users?busca=ana#lista', 'pagina-usuarios'],
+    ['/categories?q=raio#topo', '/settings/cadastros/categorias?q=raio#topo', 'pagina-categorias'],
+    ['/settings/sla?x=1', '/settings/regras/sla?x=1', 'pagina-sla'],
+    ['/sla-policy', '/settings/regras/sla', 'pagina-sla'],
+    ['/settings/sla-policy', '/settings/regras/sla', 'pagina-sla'],
+    ['/settings/categories?q=x', '/settings/cadastros/categorias?q=x', 'pagina-categorias'],
+    ['/settings/imports', '/settings/cadastros/importacoes', 'pagina-importacao'],
+    ['/settings/users?p=2', '/settings/empresa/usuarios?p=2', 'pagina-usuarios'],
+    ['/imports?aba=csv', '/settings/cadastros/importacoes?aba=csv', 'pagina-importacao'],
+    ['/users?busca=ana#lista', '/settings/empresa/usuarios?busca=ana#lista', 'pagina-usuarios'],
     ['/preventive-plans?status=ativo', '/work-orders/rotinas?status=ativo', 'pagina-rotinas'],
     ['/preventive-campaigns?p=2', '/work-orders/campanhas?p=2', 'pagina-campanhas'],
     ['/preventive-campaigns/new', '/work-orders/campanhas/new', 'pagina-nova-campanha'],
@@ -65,13 +69,13 @@ describe('/settings', () => {
   it('index do admin_cliente vai para Categorias, preservando query', async () => {
     renderAt('/settings?x=1')
     expect(await screen.findByText('pagina-categorias')).toBeInTheDocument()
-    expect(where()).toBe('/settings/categories?x=1')
+    expect(where()).toBe('/settings/cadastros/categorias?x=1')
   })
 
   it('index do super_admin vai para Usuários e papéis (única subtela permitida)', async () => {
     renderAt('/settings', ['super_admin'])
     expect(await screen.findByText('pagina-usuarios')).toBeInTheDocument()
-    expect(where()).toBe('/settings/users')
+    expect(where()).toBe('/settings/empresa/usuarios')
   })
 
   it.each([['tecnico'], ['interno_hospital']] as [UserRole][])('index do %s é negado', async (role) => {
@@ -80,7 +84,7 @@ describe('/settings', () => {
   })
 
   it('super_admin não acessa Categorias (regra atual da tela)', async () => {
-    renderAt('/settings/categories', ['super_admin'])
+    renderAt('/settings/cadastros/categorias', ['super_admin'])
     await waitFor(() => expect(where()).toBe('/access-denied'))
   })
 })
