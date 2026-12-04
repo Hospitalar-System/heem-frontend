@@ -34,7 +34,7 @@ export function EquipmentChecklistSection({ equipment, isAdmin }: Props) {
         {!equipment.categoriaId ? <Panel>Este equipamento não tem categoria, por isso não há checklist padrão.{isAdmin ? <> <Link to={`/assets/${equipment.id}/edit`} className="text-primary underline">Definir categoria</Link></> : null}</Panel>
           : categories.isLoading ? <div aria-label="Carregando checklist" aria-busy="true" className="h-24 animate-pulse rounded-md bg-bg" />
           : categories.isError ? <Panel role="alert">Não foi possível carregar a categoria do equipamento.<Retry onClick={() => void categories.refetch()} /></Panel>
-          : !checklistId ? <Panel>Nenhum checklist padrão{category ? ` para a categoria ${category.nome}` : ''}.{isAdmin ? <> <Link to="/settings/categories" className="text-primary underline">Ir para Categorias</Link></> : null}</Panel>
+          : !checklistId ? <Panel>Nenhum checklist padrão{category ? ` para a categoria ${category.nome}` : ''}.{isAdmin ? <> <Link to="/settings/cadastros/categorias" className="text-primary underline">Ir para Categorias</Link></> : null}</Panel>
           : items.isLoading ? <div aria-label="Carregando checklist" aria-busy="true" className="h-24 animate-pulse rounded-md bg-bg" />
           : items.isError ? <Panel role="alert">Não foi possível carregar os itens do checklist.<Retry onClick={() => void items.refetch()} /></Panel>
           : <>

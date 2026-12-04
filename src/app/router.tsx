@@ -19,6 +19,8 @@ const DashboardPage = lazy(() => import('@/features/dashboard/pages/DashboardPag
 const NotificationsPage = lazy(() => import('@/features/dashboard/pages/NotificationsPage').then((module) => ({ default: module.NotificationsPage })))
 const HospitalsPage = lazy(() => import('@/features/assets/pages/HospitalsPage').then((module) => ({ default: module.HospitalsPage })))
 const HospitalDetailPage = lazy(() => import('@/features/assets/pages/HospitalDetailPage').then((module) => ({ default: module.HospitalDetailPage })))
+const FornecedoresPage = lazy(() => import('@/features/fornecedores/pages/FornecedoresPage').then((module) => ({ default: module.FornecedoresPage })))
+const FornecedorDetailPage = lazy(() => import('@/features/fornecedores/pages/FornecedorDetailPage').then((module) => ({ default: module.FornecedorDetailPage })))
 const CategoriesPage = lazy(() => import('@/features/assets/pages/CategoriesPage').then((module) => ({ default: module.CategoriesPage })))
 const UsersPage = lazy(() => import('@/features/tenants-users/pages/UsersPage').then((module) => ({ default: module.UsersPage })))
 const ClientsPage = lazy(() => import('@/features/tenants/pages/ClientsPage').then((module) => ({ default: module.ClientsPage })))
@@ -48,6 +50,8 @@ const CustosPage = lazy(() => import('@/features/custos/pages/CustosPage').then(
 const NotasFiscaisPage = lazy(() => import('@/features/custos/pages/NotasFiscaisPage').then((module) => ({ default: module.NotasFiscaisPage })))
 const NotaFiscalDetailPage = lazy(() => import('@/features/custos/pages/NotaFiscalDetailPage').then((module) => ({ default: module.NotaFiscalDetailPage })))
 const PreventiveAgendaPage = lazy(() => import('@/features/maintenance/pages/PreventiveAgendaPage').then((module) => ({ default: module.PreventiveAgendaPage })))
+const RequisicoesPage = lazy(() => import('@/features/compras/pages/RequisicoesPage').then((module) => ({ default: module.RequisicoesPage })))
+const RequisicaoDetailPage = lazy(() => import('@/features/compras/pages/RequisicaoDetailPage').then((module) => ({ default: module.RequisicaoDetailPage })))
 const EstoqueAlertasPage = lazy(() => import('@/features/estoque/pages/EstoqueAlertasPage').then((module) => ({ default: module.EstoqueAlertasPage })))
 
 const PreventiveCampaignsPage = lazy(() => import('@/features/maintenance/pages/PreventiveCampaignsPage').then((module) => ({ default: module.PreventiveCampaignsPage })))
@@ -77,18 +81,26 @@ export const routes = [
   { path: '/assets/:id', element: <RequireRole><RequireEquipmentRole><Suspense fallback={<RouteContentFallback />}><EquipmentDetailPage /></Suspense></RequireEquipmentRole></RequireRole> },
   { path: '/reports', element: <RequireRole role="admin_cliente"><Suspense fallback={<RouteContentFallback />}><ReportsPage /></Suspense></RequireRole> },
   { path: '/settings', element: <SettingsIndexRedirect /> },
-  { path: '/settings/categories', element: <RequireRole role="admin_cliente" allowPlatformAdmin={false} deniedTo="/access-denied"><Suspense fallback={<RouteContentFallback />}><CategoriesPage /></Suspense></RequireRole> },
-  { path: '/settings/sla-policy', element: <RequireRole role="admin_cliente" allowPlatformAdmin={false} deniedTo="/access-denied"><Suspense fallback={<RouteContentFallback />}><SlaPolicyPage /></Suspense></RequireRole> },
-  { path: '/settings/quality-analysis', element: <RequireRole role="admin_cliente" allowPlatformAdmin={false} deniedTo="/access-denied"><Suspense fallback={<RouteContentFallback />}><QualityWindowPage /></Suspense></RequireRole> },
-  { path: '/settings/imports', element: <RequireRole role="admin_cliente" allowPlatformAdmin={false} deniedTo="/access-denied"><Suspense fallback={<RouteContentFallback />}><BatchImportPage /></Suspense></RequireRole> },
-  { path: '/settings/company', element: <RequireRole allowPlatformAdmin={false}><Suspense fallback={<RouteContentFallback />}><CompanyProfilePage /></Suspense></RequireRole> },
-  { path: '/settings/users', element: <RequireRole role="admin_cliente"><Suspense fallback={<RouteContentFallback />}><UsersPage /></Suspense></RequireRole> },
+  { path: '/settings/cadastros/fornecedores', element: <RequireRole role="admin_cliente" allowPlatformAdmin={false} deniedTo="/access-denied"><Suspense fallback={<RouteContentFallback />}><FornecedoresPage /></Suspense></RequireRole> },
+  { path: '/settings/cadastros/fornecedores/:id', element: <RequireRole role="admin_cliente" allowPlatformAdmin={false} deniedTo="/access-denied"><Suspense fallback={<RouteContentFallback />}><FornecedorDetailPage /></Suspense></RequireRole> },
+  { path: '/settings/cadastros/categorias', element: <RequireRole role="admin_cliente" allowPlatformAdmin={false} deniedTo="/access-denied"><Suspense fallback={<RouteContentFallback />}><CategoriesPage /></Suspense></RequireRole> },
+  { path: '/settings/regras/sla', element: <RequireRole role="admin_cliente" allowPlatformAdmin={false} deniedTo="/access-denied"><Suspense fallback={<RouteContentFallback />}><SlaPolicyPage /></Suspense></RequireRole> },
+  { path: '/settings/regras/qualidade-da-analise', element: <RequireRole role="admin_cliente" allowPlatformAdmin={false} deniedTo="/access-denied"><Suspense fallback={<RouteContentFallback />}><QualityWindowPage /></Suspense></RequireRole> },
+  { path: '/settings/cadastros/importacoes', element: <RequireRole role="admin_cliente" allowPlatformAdmin={false} deniedTo="/access-denied"><Suspense fallback={<RouteContentFallback />}><BatchImportPage /></Suspense></RequireRole> },
+  { path: '/settings/empresa/perfil', element: <RequireRole allowPlatformAdmin={false}><Suspense fallback={<RouteContentFallback />}><CompanyProfilePage /></Suspense></RequireRole> },
+  { path: '/settings/empresa/usuarios', element: <RequireRole role="admin_cliente"><Suspense fallback={<RouteContentFallback />}><UsersPage /></Suspense></RequireRole> },
   // Rotas antigas: mantidas só como redirecionamento (preservam query string e hash).
-  { path: '/categories', element: <LegacyRedirect to="/settings/categories" /> },
-  { path: '/settings/sla', element: <LegacyRedirect to="/settings/sla-policy" /> },
-  { path: '/sla-policy', element: <LegacyRedirect to="/settings/sla-policy" /> },
-  { path: '/imports', element: <LegacyRedirect to="/settings/imports" /> },
-  { path: '/users', element: <LegacyRedirect to="/settings/users" /> },
+  { path: '/settings/categories', element: <LegacyRedirect to="/settings/cadastros/categorias" /> },
+  { path: '/settings/sla-policy', element: <LegacyRedirect to="/settings/regras/sla" /> },
+  { path: '/settings/quality-analysis', element: <LegacyRedirect to="/settings/regras/qualidade-da-analise" /> },
+  { path: '/settings/imports', element: <LegacyRedirect to="/settings/cadastros/importacoes" /> },
+  { path: '/settings/company', element: <LegacyRedirect to="/settings/empresa/perfil" /> },
+  { path: '/settings/users', element: <LegacyRedirect to="/settings/empresa/usuarios" /> },
+  { path: '/categories', element: <LegacyRedirect to="/settings/cadastros/categorias" /> },
+  { path: '/settings/sla', element: <LegacyRedirect to="/settings/regras/sla" /> },
+  { path: '/sla-policy', element: <LegacyRedirect to="/settings/regras/sla" /> },
+  { path: '/imports', element: <LegacyRedirect to="/settings/cadastros/importacoes" /> },
+  { path: '/users', element: <LegacyRedirect to="/settings/empresa/usuarios" /> },
   { path: '/platform-users', element: <LegacyRedirect to="/platform/users" /> },
   { path: '/preventive-plans', element: <LegacyRedirect to="/work-orders/rotinas" /> },
   { path: '/preventive-campaigns', element: <LegacyRedirect to="/work-orders/campanhas" /> },
@@ -113,6 +125,9 @@ export const routes = [
   { path: '/estoque/retiradas', element: <RequireRole allowPlatformAdmin={false} deniedTo="/access-denied"><RequireEquipmentRole><Suspense fallback={<RouteContentFallback />}><EstoqueRetiradasPage /></Suspense></RequireEquipmentRole></RequireRole> },
   { path: '/estoque/contagens', element: <RequireRole allowPlatformAdmin={false} deniedTo="/access-denied"><RequireEquipmentRole><Suspense fallback={<RouteContentFallback />}><EstoqueContagensPage /></Suspense></RequireEquipmentRole></RequireRole> },
   { path: '/estoque/contagens/:id', element: <RequireRole allowPlatformAdmin={false} deniedTo="/access-denied"><RequireEquipmentRole><Suspense fallback={<RouteContentFallback />}><EstoqueContagemDetailPage /></Suspense></RequireEquipmentRole></RequireRole> },
+  // Story 37.2: requisições de compra (admin e técnico; o interno não acessa).
+  { path: '/estoque/requisicoes', element: <RequireRole allowPlatformAdmin={false} deniedTo="/access-denied"><RequireEquipmentRole><Suspense fallback={<RouteContentFallback />}><RequisicoesPage /></Suspense></RequireEquipmentRole></RequireRole> },
+  { path: '/estoque/requisicoes/:id', element: <RequireRole allowPlatformAdmin={false} deniedTo="/access-denied"><RequireEquipmentRole><Suspense fallback={<RouteContentFallback />}><RequisicaoDetailPage /></Suspense></RequireEquipmentRole></RequireRole> },
   { path: '/estoque/alertas', element: <RequireRole role="admin_cliente" allowPlatformAdmin={false} deniedTo="/access-denied"><Suspense fallback={<RouteContentFallback />}><EstoqueAlertasPage /></Suspense></RequireRole> },
   // Epic 32: custos, notas fiscais e indicadores. Só o Admin do Cliente.
   { path: '/custos', element: <RequireRole role="admin_cliente" allowPlatformAdmin={false} deniedTo="/access-denied"><Suspense fallback={<RouteContentFallback />}><CustosPage /></Suspense></RequireRole> },

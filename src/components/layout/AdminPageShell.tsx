@@ -11,7 +11,7 @@ import { Badge } from '@/components/ui/Badge'
 import { HelpButton } from '@/features/help/HelpButton'
 import type { TopicoAjuda } from '@/features/help/conteudo'
 
-export function AdminPageShell({ title, subtitle, action, tabs, help, children }: PropsWithChildren<{ title: string; subtitle?: string; action?: ReactNode; tabs?: ReactNode; /** Story 34.2: tópico da ajuda curta da tela (botão "?" no cabeçalho). */ help?: TopicoAjuda }>) {
+export function AdminPageShell({ title, subtitle, action, tabs, sideNav, help, children }: PropsWithChildren<{ title: string; subtitle?: string; action?: ReactNode; tabs?: ReactNode; /** Story 37.5: navegação lateral da área (Configurações); no celular fica acima do conteúdo. */ sideNav?: ReactNode; /** Story 34.2: tópico da ajuda curta da tela (botão "?" no cabeçalho). */ help?: TopicoAjuda }>) {
   const [mobileNavOpen, setMobileNavOpen] = useState(false)
   const { collapsed, toggleCollapsed } = useSidebarPreference()
   useBodyScrollLock(mobileNavOpen)
@@ -37,7 +37,9 @@ export function AdminPageShell({ title, subtitle, action, tabs, help, children }
             <NotificationsPopover /><ThemeSwitcher />{help ? <HelpButton topico={help} /> : null}{action}<DashboardUserMenu />
           </div>
         </header>
-        <div className="min-w-0 flex-1 p-4 md:p-6 xl:px-8 xl:py-7">{tabs}{children}</div>
+        {sideNav
+          ? <div className="min-w-0 flex-1 p-4 md:p-6 lg:flex lg:items-start lg:gap-6 xl:px-8 xl:py-7"><aside className="min-w-0 lg:sticky lg:top-[92px] lg:w-56 lg:shrink-0">{sideNav}</aside><div className="min-w-0 flex-1">{tabs}{children}</div></div>
+          : <div className="min-w-0 flex-1 p-4 md:p-6 xl:px-8 xl:py-7">{tabs}{children}</div>}
       </section>
     </main>
   )

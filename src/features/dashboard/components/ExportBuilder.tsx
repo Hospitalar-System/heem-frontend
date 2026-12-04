@@ -6,7 +6,8 @@ import { DatePicker } from '@/components/ui/DatePicker'
 import { useCampaigns } from '@/features/maintenance/api/preventive-campaigns'
 import { useTenantUsers } from '@/features/tenants-users/api/users'
 import { otStatusOptions, otTipoOptions } from '../api/documents'
-import { CUSTOS_CONTEUDO, MOVIMENTACAO_ESTOQUE_CONTEUDO, ORCAMENTOS_CONTEUDO, POSICAO_PARQUE_CONTEUDO, PRODUTIVIDADE_CONTEUDO, SITUACOES_ORCAMENTO } from '../api/reports'
+import { COMPRAS_CONTEUDO, CUSTOS_CONTEUDO, SITUACOES_COMPRA, MOVIMENTACAO_ESTOQUE_CONTEUDO, ORCAMENTOS_CONTEUDO, POSICAO_PARQUE_CONTEUDO, PRODUTIVIDADE_CONTEUDO, SITUACOES_ORCAMENTO } from '../api/reports'
+import { situacaoDaRequisicao } from '@/features/compras/api/requisicoes'
 import { orcamentoSituacaoLabel } from '@/features/maintenance/api/orcamentos'
 import { useCategories } from '@/features/assets/api/categories'
 import { caminhoDoLocal, CATEGORIA_LABEL, useLocaisEstoque } from '@/features/estoque/api/estoque'
@@ -62,6 +63,8 @@ export function ExportBuilder({ filters, onContentChange, conteudos }: { filters
   const locaisEstoque = useLocaisEstoque(undefined, isEstoque)
   // Story 28.3: orçamentos filtram pela situação (opcional).
   const isOrcamentos = conteudo === ORCAMENTOS_CONTEUDO
+  // Story 37.4: requisições de compra filtram pela situação (opcional).
+  const isCompras = conteudo === COMPRAS_CONTEUDO
   // Story 32.6: custos filtram pela categoria do equipamento (opcional).
   const isCustos = conteudo === CUSTOS_CONTEUDO
   const categorias = useCategories({}, isCustos)
@@ -174,6 +177,12 @@ export function ExportBuilder({ filters, onContentChange, conteudos }: { filters
           <label className={`${fieldLabel} w-full min-[480px]:w-auto min-[480px]:min-w-44`}>
             <span>Situação</span>
             <Select size="sm" aria-label="Situação do orçamento" value={values.situacaoOrcamento} onChange={(next) => patch({ situacaoOrcamento: next as ExportBuilderValues['situacaoOrcamento'] })} options={[{ value: '', label: 'Todas' }, ...SITUACOES_ORCAMENTO.map((value) => ({ value, label: orcamentoSituacaoLabel(value) }))]} />
+          </label>
+        )}
+        {isCompras && (
+          <label className={`${fieldLabel} w-full min-[480px]:w-auto min-[480px]:min-w-44`}>
+            <span>Situação</span>
+            <Select size="sm" aria-label="Situação da requisição" value={values.situacaoCompra} onChange={(next) => patch({ situacaoCompra: next as ExportBuilderValues['situacaoCompra'] })} options={[{ value: '', label: 'Todas' }, ...SITUACOES_COMPRA.map((value) => ({ value, label: situacaoDaRequisicao(value).label }))]} />
           </label>
         )}
         {isPosition && (

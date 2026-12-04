@@ -1,4 +1,6 @@
 import { FileText, Receipt } from 'lucide-react'
+import { FornecedorSelect } from '@/features/fornecedores/components/FornecedorSelect'
+import type { FornecedorEscolhido } from '@/features/fornecedores/api/fornecedores'
 import { useRef, useState, useSyncExternalStore, type FormEvent } from 'react'
 import { toast } from 'sonner'
 import { Badge } from '@/components/ui/Badge'
@@ -129,6 +131,10 @@ function RegistrarModal({ alvo, isTechnician, orcamento, onClose }: { alvo: Orca
   const mostraValor = !(editando && isTechnician)
   const [tipo, setTipo] = useState<OrcamentoTipo>(orcamento?.tipo === 'peca' ? 'peca' : 'servico_externo')
   const [fornecedor, setFornecedor] = useState(orcamento?.fornecedor ?? '')
+  // Story 37.1: o administrador escolhe um fornecedor cadastrado; o técnico (sem acesso ao cadastro) segue com o texto livre.
+  const [escolhido, setEscolhido] = useState<FornecedorEscolhido | null>(orcamento?.fornecedor ? { id: orcamento.fornecedorId ?? null, nome: orcamento.fornecedor } : null)
+  const nomeFornecedor = (isTechnician ? fornecedor : escolhido?.nome ?? '').trim()
+  const fornecedorId = !isTechnician && escolhido?.id ? escolhido.id : undefined
   const [descricao, setDescricao] = useState(orcamento?.descricao ?? '')
   const [valor, setValor] = useState(orcamento?.valor !== null && orcamento?.valor !== undefined ? orcamento.valor.toFixed(2).replace('.', ',') : '')
   const [validade, setValidade] = useState(orcamento?.validade ?? '')
@@ -142,10 +148,10 @@ function RegistrarModal({ alvo, isTechnician, orcamento, onClose }: { alvo: Orca
     if (mostraValor && valorNumero === null) { setErro('Valor inválido: use reais com até 2 casas (ex.: 1.250,00).'); return }
     try {
       if (orcamento) {
-        await editarMutation.mutateAsync({ id: orcamento.id, tipo, fornecedor: fornecedor.trim(), descricao: descricao.trim(), validade, ...(mostraValor && valorNumero !== null ? { valor: valorNumero } : {}) })
+        await editarMutation.mutateAsync({ id: orcamento.id, tipo, fornecedor: nomeFornecedor, ...(fornecedorId ? { fornecedorId } : {}), descricao: descricao.trim(), validade, ...(mostraValor && valorNumero !== null ? { valor: valorNumero } : {}) })
         toast.success('Orçamento atualizado. A alteração fica no histórico.')
       } else {
-        await registrar.mutateAsync({ tipo, fornecedor: fornecedor.trim(), descricao: descricao.trim(), valor: valorNumero as number, validade, anexo })
+        await registrar.mutateAsync({ tipo, fornecedor: nomeFornecedor, fornecedorId, descricao: descricao.trim(), valor: valorNumero as number, validade, anexo })
         toast.success(alvo.chamadoId && tipo === 'servico_externo' ? 'Orçamento registrado. O chamado aguarda a aprovação, fora do prazo de resolução.' : 'Orçamento registrado.')
       }
       onClose()
@@ -159,7 +165,8 @@ function RegistrarModal({ alvo, isTechnician, orcamento, onClose }: { alvo: Orca
     <form className="space-y-4" onSubmit={(event) => void submit(event)}>
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="grid gap-1.5 text-xs font-medium text-text-secondary">Tipo<Select value={tipo} onChange={(value) => setTipo(value as OrcamentoTipo)} options={[{ value: 'servico_externo', label: 'Serviço externo' }, { value: 'peca', label: 'Peça' }]} /></label>
-        <label className="grid gap-1.5 text-xs font-medium text-text-secondary">Fornecedor<input required maxLength={FORNECEDOR_MAX} value={fornecedor} onChange={(event) => setFornecedor(event.target.value)} disabled={pending} className={fieldClass} /></label>
+        {isTechnician ? <label className="grid gap-1.5 text-xs font-medium text-text-secondary">Fornecedor<input required maxLength={FORNECEDOR_MAX} value={fornecedor} onChange={(event) => setFornecedor(event.target.value)} disabled={pending} className={fieldClass} /></label>
+          : <FornecedorSelect value={escolhido} onChange={setEscolhido} disabled={pending} required />}
       </div>
       <label className="grid gap-1.5 text-xs font-medium text-text-secondary">Descrição<textarea required maxLength={DESCRICAO_MAX} value={descricao} onChange={(event) => setDescricao(event.target.value)} disabled={pending} className={textareaClass} /></label>
       <div className="grid gap-3 sm:grid-cols-2">
@@ -171,7 +178,7 @@ function RegistrarModal({ alvo, isTechnician, orcamento, onClose }: { alvo: Orca
       {erro ? <p role="alert" className="text-xs text-danger">{erro}</p> : null}
       <div className="flex justify-end gap-2 border-t border-border pt-4">
         <button type="button" disabled={pending} onClick={onClose} className={secondaryButton}>Cancelar</button>
-        <button type="submit" disabled={pending || !fornecedor.trim() || !descricao.trim() || (mostraValor && !valor) || !validade} className={primaryButton}>{pending ? 'Salvando…' : editando ? 'Salvar' : 'Registrar'}</button>
+        <button type="submit" disabled={pending || !nomeFornecedor || !descricao.trim() || (mostraValor && !valor) || !validade} className={primaryButton}>{pending ? 'Salvando…' : editando ? 'Salvar' : 'Registrar'}</button>
       </div>
     </form>
   </Modal>

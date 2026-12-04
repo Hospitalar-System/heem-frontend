@@ -70,7 +70,7 @@ export function BatchImportPage() {
     if (inputRef.current) inputRef.current.value = ''
   }
 
-  return <AdminPageShell tabs={<SettingsNav />} title="Importação em lote" subtitle="Prepare arquivos CSV para cadastro de dados">
+  return <AdminPageShell sideNav={<SettingsNav />} title="Importação em lote" subtitle="Prepare arquivos CSV para cadastro de dados">
     <div className="mx-auto max-w-4xl space-y-4">
       <section className="rounded-lg border border-border bg-surface p-4 md:p-5">
         <div className="mb-4 flex items-start gap-3">
