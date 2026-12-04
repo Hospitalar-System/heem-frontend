@@ -16,6 +16,8 @@ export interface Orcamento {
   ordemTrabalhoId?: string | null
   tipo: string
   fornecedor: string
+  /** Story 37.1: fornecedor cadastrado ligado (o texto acima continua). */
+  fornecedorId?: string | null
   descricao: string
   /** Nulo para o técnico: o valor é só de quem decide (interno do hospital) e do administrador. */
   valor?: number | null
@@ -129,7 +131,7 @@ function useInvalidate(alvo: OrcamentoAlvo) {
   return () => Promise.all([client.invalidateQueries({ queryKey: orcamentosKey }), client.invalidateQueries({ queryKey: alvo.chamadoId ? ticketsKey : workOrdersKey })])
 }
 
-export interface NovoOrcamentoInput { tipo: OrcamentoTipo; fornecedor: string; descricao: string; valor: number; validade: string; anexo?: File | null }
+export interface NovoOrcamentoInput { tipo: OrcamentoTipo; fornecedor: string; fornecedorId?: string; descricao: string; valor: number; validade: string; anexo?: File | null }
 
 export function useRegistrarOrcamento(alvo: OrcamentoAlvo) {
   const invalidate = useInvalidate(alvo)
@@ -168,7 +170,7 @@ export function useDecidirOrcamento(alvo: OrcamentoAlvo) {
 }
 
 /** PUT /orcamentos/{id}: campo ausente mantém; o técnico não manda o valor. */
-export interface EdicaoOrcamentoInput { tipo?: OrcamentoTipo; fornecedor?: string; descricao?: string; validade?: string; valor?: number }
+export interface EdicaoOrcamentoInput { tipo?: OrcamentoTipo; fornecedor?: string; fornecedorId?: string; descricao?: string; validade?: string; valor?: number }
 
 /** Edita o orçamento pendente (PUT /orcamentos/{id}); cada campo alterado vai para o histórico. */
 export function useEditarOrcamento(alvo: OrcamentoAlvo) {

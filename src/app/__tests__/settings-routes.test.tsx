@@ -8,6 +8,7 @@ import { routes } from '../router'
 vi.mock('@/components/layout/RouteContentFallback', () => ({ RouteContentFallback: () => <p>carregando-rota</p> }))
 vi.mock('@/features/assets/pages/HospitalsPage', () => ({ HospitalsPage: () => <p>pagina-hospitais</p> }))
 vi.mock('@/features/assets/pages/CategoriesPage', () => ({ CategoriesPage: () => <p>pagina-categorias</p> }))
+vi.mock('@/features/fornecedores/pages/FornecedoresPage', () => ({ FornecedoresPage: () => <p>pagina-fornecedores</p> }))
 vi.mock('@/features/sla-policy/pages/SlaPolicyPage', () => ({ SlaPolicyPage: () => <p>pagina-sla</p> }))
 vi.mock('@/features/imports/pages/BatchImportPage', () => ({ BatchImportPage: () => <p>pagina-importacao</p> }))
 vi.mock('@/features/tenants-users/pages/UsersPage', () => ({ UsersPage: () => <p>pagina-usuarios</p> }))
@@ -66,10 +67,10 @@ describe('redirecionamento das rotas antigas', () => {
 })
 
 describe('/settings', () => {
-  it('index do admin_cliente vai para Categorias, preservando query', async () => {
+  it('index do admin_cliente vai para a primeira seção disponível (Fornecedores), preservando query', async () => {
     renderAt('/settings?x=1')
-    expect(await screen.findByText('pagina-categorias')).toBeInTheDocument()
-    expect(where()).toBe('/settings/cadastros/categorias?x=1')
+    expect(await screen.findByText('pagina-fornecedores')).toBeInTheDocument()
+    expect(where()).toBe('/settings/cadastros/fornecedores?x=1')
   })
 
   it('index do super_admin vai para Usuários e papéis (única subtela permitida)', async () => {

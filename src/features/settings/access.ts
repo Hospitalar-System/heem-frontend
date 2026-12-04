@@ -26,7 +26,7 @@ const isTenantOrPlatformAdmin = (roles: readonly UserRole[]) => roles.includes('
 
 /** Registro de itens de Configurações: a ordem aqui é a ordem na navegação lateral. */
 export const settingsSections: SettingsSection[] = [
-  { label: 'Fornecedores', to: '/settings/cadastros/fornecedores', group: 'cadastros', canAccess: isTenantAdmin, disponivel: false },
+  { label: 'Fornecedores', to: '/settings/cadastros/fornecedores', group: 'cadastros', canAccess: isTenantAdmin, disponivel: true },
   { label: 'Contratos de manutenção', to: '/settings/cadastros/contratos', group: 'cadastros', canAccess: isTenantAdmin, disponivel: false },
   { label: 'Categorias', to: '/settings/cadastros/categorias', group: 'cadastros', canAccess: isTenantAdmin, disponivel: true },
   { label: 'Importação em lote', to: '/settings/cadastros/importacoes', group: 'cadastros', canAccess: isTenantAdmin, disponivel: true },

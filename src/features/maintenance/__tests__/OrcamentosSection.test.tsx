@@ -26,6 +26,7 @@ describe('OrcamentosSection', () => {
     vi.clearAllMocks()
     vi.mocked(apiClient.get).mockImplementation(async (url) => {
       if (url === '/chamados/ticket-1/orcamentos') return { data: { aguardandoAprovacao: true, segundosPausado: 3 * 3600 + 20 * 60, orcamentos: [pendente, reprovado] } } as never
+      if (url === '/fornecedores') return { data: [{ id: 'f-1', razaoSocial: 'Biotec Assistência Ltda.', nomeFantasia: 'Biotec', cnpj: '11222333000181', ativo: true }], headers: { 'x-total-count': '1' } } as never
       throw new Error(`GET inesperado ${String(url)}`)
     })
   })
@@ -65,12 +66,13 @@ describe('OrcamentosSection', () => {
     renderSection()
     await user.click(await screen.findByRole('button', { name: 'Registrar orçamento' }))
     const dialog = screen.getByRole('dialog', { name: 'Registrar orçamento' })
-    await user.type(within(dialog).getByLabelText('Fornecedor'), 'Biotec')
+    await user.click(within(dialog).getByRole('combobox', { name: 'Fornecedor' }))
+    await user.click(await screen.findByRole('option', { name: /Biotec/ }))
     await user.type(within(dialog).getByLabelText('Descrição'), 'Troca do sensor')
     await user.type(within(dialog).getByLabelText('Valor (R$)'), '1.250,50')
     await chooseDate(user, 'Válido até', '2026-12-20')
     await user.click(within(dialog).getByRole('button', { name: 'Registrar' }))
-    await waitFor(() => expect(apiClient.post).toHaveBeenCalledWith('/orcamentos', expect.objectContaining({ chamadoId: 'ticket-1', tipo: 'servico_externo', fornecedor: 'Biotec', valor: 1250.5, validade: '2026-12-20', anexoChave: null })))
+    await waitFor(() => expect(apiClient.post).toHaveBeenCalledWith('/orcamentos', expect.objectContaining({ chamadoId: 'ticket-1', tipo: 'servico_externo', fornecedor: 'Biotec', fornecedorId: 'f-1', valor: 1250.5, validade: '2026-12-20', anexoChave: null })))
   })
 
   it('administrador só aprova com a evidência e reprova só com motivo', async () => {

@@ -14,6 +14,8 @@ export interface Aquisicao {
   valorAquisicao?: number | null
   dataAquisicao?: string | null
   fornecedor?: string | null
+  /** Story 37.1: fornecedor cadastrado ligado (o texto acima continua). */
+  fornecedorId?: string | null
   /** O que foi informado; nulo = padrão de 10 anos. */
   vidaUtilInformadaAnos?: number | null
   /** A vida útil usada no cálculo (informada ou 10). */
@@ -26,7 +28,7 @@ export interface Aquisicao {
   atualizadoEm?: string | null
   atualizadoPor?: string | null
 }
-export interface AquisicaoInput { valorAquisicao: number | null; dataAquisicao: string | null; fornecedor: string | null; vidaUtilAnos: number | null; notaFiscalId: string | null }
+export interface AquisicaoInput { valorAquisicao: number | null; dataAquisicao: string | null; fornecedor: string | null; fornecedorId?: string | null; vidaUtilAnos: number | null; notaFiscalId: string | null }
 export interface HistoricoCampo { campo: string; valorAntigo?: string | null; valorNovo?: string | null; motivo?: string | null; alteradoPor?: string | null; alteradoEm: string }
 
 export function useAquisicao(equipamentoId: string) {
@@ -136,6 +138,8 @@ export interface NotaFiscal {
   chaveAcesso: string
   cnpjEmitente: string
   nomeEmitente?: string | null
+  /** Story 37.1: fornecedor do CNPJ do emitente (criado a partir da nota quando não existia). */
+  fornecedorId?: string | null
   numero: string
   serie: string
   dataEmissao: string

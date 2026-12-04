@@ -4,6 +4,7 @@ import { isValidCnpj } from '@/lib/br-documents'
 import { demoExportDataUrl } from '@/lib/demo-export-files'
 import type { DemoExportFormat } from '@/lib/demo-export-files'
 import { handleEstoque, indicadoresEstoqueDemo } from '@/lib/demo-estoque'
+import { handleFornecedores } from '@/lib/demo-fornecedores'
 import { handleAgenda, indicadoresAgendaDemo } from '@/lib/demo-agenda'
 import { chamadoAguardaOrcamento, handleCustos, handleOrcamentos, indicadoresCustosDemo } from '@/lib/demo-custos'
 import { contratoVigente, handleSlaContratos } from '@/lib/demo-sla-contratos'
@@ -222,7 +223,7 @@ export const demoApiAdapter: AxiosAdapter = async (config) => {
 }
 
 /** Rotas que o backend pagina (`pagina` 0-based + `tamanho`, total em X-Total-Count). */
-const PAGINATED_PATHS = new Set(['/chamados', '/ordens-de-trabalho', '/users', '/hospitais', '/planos-preventivos', '/campanhas-preventivas', '/checklists', '/equipamentos', '/categorias-equipamento'])
+const PAGINATED_PATHS = new Set(['/chamados', '/ordens-de-trabalho', '/users', '/hospitais', '/planos-preventivos', '/campanhas-preventivas', '/checklists', '/equipamentos', '/categorias-equipamento', '/fornecedores'])
 const PAGINATED_PATTERNS = [/^\/equipamentos\/[^/]+\/historico-estado$/, /^\/equipamentos\/[^/]+\/movimentacoes$/, /^\/hospitais\/[^/]+\/setores$/, /^\/equipamentos\/[^/]+\/documentos$/, /^\/equipamentos\/[^/]+\/execucoes-checklist$/]
 
 const SEVERITY_RANK: Record<string, number> = { CRITICA: 0, ALTA: 1, MEDIA: 2, BAIXA: 3 }
@@ -344,6 +345,9 @@ function handleRequest(method: string, path: string, body: RecordValue, params?:
   const signatureResult = handleSignatures(method, path, body)
   if (signatureResult !== undefined) return signatureResult
   if (path.startsWith('/estoque/')) return handleEstoque(method, path, body, params)
+  // Story 37.1: fornecedores
+  const fornecedorResult = handleFornecedores(method, path, body, params)
+  if (fornecedorResult !== undefined) return fornecedorResult
   // Epic 27: agenda das preventivas
   const agendaResult = handleAgenda(method, path, params)
   if (agendaResult !== undefined) return agendaResult

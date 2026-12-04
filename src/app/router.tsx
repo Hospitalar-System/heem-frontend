@@ -19,6 +19,8 @@ const DashboardPage = lazy(() => import('@/features/dashboard/pages/DashboardPag
 const NotificationsPage = lazy(() => import('@/features/dashboard/pages/NotificationsPage').then((module) => ({ default: module.NotificationsPage })))
 const HospitalsPage = lazy(() => import('@/features/assets/pages/HospitalsPage').then((module) => ({ default: module.HospitalsPage })))
 const HospitalDetailPage = lazy(() => import('@/features/assets/pages/HospitalDetailPage').then((module) => ({ default: module.HospitalDetailPage })))
+const FornecedoresPage = lazy(() => import('@/features/fornecedores/pages/FornecedoresPage').then((module) => ({ default: module.FornecedoresPage })))
+const FornecedorDetailPage = lazy(() => import('@/features/fornecedores/pages/FornecedorDetailPage').then((module) => ({ default: module.FornecedorDetailPage })))
 const CategoriesPage = lazy(() => import('@/features/assets/pages/CategoriesPage').then((module) => ({ default: module.CategoriesPage })))
 const UsersPage = lazy(() => import('@/features/tenants-users/pages/UsersPage').then((module) => ({ default: module.UsersPage })))
 const ClientsPage = lazy(() => import('@/features/tenants/pages/ClientsPage').then((module) => ({ default: module.ClientsPage })))
@@ -77,6 +79,8 @@ export const routes = [
   { path: '/assets/:id', element: <RequireRole><RequireEquipmentRole><Suspense fallback={<RouteContentFallback />}><EquipmentDetailPage /></Suspense></RequireEquipmentRole></RequireRole> },
   { path: '/reports', element: <RequireRole role="admin_cliente"><Suspense fallback={<RouteContentFallback />}><ReportsPage /></Suspense></RequireRole> },
   { path: '/settings', element: <SettingsIndexRedirect /> },
+  { path: '/settings/cadastros/fornecedores', element: <RequireRole role="admin_cliente" allowPlatformAdmin={false} deniedTo="/access-denied"><Suspense fallback={<RouteContentFallback />}><FornecedoresPage /></Suspense></RequireRole> },
+  { path: '/settings/cadastros/fornecedores/:id', element: <RequireRole role="admin_cliente" allowPlatformAdmin={false} deniedTo="/access-denied"><Suspense fallback={<RouteContentFallback />}><FornecedorDetailPage /></Suspense></RequireRole> },
   { path: '/settings/cadastros/categorias', element: <RequireRole role="admin_cliente" allowPlatformAdmin={false} deniedTo="/access-denied"><Suspense fallback={<RouteContentFallback />}><CategoriesPage /></Suspense></RequireRole> },
   { path: '/settings/regras/sla', element: <RequireRole role="admin_cliente" allowPlatformAdmin={false} deniedTo="/access-denied"><Suspense fallback={<RouteContentFallback />}><SlaPolicyPage /></Suspense></RequireRole> },
   { path: '/settings/regras/qualidade-da-analise', element: <RequireRole role="admin_cliente" allowPlatformAdmin={false} deniedTo="/access-denied"><Suspense fallback={<RouteContentFallback />}><QualityWindowPage /></Suspense></RequireRole> },

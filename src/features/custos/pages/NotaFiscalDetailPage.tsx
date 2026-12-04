@@ -34,7 +34,7 @@ export function NotaFiscalDetailPage() {
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2"><h2 className="text-lg font-semibold text-text-primary">NF-e {nota.numero}/{nota.serie}</h2>{nota.entradaEstoqueEm ? <Badge variant="success">Entrada no estoque em {formatDateBr(nota.entradaEstoqueEm)}</Badge> : null}</div>
-              <p className="mt-1 text-xs text-text-secondary">{nota.nomeEmitente ?? 'Fornecedor'} · CNPJ {formatCnpj(nota.cnpjEmitente)}</p>
+              <p className="mt-1 text-xs text-text-secondary">{nota.fornecedorId ? <Link to={`/settings/cadastros/fornecedores/${nota.fornecedorId}`} className="font-medium text-text-primary underline decoration-dotted underline-offset-4 hover:text-primary">{nota.nomeEmitente ?? 'Fornecedor'}</Link> : nota.nomeEmitente ?? 'Fornecedor'} · CNPJ {formatCnpj(nota.cnpjEmitente)}</p>
               <p className="mt-1 break-all font-mono text-[11px] text-text-muted">{nota.chaveAcesso}</p>
             </div>
             <div className="text-right"><p className="text-xs text-text-muted">Valor total</p><p className="text-xl font-semibold text-text-primary">{formatBRL(nota.valorTotal)}</p><p className="mt-0.5 text-[11px] text-text-muted">emitida em {formatDateBr(nota.dataEmissao)}</p></div>
