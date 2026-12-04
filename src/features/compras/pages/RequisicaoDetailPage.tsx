@@ -1,7 +1,7 @@
 import { useMemo, useState, type ReactNode } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { toast } from 'sonner'
-import { ArrowLeft, Check, Pencil, Send, XCircle } from 'lucide-react'
+import { ArrowLeft, Check, ClipboardList, Pencil, Send, XCircle } from 'lucide-react'
 import { AdminPageShell } from '@/components/layout/AdminPageShell'
 import { Field, Modal } from '@/components/ui/Modal'
 import { useHospitals } from '@/features/assets/api/assets'
@@ -12,6 +12,8 @@ import { primaryButton, secondaryButton, useEhAdminEstoque } from '@/features/es
 import { useTenantUsers } from '@/features/tenants-users/api/users'
 import { formatBRL } from '@/lib/money'
 import { requisicaoErrorMessage, situacaoDaRequisicao, useAcaoRequisicao, useRequisicao, useRequisicaoHistorico, type Requisicao, type RequisicaoHistorico } from '../api/requisicoes'
+import { useIniciarCotacao } from '../api/cotacoes'
+import { AprovarCotacaoModal, CotacoesSection } from '../components/CotacoesSection'
 import { RequisicaoFormModal } from '../components/RequisicaoFormModal'
 import { SituacaoRequisicaoBadge } from '../components/SituacaoRequisicaoBadge'
 
@@ -26,6 +28,8 @@ export function RequisicaoDetailPage() {
   const acao = useAcaoRequisicao()
   const [editando, setEditando] = useState(false)
   const [cancelando, setCancelando] = useState(false)
+  const [aprovando, setAprovando] = useState(false)
+  const iniciar = useIniciarCotacao()
   const r = requisicao.data
   const meuId = getAuthState().user?.id
   const rascunho = r?.situacao === 'rascunho'
@@ -42,6 +46,16 @@ export function RequisicaoDetailPage() {
     }
   }
 
+  async function iniciarCotacao() {
+    if (!r) return
+    try {
+      await iniciar.mutateAsync(r.id)
+      toast.success('Requisição em cotação. Registre a cotação de cada fornecedor.')
+    } catch (error) {
+      toast.error(requisicaoErrorMessage(error))
+    }
+  }
+
   return <AdminPageShell help="estoque" tabs={<EstoqueNav />} title={r ? `Requisição ${r.codigo}` : 'Requisição de compra'} subtitle="Pedido de compra do estoque" action={null}>
     <Link to="/estoque/requisicoes" className="mb-4 inline-flex items-center gap-1 text-xs font-medium text-text-secondary hover:text-text-primary"><ArrowLeft size={14} aria-hidden="true" />Requisições</Link>
     {requisicao.isLoading ? <div aria-busy="true" aria-label="Carregando requisição" className="h-48 animate-pulse rounded-lg border border-border bg-surface" />
@@ -52,13 +66,15 @@ export function RequisicaoDetailPage() {
             {podeEditar ? <button type="button" onClick={() => setEditando(true)} className={secondaryButton}><Pencil size={14} aria-hidden="true" className="mr-1 inline" />Editar rascunho</button> : null}
             {podeEditar ? <button type="button" disabled={acao.isPending} onClick={() => void executar('enviar', 'Requisição enviada para aprovação.')} className={primaryButton}><Send size={14} aria-hidden="true" className="mr-1 inline" />Enviar para aprovação</button> : null}
             {isAdmin && r.situacao === 'aguardando_aprovacao' ? <button type="button" disabled={acao.isPending} onClick={() => void executar('aprovar', 'Requisição aprovada.')} className={primaryButton}><Check size={14} aria-hidden="true" className="mr-1 inline" />Aprovar</button> : null}
+            {isAdmin && r.situacao === 'aguardando_aprovacao' ? <button type="button" disabled={iniciar.isPending} onClick={() => void iniciarCotacao()} className={secondaryButton}><ClipboardList size={14} aria-hidden="true" className="mr-1 inline" />Iniciar cotação</button> : null}
             {isAdmin && CANCELAVEIS.includes(r.situacao) ? <button type="button" disabled={acao.isPending} onClick={() => setCancelando(true)} className={`${secondaryButton} text-danger`}><XCircle size={14} aria-hidden="true" className="mr-1 inline" />Cancelar requisição</button> : null}
           </div>
-          {isAdmin && r.situacao === 'em_cotacao' ? <p className="text-xs text-text-muted">Esta requisição está em cotação: a aprovação escolhe a cotação vencedora.</p> : null}
           <Itens r={r} isAdmin={isAdmin} />
+          {isAdmin && r.situacao !== 'rascunho' && r.situacao !== 'aguardando_aprovacao' ? <CotacoesSection r={r} onAprovar={() => setAprovando(true)} /> : null}
           <Historico id={r.id} solicitanteId={r.solicitanteId} solicitanteNome={r.solicitanteNome} isAdmin={isAdmin} />
         </div>}
     {editando && r ? <RequisicaoFormModal requisicao={r} onClose={() => setEditando(false)} /> : null}
+    {aprovando && r ? <AprovarCotacaoModal r={r} onClose={() => setAprovando(false)} /> : null}
     {cancelando && r ? <CancelarModal r={r} onClose={() => setCancelando(false)} /> : null}
   </AdminPageShell>
 }

@@ -36,7 +36,7 @@ export interface FornecedorInput {
 
 export interface FornecedorHistorico { campo: string; valorAntigo?: string | null; valorNovo?: string | null; alteradoPor?: string | null; alteradoEm: string }
 export interface VinculoFornecedor { id: string; rotulo?: string | null; data?: string | null; valor?: number | null; situacao?: string | null }
-export interface FichaFornecedor { orcamentos: number; notasFiscais: number; gastoTotal: number; ultimosOrcamentos: VinculoFornecedor[]; ultimasNotas: VinculoFornecedor[] }
+export interface FichaFornecedor { orcamentos: number; notasFiscais: number; gastoTotal: number; ultimosOrcamentos: VinculoFornecedor[]; ultimasNotas: VinculoFornecedor[]; cotacoes?: number; ultimasCotacoes?: VinculoFornecedor[] }
 
 /** O que um campo de fornecedor guarda: o cadastrado (com id) ou o texto livre antigo (sem id). */
 export interface FornecedorEscolhido { id: string | null; nome: string }

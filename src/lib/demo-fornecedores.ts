@@ -18,6 +18,12 @@ const historico: Record<string, Rec[]> = {
 }
 const fold = (v: unknown) => String(v ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('pt-BR')
 
+/** Nome para exibir de um fornecedor da demonstração (as cotações da 37.3 usam). */
+export function nomeFornecedorDemo(id: string) {
+  const f = fornecedores.find((x) => x.id === id)
+  return f ? String(f.nomeFantasia || f.razaoSocial) : null
+}
+
 export function handleFornecedores(method: string, path: string, body: Rec, params?: Record<string, unknown>): unknown {
   if (path === '/fornecedores') {
     if (method === 'get') {
@@ -42,7 +48,7 @@ export function handleFornecedores(method: string, path: string, body: Rec, para
     const record = fornecedores.find((f) => f.id === um[1])
     if (!record) throw problem(404, 'NAO_ENCONTRADO')
     if (um[2] === 'historico') return historico[String(record.id)] ?? []
-    if (um[2] === 'ficha') return { orcamentos: 1, notasFiscais: 1, gastoTotal: 1520.9, ultimosOrcamentos: [{ id: 'orcamento-demo-3', rotulo: 'Válvula de exaustão', data: iso(1).slice(0, 10), valor: 1390, situacao: 'aprovado' }], ultimasNotas: [{ id: 'nota-demo-1', rotulo: '184552/1', data: iso(15).slice(0, 10), valor: 1520.9, situacao: null }] }
+    if (um[2] === 'ficha') return { orcamentos: 1, notasFiscais: 1, gastoTotal: 1520.9, ultimosOrcamentos: [{ id: 'orcamento-demo-3', rotulo: 'Válvula de exaustão', data: iso(1).slice(0, 10), valor: 1390, situacao: 'aprovado' }], cotacoes: 2, ultimasCotacoes: [{ id: 'cot-demo-1', rotulo: 'REQ-0004', data: iso(2).slice(0, 10), valor: 1260, situacao: 'pendente' }, { id: 'cot-demo-3', rotulo: 'REQ-0003', data: iso(9).slice(0, 10), valor: 1440, situacao: 'escolhida' }], ultimasNotas: [{ id: 'nota-demo-1', rotulo: '184552/1', data: iso(15).slice(0, 10), valor: 1520.9, situacao: null }] }
     if (um[2] === 'desativar' && method === 'post') {
       if (record.ativo) (historico[String(record.id)] ??= []).unshift({ campo: 'ativo', valorAntigo: 'true', valorNovo: 'false', alteradoPor: 'user-demo-1', alteradoEm: new Date().toISOString() })
       record.ativo = false

@@ -18,7 +18,7 @@ const secondaryButton = 'inline-flex h-9 items-center gap-1.5 rounded-md border 
 /** Uma aba da ficha. As de cotações (37.3) e contratos (38.1) entram acrescentando um item aqui. */
 type Aba = { id: string; label: string; contagem?: number }
 
-const SITUACAO_ORCAMENTO: Record<string, string> = { pendente: 'Pendente', aprovado: 'Aprovado', reprovado: 'Reprovado', vencido: 'Vencido', cancelado: 'Cancelado' }
+const SITUACAO_ORCAMENTO: Record<string, string> = { pendente: 'Pendente', aprovado: 'Aprovado', reprovado: 'Reprovado', vencido: 'Vencido', cancelado: 'Cancelado', escolhida: 'Escolhida', descartada: 'Descartada' }
 
 /** Story 37.1: ficha do fornecedor, com o que está ligado a ele (orçamentos e notas fiscais, gasto total) e o histórico. */
 export function FornecedorDetailPage() {
@@ -32,6 +32,7 @@ export function FornecedorDetailPage() {
   const abas: Aba[] = [
     { id: 'notas', label: 'Notas fiscais', contagem: ficha.data?.notasFiscais },
     { id: 'orcamentos', label: 'Orçamentos', contagem: ficha.data?.orcamentos },
+    { id: 'cotacoes', label: 'Cotações', contagem: ficha.data?.cotacoes },
     { id: 'historico', label: 'Histórico' },
   ]
 
@@ -59,6 +60,7 @@ export function FornecedorDetailPage() {
           <div role="tabpanel" id={`painel-${aba}`} aria-labelledby={`aba-${aba}`}>
             {aba === 'notas' ? <ListaVinculos carregando={ficha.isLoading} erro={ficha.isError} itens={ficha.data?.ultimasNotas ?? []} total={ficha.data?.notasFiscais ?? 0} vazio="Nenhuma nota fiscal ligada a este fornecedor." rotulo={(v) => `Nota ${v.rotulo ?? ''}`} link={(v) => `/custos/notas/${v.id}`} /> : null}
             {aba === 'orcamentos' ? <ListaVinculos carregando={ficha.isLoading} erro={ficha.isError} itens={ficha.data?.ultimosOrcamentos ?? []} total={ficha.data?.orcamentos ?? 0} vazio="Nenhum orçamento ligado a este fornecedor." rotulo={(v) => v.rotulo ?? 'Orçamento'} /> : null}
+            {aba === 'cotacoes' ? <ListaVinculos carregando={ficha.isLoading} erro={ficha.isError} itens={ficha.data?.ultimasCotacoes ?? []} total={ficha.data?.cotacoes ?? 0} vazio="Nenhuma cotação deste fornecedor." rotulo={(v) => `Requisição ${v.rotulo ?? ''}`} /> : null}
             {aba === 'historico' ? <HistoricoFornecedor id={f.id} /> : null}
           </div>
         </section>

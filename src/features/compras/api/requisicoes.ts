@@ -130,6 +130,13 @@ const errorMessages: Record<string, string> = {
   TRANSICAO_INVALIDA: 'Esta ação não vale para a situação atual da requisição.',
   COTACAO_OBRIGATORIA: 'Escolha a cotação vencedora para aprovar.',
   JUSTIFICATIVA_OBRIGATORIA: 'Justifique a escolha de uma cotação que não é a mais barata.',
+  COTACAO_DUPLICADA: 'Este fornecedor já tem cotação nesta requisição. Edite a existente.',
+  COTACAO_TRAVADA: 'A requisição já foi aprovada: os valores da cotação não mudam mais.',
+  ITENS_INCOMPLETOS: 'Informe o valor de todos os itens.',
+  VALORES_OBRIGATORIOS: 'Informe o valor unitário de cada item.',
+  REQUISICAO_FORA_DE_COTACAO: 'A requisição não está em cotação.',
+  FORNECEDOR_OBRIGATORIO: 'Escolha o fornecedor da cotação.',
+  PRAZO_INVALIDO: 'O prazo de entrega vai de 0 a 3650 dias.',
 }
 
 export function requisicaoErrorMessage(error: unknown, fallback = 'Não foi possível concluir. Tente novamente.') {

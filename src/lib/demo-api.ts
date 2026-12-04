@@ -4,6 +4,7 @@ import { isValidCnpj } from '@/lib/br-documents'
 import { demoExportDataUrl } from '@/lib/demo-export-files'
 import type { DemoExportFormat } from '@/lib/demo-export-files'
 import { handleEstoque, indicadoresEstoqueDemo } from '@/lib/demo-estoque'
+import { handleCotacoes } from '@/lib/demo-cotacoes'
 import { handleRequisicoes } from '@/lib/demo-requisicoes'
 import { handleFornecedores } from '@/lib/demo-fornecedores'
 import { handleAgenda, indicadoresAgendaDemo } from '@/lib/demo-agenda'
@@ -348,6 +349,9 @@ function handleRequest(method: string, path: string, body: RecordValue, params?:
   if (signatureResult !== undefined) return signatureResult
   if (path.startsWith('/estoque/')) return handleEstoque(method, path, body, params)
   // Story 37.2: requisições de compra
+  // Story 37.3: cotações (antes das requisições: iniciar cotação e aprovar com vencedora)
+  const cotacaoResult = handleCotacoes(method, path, body)
+  if (cotacaoResult !== undefined) return cotacaoResult
   const requisicaoResult = handleRequisicoes(method, path, body, params)
   if (requisicaoResult !== undefined) return requisicaoResult
   // Story 37.1: fornecedores

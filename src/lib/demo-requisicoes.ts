@@ -12,9 +12,15 @@ const linha = (n: number, itemId: string, pedida: number, sugerida: number | nul
 const requisicoes: Rec[] = [
   { id: 'req-demo-1', codigo: 'REQ-0001', situacao: 'aguardando_aprovacao', hospitalId: 'hospital-demo-1', solicitanteId: 'user-demo-2', solicitanteNome: 'Rafael Costa', justificativa: 'Sensores acabando; há dois monitores com leitura oscilante.', motivoCancelamento: null, enviadaEm: iso(1), aprovadaEm: null, aprovadaPor: null, canceladaEm: null, criadoEm: iso(2), atualizadoEm: iso(1), itens: [linha(1, 'item-demo-spo2', 6, 6), linha(1, 'item-demo-bateria', 2, 2)] },
   { id: 'req-demo-2', codigo: 'REQ-0002', situacao: 'rascunho', hospitalId: null, solicitanteId: 'user-demo-2', solicitanteNome: 'Rafael Costa', justificativa: null, motivoCancelamento: null, enviadaEm: null, aprovadaEm: null, aprovadaPor: null, canceladaEm: null, criadoEm: iso(0), atualizadoEm: iso(0), itens: [linha(2, 'item-demo-luva', 20)] },
+  { id: 'req-demo-4', codigo: 'REQ-0004', situacao: 'em_cotacao', hospitalId: null, solicitanteId: 'user-demo-1', solicitanteNome: 'Clara Mendes', justificativa: 'Luvas para o trimestre: comparar duas propostas.', motivoCancelamento: null, enviadaEm: iso(4), aprovadaEm: null, aprovadaPor: null, canceladaEm: null, criadoEm: iso(5), atualizadoEm: iso(3), itens: [linha(4, 'item-demo-luva', 30)] },
   { id: 'req-demo-3', codigo: 'REQ-0003', situacao: 'aprovada', hospitalId: null, solicitanteId: 'user-demo-1', solicitanteNome: 'Clara Mendes', justificativa: 'Reposição trimestral.', motivoCancelamento: null, enviadaEm: iso(9), aprovadaEm: iso(8), aprovadaPor: 'user-demo-1', canceladaEm: null, criadoEm: iso(10), atualizadoEm: iso(8), itens: [linha(3, 'item-demo-luva', 30)] },
 ]
 const historico: Record<string, Rec[]> = {
+  'req-demo-4': [
+    { evento: 'situacao', situacaoAnterior: 'aguardando_aprovacao', situacaoNova: 'em_cotacao', detalhe: null, autorId: 'user-demo-1', em: iso(3) },
+    { evento: 'situacao', situacaoAnterior: 'rascunho', situacaoNova: 'aguardando_aprovacao', detalhe: null, autorId: 'user-demo-1', em: iso(4) },
+    { evento: 'criada', situacaoAnterior: null, situacaoNova: 'rascunho', detalhe: null, autorId: 'user-demo-1', em: iso(5) },
+  ],
   'req-demo-1': [
     { evento: 'situacao', situacaoAnterior: 'rascunho', situacaoNova: 'aguardando_aprovacao', detalhe: null, autorId: 'user-demo-2', em: iso(1) },
     { evento: 'criada', situacaoAnterior: null, situacaoNova: 'rascunho', detalhe: null, autorId: 'user-demo-2', em: iso(2) },
@@ -47,6 +53,16 @@ function visao(r: Rec, admin: boolean): Rec {
   })
   const valores = itens.map((i) => i.valorEstimado).filter((v): v is number => typeof v === 'number')
   return { ...r, solicitanteId, itens, valorEstimado: admin && valores.length ? valores.reduce((a, b) => a + b, 0) : null }
+}
+
+/** Ajuda da demonstração de cotações (37.3): a requisição pelo id e a mudança de situação com histórico. */
+export function requisicaoDemo(id: string) { return requisicoes.find((x) => x.id === id) }
+export function visaoRequisicaoDemo(r: Rec) { return visao(r, quem().admin) }
+export function mudarSituacaoDemo(r: Rec, nova: string, detalhe: string | null = null) {
+  const anterior = String(r.situacao)
+  r.situacao = nova
+  r.atualizadoEm = new Date().toISOString()
+  registrar(r, 'situacao', anterior, nova, detalhe)
 }
 
 function registrar(r: Rec, evento: string, anterior: string | null, nova: string | null, detalhe: string | null) {
