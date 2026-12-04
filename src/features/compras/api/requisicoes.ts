@@ -76,6 +76,17 @@ export function useRequisicoesPage(f: RequisicaoFilters, page: { pagina: number;
   return usePagedQuery<Requisicao>([...requisicoesKey, 'page'], '/compras/requisicoes', { ...filtros(f), ...page })
 }
 
+/** Story 37.4: requisições que uma nota fiscal ainda pode atender (aprovadas e parcialmente atendidas). */
+export function useRequisicoesParaNota(enabled: boolean) {
+  const aprovadas = usePagedQuery<Requisicao>([...requisicoesKey, 'para-nota'], '/compras/requisicoes', { situacao: 'aprovada', pagina: 0, tamanho: 100 }, enabled)
+  const parciais = usePagedQuery<Requisicao>([...requisicoesKey, 'para-nota'], '/compras/requisicoes', { situacao: 'parcialmente_atendida', pagina: 0, tamanho: 100 }, enabled)
+  return {
+    isLoading: aprovadas.isLoading || parciais.isLoading,
+    isError: aprovadas.isError || parciais.isError,
+    data: [...(parciais.data?.items ?? []), ...(aprovadas.data?.items ?? [])],
+  }
+}
+
 export function useRequisicao(id: string) {
   return useQuery({ queryKey: [...requisicoesKey, id], queryFn: async () => (await apiClient.get<Requisicao>(`/compras/requisicoes/${id}`)).data, enabled: Boolean(id) })
 }

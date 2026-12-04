@@ -15,6 +15,10 @@ const requisicoes: Rec[] = [
   { id: 'req-demo-4', codigo: 'REQ-0004', situacao: 'em_cotacao', hospitalId: null, solicitanteId: 'user-demo-1', solicitanteNome: 'Clara Mendes', justificativa: 'Luvas para o trimestre: comparar duas propostas.', motivoCancelamento: null, enviadaEm: iso(4), aprovadaEm: null, aprovadaPor: null, canceladaEm: null, criadoEm: iso(5), atualizadoEm: iso(3), itens: [linha(4, 'item-demo-luva', 30)] },
   { id: 'req-demo-3', codigo: 'REQ-0003', situacao: 'aprovada', hospitalId: null, solicitanteId: 'user-demo-1', solicitanteNome: 'Clara Mendes', justificativa: 'Reposição trimestral.', motivoCancelamento: null, enviadaEm: iso(9), aprovadaEm: iso(8), aprovadaPor: 'user-demo-1', canceladaEm: null, criadoEm: iso(10), atualizadoEm: iso(8), itens: [linha(3, 'item-demo-luva', 30)] },
 ]
+const historico0: Rec[] = [
+  { id: 'req-demo-5', codigo: 'REQ-0005', situacao: 'aprovada', hospitalId: null, solicitanteId: 'user-demo-1', solicitanteNome: 'Clara Mendes', justificativa: 'Sensores para a UTI.', motivoCancelamento: null, enviadaEm: iso(3), aprovadaEm: iso(2), aprovadaPor: 'user-demo-1', canceladaEm: null, criadoEm: iso(4), atualizadoEm: iso(2), itens: [linha(5, 'item-demo-spo2', 6)] },
+]
+requisicoes.push(...historico0)
 const historico: Record<string, Rec[]> = {
   'req-demo-4': [
     { evento: 'situacao', situacaoAnterior: 'aguardando_aprovacao', situacaoNova: 'em_cotacao', detalhe: null, autorId: 'user-demo-1', em: iso(3) },
@@ -53,6 +57,26 @@ function visao(r: Rec, admin: boolean): Rec {
   })
   const valores = itens.map((i) => i.valorEstimado).filter((v): v is number => typeof v === 'number')
   return { ...r, solicitanteId, itens, valorEstimado: admin && valores.length ? valores.reduce((a, b) => a + b, 0) : null }
+}
+
+/** Story 37.4: a entrada pela nota confere os itens contra a requisição aprovada e a deixa parcialmente atendida ou atendida. */
+export function atenderPelaNotaDemo(requisicaoId: string, numeroNota: string, recebido: { itemId: string; quantidade: number }[], foraDaRequisicao: { nome: string; quantidade: number }[]) {
+  const r = requisicaoDemo(requisicaoId)
+  if (!r) throw problem(404, 'REQUISICAO_NAO_ENCONTRADA')
+  if (!['aprovada', 'parcialmente_atendida'].includes(String(r.situacao))) throw problem(409, 'REQUISICAO_NAO_APROVADA')
+  const itens = r.itens as Rec[]
+  const agora = new Map<string, number>()
+  for (const rec of recebido) {
+    const alvo = itens.find((i) => i.itemId === rec.itemId)
+    if (alvo) { alvo.quantidadeRecebida = Number(alvo.quantidadeRecebida) + rec.quantidade; agora.set(String(rec.itemId), (agora.get(String(rec.itemId)) ?? 0) + rec.quantidade) }
+  }
+  const completa = itens.every((i) => Number(i.quantidadeRecebida) >= Number(i.quantidadePedida))
+  mudarSituacaoDemo(r, completa ? 'atendida' : 'parcialmente_atendida', `Nota ${numeroNota}`)
+  return {
+    requisicaoId, codigo: r.codigo, situacao: completa ? 'atendida' : 'parcialmente_atendida',
+    linhas: itens.map((i) => { const d = dadosDoItemDemo(i.itemId); return { itemId: i.itemId, nome: d?.nome ?? 'Item', unidade: d?.unidade ?? '', quantidadePedida: i.quantidadePedida, recebidaAgora: agora.get(String(i.itemId)) ?? 0, recebidaTotal: i.quantidadeRecebida, diferenca: Number(i.quantidadePedida) - Number(i.quantidadeRecebida) } }),
+    foraDaRequisicao: foraDaRequisicao.map((f) => ({ itemId: null, nome: f.nome, quantidade: f.quantidade })),
+  }
 }
 
 /** Ajuda da demonstração de cotações (37.3): a requisição pelo id e a mudança de situação com histórico. */

@@ -102,6 +102,9 @@ function Resumo({ r, isAdmin }: { r: Requisicao; isAdmin: boolean }) {
 }
 
 function Itens({ r, isAdmin }: { r: Requisicao; isAdmin: boolean }) {
+  // Story 37.4: depois de aprovada, a nota fiscal vai fechando os itens (a entrada de estoque escolhe a requisição).
+  const atendimento = ['aprovada', 'parcialmente_atendida', 'atendida'].includes(String(r.situacao))
+  const completos = r.itens.filter((i) => i.quantidadeRecebida >= i.quantidadePedida).length
   return <section aria-labelledby="req-itens-title">
     <h2 id="req-itens-title" className="mb-2 text-sm font-semibold text-text-primary">Itens</h2>
     <div className="overflow-x-auto rounded-lg border border-border bg-surface">
@@ -116,12 +119,13 @@ function Itens({ r, isAdmin }: { r: Requisicao; isAdmin: boolean }) {
           {r.itens.map((i) => <tr key={i.id}>
             <td className="px-4 py-2"><Link to={`/estoque/itens/${i.itemId}`} className="font-medium text-text-primary underline decoration-dotted underline-offset-4">{i.nome ?? 'Item'}</Link>{i.codigoInterno ? <span className="block text-[11px] text-text-muted">{i.codigoInterno}</span> : null}{i.observacao ? <span className="block break-words text-[11px] text-text-secondary">{i.observacao}</span> : null}</td>
             <td className="whitespace-nowrap px-4 py-2 text-right tabular-nums">{formatQtd(i.quantidadePedida)} {i.unidade}</td>
-            <td className="whitespace-nowrap px-4 py-2 text-right tabular-nums text-text-secondary">{formatQtd(i.quantidadeRecebida)} {i.unidade}</td>
+            <td className="whitespace-nowrap px-4 py-2 text-right tabular-nums text-text-secondary">{formatQtd(i.quantidadeRecebida)} {i.unidade}{atendimento && i.quantidadeRecebida < i.quantidadePedida ? <span className="block text-[11px] text-warning">Falta {formatQtd(i.quantidadePedida - i.quantidadeRecebida)}</span> : null}</td>
             {isAdmin ? <td className="whitespace-nowrap px-4 py-2 text-right tabular-nums text-text-secondary">{i.valorEstimado === null || i.valorEstimado === undefined ? '—' : formatBRL(i.valorEstimado)}</td> : null}
           </tr>)}
         </tbody>
       </table>
     </div>
+    {atendimento ? <p className="mt-2 text-[11px] text-text-muted">Atendimento pela nota fiscal: {completos} de {r.itens.length} {r.itens.length === 1 ? 'item completo' : 'itens completos'}. As notas aparecem no histórico; a entrada de estoque pela nota escolhe esta requisição.</p> : null}
   </section>
 }
 

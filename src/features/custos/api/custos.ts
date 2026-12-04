@@ -176,10 +176,20 @@ export function useRegistrarNota() {
 export function useSugestoesEntrada(notaId: string, enabled: boolean) {
   return useQuery({ queryKey: [...notasKey, notaId, 'sugestoes'], queryFn: async () => (await apiClient.get<SugestaoEntrada[]>(`/notas-fiscais/${notaId}/entrada-estoque/sugestoes`)).data, enabled })
 }
+/** Story 37.4: conferência da entrada contra a requisição de compra (pedida × recebida; diferença positiva = falta). */
+export interface LinhaConferencia { itemId: string; nome?: string | null; unidade?: string | null; quantidadePedida: number; recebidaAgora: number; recebidaTotal: number; diferenca: number }
+export interface ConferenciaEntrada {
+  requisicaoId: string
+  codigo: string
+  situacao: 'parcialmente_atendida' | 'atendida' | string
+  linhas: LinhaConferencia[]
+  foraDaRequisicao: { itemId?: string | null; nome?: string | null; quantidade: number }[]
+}
+export interface ResultadoEntrada { entradas: number; conferencia?: ConferenciaEntrada | null }
 export function useDarEntradaNota(notaId: string) {
   const client = useQueryClient()
   return useMutation({
-    mutationFn: async (input: { localId: string; itens: LinhaEntrada[] }) => (await apiClient.post<{ entradas: number }>(`/notas-fiscais/${notaId}/entrada-estoque`, input)).data,
+    mutationFn: async (input: { localId: string; itens: LinhaEntrada[]; requisicaoId?: string }) => (await apiClient.post<ResultadoEntrada>(`/notas-fiscais/${notaId}/entrada-estoque`, input)).data,
     onSuccess: () => Promise.all([client.invalidateQueries({ queryKey: notasKey }), client.invalidateQueries({ queryKey: estoqueKey })]),
   })
 }
@@ -225,6 +235,7 @@ const errorMessages: Record<string, string> = {
   XML_OBRIGATORIO: 'Envie o XML da NF-e.',
   NOTA_FISCAL_DUPLICADA: 'Esta nota fiscal já foi registrada.',
   NOTA_JA_DEU_ENTRADA: 'Esta nota já deu entrada no estoque.',
+  REQUISICAO_NAO_APROVADA: 'Esta requisição não está aprovada (ou já foi atendida). Escolha outra ou dê a entrada sem requisição.',
   NOTA_SEM_ITENS: 'A nota não tem itens (registre com o XML).',
   NENHUM_ITEM: 'Confirme ao menos um item da nota.',
   LOCAL_OBRIGATORIO: 'Escolha o local da entrada.',

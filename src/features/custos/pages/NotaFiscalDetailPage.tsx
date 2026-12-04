@@ -9,7 +9,8 @@ import { Select } from '@/components/ui/Select'
 import { caminhoDoLocal, CATEGORIA_LABEL, useItensEstoque, useLocaisEstoque } from '@/features/estoque/api/estoque'
 import type { CategoriaItem } from '@/features/estoque/types'
 import { formatBRL } from '@/lib/money'
-import { custoErrorMessage, useDarEntradaNota, useNotaFiscal, useSugestoesEntrada, type LinhaEntrada, type SugestaoEntrada } from '../api/custos'
+import { useRequisicoesParaNota } from '@/features/compras/api/requisicoes'
+import { custoErrorMessage, useDarEntradaNota, useNotaFiscal, useSugestoesEntrada, type ConferenciaEntrada, type LinhaEntrada, type SugestaoEntrada } from '../api/custos'
 import { CustosNav } from '../components/CustosNav'
 import { formatCnpj, formatDateBr } from '../utils'
 
@@ -67,6 +68,9 @@ function EntradaModal({ notaId, onClose }: { notaId: string; onClose: () => void
   const locais = useLocaisEstoque(true)
   const itens = useItensEstoque({ ativo: true })
   const darEntrada = useDarEntradaNota(notaId)
+  const requisicoes = useRequisicoesParaNota(true)
+  const [requisicaoId, setRequisicaoId] = useState('')
+  const [conferencia, setConferencia] = useState<ConferenciaEntrada | null>(null)
   const mapaLocais = new Map((locais.data ?? []).map((l) => [l.id, l]))
   const [localId, setLocalId] = useState('')
   const [escolhas, setEscolhas] = useState<Record<number, Escolha>>({})
@@ -88,18 +92,26 @@ function EntradaModal({ notaId, onClose }: { notaId: string; onClose: () => void
     if (linhas.every((l) => l.ignorar)) { setErro('Confirme ao menos um item da nota.'); return }
     if (linhas.some((l) => l.novoNome !== undefined && !l.novoNome)) { setErro('Dê um nome a cada item novo.'); return }
     try {
-      const resultado = await darEntrada.mutateAsync({ localId, itens: linhas })
+      const resultado = await darEntrada.mutateAsync({ localId, itens: linhas, ...(requisicaoId ? { requisicaoId } : {}) })
       toast.success(`${resultado.entradas} ${resultado.entradas === 1 ? 'entrada registrada' : 'entradas registradas'} no estoque.`)
-      onClose()
+      if (resultado.conferencia) setConferencia(resultado.conferencia)
+      else onClose()
     } catch (error) {
       setErro(custoErrorMessage(error))
     }
   }
 
   const pending = darEntrada.isPending
+  if (conferencia) return <Modal title={`Conferência da ${conferencia.codigo}`} description="Entrada registrada. Veja o que chegou contra o que foi pedido." onClose={onClose}>
+    <ConferenciaTabela conferencia={conferencia} />
+    <div className="flex justify-end gap-2 border-t border-border pt-4"><Link to={`/estoque/requisicoes/${conferencia.requisicaoId}`} className={secondaryButton}>Abrir a requisição</Link><button type="button" onClick={onClose} className={primaryButton}>Fechar</button></div>
+  </Modal>
   return <Modal title="Dar entrada no estoque" description="Cada item entra pelo valor da nota e fica ligado a ela. A entrada acontece uma vez por nota." busy={pending} onClose={onClose}>
     <form className="space-y-4" onSubmit={(event) => void submit(event)}>
       <label className="grid gap-1.5 text-xs font-medium text-text-secondary">Local da entrada<Select required value={localId} onChange={setLocalId} placeholder="Escolha o local" options={(locais.data ?? []).map((l) => ({ value: l.id, label: caminhoDoLocal(l.id, mapaLocais) }))} /></label>
+      <label className="grid gap-1.5 text-xs font-medium text-text-secondary">Atende a requisição (opcional)<Select value={requisicaoId} onChange={setRequisicaoId} placeholder="Nenhuma" options={[{ value: '', label: 'Nenhuma' }, ...requisicoes.data.map((r) => ({ value: r.id, label: `${r.codigo}${r.situacao === 'parcialmente_atendida' ? ' (parcial)' : ''}${r.solicitanteNome ? ` · ${r.solicitanteNome}` : ''}` }))]} /></label>
+      {requisicaoId ? <p className="-mt-2 text-[11px] text-text-muted">Os itens da nota são conferidos contra os da requisição. O custo continua vindo da nota.</p> : null}
+      {requisicoes.isError ? <p role="alert" className="text-[11px] text-danger">Não foi possível carregar as requisições; a entrada segue sem requisição.</p> : null}
       {sugestoes.isLoading ? <div aria-busy="true" aria-label="Carregando itens da nota" className="h-24 animate-pulse rounded-md bg-bg" />
         : sugestoes.isError ? <p role="alert" className="text-xs text-danger">{custoErrorMessage(sugestoes.error, 'Não foi possível carregar os itens da nota.')}</p>
         : <ul className="space-y-3">{(sugestoes.data ?? []).map((s) => {
@@ -129,4 +141,26 @@ function EntradaModal({ notaId, onClose }: { notaId: string; onClose: () => void
       </div>
     </form>
   </Modal>
+}
+
+/** Story 37.4: pedida × recebida × diferença por item da requisição, mais o que veio na nota e não estava nela. */
+export function ConferenciaTabela({ conferencia }: { conferencia: ConferenciaEntrada }) {
+  const fechada = conferencia.situacao === 'atendida'
+  return <div className="space-y-3">
+    <p role="status" className="text-xs font-medium text-text-primary">{fechada ? 'Requisição atendida por completo.' : 'Requisição parcialmente atendida: ainda falta chegar parte dos itens.'}</p>
+    <div className="overflow-x-auto rounded-md border border-border">
+      <table className="w-full text-xs"><caption className="sr-only">Conferência da entrada contra a requisição</caption>
+        <thead className="bg-bg text-text-muted"><tr><th scope="col" className="px-3 py-2 text-left font-medium">Item</th><th scope="col" className="px-3 py-2 text-right font-medium">Pedido</th><th scope="col" className="px-3 py-2 text-right font-medium">Nesta nota</th><th scope="col" className="px-3 py-2 text-right font-medium">Recebido no total</th><th scope="col" className="px-3 py-2 text-right font-medium">Diferença</th></tr></thead>
+        <tbody>{conferencia.linhas.map((l) => <tr key={l.itemId} className="border-t border-border">
+          <td className="px-3 py-2 text-text-primary">{l.nome ?? 'Item'}</td>
+          <td className="px-3 py-2 text-right tabular-nums text-text-secondary">{qtd.format(l.quantidadePedida)} {l.unidade ?? ''}</td>
+          <td className="px-3 py-2 text-right tabular-nums text-text-secondary">{qtd.format(l.recebidaAgora)}</td>
+          <td className="px-3 py-2 text-right tabular-nums text-text-secondary">{qtd.format(l.recebidaTotal)}</td>
+          <td className={`px-3 py-2 text-right tabular-nums font-medium ${l.diferenca === 0 ? 'text-text-primary' : l.diferenca > 0 ? 'text-warning' : 'text-info'}`}>{l.diferenca === 0 ? 'Completo' : l.diferenca > 0 ? `Falta ${qtd.format(l.diferenca)}` : `Sobra ${qtd.format(-l.diferenca)}`}</td>
+        </tr>)}</tbody>
+      </table>
+    </div>
+    {conferencia.foraDaRequisicao.length > 0 ? <div><p className="text-xs font-semibold text-text-primary">Itens da nota que não estavam na requisição</p>
+      <ul className="mt-1 list-disc pl-5 text-xs text-text-secondary">{conferencia.foraDaRequisicao.map((f, i) => <li key={`${f.itemId ?? 'novo'}-${i}`}>{f.nome ?? 'Item'} · {qtd.format(f.quantidade)}</li>)}</ul></div> : null}
+  </div>
 }

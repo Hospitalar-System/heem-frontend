@@ -1,4 +1,5 @@
 import { getAuthState } from '@/features/auth/session'
+import { atenderPelaNotaDemo } from '@/lib/demo-requisicoes'
 
 /**
  * Modo demonstração do Épico K (Epics 28 e 32): orçamentos do chamado/OT. Estado só em memória, como o resto da demo.
@@ -294,8 +295,15 @@ function handleNotas(method: string, path: string, body: Rec): unknown {
     if (!body.localId) throw problem(400, 'LOCAL_OBRIGATORIO')
     const linhas = ((body.itens as Rec[] | undefined) ?? []).filter((l) => !l.ignorar)
     if (!linhas.length) throw problem(400, 'NENHUM_ITEM')
+    const lidos = n.itens as Rec[]
+    const quantidadeDe = (indice: unknown) => Number(lidos.find((i) => i.indice === indice)?.quantidade ?? 0)
+    const conferencia = body.requisicaoId
+      ? atenderPelaNotaDemo(String(body.requisicaoId), `${n.numero}/${n.serie}`,
+        linhas.filter((l) => l.itemId).map((l) => ({ itemId: String(l.itemId), quantidade: quantidadeDe(l.indice) })),
+        linhas.filter((l) => !l.itemId).map((l) => ({ nome: String(l.novoNome ?? 'Item novo'), quantidade: quantidadeDe(l.indice) })))
+      : undefined
     n.entradaEstoqueEm = iso()
-    return { entradas: linhas.length }
+    return conferencia ? { entradas: linhas.length, conferencia } : { entradas: linhas.length }
   }
   return undefined
 }
