@@ -76,3 +76,9 @@ When asked to build or modify code:
 3. **Types & schemas first:** Define TypeScript types and Zod schemas before building components.
 4. **Component implementation:** Follow design-system tokens, required UI states, and accessibility practices.
 5. **Verification:** Verify the newly created logic or UI with the project's available checks and tests; add tests when the task calls for them.
+
+## Continuidade do projeto
+
+O planejamento e as stories atuais ficam no repositório privado `heem-backend` (`docs/continuidade.md` e `docs/epics.md`). Este repositório é público: não registre aqui informação interna, de cliente ou de infraestrutura.
+
+Portão antes do PR: `npm run lint`, `npx tsc -b`, `npx vitest run --maxWorkers=2` e `npm run build`.
