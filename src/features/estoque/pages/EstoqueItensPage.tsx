@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { ArrowDownToLine, ArrowLeftRight, ArrowUpFromLine, Boxes, Eye, Pencil, Search } from 'lucide-react'
+import { ArrowDownToLine, ArrowLeftRight, ArrowUpFromLine, Boxes, Eye, Pencil, Search, ShoppingCart } from 'lucide-react'
 import { AdminPageShell } from '@/components/layout/AdminPageShell'
 import { PageAction } from '@/components/ui/PageAction'
 import { FilterBar, filterInputClass } from '@/components/ui/FilterBar'
@@ -13,6 +13,7 @@ import { AlertaItemIcon } from '../components/AlertaItemIcon'
 import { EstoqueNav } from '../components/EstoqueNav'
 import { useEhAdminEstoque } from '../components/estoque-ui'
 import { ItemForm } from '../components/ItemForm'
+import { PedirCompraModal } from '@/features/compras/components/RequisicaoFormModal'
 import { EntradaModal, TransferenciaModal } from '../components/MovimentoModals'
 import { RetiradaModal } from '../components/RetiradaModals'
 import type { CategoriaItem, ItemEstoque } from '../types'
@@ -33,6 +34,7 @@ export function EstoqueItensPage() {
   const [entrada, setEntrada] = useState<ItemEstoque | 'nova' | null>(null)
   const [transferindo, setTransferindo] = useState<ItemEstoque | 'nova' | null>(null)
   const [retirando, setRetirando] = useState(false)
+  const [pedindo, setPedindo] = useState<string | null>(null)
   const itens = useItensEstoque({ categoria: categoria || undefined, localId: localId || undefined, abaixoDoMinimo: soAbaixo, ativo: situacao === 'ativos' ? true : situacao === 'inativos' ? false : undefined })
   const locais = useLocaisEstoque()
   const saldos = useSaldosEstoque(localId ? { localId } : {})
@@ -90,6 +92,7 @@ export function EstoqueItensPage() {
         ...(isAdmin ? [{ label: 'Editar', icon: <Pencil size={14} />, onSelect: () => setEditando(i) }] : []),
         ...(isAdmin && i.ativo ? [{ label: 'Nova entrada', icon: <ArrowDownToLine size={14} />, onSelect: () => setEntrada(i) }] : []),
         ...(i.ativo ? [{ label: 'Transferir', icon: <ArrowLeftRight size={14} />, onSelect: () => setTransferindo(i) }] : []),
+        ...(i.ativo && Boolean(i.abaixoDoMinimo ?? (!localId && abaixoDoMinimo(i, totais.get(i.id) ?? 0))) ? [{ label: 'Pedir compra', icon: <ShoppingCart size={14} />, onSelect: () => setPedindo(i.id) }] : []),
       ]}
       mobileCard={(i) => {
         const saldo = totais.get(i.id) ?? 0
@@ -115,6 +118,7 @@ export function EstoqueItensPage() {
     {editando && <ItemForm item={editando} onClose={() => setEditando(null)} />}
     {entrada && <EntradaModal item={entrada === 'nova' ? undefined : entrada} onClose={() => setEntrada(null)} />}
     {retirando && <RetiradaModal onClose={() => setRetirando(false)} />}
+    {pedindo && <PedirCompraModal itemIds={[pedindo]} onClose={() => setPedindo(null)} onSaved={(r) => navigate(`/estoque/requisicoes/${r.id}`)} />}
     {transferindo && <TransferenciaModal item={transferindo === 'nova' ? undefined : transferindo} onClose={() => setTransferindo(null)} />}
   </AdminPageShell>
 }

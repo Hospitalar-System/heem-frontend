@@ -4,6 +4,7 @@ import { isValidCnpj } from '@/lib/br-documents'
 import { demoExportDataUrl } from '@/lib/demo-export-files'
 import type { DemoExportFormat } from '@/lib/demo-export-files'
 import { handleEstoque, indicadoresEstoqueDemo } from '@/lib/demo-estoque'
+import { handleRequisicoes } from '@/lib/demo-requisicoes'
 import { handleFornecedores } from '@/lib/demo-fornecedores'
 import { handleAgenda, indicadoresAgendaDemo } from '@/lib/demo-agenda'
 import { chamadoAguardaOrcamento, handleCustos, handleOrcamentos, indicadoresCustosDemo } from '@/lib/demo-custos'
@@ -223,7 +224,7 @@ export const demoApiAdapter: AxiosAdapter = async (config) => {
 }
 
 /** Rotas que o backend pagina (`pagina` 0-based + `tamanho`, total em X-Total-Count). */
-const PAGINATED_PATHS = new Set(['/chamados', '/ordens-de-trabalho', '/users', '/hospitais', '/planos-preventivos', '/campanhas-preventivas', '/checklists', '/equipamentos', '/categorias-equipamento', '/fornecedores'])
+const PAGINATED_PATHS = new Set(['/chamados', '/ordens-de-trabalho', '/users', '/hospitais', '/planos-preventivos', '/campanhas-preventivas', '/checklists', '/equipamentos', '/categorias-equipamento', '/fornecedores', '/compras/requisicoes'])
 const PAGINATED_PATTERNS = [/^\/equipamentos\/[^/]+\/historico-estado$/, /^\/equipamentos\/[^/]+\/movimentacoes$/, /^\/hospitais\/[^/]+\/setores$/, /^\/equipamentos\/[^/]+\/documentos$/, /^\/equipamentos\/[^/]+\/execucoes-checklist$/]
 
 const SEVERITY_RANK: Record<string, number> = { CRITICA: 0, ALTA: 1, MEDIA: 2, BAIXA: 3 }
@@ -280,6 +281,7 @@ const minutosAtras = (m: number) => new Date(Date.now() - m * 60_000).toISOStrin
 const demoNotificacoes: RecordValue[] = [
   { id: 'notif-demo-1', tipo: 'chamado_atribuido', titulo: 'Chamado CH-0002 atribuído a você', texto: 'Alarme de pressão recorrente durante o autoteste · Centro Cirúrgico', alvoTipo: 'chamado', alvoId: 'ticket-demo-2', link: '/chamados/ticket-demo-2', criadaEm: minutosAtras(12), lidaEm: null },
   { id: 'notif-demo-2', tipo: 'sla_vencido', titulo: 'SLA vencido no CH-0001', texto: 'Leitura de SpO2 oscilando durante o monitoramento · UTI Adulto', alvoTipo: 'chamado', alvoId: 'ticket-demo-1', link: '/chamados/ticket-demo-1', criadaEm: minutosAtras(95), lidaEm: null },
+  { id: 'notif-demo-req', tipo: 'requisicao_compra', titulo: 'Requisição REQ-0001 aguarda aprovação', texto: 'Rafael Costa pediu sensores de SpO2 e bateria', alvoTipo: 'requisicao', alvoId: 'req-demo-1', link: null, criadaEm: minutosAtras(60 * 20), lidaEm: null },
   { id: 'notif-demo-3', tipo: 'estoque_alertas', titulo: 'Estoque: 1 item abaixo do mínimo', texto: 'Bateria do monitor multiparamétrico e 1 lote vencendo', alvoTipo: 'estoque', alvoId: null, link: '/estoque/alertas', criadaEm: minutosAtras(60 * 5), lidaEm: null },
   { id: 'notif-demo-4', tipo: 'documento_vencendo', titulo: 'Documento vence em 15 dias', texto: 'Certificado de calibração do Monitor multiparamétrico', alvoTipo: 'equipamento', alvoId: 'equipment-demo-1', link: '/equipamentos/equipment-demo-1', criadaEm: minutosAtras(60 * 26), lidaEm: minutosAtras(60 * 20) },
 ]
@@ -345,6 +347,9 @@ function handleRequest(method: string, path: string, body: RecordValue, params?:
   const signatureResult = handleSignatures(method, path, body)
   if (signatureResult !== undefined) return signatureResult
   if (path.startsWith('/estoque/')) return handleEstoque(method, path, body, params)
+  // Story 37.2: requisições de compra
+  const requisicaoResult = handleRequisicoes(method, path, body, params)
+  if (requisicaoResult !== undefined) return requisicaoResult
   // Story 37.1: fornecedores
   const fornecedorResult = handleFornecedores(method, path, body, params)
   if (fornecedorResult !== undefined) return fornecedorResult

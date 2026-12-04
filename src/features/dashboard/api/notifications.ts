@@ -88,6 +88,7 @@ export function rotaDaNotificacao(n: Pick<Notificacao, 'alvoTipo' | 'alvoId'>): 
     case 'equipamento': return id ? `/assets/${id}` : '/assets'
     case 'campanha': return id ? `/work-orders/campanhas/${id}` : '/work-orders/campanhas'
     case 'estoque': return '/estoque/alertas'
+    case 'requisicao': return id ? `/estoque/requisicoes/${id}` : '/estoque/requisicoes'
     default: return null
   }
 }

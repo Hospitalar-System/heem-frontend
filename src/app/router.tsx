@@ -50,6 +50,8 @@ const CustosPage = lazy(() => import('@/features/custos/pages/CustosPage').then(
 const NotasFiscaisPage = lazy(() => import('@/features/custos/pages/NotasFiscaisPage').then((module) => ({ default: module.NotasFiscaisPage })))
 const NotaFiscalDetailPage = lazy(() => import('@/features/custos/pages/NotaFiscalDetailPage').then((module) => ({ default: module.NotaFiscalDetailPage })))
 const PreventiveAgendaPage = lazy(() => import('@/features/maintenance/pages/PreventiveAgendaPage').then((module) => ({ default: module.PreventiveAgendaPage })))
+const RequisicoesPage = lazy(() => import('@/features/compras/pages/RequisicoesPage').then((module) => ({ default: module.RequisicoesPage })))
+const RequisicaoDetailPage = lazy(() => import('@/features/compras/pages/RequisicaoDetailPage').then((module) => ({ default: module.RequisicaoDetailPage })))
 const EstoqueAlertasPage = lazy(() => import('@/features/estoque/pages/EstoqueAlertasPage').then((module) => ({ default: module.EstoqueAlertasPage })))
 
 const PreventiveCampaignsPage = lazy(() => import('@/features/maintenance/pages/PreventiveCampaignsPage').then((module) => ({ default: module.PreventiveCampaignsPage })))
@@ -123,6 +125,9 @@ export const routes = [
   { path: '/estoque/retiradas', element: <RequireRole allowPlatformAdmin={false} deniedTo="/access-denied"><RequireEquipmentRole><Suspense fallback={<RouteContentFallback />}><EstoqueRetiradasPage /></Suspense></RequireEquipmentRole></RequireRole> },
   { path: '/estoque/contagens', element: <RequireRole allowPlatformAdmin={false} deniedTo="/access-denied"><RequireEquipmentRole><Suspense fallback={<RouteContentFallback />}><EstoqueContagensPage /></Suspense></RequireEquipmentRole></RequireRole> },
   { path: '/estoque/contagens/:id', element: <RequireRole allowPlatformAdmin={false} deniedTo="/access-denied"><RequireEquipmentRole><Suspense fallback={<RouteContentFallback />}><EstoqueContagemDetailPage /></Suspense></RequireEquipmentRole></RequireRole> },
+  // Story 37.2: requisições de compra (admin e técnico; o interno não acessa).
+  { path: '/estoque/requisicoes', element: <RequireRole allowPlatformAdmin={false} deniedTo="/access-denied"><RequireEquipmentRole><Suspense fallback={<RouteContentFallback />}><RequisicoesPage /></Suspense></RequireEquipmentRole></RequireRole> },
+  { path: '/estoque/requisicoes/:id', element: <RequireRole allowPlatformAdmin={false} deniedTo="/access-denied"><RequireEquipmentRole><Suspense fallback={<RouteContentFallback />}><RequisicaoDetailPage /></Suspense></RequireEquipmentRole></RequireRole> },
   { path: '/estoque/alertas', element: <RequireRole role="admin_cliente" allowPlatformAdmin={false} deniedTo="/access-denied"><Suspense fallback={<RouteContentFallback />}><EstoqueAlertasPage /></Suspense></RequireRole> },
   // Epic 32: custos, notas fiscais e indicadores. Só o Admin do Cliente.
   { path: '/custos', element: <RequireRole role="admin_cliente" allowPlatformAdmin={false} deniedTo="/access-denied"><Suspense fallback={<RouteContentFallback />}><CustosPage /></Suspense></RequireRole> },

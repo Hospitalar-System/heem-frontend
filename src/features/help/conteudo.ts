@@ -2,7 +2,7 @@
  * Story 34.2: ajuda curta por tela (3 a 6 perguntas). Conteúdo estático e versionado no front; o Pedro revisa os textos.
  * Ao mudar qualquer texto, suba a VERSAO_AJUDA (aparece no rodapé do painel).
  */
-export const VERSAO_AJUDA = '2026-12-04'
+export const VERSAO_AJUDA = '2026-12-05'
 
 export type TopicoAjuda = 'chamados' | 'ots' | 'equipamento' | 'estoque' | 'relatorios' | 'configuracoes'
 export type PerguntaAjuda = { pergunta: string; resposta: string }
@@ -43,6 +43,7 @@ export const AJUDA: Record<TopicoAjuda, { titulo: string; perguntas: PerguntaAju
       { pergunta: 'Como dou entrada em peças?', resposta: 'O administrador registra a entrada no item ou, com a nota fiscal, pela nota (Custos > Notas fiscais), que leva o valor da compra.' },
       { pergunta: 'Qual a diferença entre retirada e baixa?', resposta: 'Na retirada, o técnico leva o item e devolve depois. A baixa consome o item numa OT, e o custo entra no equipamento.' },
       { pergunta: 'O que é uma contagem?', resposta: 'É a conferência física de um local. As diferenças viram ajustes depois da aprovação, com histórico.' },
+      { pergunta: 'Como peço a compra do que falta?', resposta: 'Na aba Requisições. Em um item abaixo do mínimo (nos Itens ou nos Alertas), use Pedir compra: a quantidade vem sugerida (mínimo menos saldo) e você ajusta. A requisição nasce em rascunho; enviada, o administrador aprova ou cancela com motivo. O técnico vê só as suas, sem valores.' },
       { pergunta: 'Onde vejo o que está acabando?', resposta: 'Em Alertas: itens abaixo do mínimo e lotes vencendo.' },
     ],
   },
