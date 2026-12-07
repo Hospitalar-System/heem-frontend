@@ -114,11 +114,12 @@ export function ContratosCard({ query }: { query: IndicatorsQuery }) {
   const c = query.data?.contratos ?? null
   if (!query.isPending && !query.isError && !c) return null
   const hospitais = (c?.custoAnualPorHospital ?? []).slice(0, 3)
-  return <ExtraCard id="extra-contratos" title="Contratos de manutenção" subtitle="Vigência, cobertura e custo anual" chip="Agora">
+  return <ExtraCard id="extra-contratos" title="Contratos de manutenção" subtitle="Vigência, cobertura e custo anual" chip="Agora" className="flex flex-col">
     {query.isPending ? <ExtraLoading label="Carregando os contratos" />
       : query.isError ? <ExtraError message="Não foi possível carregar os contratos." onRetry={() => void query.refetch()} />
       : c ? <>
-        <div>
+        {/* as linhas crescem por igual até a altura do cartão ao lado (Avisos), sem vão embaixo */}
+        <div className="flex flex-1 flex-col [&>*]:grow">
           <ExtraRow label="Contratos vigentes" value={formatCount(c.vigentes)} to="/settings/cadastros/contratos?situacao=vigente" />
           <ExtraRow label="Vencendo em 30 dias" value={formatCount(c.vencendo)} tone={c.vencendo > 0 ? 'warning' : 'neutral'} to="/settings/cadastros/contratos?situacao=vencendo" />
           <ExtraRow label="Equipamentos sem cobertura" value={formatCount(c.equipamentosSemCobertura)} tone={c.equipamentosSemCobertura > 0 ? 'warning' : 'neutral'} to="/assets?contrato=sem" />
