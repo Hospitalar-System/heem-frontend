@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { ArrowDownToLine, ArrowLeftRight, ArrowUpFromLine, Boxes, Eye, Pencil, Search, ShoppingCart } from 'lucide-react'
 import { AdminPageShell } from '@/components/layout/AdminPageShell'
 import { PageAction } from '@/components/ui/PageAction'
@@ -24,10 +24,12 @@ const situacoes = [{ value: 'ativos', label: 'Ativos' }, { value: 'inativos', la
 export function EstoqueItensPage() {
   const navigate = useNavigate()
   const isAdmin = useEhAdminEstoque()
+  // Story 36.2: a visão geral leva para cá já filtrada (?localId=... e ?abaixoDoMinimo=true).
+  const [params] = useSearchParams()
   const [categoria, setCategoria] = useState('')
-  const [localId, setLocalId] = useState('')
+  const [localId, setLocalId] = useState(params.get('localId') ?? '')
   const [situacao, setSituacao] = useState('ativos')
-  const [soAbaixo, setSoAbaixo] = useState(false)
+  const [soAbaixo, setSoAbaixo] = useState(params.get('abaixoDoMinimo') === 'true')
   const [busca, setBusca] = useState('')
   const [criando, setCriando] = useState(false)
   const [editando, setEditando] = useState<ItemEstoque | null>(null)

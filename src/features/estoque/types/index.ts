@@ -239,3 +239,34 @@ export interface IndicadoresEstoque {
   ultimaContagem: { contagemId: string; localId: string; localNome: string; aprovadaEm: string; itensContados: number; itensComDiferenca: number; ajustes: number } | null
   valorParado: number | null
 }
+
+/** Story 36.1: `GET /api/v1/estoque/visao-geral`. Valores em reais são nulos para o técnico (`comValores: false`). */
+export interface VisaoGeralEstoque {
+  desde: string
+  ate: string
+  dias: number
+  hospitalId: string | null
+  localId: string | null
+  /** Falso para o técnico: nenhum valor em reais chega. */
+  comValores: boolean
+  resumo: {
+    /** Nulo quando nenhum item com saldo tem custo (nunca zero) ou para o técnico. */
+    valorParado: number | null
+    /** Itens com saldo sem custo médio, fora do valor. Nulo para o técnico. */
+    itensSemCusto: number | null
+    itensAbaixoDoMinimo: number
+    lotesVencendo: number
+    retiradasPendentes: number
+    ultimaContagem: { contagemId: string; localId: string; localNome: string | null; aprovadaEm: string; itensContados: number; itensComDiferenca: number; ajustes: number } | null
+    saldosNegativos: number
+  }
+  saldoPorLocal: { localId: string; nome: string; hospitalId: string | null; itens: number; quantidade: number; valor: number | null; divergentes: number }[]
+  consumo: {
+    maisUsados: { itemId: string; nome: string; unidade: string; quantidade: number; valor: number | null }[]
+    porSetor: { id: string; codigo: string | null; nome: string; usos: number; valor: number | null }[]
+    porEquipamento: { id: string; codigo: string | null; nome: string; setorId: string | null; setorNome: string | null; usos: number; valor: number | null }[]
+    /** Últimos 12 meses, o mais antigo primeiro; `mes` é o primeiro dia do mês (AAAA-MM-DD). */
+    serieMensal: { mes: string; usos: number; quantidade: number; valor: number | null }[]
+  }
+  parados: { dias: number; total: number; itens: { itemId: string; nome: string; unidade: string; saldo: number; valor: number | null; ultimaMovimentacao: string | null }[] }
+}

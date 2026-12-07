@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { ClipboardList, Eye } from 'lucide-react'
 import { toast } from 'sonner'
 import { AdminPageShell } from '@/components/layout/AdminPageShell'
@@ -22,7 +22,9 @@ export function EstoqueContagensPage() {
   const isAdmin = useEhAdminEstoque()
   const navigate = useNavigate()
   const [status, setStatus] = useState('')
-  const [abrindo, setAbrindo] = useState(false)
+  // Story 36.2: a ação rápida da visão geral abre a janela de nova contagem (?nova=1).
+  const [params] = useSearchParams()
+  const [abrindo, setAbrindo] = useState(isAdmin && params.get('nova') === '1')
   const contagens = useContagens({ status: status || undefined })
   const locais = useLocaisEstoque()
   const mapa = useMemo(() => new Map((locais.data ?? []).map((l) => [l.id, l])), [locais.data])

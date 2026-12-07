@@ -1,3 +1,4 @@
+import { useSearchParams } from 'react-router-dom'
 import { useMemo, useState } from 'react'
 import { PackageMinus, Undo2 } from 'lucide-react'
 import { AdminPageShell } from '@/components/layout/AdminPageShell'
@@ -8,6 +9,7 @@ import { Checkbox } from '@/components/ui/Checkbox'
 import { DataTable, type DataColumn } from '@/components/ui/DataTable'
 import { StatusBadge } from '@/components/ui/StatusBadge'
 import { useTenantUsers } from '@/features/tenants-users/api/users'
+import { AvisoDeLocal } from '../components/AvisoDeLocal'
 import { caminhoDoLocal, formatQtd, useItensEstoque, useLocaisEstoque, useRetiradas } from '../api/estoque'
 import { EstoqueNav } from '../components/EstoqueNav'
 import { useEhAdminEstoque } from '../components/estoque-ui'
@@ -24,7 +26,9 @@ export function EstoqueRetiradasPage() {
   const [tecnicoId, setTecnicoId] = useState('')
   const [nova, setNova] = useState(false)
   const [devolvendo, setDevolvendo] = useState<Retirada | null>(null)
-  const retiradas = useRetiradas({ pendentes: soPendentes, tecnicoId: tecnicoId || undefined })
+  const [params] = useSearchParams()
+  const localId = params.get('localId') ?? ''
+  const retiradas = useRetiradas({ pendentes: soPendentes, tecnicoId: tecnicoId || undefined, localId: localId || undefined })
   const itens = useItensEstoque()
   const locais = useLocaisEstoque()
   const usuarios = useTenantUsers()
@@ -42,6 +46,7 @@ export function EstoqueRetiradasPage() {
   ]
 
   return <AdminPageShell help="estoque" tabs={<EstoqueNav />} title="Retiradas" subtitle="O que saiu do estoque, com quem está e para quê" action={<PageAction onClick={() => setNova(true)} collapseLabelOnMobile>Nova retirada</PageAction>}>
+    <AvisoDeLocal localId={localId} mapa={mapaLocais} />
     <FilterBar label="Filtros de retiradas" className="mb-4">
       {isAdmin ? <label className="min-w-0"><span className="sr-only">Filtrar por técnico</span><Select size="sm" aria-label="Filtrar por técnico" value={tecnicoId} onChange={setTecnicoId} options={[{ value: '', label: 'Todos os técnicos' }, ...tecnicos.map((u) => ({ value: u.id, label: u.nome }))]} /></label> : null}
       <Checkbox label="Só pendentes de devolução" checked={soPendentes} onCheckedChange={setSoPendentes} containerClassName="h-9 justify-center whitespace-nowrap rounded-md border border-border bg-bg px-3 text-xs text-text-primary sm:col-span-2" />
