@@ -109,6 +109,26 @@ export function ComprasCard({ query }: { query: IndicatorsQuery }) {
   </ExtraCard>
 }
 
+/** Contratos de manutenção (Epic 38): vigentes, vencendo, equipamentos sem cobertura e custo anual. Só o administrador; sem o bloco, o cartão não aparece. */
+export function ContratosCard({ query }: { query: IndicatorsQuery }) {
+  const c = query.data?.contratos ?? null
+  if (!query.isPending && !query.isError && !c) return null
+  const hospitais = (c?.custoAnualPorHospital ?? []).slice(0, 3)
+  return <ExtraCard id="extra-contratos" title="Contratos de manutenção" subtitle="Vigência, cobertura e custo anual" chip={WINDOW}>
+    {query.isPending ? <ExtraLoading label="Carregando os contratos" />
+      : query.isError ? <ExtraError message="Não foi possível carregar os contratos." onRetry={() => void query.refetch()} />
+      : c ? <>
+        <div>
+          <ExtraRow label="Contratos vigentes" value={formatCount(c.vigentes)} to="/settings/cadastros/contratos?situacao=vigente" />
+          <ExtraRow label="Vencendo em 30 dias" value={formatCount(c.vencendo)} tone={c.vencendo > 0 ? 'warning' : 'neutral'} to="/settings/cadastros/contratos?situacao=vencendo" />
+          <ExtraRow label="Equipamentos sem cobertura" value={formatCount(c.equipamentosSemCobertura)} tone={c.equipamentosSemCobertura > 0 ? 'warning' : 'neutral'} to="/assets?contrato=sem" />
+          <ExtraRow label="Custo anual dos contratos" value={c.custoAnual == null ? '—' : formatBRL(c.custoAnual)} />
+        </div>
+        {hospitais.length ? <ExtraSub title="Custo anual por hospital"><ol aria-label="Custo anual por hospital">{hospitais.map((h, index) => <li key={h.hospitalId} className="flex justify-between gap-3 py-1 text-[13px]"><span className="min-w-0 truncate text-text-primary" title={`${index + 1}. ${h.hospitalNome}`}>{index + 1}. {h.hospitalNome}</span><span className="shrink-0 tabular-nums text-text-secondary">{formatBRL(h.custoAnual)}</span></li>)}</ol></ExtraSub> : null}
+      </> : null}
+  </ExtraCard>
+}
+
 /** Produtividade (Epic 23): top 5 técnicos por OTs concluídas e o tempo médio de execução. */
 export function ProductivityCard({ query }: { query: IndicatorsQuery }) {
   const lista = (query.data?.produtividadeTecnicos ?? []).slice(0, 5)

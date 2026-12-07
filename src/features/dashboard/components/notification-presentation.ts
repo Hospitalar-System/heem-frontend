@@ -12,6 +12,7 @@ const types: Record<string, { label: string; Icon: LucideIcon }> = {
   documento_vencendo: { label: 'Documento vencendo', Icon: FileWarning },
   requisicao_compra: { label: 'Requisição de compra', Icon: ShoppingCart },
   estoque_alertas: { label: 'Alerta de estoque', Icon: Boxes },
+  contrato_vencendo: { label: 'Contrato vencendo', Icon: FileWarning },
 }
 
 export function apresentacaoNotificacao(tipo: string) {

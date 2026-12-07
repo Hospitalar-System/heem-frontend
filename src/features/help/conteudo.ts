@@ -56,6 +56,7 @@ export const AJUDA: Record<TopicoAjuda, { titulo: string; perguntas: PerguntaAju
     perguntas: [
       { pergunta: 'Que período os indicadores usam?', resposta: 'O período dos filtros Desde e Até. Hospital e setor restringem o escopo; o backlog é sempre o retrato de agora.' },
       { pergunta: 'Como exporto um relatório?', resposta: 'Escolha o conteúdo e o formato (PDF, Excel ou CSV). O arquivo é gerado no servidor e baixa sozinho quando fica pronto.' },
+      { pergunta: 'Onde vejo os contratos de manutenção vencendo?', resposta: 'No painel do administrador, no cartão Contratos de manutenção: vigentes, vencendo em 30 dias, equipamentos sem cobertura e custo anual. O relatório Contratos de manutenção também sai em PDF, Excel ou CSV, filtrável por hospital e situação.' },
       { pergunta: 'Por que um indicador aparece com traço?', resposta: 'Não há dado suficiente no período (por exemplo, MTBF com menos de dois chamados).' },
     ],
   },

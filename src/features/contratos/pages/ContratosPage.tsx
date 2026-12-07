@@ -23,7 +23,7 @@ export function ContratosPage() {
   const navigate = useNavigate()
   const [params] = useSearchParams()
   const [tipo, setTipo] = useState('')
-  const [situacao, setSituacao] = useState('')
+  const [situacao, setSituacao] = useState(params.get('situacao') ?? '')
   const [hospitalId, setHospitalId] = useState(params.get('hospitalId') ?? '')
   const [fornecedorId, setFornecedorId] = useState('')
   const [criando, setCriando] = useState(false)
