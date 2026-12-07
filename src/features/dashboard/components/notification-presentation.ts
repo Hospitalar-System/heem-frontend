@@ -1,4 +1,4 @@
-import { AlertTriangle, Bell, Boxes, CalendarClock, ClipboardList, FileWarning, Siren, UserCheck, Wrench, type LucideIcon } from 'lucide-react'
+import { AlertTriangle, Bell, Boxes, CalendarClock, ClipboardList, ShoppingCart, FileWarning, Siren, UserCheck, Wrench, type LucideIcon } from 'lucide-react'
 
 const types: Record<string, { label: string; Icon: LucideIcon }> = {
   chamado_aberto: { label: 'Chamado aberto', Icon: Siren },
@@ -10,6 +10,7 @@ const types: Record<string, { label: string; Icon: LucideIcon }> = {
   ots_agendadas: { label: 'OTs agendadas', Icon: ClipboardList },
   plano_preventivo_pendente: { label: 'Preventiva pendente', Icon: CalendarClock },
   documento_vencendo: { label: 'Documento vencendo', Icon: FileWarning },
+  requisicao_compra: { label: 'Requisição de compra', Icon: ShoppingCart },
   estoque_alertas: { label: 'Alerta de estoque', Icon: Boxes },
 }
 

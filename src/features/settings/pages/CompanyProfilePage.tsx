@@ -59,7 +59,7 @@ export function CompanyProfilePage() {
 
 function CompanyProfileContent({ canEdit }: { canEdit: boolean }) {
   const profile = useCompanyProfile()
-  return <AdminPageShell help="configuracoes" tabs={<SettingsNav />} title="Perfil da empresa" subtitle="Dados da prestadora usados nos relatórios">
+  return <AdminPageShell help="configuracoes" sideNav={<SettingsNav />} title="Perfil da empresa" subtitle="Dados da prestadora usados nos relatórios">
     <div className="mx-auto max-w-3xl space-y-5">
       <p role="note" className="flex gap-3 rounded-md border border-border bg-surface p-3 text-sm text-text-primary"><Info aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-primary" />{REPORT_NOTICE}</p>
       {profile.isLoading ? <p role="status" className="text-sm text-text-secondary">Carregando perfil da empresa…</p> : null}

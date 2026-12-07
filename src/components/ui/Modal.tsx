@@ -1,6 +1,9 @@
 import { X } from 'lucide-react'
-import { useEffect, useRef, type PropsWithChildren, type ReactNode } from 'react'
+import { useEffect, useId, useRef, type PropsWithChildren, type ReactNode } from 'react'
 import { useBodyScrollLock } from './useBodyScrollLock'
+
+/** Modais abertos, do primeiro ao último: o teclado vale só para o de cima. */
+const pilha: symbol[] = []
 
 export function Modal({ title, description, onClose, children, busy = false }: PropsWithChildren<{ title: string; description?: string; onClose: () => void; busy?: boolean }>) {
   const dialogRef = useRef<HTMLElement>(null)
@@ -9,9 +12,13 @@ export function Modal({ title, description, onClose, children, busy = false }: P
   closeRef.current = onClose
   busyRef.current = busy
   useBodyScrollLock()
+  const id = useId()
   useEffect(() => {
     const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    const eu = Symbol('modal')
+    pilha.push(eu)
     const onKeyDown = (event: KeyboardEvent) => {
+      if (pilha[pilha.length - 1] !== eu) return
       if (event.key === 'Escape' && !busyRef.current) {
         closeRef.current()
         return
@@ -31,12 +38,16 @@ export function Modal({ title, description, onClose, children, busy = false }: P
       }
     }
     document.addEventListener('keydown', onKeyDown)
-    return () => { document.removeEventListener('keydown', onKeyDown); previous?.focus() }
+    return () => {
+      pilha.splice(pilha.indexOf(eu), 1)
+      document.removeEventListener('keydown', onKeyDown)
+      previous?.focus()
+    }
   }, [])
 
   return <div className="fixed inset-0 z-[60] grid place-items-center overflow-y-auto overscroll-contain bg-black/55 p-4" onMouseDown={(event) => { if (event.target === event.currentTarget && !busy) onClose() }}>
-    <section ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="modal-title" aria-describedby={description ? 'modal-description' : undefined} className="w-full max-w-lg rounded-lg border border-border bg-surface shadow-2xl">
-      <header className="flex items-start justify-between gap-4 border-b border-border px-5 py-4"><div><h2 id="modal-title" className="text-base font-semibold">{title}</h2>{description && <p id="modal-description" className="mt-1 text-xs text-text-secondary">{description}</p>}</div><button type="button" aria-label="Fechar" disabled={busy} onClick={onClose} className="grid size-8 shrink-0 place-items-center rounded-md text-text-secondary hover:bg-bg disabled:opacity-50"><X size={17} /></button></header>
+    <section ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby={`${id}-title`} aria-describedby={description ? `${id}-description` : undefined} className="w-full max-w-lg rounded-lg border border-border bg-surface shadow-2xl">
+      <header className="flex items-start justify-between gap-4 border-b border-border px-5 py-4"><div><h2 id={`${id}-title`} className="text-base font-semibold">{title}</h2>{description && <p id={`${id}-description`} className="mt-1 text-xs text-text-secondary">{description}</p>}</div><button type="button" aria-label="Fechar" disabled={busy} onClick={onClose} className="grid size-8 shrink-0 place-items-center rounded-md text-text-secondary hover:bg-bg disabled:opacity-50"><X size={17} /></button></header>
       <div className="p-5">{children}</div>
     </section>
   </div>

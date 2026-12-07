@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
-import { AlertTriangle, CalendarClock, ArrowDownToLine, Scale } from 'lucide-react'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { AlertTriangle, CalendarClock, ArrowDownToLine, Scale, ShoppingCart } from 'lucide-react'
 import { AdminPageShell } from '@/components/layout/AdminPageShell'
 import { DataTable, type DataColumn } from '@/components/ui/DataTable'
 import { StatusBadge } from '@/components/ui/StatusBadge'
@@ -8,6 +8,7 @@ import { locaisDoEscopo } from '@/lib/locais-escopo'
 import { AvisoDeLocal } from '../components/AvisoDeLocal'
 import { caminhoDoLocal, formatQtd, useAlertasEstoque, useDivergencias, useItensEstoque, useLocaisEstoque } from '../api/estoque'
 import { EstoqueNav } from '../components/EstoqueNav'
+import { PedirCompraModal } from '@/features/compras/components/RequisicaoFormModal'
 import { EntradaModal } from '../components/MovimentoModals'
 import type { AlertaEstoque, ItemEstoque, SaldoEstoque } from '../types'
 
@@ -25,9 +26,11 @@ function prazo(dias: number | null) {
  * saldo ou o lote é baixado. Story 30.5: saldos negativos (baixa offline maior que o saldo) para corrigir.
  */
 export function EstoqueAlertasPage() {
+  const navigate = useNavigate()
   const [params] = useSearchParams()
   const localId = params.get('localId') ?? ''
   const alertas = useAlertasEstoque(true, { localId: localId || undefined })
+  const [pedindo, setPedindo] = useState<string | null>(null)
   const divergencias = useDivergencias()
   const itens = useItensEstoque()
   const locais = useLocaisEstoque()
@@ -65,12 +68,12 @@ export function EstoqueAlertasPage() {
     <div className="space-y-6">
       <section aria-labelledby="alerta-minimo-title">
         <h2 id="alerta-minimo-title" className="mb-2 flex items-center gap-2 text-sm font-semibold text-text-primary"><AlertTriangle aria-hidden="true" size={15} className="text-warning" />Abaixo do mínimo</h2>
-        <DataTable label="Itens abaixo do mínimo" columns={colunasMinimo} rows={minimos} getRowId={(a) => a.itemId} rowLabel={(a) => a.itemNome} rowActions={(a) => reporAcao(a.itemId)} mobileCard={(a) => <><p className="flex items-baseline justify-between gap-3"><span className="min-w-0 font-semibold text-text-primary">{a.itemNome}</span>{colunasMinimo[1].cell(a)}</p><p className="mt-0.5 text-text-secondary">Mínimo {formatQtd(a.minimo)} {a.unidade}</p><p className="mt-0.5">{colunasMinimo[3].cell(a)}</p></>} isLoading={alertas.isLoading} loadingLabel="Carregando alertas" error={erro}
+        <DataTable label="Itens abaixo do mínimo" columns={colunasMinimo} rows={minimos} getRowId={(a) => a.itemId} rowLabel={(a) => a.itemNome} rowActions={(a) => [...reporAcao(a.itemId), { label: 'Pedir compra', icon: <ShoppingCart size={14} />, onSelect: () => setPedindo(a.itemId) }]} mobileCard={(a) => <><p className="flex items-baseline justify-between gap-3"><span className="min-w-0 font-semibold text-text-primary">{a.itemNome}</span>{colunasMinimo[1].cell(a)}</p><p className="mt-0.5 text-text-secondary">Mínimo {formatQtd(a.minimo)} {a.unidade}</p><p className="mt-0.5">{colunasMinimo[3].cell(a)}</p></>} isLoading={alertas.isLoading} loadingLabel="Carregando alertas" error={erro}
           empty={{ title: 'Nenhum item abaixo do mínimo', description: 'Itens com estoque mínimo e saldo igual ou menor aparecem aqui.' }} />
       </section>
       <section aria-labelledby="alerta-vencimento-title">
         <h2 id="alerta-vencimento-title" className="mb-1 flex items-center gap-2 text-sm font-semibold text-text-primary"><CalendarClock aria-hidden="true" size={15} className="text-warning" />Lotes vencendo</h2>
-        <p className="mb-2 text-xs text-text-muted">O prazo do aviso fica em <Link to="/settings/quality-analysis" className="font-medium text-primary underline">Regras do cliente</Link> (padrão: 30 dias).</p>
+        <p className="mb-2 text-xs text-text-muted">O prazo do aviso fica em <Link to="/settings/regras/qualidade-da-analise" className="font-medium text-primary underline">Regras do cliente</Link> (padrão: 30 dias).</p>
         <DataTable label="Lotes vencendo" columns={colunasVencimento} rows={vencimentos} getRowId={(a) => `${a.itemId}-${a.lote ?? ''}-${a.validade ?? ''}`} rowLabel={(a) => a.itemNome} mobileCard={(a) => <><p className="flex items-baseline justify-between gap-3"><span className="min-w-0 font-semibold text-text-primary">{a.itemNome}</span>{colunasVencimento[2].cell(a)}</p><p className="mt-0.5 text-text-secondary">Lote {a.lote ?? '—'} · validade {colunasVencimento[1].cell(a)} · {formatQtd(a.quantidadeLote)} {a.unidade}</p></>} isLoading={alertas.isLoading} loadingLabel="Carregando alertas" error={erro}
           empty={{ title: 'Nenhum lote vencendo', description: 'Lotes com saldo que vencem no prazo do aviso aparecem aqui.' }} />
       </section>
@@ -82,6 +85,7 @@ export function EstoqueAlertasPage() {
           empty={{ title: 'Nenhum saldo divergente', description: 'Todos os saldos batem com as movimentações.' }} />
       </section>
     </div>
+    {pedindo && <PedirCompraModal itemIds={[pedindo]} onClose={() => setPedindo(null)} onSaved={(r) => navigate(`/estoque/requisicoes/${r.id}`)} />}
     {repor && <EntradaModal item={repor} onClose={() => setRepor(null)} />}
   </AdminPageShell>
 }

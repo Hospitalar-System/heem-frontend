@@ -13,6 +13,7 @@ export function EstoqueNav() {
     <NavLink to="/estoque/movimentacoes" className={linkClass}>Movimentações</NavLink>
     <NavLink to="/estoque/retiradas" className={linkClass}>Retiradas</NavLink>
     <NavLink to="/estoque/contagens" className={linkClass}>Contagens</NavLink>
+    <NavLink to="/estoque/requisicoes" className={linkClass}>Requisições</NavLink>
     {isAdmin ? <NavLink to="/estoque/alertas" className={linkClass}>Alertas</NavLink> : null}
   </nav>
 }

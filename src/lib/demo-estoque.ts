@@ -426,3 +426,10 @@ function visaoGeralDemo(params?: Record<string, unknown>): Rec {
     },
   }
 }
+
+/** Story 37.2: dados do item e saldo total para a requisição de compra do modo demonstração. */
+export function dadosDoItemDemo(itemId: unknown): { itemId: string; nome: string; unidade: string; codigoInterno: string | null; estoqueMinimo: number | null; saldoTotal: number } | null {
+  const i = itens.find((x) => x.id === itemId)
+  if (!i) return null
+  return { itemId: String(i.id), nome: String(i.nome), unidade: String(i.unidade), codigoInterno: i.codigoInterno ? String(i.codigoInterno) : null, estoqueMinimo: i.estoqueMinimo === null || i.estoqueMinimo === undefined ? null : Number(i.estoqueMinimo), saldoTotal: totalDoItem(i.id) }
+}

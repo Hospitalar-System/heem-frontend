@@ -2,7 +2,7 @@
  * Story 34.2: ajuda curta por tela (3 a 6 perguntas). Conteúdo estático e versionado no front; o Pedro revisa os textos.
  * Ao mudar qualquer texto, suba a VERSAO_AJUDA (aparece no rodapé do painel).
  */
-export const VERSAO_AJUDA = '2026-12-01'
+export const VERSAO_AJUDA = '2026-12-07'
 
 export type TopicoAjuda = 'chamados' | 'ots' | 'equipamento' | 'estoque' | 'relatorios' | 'configuracoes'
 export type PerguntaAjuda = { pergunta: string; resposta: string }
@@ -40,12 +40,12 @@ export const AJUDA: Record<TopicoAjuda, { titulo: string; perguntas: PerguntaAju
   estoque: {
     titulo: 'Estoque',
     perguntas: [
-      { pergunta: 'Como dou entrada em peças?', resposta: 'O administrador registra a entrada no item ou, com a nota fiscal, pela nota (Custos > Notas fiscais), que leva o valor da compra.' },
+      { pergunta: 'Como dou entrada em peças?', resposta: 'O administrador registra a entrada no item ou, com a nota fiscal, pela nota (Custos > Notas fiscais), que leva o valor da compra. Item que nunca entrou com valor aparece como "sem custo" e fica fora do valor em estoque, nunca como zero.' },
       { pergunta: 'Qual a diferença entre retirada e baixa?', resposta: 'Na retirada, o técnico leva o item e devolve depois. A baixa consome o item numa OT, e o custo entra no equipamento.' },
       { pergunta: 'O que é uma contagem?', resposta: 'É a conferência física de um local. As diferenças viram ajustes depois da aprovação, com histórico.' },
-      { pergunta: 'Onde vejo o que está acabando?', resposta: 'Na Visão geral, o primeiro número mostra os itens abaixo do mínimo e o segundo, os lotes vencendo. Em Alertas, o detalhe de cada um.' },
-      { pergunta: 'O que é um item parado?', resposta: 'É o item com saldo e sem nenhuma movimentação há 90 dias (o prazo é do cliente). Ele aparece na Visão geral, do mais valioso para o menos, para decidir o que reaproveitar ou revisar.' },
-      { pergunta: 'Por que um valor aparece como "sem custo"?', resposta: 'O item nunca entrou com valor unitário. Ele fica fora do valor em estoque, nunca como zero. Registre a entrada com o valor para calcular.' },
+      { pergunta: 'Como peço a compra do que falta?', resposta: 'Na aba Requisições. Em um item abaixo do mínimo (nos Itens ou nos Alertas), use Pedir compra: a quantidade vem sugerida (mínimo menos saldo) e você ajusta. A requisição nasce em rascunho; enviada, o administrador aprova ou cancela com motivo. O técnico vê só as suas, sem valores.' },
+      { pergunta: 'Como comparo preços e confiro o que chegou?', resposta: 'O administrador abre a requisição aguardando aprovação e usa Iniciar cotação. Em cada cotação ele registra o fornecedor, o valor de cada item, o prazo, a validade e o PDF da proposta. A tabela comparativa marca o menor preço e o menor prazo. Ao aprovar, escolha a vencedora: se não for a mais barata, a justificativa é obrigatória e fica no histórico. Depois da aprovação os valores não mudam; só dá para anexar arquivos. Para conferir o que chegou: em Custos, na nota fiscal, ao dar entrada no estoque escolha a requisição que a nota atende. A conferência mostra o pedido, o que veio nesta nota e a diferença; a requisição fica parcialmente atendida até chegar tudo.' },
+      { pergunta: 'Onde vejo o que está acabando ou parado?', resposta: 'Na Visão geral: itens abaixo do mínimo, lotes vencendo e itens parados (com saldo e sem movimentação há 90 dias, prazo do cliente). Em Alertas, o detalhe do que está acabando ou vencendo.' },
     ],
   },
   relatorios: {
@@ -62,6 +62,7 @@ export const AJUDA: Record<TopicoAjuda, { titulo: string; perguntas: PerguntaAju
       { pergunta: 'Onde mudo os prazos de SLA?', resposta: 'Em Política de SLA, para o cliente todo. Para um hospital com contrato próprio, cadastre o contrato na ficha do hospital, aba Contrato de SLA.' },
       { pergunta: 'Como convido um técnico?', resposta: 'Em Usuários, cadastre a pessoa com o papel de técnico e vincule os hospitais que ela atende.' },
       { pergunta: 'O que são as categorias?', resposta: 'Agrupam os equipamentos e trazem o checklist padrão da preventiva.' },
+      { pergunta: 'Onde cadastro os fornecedores?', resposta: 'Em Fornecedores, na seção Cadastros. O CNPJ é conferido e não repete no cliente. Nos orçamentos e na aquisição do equipamento, o campo sugere os cadastrados enquanto você digita e permite criar um novo ali mesmo.' },
       { pergunta: 'Posso importar dados em lote?', resposta: 'Sim, em Importações, pela planilha modelo. O sistema valida antes de gravar.' },
     ],
   },
