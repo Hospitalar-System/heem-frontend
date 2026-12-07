@@ -1,3 +1,4 @@
+import { locaisDoEscopo } from '@/lib/locais-escopo'
 /** Modo demonstração: estoque (Epic 30, Stories 30.1 a 30.3). Saldo e localização derivados das movimentações, como no backend. */
 
 type Rec = Record<string, unknown>
@@ -25,6 +26,8 @@ const itens: Rec[] = [
   { ...base, id: 'item-demo-bomba', nome: 'Bomba de infusão reserva', categoria: 'equipamento_reserva', unidade: 'un', modoControle: 'identificado', codigoInterno: 'ER-0007', fabricante: 'B. Braun', modelo: 'Infusomat Space', voltaAoEstoque: true },
   { ...base, id: 'item-demo-fusivel', nome: 'Fusível 5 A do bisturi elétrico', categoria: 'peca', unidade: 'un', modoControle: 'quantidade', codigoInterno: 'PC-0044' },
   { ...base, id: 'item-demo-cabo', nome: 'Cabo de ECG 5 vias', categoria: 'peca', unidade: 'un', modoControle: 'quantidade', codigoInterno: 'PC-0007' },
+  // saldo que veio da carga inicial e nunca teve movimentação
+  { ...base, id: 'item-demo-carga', nome: 'Manguito de pressão infantil', categoria: 'insumo', unidade: 'un', modoControle: 'quantidade', codigoInterno: 'IN-0051' },
 ]
 
 const unidades: Rec[] = [
@@ -55,14 +58,27 @@ movimentacoes.push(
   mov({ tipo: 'entrada', itemId: 'item-demo-fusivel', quantidade: 30, localDestinoId: 'local-demo-central', valorUnitario: 3.8, ocorridoEm: ago(210) }),
   mov({ tipo: 'entrada', itemId: 'item-demo-cabo', quantidade: 3, localDestinoId: 'local-demo-prateleira', ocorridoEm: ago(140) }),
 )
-/** Saldo que veio da carga inicial e nunca teve movimentação (só a visão geral o mostra). */
-const NUNCA_MOVIMENTADO = { itemId: 'item-demo-carga', nome: 'Manguito de pressão infantil', unidade: 'un', saldo: 4, valor: 212, ultimaMovimentacao: null, localId: 'local-demo-central' }
+/** Saldo que veio da carga inicial e nunca teve movimentação. */
+const CARGA = { itemId: 'item-demo-carga', localId: 'local-demo-central', quantidade: 4, custoUnitario: 53 }
 const devolvido = new Map<string, number>()
 const encerradas = new Set<string>()
+
+/** Locais do filtro, como no servidor: o local escolhido com os de dentro dele e, se pedido, os do hospital. */
+function escopoDe(params?: Record<string, unknown>) {
+  const doLocal = params?.localId ? locaisDoEscopo(String(params.localId), locais as { id: string; paiId?: string | null }[]) : null
+  return new Set(locais.filter((l) => (!doLocal || doLocal.has(l.id as string)) && (!params?.hospitalId || l.hospitalId === params.hospitalId)).map((l) => l.id as string))
+}
+
+/** Entra no escopo quem tem saldo num local dele ou não tem saldo em lugar nenhum (precisa repor em qualquer filtro). */
+function noEscopoDoMinimo(itemId: unknown, escopo: Set<string>) {
+  const doItem = saldos().filter((s) => s.itemId === itemId)
+  return doItem.length === 0 || doItem.some((s) => escopo.has(s.localId as string))
+}
 
 function saldos(): Rec[] {
   const map = new Map<string, number>()
   const add = (itemId: unknown, localId: unknown, q: number) => { if (!localId) return; const k = `${itemId}|${localId}`; map.set(k, (map.get(k) ?? 0) + q) }
+  add(CARGA.itemId, CARGA.localId, CARGA.quantidade)
   for (const m of movimentacoes) { const q = Number(m.quantidade); add(m.itemId, m.localDestinoId, q); add(m.itemId, m.localOrigemId, -q) }
   return [...map.entries()].filter(([, q]) => q !== 0).map(([k, quantidade]) => { const [itemId, localId] = k.split('|'); return { itemId, localId, quantidade } })
 }
@@ -126,12 +142,14 @@ export function handleEstoque(method: string, path: string, body: Rec, params?: 
   }
   if (path === '/estoque/itens') {
     if (method === 'get') {
-      const noLocal = params?.localId ? new Set(saldos().filter((s) => s.localId === params.localId && Number(s.quantidade) > 0).map((s) => s.itemId)) : null
+      const minimoNoEscopo = params?.abaixoDoMinimo && (params.localId || params.hospitalId) ? escopoDe(params) : null
+      const noLocal = params?.localId && !params.abaixoDoMinimo ? new Set(saldos().filter((s) => s.localId === params.localId && Number(s.quantidade) > 0).map((s) => s.itemId)) : null
       return itens
         .filter((i) => !params?.categoria || i.categoria === params.categoria)
         .filter((i) => params?.ativo === undefined || i.ativo === params.ativo)
         .filter((i) => !noLocal || noLocal.has(i.id))
-        .filter((i) => !params?.abaixoDoMinimo || (i.estoqueMinimo !== null && totalDoItem(i.id) <= Number(i.estoqueMinimo)))
+        .filter((i) => !params?.abaixoDoMinimo || (i.ativo && i.estoqueMinimo !== null && totalDoItem(i.id) <= Number(i.estoqueMinimo)))
+        .filter((i) => !minimoNoEscopo || noEscopoDoMinimo(i.id, minimoNoEscopo))
         .sort((a, b) => String(a.nome).localeCompare(String(b.nome), 'pt-BR'))
         .map(comSinais)
     }
@@ -177,7 +195,9 @@ export function handleEstoque(method: string, path: string, body: Rec, params?: 
   }
   // Story 30.4: retiradas e devolucao
   if (path === '/estoque/retiradas' && method === 'get') {
+    const escopo = params?.localId || params?.hospitalId ? escopoDe(params) : null
     return movimentacoes.filter((m) => m.tipo === 'retirada').map(retiradaView)
+      .filter((r) => !escopo || escopo.has(r.localOrigemId as string))
       .filter((r) => (!params?.tecnicoId || r.autorId === params.tecnicoId) && (!params?.pendentes || (r.voltaAoEstoque && Number(r.pendente) > 0)))
       .sort((a, b) => String(b.ocorridoEm).localeCompare(String(a.ocorridoEm)))
   }
@@ -212,7 +232,7 @@ export function handleEstoque(method: string, path: string, body: Rec, params?: 
   }
   if (path === '/estoque/visao-geral') return visaoGeralDemo(params)
   // Story 30.6 e 30.5: alertas e divergencias
-  if (path === '/estoque/alertas') return alertas()
+  if (path === '/estoque/alertas') return alertasDoEscopo(params)
   if (path === '/estoque/divergencias') return saldos().filter((x) => Number(x.quantidade) < 0)
   // Story 30.7: contagens
   if (path === '/estoque/contagens' && method === 'get') return contagens.filter((c) => (!params?.localId || c.localId === params.localId) && (!params?.status || c.status === params.status)).sort((a, b) => String(b.abertaEm).localeCompare(String(a.abertaEm)))
@@ -261,6 +281,12 @@ function retiradaView(m: Rec): Rec {
 function comSinais(i: Rec): Rec {
   const abaixo = i.estoqueMinimo !== null && i.estoqueMinimo !== undefined && totalDoItem(i.id) <= Number(i.estoqueMinimo)
   return { ...i, abaixoDoMinimo: abaixo, loteVencendo: alertas().some((a) => a.tipo === 'vencimento' && a.itemId === i.id) }
+}
+
+function alertasDoEscopo(params?: Record<string, unknown>): Rec[] {
+  if (!params?.localId && !params?.hospitalId) return alertas()
+  const escopo = escopoDe(params)
+  return alertas().filter((a) => a.tipo === 'minimo' ? noEscopoDoMinimo(a.itemId, escopo) : saldos().some((s) => s.itemId === a.itemId && escopo.has(s.localId as string)))
 }
 
 function alertas(): Rec[] {
@@ -315,18 +341,9 @@ export function indicadoresEstoqueDemo(): Rec {
 /** Story 36.1: visão geral do estoque no modo demonstração, derivada das mesmas movimentações (administrador: com valores). */
 function visaoGeralDemo(params?: Record<string, unknown>): Rec {
   const dias = Number(params?.dias ?? 30)
-  const noEscopo = new Set<string>(locais.map((l) => l.id as string))
-  if (params?.localId) {
-    noEscopo.clear()
-    const fila = [params.localId as string]
-    while (fila.length) {
-      const atual = fila.pop() as string
-      if (noEscopo.has(atual)) continue
-      noEscopo.add(atual)
-      locais.filter((l) => l.paiId === atual).forEach((l) => fila.push(l.id as string))
-    }
-  }
+  const noEscopo = escopoDe(params)
   const custo = (itemId: unknown): number | null => {
+    if (itemId === CARGA.itemId) return CARGA.custoUnitario
     const entradas = movimentacoes.filter((m) => m.tipo === 'entrada' && m.itemId === itemId && m.valorUnitario !== null)
     const qtd = entradas.reduce((t, m) => t + Number(m.quantidade), 0)
     return qtd ? entradas.reduce((t, m) => t + Number(m.quantidade) * Number(m.valorUnitario), 0) / qtd : null
@@ -360,7 +377,7 @@ function visaoGeralDemo(params?: Record<string, unknown>): Rec {
     const doMes = movimentacoes.filter((m) => ehUso(m) && noEscopo.has(m.localOrigemId as string) && String(m.ocorridoEm).slice(0, 7) === mes.slice(0, 7))
     return { mes, usos: doMes.length, quantidade: doMes.reduce((t, m) => t + Number(m.quantidade), 0), valor: null }
   })
-  const a = alertas().filter((x) => !params?.localId || saldos().some((s) => s.itemId === x.itemId && noEscopo.has(s.localId as string)))
+  const a = alertasDoEscopo(params)
   // consumo por setor e equipamento: só os usos ligados a um equipamento (na demonstração, o monitor da UTI)
   const comEquipamento = usos.filter((m) => m.equipamentoId || m.ordemTrabalhoId)
   const valorComEquipamento = comEquipamento.reduce((t, m) => t + Number(m.quantidade) * (custo(m.itemId) ?? 0), 0)
@@ -368,13 +385,11 @@ function visaoGeralDemo(params?: Record<string, unknown>): Rec {
   const pendentes = movimentacoes.filter((m) => m.tipo === 'retirada' && noEscopo.has(m.localOrigemId as string)).map(retiradaView).filter((r) => r.voltaAoEstoque && Number(r.pendente) > 0).length
   const saldoNoEscopo = (itemId: unknown) => doEscopo.filter((x) => x.itemId === itemId).reduce((t, x) => t + Number(x.quantidade), 0)
   const ultimaDe = (itemId: unknown) => movimentacoes.filter((m) => m.itemId === itemId).map((m) => String(m.ocorridoEm)).sort().at(-1) ?? null
-  const parados = [
-    ...itens.filter((i) => i.ativo && saldoNoEscopo(i.id) > 0 && Date.parse(ultimaDe(i.id) ?? '') < Date.now() - 90 * 86400000).map((i) => {
+  // nunca movimentado também está parado
+  const parados = itens.filter((i) => i.ativo && saldoNoEscopo(i.id) > 0 && Date.parse(ultimaDe(i.id) ?? ago(3650)) < Date.now() - 90 * 86400000).map((i) => {
       const c = custo(i.id)
       return { itemId: i.id as string, nome: i.nome as string, unidade: i.unidade as string, saldo: saldoNoEscopo(i.id), valor: c === null ? null : saldoNoEscopo(i.id) * c, ultimaMovimentacao: ultimaDe(i.id) }
-    }),
-    ...(noEscopo.has(NUNCA_MOVIMENTADO.localId) ? [{ itemId: NUNCA_MOVIMENTADO.itemId, nome: NUNCA_MOVIMENTADO.nome, unidade: NUNCA_MOVIMENTADO.unidade, saldo: NUNCA_MOVIMENTADO.saldo, valor: NUNCA_MOVIMENTADO.valor, ultimaMovimentacao: null }] : []),
-  ].sort((x, y) => (y.valor ?? -1) - (x.valor ?? -1))
+    }).sort((x, y) => (y.valor ?? -1) - (x.valor ?? -1))
   return {
     desde: new Date(limite).toISOString(),
     ate: new Date().toISOString(),
@@ -389,7 +404,7 @@ function visaoGeralDemo(params?: Record<string, unknown>): Rec {
       lotesVencendo: a.filter((x) => x.tipo === 'vencimento').length,
       retiradasPendentes: pendentes,
       ultimaContagem: { contagemId: 'cont-demo-0', localId: 'local-demo-central', localNome: 'Almoxarifado central', aprovadaEm: ago(13), itensContados: 2, itensComDiferenca: 1, ajustes: 1 },
-      saldosNegativos: saldos().filter((x) => Number(x.quantidade) < 0).length,
+      saldosNegativos: saldos().filter((x) => noEscopo.has(x.localId as string) && Number(x.quantidade) < 0).length,
     },
     saldoPorLocal: [...porLocal.entries()]
       .map(([localId, v]) => ({ localId, nome: String(locais.find((l) => l.id === localId)?.nome ?? 'Local'), hospitalId: locais.find((l) => l.id === localId)?.hospitalId ?? null, ...v }))

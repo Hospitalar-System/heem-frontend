@@ -216,8 +216,8 @@ export const MOTIVO_NAO_DEVOLVIDO_LABEL: Record<MotivoNaoDevolvido, string> = { 
 export const STATUS_CONTAGEM_LABEL: Record<StatusContagem, string> = { aberta: 'Em andamento', fechada: 'Fechada, aguardando aprovação', aprovada: 'Aprovada', cancelada: 'Cancelada' }
 export const SITUACAO_UNIDADE_LABEL: Record<SituacaoUnidade, string> = { no_local: 'No local', com_tecnico: 'Com o técnico', instalada: 'Instalada no equipamento', fora: 'Fora do estoque' }
 
-export function useRetiradas(filters: { tecnicoId?: string; itemId?: string; pendentes?: boolean } = {}) {
-  const params = { ...(filters.tecnicoId ? { tecnicoId: filters.tecnicoId } : {}), ...(filters.itemId ? { itemId: filters.itemId } : {}), ...(filters.pendentes ? { pendentes: true } : {}) }
+export function useRetiradas(filters: { tecnicoId?: string; itemId?: string; pendentes?: boolean; localId?: string; hospitalId?: string } = {}) {
+  const params = { ...(filters.localId ? { localId: filters.localId } : {}), ...(filters.hospitalId ? { hospitalId: filters.hospitalId } : {}), ...(filters.tecnicoId ? { tecnicoId: filters.tecnicoId } : {}), ...(filters.itemId ? { itemId: filters.itemId } : {}), ...(filters.pendentes ? { pendentes: true } : {}) }
   return useQuery({ queryKey: [...estoqueKey, 'retiradas', params], queryFn: async () => (await apiClient.get<Retirada[]>('/estoque/retiradas', { params })).data })
 }
 
@@ -238,8 +238,9 @@ export function useVisaoGeralEstoque(filters: { dias?: number; hospitalId?: stri
   return useQuery({ queryKey: [...estoqueKey, 'visao-geral', params], queryFn: async () => (await apiClient.get<VisaoGeralEstoque>('/estoque/visao-geral', { params })).data })
 }
 
-export function useAlertasEstoque(enabled = true) {
-  return useQuery({ queryKey: [...estoqueKey, 'alertas'], queryFn: async () => (await apiClient.get<AlertaEstoque[]>('/estoque/alertas')).data, enabled })
+export function useAlertasEstoque(enabled = true, escopo: { localId?: string; hospitalId?: string } = {}) {
+  const params = { ...(escopo.localId ? { localId: escopo.localId } : {}), ...(escopo.hospitalId ? { hospitalId: escopo.hospitalId } : {}) }
+  return useQuery({ queryKey: [...estoqueKey, 'alertas', params], queryFn: async () => (await apiClient.get<AlertaEstoque[]>('/estoque/alertas', { params })).data, enabled })
 }
 
 /** Story 30.5: saldos negativos (baixa offline maior que o saldo), para o Admin corrigir. */
@@ -310,4 +311,3 @@ export function textosAlertaItem(item: ItemEstoque, saldo: number, abaixo: boole
   if (item.loteVencendo && lotes.length === 0) linhas.push('Lote vencendo ou vencido')
   return linhas
 }
-

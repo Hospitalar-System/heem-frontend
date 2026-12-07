@@ -148,7 +148,7 @@ export function ItensParados({ data, estado }: { data?: VisaoGeralEstoque; estad
 }
 
 /** O que pede atenção além dos números: última contagem, saldos negativos e itens sem custo. */
-export function AtencaoDoEstoque({ data, estado, admin }: { data?: VisaoGeralEstoque; estado: EstadoLeitura; admin: boolean }) {
+export function AtencaoDoEstoque({ data, estado, admin, alertasTo = '/estoque/alertas' }: { data?: VisaoGeralEstoque; estado: EstadoLeitura; admin: boolean; alertasTo?: string }) {
   const r = data?.resumo
   const ultima = r?.ultimaContagem ?? null
   const linhas: ReactNode[] = []
@@ -156,7 +156,7 @@ export function AtencaoDoEstoque({ data, estado, admin }: { data?: VisaoGeralEst
     linhas.push(<li key="contagem">{ultima
       ? <>Última contagem aprovada: <Link to={`/estoque/contagens/${ultima.contagemId}`} className={`font-medium text-text-primary ${linkClass}`}>{ultima.localNome ?? 'local'}</Link>, em {dataCurta.format(new Date(ultima.aprovadaEm))}: {plural(ultima.itensContados, 'item contado', 'itens contados')}, {ultima.itensComDiferenca} com diferença, {plural(ultima.ajustes, 'ajuste', 'ajustes')}.</>
       : <>Nenhuma contagem aprovada ainda. <Link to="/estoque/contagens" className={`font-medium text-text-primary ${linkClass}`}>Ver contagens</Link>.</>}</li>)
-    if (r.saldosNegativos > 0) linhas.push(<li key="negativos"><span className="font-medium text-danger">{plural(r.saldosNegativos, 'saldo negativo', 'saldos negativos')}</span> (baixa maior que o saldo do local). {admin ? <Link to="/estoque/alertas" className={`font-medium text-text-primary ${linkClass}`}>Corrigir nos alertas</Link> : 'Avise o administrador.'}</li>)
+    if (r.saldosNegativos > 0) linhas.push(<li key="negativos"><span className="font-medium text-danger">{plural(r.saldosNegativos, 'saldo negativo', 'saldos negativos')}</span> (baixa maior que o saldo do local). {admin ? <Link to={alertasTo} className={`font-medium text-text-primary ${linkClass}`}>Corrigir nos alertas</Link> : 'Avise o administrador.'}</li>)
     if (admin && (r.itensSemCusto ?? 0) > 0) linhas.push(<li key="sem-custo">{plural(r.itensSemCusto ?? 0, 'item com saldo está sem custo e fica', 'itens com saldo estão sem custo e ficam')} fora do valor em estoque. Registre a entrada com o valor unitário para calcular.</li>)
   }
   return <Cartao id="visao-atencao" titulo="Atenção" estado={estado} vazio={false}>

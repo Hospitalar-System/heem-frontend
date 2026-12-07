@@ -7,7 +7,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { apiClient } from '@/lib/axios'
 import { handleEstoque } from '@/lib/demo-estoque'
 import { clearAuthSession, setAuthSession } from '@/features/auth/session'
+import { EstoqueAlertasPage } from '../pages/EstoqueAlertasPage'
 import { EstoqueItensPage } from '../pages/EstoqueItensPage'
+import { EstoqueRetiradasPage } from '../pages/EstoqueRetiradasPage'
 import { EstoqueVisaoGeralPage } from '../pages/EstoqueVisaoGeralPage'
 import type { VisaoGeralEstoque } from '../types'
 
@@ -27,6 +29,8 @@ function renderAt(path: string) {
   return render(<Providers><MemoryRouter initialEntries={[path]}><Routes>
     <Route path="/estoque" element={<EstoqueVisaoGeralPage />} />
     <Route path="/estoque/itens" element={<EstoqueItensPage />} />
+    <Route path="/estoque/alertas" element={<EstoqueAlertasPage />} />
+    <Route path="/estoque/retiradas" element={<EstoqueRetiradasPage />} />
   </Routes></MemoryRouter></Providers>)
 }
 
@@ -124,6 +128,9 @@ describe('Epic 36 web: visão geral do estoque (Story 36.2)', () => {
     await user.click(await screen.findByRole('option', { name: 'Almoxarifado central' }))
     expect(await screen.findByRole('link', { name: /Abaixo do mínimo: [0-9]+. Ver/ })).toHaveAttribute('href', '/estoque/itens?abaixoDoMinimo=true&localId=local-demo-central')
     expect(screen.getByRole('link', { name: /^Valor em estoque:/ })).toHaveAttribute('href', '/estoque/itens?localId=local-demo-central')
+    expect(screen.getByRole('link', { name: /Lotes vencendo: [0-9]+. Ver/ })).toHaveAttribute('href', '/estoque/alertas?localId=local-demo-central')
+    expect(screen.getByRole('link', { name: /Pendentes de devolução: [0-9]+. Ver/ })).toHaveAttribute('href', '/estoque/retiradas?localId=local-demo-central')
+    expect(screen.getByRole('link', { name: 'Ir para os alertas' })).toHaveAttribute('href', '/estoque/alertas?localId=local-demo-central')
   })
 
   it('o técnico vê a mesma tela sem valores em reais e sem as ações de administrador', async () => {
@@ -166,6 +173,35 @@ describe('Epic 36 web: visão geral do estoque (Story 36.2)', () => {
     expect(within(lista).getByText(/30 un · R\$\s*114,00/)).toBeInTheDocument()
     expect(within(lista).getByText(/3 un · sem custo/)).toBeInTheDocument()
     expect(within(lista).getByText('Nunca movimentado')).toBeInTheDocument()
+  })
+
+  it('alertas e retiradas abertos pelo atalho consultam o local e dizem o que está filtrado', async () => {
+    comoAdmin()
+    const view = renderAt('/estoque/alertas?localId=local-demo-central')
+    expect(await screen.findByRole('link', { name: 'Ver todos os locais' })).toHaveAttribute('href', '/estoque/alertas')
+    await waitFor(() => expect(apiClient.get).toHaveBeenCalledWith('/estoque/alertas', { params: { localId: 'local-demo-central' } }))
+    view.unmount()
+    renderAt('/estoque/retiradas?localId=local-demo-central')
+    expect(await screen.findByRole('link', { name: 'Ver todos os locais' })).toHaveAttribute('href', '/estoque/retiradas')
+    await waitFor(() => expect(apiClient.get).toHaveBeenCalledWith('/estoque/retiradas', { params: { localId: 'local-demo-central', pendentes: true } }))
+  })
+
+  it('demonstração: alertas, retiradas, itens abaixo do mínimo e saldos negativos seguem o local; o item da carga abre', () => {
+    const ler = <T,>(path: string, params: Record<string, unknown> = {}) => handleEstoque('get', path, {}, params) as T
+    const central = { localId: 'local-demo-central' }
+    expect(ler<VisaoGeralEstoque>('/estoque/visao-geral', central).resumo.saldosNegativos).toBe(0)
+    expect(ler<VisaoGeralEstoque>('/estoque/visao-geral', { localId: 'local-demo-sl' }).resumo.saldosNegativos).toBeGreaterThan(0)
+    for (const local of ['local-demo-central', 'local-demo-sl', 'local-demo-van']) {
+      const resumo = ler<VisaoGeralEstoque>('/estoque/visao-geral', { localId: local }).resumo
+      const alertas = ler<{ tipo: string }[]>('/estoque/alertas', { localId: local })
+      expect(alertas.filter((a) => a.tipo === 'vencimento')).toHaveLength(resumo.lotesVencendo)
+      expect(alertas.filter((a) => a.tipo === 'minimo')).toHaveLength(resumo.itensAbaixoDoMinimo)
+      expect(ler<unknown[]>('/estoque/itens', { localId: local, abaixoDoMinimo: true, ativo: true })).toHaveLength(resumo.itensAbaixoDoMinimo)
+      const pendentes = ler<{ localOrigemId: string }[]>('/estoque/retiradas', { localId: local, pendentes: true })
+      expect(pendentes).toHaveLength(resumo.retiradasPendentes)
+    }
+    expect(ler<{ nome: string }>('/estoque/itens/item-demo-carga').nome).toBe('Manguito de pressão infantil')
+    expect(ler<{ quantidade: number }[]>('/estoque/saldos', { itemId: 'item-demo-carga' }).map((s) => s.quantidade)).toEqual([4])
   })
 
   it('demonstração: o filtro de local vale para a série, o consumo por equipamento e os parados', () => {
