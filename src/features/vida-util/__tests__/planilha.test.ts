@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { chave, converterPlanilha, lerCsv, MODELO_CSV } from '../utils/planilha'
+import { chave, converterPlanilha, lerCsv, MODELO_CSV, decodificarCsv } from '../utils/planilha'
 import { vidaUtilTexto } from '../api/vida-util'
 
 const categorias = [{ id: 'c-1', nome: 'Monitor multiparamétrico' }, { id: 'c-2', nome: 'Bomba de infusão' }]
@@ -65,5 +65,13 @@ describe('vidaUtilTexto', () => {
     expect(vidaUtilTexto({ ...base, vidaUtilOrigem: 'marca_modelo', vidaUtilReferencia: 'Philips MX450', vidaUtilFonte: 'fim_suporte_fabricante' }))
       .toBe('12 anos (referência de marca e modelo: Philips MX450, Fim de suporte do fabricante)')
     expect(vidaUtilTexto({ ...base, vidaUtilOrigem: 'categoria' })).toBe('12 anos (referência da categoria)')
+  })
+})
+
+describe('codificação do arquivo', () => {
+  it('lê o CSV do Excel em Windows-1252 e também o UTF-8', () => {
+    const ansi = new Uint8Array([0x42, 0x6f, 0x6d, 0x62, 0x61, 0x20, 0x64, 0x65, 0x20, 0x69, 0x6e, 0x66, 0x75, 0x73, 0xe3, 0x6f])
+    expect(decodificarCsv(ansi.buffer)).toBe('Bomba de infusão')
+    expect(decodificarCsv(new TextEncoder().encode('Bomba de infusão').buffer as ArrayBuffer)).toBe('Bomba de infusão')
   })
 })

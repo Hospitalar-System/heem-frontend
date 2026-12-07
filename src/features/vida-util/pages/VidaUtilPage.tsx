@@ -55,7 +55,7 @@ export function VidaUtilPage() {
   ]
 
   return <AdminPageShell help="configuracoes" tabs={<SettingsNav />} title="Vida útil por marca e modelo" subtitle="Referências que a depreciação usa quando o equipamento não tem a vida útil informada"
-    action={<div className="flex items-center gap-2"><button type="button" onClick={() => setImportando(true)} className={`${secondaryButton} inline-flex items-center gap-1.5`}><Upload size={14} aria-hidden="true" />Importar planilha</button><PageAction onClick={() => setCriando(true)} collapseLabelOnMobile>Nova referência</PageAction></div>}>
+    action={<div className="flex items-center gap-2"><button type="button" onClick={() => setImportando(true)} className={`${secondaryButton} inline-flex items-center gap-1.5`}><Upload size={14} aria-hidden="true" /><span className="max-sm:sr-only">Importar planilha</span></button><PageAction onClick={() => setCriando(true)} collapseLabelOnMobile>Nova referência</PageAction></div>}>
     <p className="mb-4 max-w-3xl text-xs leading-5 text-text-secondary">Ordem usada no cálculo: a vida útil informada no próprio equipamento, a de marca e modelo, a de marca e categoria, a da categoria e, por fim, o padrão de 10 anos. Quem decide é sempre o administrador: o sistema não sugere valores.</p>
     <FilterBar label="Filtros de referências" className="mb-4">
       <label className="min-w-0"><span className="sr-only">Filtrar por tipo</span><Select size="sm" aria-label="Filtrar por tipo" value={nivel} onChange={(next) => { setNivel(next); pagination.resetPage() }} options={niveis} /></label>

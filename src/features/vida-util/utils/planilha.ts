@@ -9,6 +9,18 @@ export const CABECALHO = ['marca', 'modelo', 'categoria', 'vida_util_anos', 'fon
 const BOM = String.fromCharCode(0xfeff)
 export const MODELO_CSV = `${BOM}${CABECALHO.join(';')}\r\nPhilips;MX450;;12;fim_suporte_fabricante;Fim de suporte anunciado pelo fabricante\r\nPhilips;;Monitor multiparamétrico;10;referencia_hospitalar;\r\n;;Bomba de infusão;8;receita_federal;\r\n`
 
+/**
+ * O "CSV (separado por vírgulas)" do Excel em português sai em Windows-1252, não em UTF-8: sem isto os acentos se
+ * perdem e a categoria não é encontrada.
+ */
+export function decodificarCsv(bytes: ArrayBuffer) {
+  try {
+    return new TextDecoder('utf-8', { fatal: true }).decode(bytes)
+  } catch {
+    return new TextDecoder('windows-1252').decode(bytes)
+  }
+}
+
 /** Lê CSV com `;` ou `,`, aspas duplas e BOM; ignora linhas em branco. */
 export function lerCsv(texto: string): string[][] {
   const limpo = texto.charCodeAt(0) === 0xfeff ? texto.slice(1) : texto

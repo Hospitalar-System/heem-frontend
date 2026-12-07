@@ -4,7 +4,7 @@ import { toast } from 'sonner'
 import { Modal } from '@/components/ui/Modal'
 import { useCategories } from '@/features/assets/api/categories'
 import { useLoteReferencias, vidaUtilErrorMessage, mensagemDoCodigo, type ResultadoLote } from '../api/vida-util'
-import { converterPlanilha, MODELO_CSV, type PlanilhaLida } from '../utils/planilha'
+import { converterPlanilha, decodificarCsv, MODELO_CSV, type PlanilhaLida } from '../utils/planilha'
 
 const secondaryButton = 'inline-flex h-9 items-center gap-1.5 rounded-md border border-border px-3 text-xs font-medium text-text-primary hover:bg-surface disabled:opacity-50'
 const primaryButton = 'h-9 rounded-md bg-primary px-3 text-xs font-semibold text-bg-brand disabled:opacity-50'
@@ -38,7 +38,7 @@ export function ImportarReferenciasModal({ onClose }: { onClose: () => void }) {
     setErro('')
     if (!arquivo) return
     setNomeArquivo(arquivo.name)
-    setLida(converterPlanilha(await arquivo.text(), categorias.data ?? []))
+    setLida(converterPlanilha(decodificarCsv(await arquivo.arrayBuffer()), categorias.data ?? []))
   }
 
   const validas = lida?.linhas.filter((l) => l.dados) ?? []
@@ -49,7 +49,7 @@ export function ImportarReferenciasModal({ onClose }: { onClose: () => void }) {
     try {
       const resultado = await lote.mutateAsync(validas.map((l) => l.dados!))
       // o servidor numera as linhas que recebeu; aqui voltam para o número da planilha
-      const doServidor = resultado.erros.map((e) => ({ linha: validas[e.linha - 1]?.linha ?? e.linha, mensagem: mensagemDoCodigo(e.codigo, e.mensagem) }))
+      const doServidor = resultado.erros.map((e) => ({ linha: validas[e.linha - 1]?.linha ?? e.linha, mensagem: mensagemDoCodigo(e.codigo, 'O servidor recusou esta linha.') }))
       const problemas = [...invalidas.map((l) => ({ linha: l.linha, mensagem: l.erro! })), ...doServidor].sort((a, b) => a.linha - b.linha)
       setRelatorio({ resultado, problemas })
       toast.success(`${resultado.criadas} criada(s) e ${resultado.atualizadas} atualizada(s).`)
@@ -60,7 +60,7 @@ export function ImportarReferenciasModal({ onClose }: { onClose: () => void }) {
 
   return <Modal title="Importar por planilha" description="Uma referência por linha, em CSV. Se a marca, o modelo ou a categoria já têm referência, ela é atualizada." onClose={onClose} busy={lote.isPending}>
     <div className="space-y-4 text-xs">
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="relative flex flex-wrap items-center gap-2">
         <button type="button" onClick={baixarModelo} className={secondaryButton}><Download size={14} aria-hidden="true" />Baixar modelo</button>
         <button type="button" onClick={() => entrada.current?.click()} disabled={lote.isPending || categorias.isPending} className={secondaryButton}><Upload size={14} aria-hidden="true" />Escolher arquivo CSV</button>
         <input ref={entrada} type="file" accept=".csv,text/csv" aria-label="Arquivo da planilha" className="sr-only" onChange={(e) => void escolher(e.target.files?.[0])} />
@@ -68,7 +68,7 @@ export function ImportarReferenciasModal({ onClose }: { onClose: () => void }) {
       </div>
       <p className="text-[11px] leading-5 text-text-muted">Colunas: marca, modelo, categoria, vida_util_anos, fonte e observacao. Use marca e modelo, marca e categoria, ou só a categoria. No Excel, salve como "CSV (separado por vírgulas)".</p>
 
-      {lida?.erroGeral ? <p role="alert" className="rounded-md border border-danger/40 p-3 text-danger">{lida.erroGeral}</p> : null}
+      {lida?.erroGeral ? <p role="alert" className="rounded-md border border-danger p-3 text-danger">{lida.erroGeral}</p> : null}
       {lida && !lida.erroGeral && !relatorio ? <p>{validas.length} linha(s) pronta(s) para importar{invalidas.length > 0 ? `, ${invalidas.length} com problema (não serão enviadas)` : ''}.</p> : null}
       {lida && !relatorio && invalidas.length > 0 ? <ul className="max-h-32 space-y-1 overflow-y-auto rounded-md border border-border p-2 text-danger">{invalidas.map((l) => <li key={l.linha}>Linha {l.linha}: {l.erro}</li>)}</ul> : null}
 
@@ -76,7 +76,7 @@ export function ImportarReferenciasModal({ onClose }: { onClose: () => void }) {
         <p className="font-medium text-text-primary">{relatorio.resultado.criadas} criada(s), {relatorio.resultado.atualizadas} atualizada(s), {relatorio.problemas.length} com problema.</p>
         {relatorio.problemas.length > 0 ? <ul className="max-h-32 space-y-1 overflow-y-auto text-danger">{relatorio.problemas.map((p) => <li key={`${p.linha}-${p.mensagem}`}>Linha {p.linha}: {p.mensagem}</li>)}</ul> : null}
       </div> : null}
-      {erro ? <p role="alert" className="rounded-md border border-danger/40 p-3 text-danger">{erro}</p> : null}
+      {erro ? <p role="alert" className="rounded-md border border-danger p-3 text-danger">{erro}</p> : null}
 
       <div className="flex justify-end gap-2 border-t border-border pt-4">
         <button type="button" disabled={lote.isPending} onClick={onClose} className="h-9 rounded-md border border-border px-3 text-xs font-medium text-text-primary hover:bg-surface disabled:opacity-50">{relatorio ? 'Fechar' : 'Cancelar'}</button>
