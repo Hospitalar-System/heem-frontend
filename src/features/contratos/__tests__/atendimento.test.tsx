@@ -40,7 +40,7 @@ describe('Contrato no chamado e na OT (Story 38.3)', () => {
     vi.mocked(apiClient.post).mockResolvedValue({ data: acionamento } as never)
     const user = userEvent.setup()
     render(<Providers><ContratoNoAtendimento equipamentoId="e-1" alvo={{ chamadoId: 't-1' }} /></Providers>)
-    expect(await screen.findByText('Coberto por Biotec até 31/01')).toBeInTheDocument()
+    expect(await screen.findByText('Coberto por Biotec até 31/01/2027')).toBeInTheDocument()
     expect(screen.getByText(/Contato: Ana · \(51\) 3000-1000/)).toBeInTheDocument()
     expect(await screen.findByRole('list', { name: 'Acionamentos do contrato' })).toHaveTextContent('BT-4521')
     await user.click(screen.getByRole('button', { name: 'Registrar acionamento' }))
@@ -64,7 +64,7 @@ describe('Contrato no chamado e na OT (Story 38.3)', () => {
   it('o técnico vê o selo e o contato, sem botão nem histórico (a API de acionamentos é do administrador)', async () => {
     login('tecnico')
     render(<Providers><ContratoNoAtendimento equipamentoId="e-1" alvo={{ chamadoId: 't-1' }} /></Providers>)
-    expect(await screen.findByText('Coberto por Biotec até 31/01')).toBeInTheDocument()
+    expect(await screen.findByText('Coberto por Biotec até 31/01/2027')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Registrar acionamento' })).not.toBeInTheDocument()
     expect(apiClient.get).not.toHaveBeenCalledWith('/contratos/acionamentos', expect.anything())
   })

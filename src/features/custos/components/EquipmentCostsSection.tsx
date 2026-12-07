@@ -10,6 +10,7 @@ import { Modal } from '@/components/ui/Modal'
 import { MoneyInput } from '@/components/ui/MoneyInput'
 import { Select } from '@/components/ui/Select'
 import { formatBRL, parseBRL } from '@/lib/money'
+import { vidaUtilTexto } from '@/features/vida-util/api/vida-util'
 import {
   custoErrorMessage, origemCustoLabel, tipoCustoLabel, TIPOS_CUSTO, useAquisicao, useAquisicaoHistorico, useCancelarLancamento, useCustosDoEquipamento,
   useLancamentoHistorico, useSalvarAquisicao, useSalvarLancamento, type Aquisicao, type HistoricoCampo, type Lancamento, type TipoCusto,
@@ -75,7 +76,7 @@ function AquisicaoCard({ equipmentId }: { equipmentId: string }) {
           <Info label="Valor de aquisição" value={formatBRL(a.valorAquisicao)} />
           <Info label="Data de aquisição" value={formatDate(a.dataAquisicao)} />
           <div className="min-w-0"><dt className="text-[11px] text-text-muted">Fornecedor</dt><dd className="mt-0.5 break-words font-medium text-text-primary">{a.fornecedorId && a.fornecedor ? <Link to={`/settings/cadastros/fornecedores/${a.fornecedorId}`} className="underline decoration-dotted underline-offset-4 hover:text-primary">{a.fornecedor}</Link> : a.fornecedor || '—'}</dd></div>
-          <Info label="Vida útil" value={`${a.vidaUtilAnos} ${a.vidaUtilAnos === 1 ? 'ano' : 'anos'}${a.vidaUtilInformadaAnos ? '' : ' (padrão)'}`} />
+          <Info label="Vida útil" value={vidaUtilTexto(a)} />
           <Info label="Valor depreciado hoje" value={formatBRL(a.valorDepreciado)} />
           <Info label="Valor contábil" value={a.valorAquisicao !== null && a.valorAquisicao !== undefined && a.valorDepreciado !== null && a.valorDepreciado !== undefined ? formatBRL(Math.max(0, a.valorAquisicao - a.valorDepreciado)) : '—'} />
         </dl>
@@ -124,8 +125,9 @@ function AquisicaoModal({ equipmentId, aquisicao, onClose }: { equipmentId: stri
         <label className={labelClass}>Valor de aquisição (R$)<MoneyInput value={valor} onValueChange={setValor} className={fieldClass} /></label>
         <div className={labelClass}><span id="aquisicao-data">Data de aquisição</span><DatePicker aria-labelledby="aquisicao-data" value={data} onChange={setData} /></div>
         <FornecedorSelect value={fornecedor} onChange={setFornecedor} disabled={salvar.isPending} />
-        <label className={labelClass}>Vida útil (anos)<input inputMode="numeric" placeholder="10" value={vidaUtil} onChange={(event) => setVidaUtil(event.target.value.replace(/\D/g, ''))} className={fieldClass} /></label>
+        <label className={labelClass}>Vida útil (anos)<input inputMode="numeric" placeholder={String(aquisicao.vidaUtilAnos)} value={vidaUtil} onChange={(event) => setVidaUtil(event.target.value.replace(/\D/g, ''))} className={fieldClass} /></label>
       </div>
+      <p className="-mt-2 text-[11px] text-text-muted">Em branco, vale a referência de marca, modelo ou categoria (em Configurações, Regras do cliente) ou o padrão de 10 anos.</p>
       {erro ? <p role="alert" className="text-xs text-danger">{erro}</p> : null}
       <div className="flex justify-end gap-2 border-t border-border pt-4">
         <button type="button" disabled={salvar.isPending} onClick={onClose} className={secondaryButton}>Cancelar</button>

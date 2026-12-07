@@ -28,6 +28,12 @@ export interface Aquisicao {
   vidaUtilEsgotada: boolean
   atualizadoEm?: string | null
   atualizadoPor?: string | null
+  /** Story 32.7 (aditivo): de onde veio a vida útil (equipamento, marca_modelo, marca_categoria, categoria ou padrao). */
+  vidaUtilOrigem?: string | null
+  /** Fonte da referência usada (nula no padrão e no valor informado no equipamento). */
+  vidaUtilFonte?: string | null
+  /** Referência usada, em texto (ex.: Philips MX450). */
+  vidaUtilReferencia?: string | null
 }
 export interface AquisicaoInput { valorAquisicao: number | null; dataAquisicao: string | null; fornecedor: string | null; fornecedorId?: string | null; vidaUtilAnos: number | null; notaFiscalId: string | null }
 export interface HistoricoCampo { campo: string; valorAntigo?: string | null; valorNovo?: string | null; motivo?: string | null; alteradoPor?: string | null; alteradoEm: string }

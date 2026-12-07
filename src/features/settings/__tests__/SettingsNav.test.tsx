@@ -21,7 +21,7 @@ describe('SettingsNav (Story 37.5)', () => {
     render(<MemoryRouter initialEntries={['/settings/regras/sla']}><SettingsNav /></MemoryRouter>)
     const nav = screen.getByRole('navigation', { name: 'Configurações' })
     expect(within(nav).getAllByRole('group').map((g) => g.getAttribute('aria-labelledby'))).toEqual(['settings-group-cadastros', 'settings-group-regras', 'settings-group-empresa'])
-    expect(within(nav).getAllByRole('link').map((a) => a.textContent)).toEqual(['Fornecedores', 'Contratos de manutenção', 'Categorias', 'Importação em lote', 'Política de SLA', 'Qualidade da análise e avisos', 'Perfil da empresa', 'Usuários e papéis'])
+    expect(within(nav).getAllByRole('link').map((a) => a.textContent)).toEqual(['Fornecedores', 'Contratos de manutenção', 'Categorias', 'Importação em lote', 'Política de SLA', 'Qualidade da análise e avisos', 'Vida útil por marca e modelo', 'Perfil da empresa', 'Usuários e papéis'])
     expect(screen.getByRole('link', { name: 'Política de SLA' })).toHaveAttribute('aria-current', 'page')
     expect(screen.getByRole('link', { name: 'Categorias' })).not.toHaveAttribute('aria-current')
     expect(screen.getByRole('link', { name: 'Qualidade da análise e avisos' })).toHaveAttribute('href', '/settings/regras/qualidade-da-analise')

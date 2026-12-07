@@ -76,12 +76,12 @@ describe('Cobertura do contrato (Story 38.2)', () => {
     expect(await within(dialog).findByRole('status')).toHaveTextContent(/não encontrados \(1\): EQ-9/i)
   })
 
-  it('o selo mostra "Coberto por <fornecedor> até dd/mm" e some sem contrato', async () => {
+  it('o selo mostra "Coberto por <fornecedor> até dd/mm/aaaa" e some sem contrato', async () => {
     vi.mocked(apiClient.get).mockImplementation(async (url: string) => (url === '/contratos/equipamentos/e-1/cobertura'
       ? { data: { coberto: true, contratoId: 'c-1', identificacao: 'Ventiladores 2026', fornecedorNome: 'Biotec', contatoNome: 'Ana', contatoTelefone: '(51) 3000-1000', vigenciaFim: '2027-01-31' } }
       : { data: { coberto: false } }) as never)
     const { unmount } = render(<Providers><CoberturaSelo equipamentoId="e-1" comContato /></Providers>)
-    expect(await screen.findByText('Coberto por Biotec até 31/01')).toBeInTheDocument()
+    expect(await screen.findByText('Coberto por Biotec até 31/01/2027')).toBeInTheDocument()
     expect(screen.getByText(/Contato: Ana · \(51\) 3000-1000/)).toBeInTheDocument()
     unmount()
     render(<Providers><CoberturaSelo equipamentoId="e-2" /></Providers>)

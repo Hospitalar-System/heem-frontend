@@ -32,6 +32,7 @@ export const settingsSections: SettingsSection[] = [
   { label: 'Importação em lote', to: '/settings/cadastros/importacoes', group: 'cadastros', canAccess: isTenantAdmin, disponivel: true },
   { label: 'Política de SLA', to: '/settings/regras/sla', group: 'regras', canAccess: isTenantAdmin, disponivel: true },
   { label: 'Qualidade da análise e avisos', to: '/settings/regras/qualidade-da-analise', group: 'regras', canAccess: isTenantAdmin, disponivel: true },
+  { label: 'Vida útil por marca e modelo', to: '/settings/regras/vida-util', group: 'regras', canAccess: isTenantAdmin, disponivel: true },
   // Edição só do admin; técnico e interno leem pela URL direta (sem item de menu).
   { label: 'Perfil da empresa', to: '/settings/empresa/perfil', group: 'empresa', canAccess: isTenantAdmin, disponivel: true },
   { label: 'Usuários e papéis', to: '/settings/empresa/usuarios', group: 'empresa', canAccess: isTenantOrPlatformAdmin, disponivel: true },

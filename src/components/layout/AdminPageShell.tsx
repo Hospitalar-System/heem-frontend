@@ -11,7 +11,7 @@ import { Badge } from '@/components/ui/Badge'
 import { HelpButton } from '@/features/help/HelpButton'
 import type { TopicoAjuda } from '@/features/help/conteudo'
 
-export function AdminPageShell({ title, subtitle, action, tabs, sideNav, help, children }: PropsWithChildren<{ title: string; subtitle?: string; action?: ReactNode; tabs?: ReactNode; /** Story 37.5: navegação lateral da área (Configurações); no celular fica acima do conteúdo. */ sideNav?: ReactNode; /** Story 34.2: tópico da ajuda curta da tela (botão "?" no cabeçalho). */ help?: TopicoAjuda }>) {
+export function AdminPageShell({ title, subtitle, action, tabs, sideNav, help, tituloEmDuasLinhas, children }: PropsWithChildren<{ title: string; subtitle?: string; action?: ReactNode; tabs?: ReactNode; /** Story 37.5: navegação lateral da área (Configurações); no celular fica acima do conteúdo. */ sideNav?: ReactNode; /** Story 34.2: tópico da ajuda curta da tela (botão "?" no cabeçalho). */ help?: TopicoAjuda; /** No celular o título longo quebra em duas linhas e o subtítulo some. */ tituloEmDuasLinhas?: boolean }>) {
   const [mobileNavOpen, setMobileNavOpen] = useState(false)
   const { collapsed, toggleCollapsed } = useSidebarPreference()
   useBodyScrollLock(mobileNavOpen)
@@ -29,7 +29,7 @@ export function AdminPageShell({ title, subtitle, action, tabs, sideNav, help, c
         <header className="sticky top-0 z-30 flex h-[68px] shrink-0 items-center justify-between gap-3 border-b border-border bg-bg px-4 md:px-6">
           <div className="flex min-w-0 items-center gap-3">
             <button type="button" aria-label="Abrir navegação" onClick={() => setMobileNavOpen(true)} className="grid size-8 shrink-0 place-items-center rounded-md text-text-secondary hover:bg-surface lg:hidden"><Menu size={17} /></button>
-            <div className="min-w-0"><h1 className="truncate text-base font-semibold leading-5">{title}</h1>{subtitle && <p className="truncate text-[11px] leading-4 text-text-muted">{subtitle}</p>}</div>
+            <div className="min-w-0"><h1 className={`text-base font-semibold leading-5 ${tituloEmDuasLinhas ? 'max-sm:line-clamp-2 sm:truncate' : 'truncate'}`}>{title}</h1>{subtitle && <p className={`truncate text-[11px] leading-4 text-text-muted ${tituloEmDuasLinhas ? 'max-sm:hidden' : ''}`}>{subtitle}</p>}</div>
           </div>
           <div className="flex shrink-0 items-center gap-2">
             <label className="relative hidden h-[38px] w-[240px] xl:block"><Search aria-hidden="true" className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted" size={14} /><input type="search" aria-label="Pesquisar" placeholder="Pesquisar" className="h-full w-full rounded-md border border-border bg-surface pl-8 pr-3 text-[13px] outline-none placeholder:text-text-muted focus:border-primary focus:ring-2 focus:ring-primary/20" /></label>
