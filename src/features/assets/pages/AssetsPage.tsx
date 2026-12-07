@@ -4,6 +4,8 @@ import { Search } from 'lucide-react'
 import { AdminPageShell } from '@/components/layout/AdminPageShell'
 import { getAuthState, subscribeAuthState } from '@/features/auth/session'
 import { EquipmentListTable } from '../components/EquipmentListTable'
+import { EquipamentosPorContrato } from '@/features/contratos/components/EquipamentosPorContrato'
+import { FILTROS_CONTRATO, type FiltroContrato } from '@/features/contratos/api/cobertura'
 import { useEquipmentsPage, useHospitals, useSectorsForHospitals } from '../api/assets'
 import { useCategories } from '../api/categories'
 import { Select } from '@/components/ui/Select'
@@ -45,6 +47,8 @@ const loanOptions: Array<{ value: LoanFilter; label: string }> = [
   { value: 'aberto', label: 'Emprestados' },
   { value: 'atrasado', label: 'Empréstimo em atraso' },
 ]
+/** Story 38.2: equipamentos com, sem ou com contrato vencendo (só o administrador), na URL como ?contrato=. */
+const parseContractFilter = (value: string | null): '' | FiltroContrato => (value === 'com' || value === 'sem' || value === 'vencendo' ? value : '')
 const parseLoanFilter = (value: string | null): LoanFilter => (value === 'aberto' || value === 'atrasado' ? value : '')
 
 export function AssetsPage() {
@@ -67,8 +71,11 @@ export function AssetsPage() {
   }
   const loanFilter = parseLoanFilter(searchParams.get('emprestimo'))
   const changeLoanFilter = (next: LoanFilter) => setSearchParams((current) => { const params = new URLSearchParams(current); if (next) params.set('emprestimo', next); else params.delete('emprestimo'); params.delete('pagina'); return params }, { replace: true })
+  const contractFilter = isAdmin ? parseContractFilter(searchParams.get('contrato')) : ''
+  const changeContractFilter = (next: '' | FiltroContrato) => setSearchParams((current) => { const params = new URLSearchParams(current); if (next) params.set('contrato', next); else params.delete('contrato'); params.delete('pagina'); return params }, { replace: true })
   const expiringUntil = documentsFilter === 'vencendo' ? isoOf(addDays(todayCivil(), EXPIRING_WINDOW_DAYS)) : undefined
   const equipment = useEquipmentsPage({
+    // com o filtro de contrato ligado a lista vem de /contratos/equipamentos (a tabela abaixo troca)
     ...pagination.apiParams,
     ...sortParams,
     hospitalId: hospitalId || undefined,
@@ -80,14 +87,14 @@ export function AssetsPage() {
     vencendoEm: expiringUntil,
     documentoVencido: documentsFilter === 'vencido' ? true : undefined,
     emprestimo: loanFilter || undefined,
-  })
+  }, !contractFilter)
   const sectors = useSectorsForHospitals(hospitals.data?.map(({ id }) => id) ?? [])
   const sectorNameById = useMemo(() => new Map((sectors.data ?? []).map((sector) => [sector.id, sector.nome])), [sectors.data])
   const total = equipment.data?.total ?? 0
   usePageClamp(pagination, equipment.data?.total, !equipment.isPlaceholderData)
   // Com filtro ativo, lista vazia significa "nada encontrado" (o filtro agora é do servidor), não "nada cadastrado".
   const hasEquipment = (equipment.data?.items.length ?? 0) > 0 || Boolean(status || search.term || hospitalId || sectorId || categoryFilter || documentsFilter || loanFilter)
-  const clearFilters = () => { setHospitalId(''); setSectorId(''); setCategoryFilter(''); search.clear(); setSearchParams((current) => { const params = new URLSearchParams(current); params.delete('documentos'); params.delete('emprestimo'); params.delete('status'); params.delete('q'); params.delete('pagina'); return params }, { replace: true }); setDocumentsFilter('') }
+  const clearFilters = () => { setHospitalId(''); setSectorId(''); setCategoryFilter(''); search.clear(); setSearchParams((current) => { const params = new URLSearchParams(current); params.delete('documentos'); params.delete('emprestimo'); params.delete('contrato'); params.delete('status'); params.delete('q'); params.delete('pagina'); return params }, { replace: true }); setDocumentsFilter('') }
 
   return <AdminPageShell help="equipamento" title="Equipamentos" subtitle="Ativos dos hospitais do tenant" action={isAdmin ? <PageAction to="/assets/new" collapseLabelOnMobile>Novo equipamento</PageAction> : undefined}>
     <FilterBar label="Filtros de equipamentos" className="mb-4">
@@ -115,6 +122,10 @@ export function AssetsPage() {
           <span className="sr-only">Filtrar por empréstimo</span>
           <Select size="sm" aria-label="Filtrar por empréstimo" value={loanFilter} onChange={(next) => changeLoanFilter(parseLoanFilter(next))} options={loanOptions} />
         </label>
+        {isAdmin ? <label className="min-w-0">
+          <span className="sr-only">Filtrar por contrato</span>
+          <Select size="sm" aria-label="Filtrar por contrato" value={contractFilter} onChange={(next) => changeContractFilter(parseContractFilter(next))} options={FILTROS_CONTRATO} />
+        </label> : null}
         <label className="relative min-w-0 sm:col-span-2">
           <span className="sr-only">Buscar equipamento</span>
           <Search aria-hidden="true" size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted" />
@@ -123,8 +134,9 @@ export function AssetsPage() {
         <div id="equipamentos-colunas" className="flex min-w-0 items-center justify-end" />
       </FilterBar>
 
+    {contractFilter ? <p className="mb-3 text-[11px] text-text-muted">Com o filtro de contrato valem só o hospital e o setor; os outros filtros ficam de fora.</p> : null}
     {hospitals.isError ? <ErrorState message="Não foi possível carregar os hospitais para os filtros." onRetry={() => void hospitals.refetch()} /> : null}
-    <EquipmentListTable
+    {contractFilter ? <EquipamentosPorContrato situacao={contractFilter} hospitalId={hospitalId || undefined} setorId={sectorId || undefined} page={pagination.page} size={pagination.size} onPageChange={pagination.setPage} onSizeChange={pagination.setSize} onClear={() => changeContractFilter('')} /> : <EquipmentListTable
       items={equipment.data?.items ?? []}
       sort={sort}
       onSortChange={onSortChange}
@@ -135,7 +147,7 @@ export function AssetsPage() {
       empty={hasEquipment
         ? { title: 'Nenhum equipamento encontrado', description: 'Ajuste os filtros ou a busca para ver outros equipamentos.', action: <button type="button" onClick={clearFilters} className="text-xs font-semibold text-primary underline">Limpar filtros</button> }
         : { title: 'Nenhum equipamento cadastrado', description: 'Cadastre um equipamento para começar a acompanhar os ativos.', action: isAdmin ? <PageAction to="/assets/new" fullWidthMobile>Cadastrar equipamento</PageAction> : undefined }}
-    />
+    />}
   </AdminPageShell>
 }
 

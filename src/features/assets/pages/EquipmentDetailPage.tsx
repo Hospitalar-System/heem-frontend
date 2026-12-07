@@ -22,6 +22,7 @@ import { dossieEquipamentoBody } from '@/features/dashboard/api/documents'
 import { EXPORT_BACKEND_SUPPORT } from '@/features/dashboard/components/export-builder-model'
 import { GenerateDocumentButton } from '@/features/dashboard/components/GenerateDocumentButton'
 import { EquipmentCostsSection } from '@/features/custos/components/EquipmentCostsSection'
+import { CoberturaSelo } from '@/features/contratos/components/CoberturaSelo'
 import { EmprestimoBadge } from '../components/EmprestimoBadge'
 
 type EquipmentTab = 'dados' | 'medicoes' | 'checklists' | 'ots' | 'pecas' | 'documentos' | 'estados' | 'movimentacoes' | 'custos'
@@ -70,6 +71,7 @@ export function EquipmentDetailPage() {
           <p className="text-xs text-text-muted">{equipment.data.codigo} · {hospital.data?.nome ?? 'Hospital'}{sector.data?.nome ? ` › ${sector.data.nome}` : ''}</p>
           <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1.5"><h2 className="min-w-0 break-words text-xl font-semibold">{equipment.data.nome}</h2><EquipmentStateSummary equipment={equipment.data} /><EmprestimoBadge emprestimo={equipment.data.emprestimo} /></div>
           <EquipmentStateNote equipment={equipment.data} />
+          {canReadDocuments ? <div className="mt-1.5"><CoberturaSelo equipamentoId={id} linkContrato={isAdmin} /></div> : null}
         </div>
         <div role="group" aria-label="Ações do equipamento" className="grid w-full grid-cols-2 items-start gap-2 sm:flex sm:w-auto sm:flex-wrap">
           {canGenerateDossier ? <GenerateDocumentButton label="Gerar dossiê do equipamento" body={dossieEquipamentoBody(equipment.data.id)} filename={`dossie-${equipment.data.codigo}.pdf`} align="start" fullWidthMobile className="max-sm:col-span-2" /> : null}

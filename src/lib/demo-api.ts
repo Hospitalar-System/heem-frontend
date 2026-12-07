@@ -226,8 +226,8 @@ export const demoApiAdapter: AxiosAdapter = async (config) => {
 }
 
 /** Rotas que o backend pagina (`pagina` 0-based + `tamanho`, total em X-Total-Count). */
-const PAGINATED_PATHS = new Set(['/chamados', '/ordens-de-trabalho', '/users', '/hospitais', '/planos-preventivos', '/campanhas-preventivas', '/checklists', '/equipamentos', '/categorias-equipamento', '/fornecedores', '/compras/requisicoes', '/contratos'])
-const PAGINATED_PATTERNS = [/^\/equipamentos\/[^/]+\/historico-estado$/, /^\/equipamentos\/[^/]+\/movimentacoes$/, /^\/hospitais\/[^/]+\/setores$/, /^\/equipamentos\/[^/]+\/documentos$/, /^\/equipamentos\/[^/]+\/execucoes-checklist$/]
+const PAGINATED_PATHS = new Set(['/chamados', '/ordens-de-trabalho', '/users', '/hospitais', '/planos-preventivos', '/campanhas-preventivas', '/checklists', '/equipamentos', '/categorias-equipamento', '/fornecedores', '/compras/requisicoes', '/contratos', '/contratos/equipamentos'])
+const PAGINATED_PATTERNS = [/^\/equipamentos\/[^/]+\/historico-estado$/, /^\/equipamentos\/[^/]+\/movimentacoes$/, /^\/hospitais\/[^/]+\/setores$/, /^\/equipamentos\/[^/]+\/documentos$/, /^\/equipamentos\/[^/]+\/execucoes-checklist$/, /^\/contratos\/[^/]+\/cobertura\/equipamentos$/]
 
 const SEVERITY_RANK: Record<string, number> = { CRITICA: 0, ALTA: 1, MEDIA: 2, BAIXA: 3 }
 const SORTABLE: Record<string, string[]> = {
@@ -356,7 +356,7 @@ function handleRequest(method: string, path: string, body: RecordValue, params?:
   const requisicaoResult = handleRequisicoes(method, path, body, params)
   if (requisicaoResult !== undefined) return requisicaoResult
   // Epic 38: contratos de manutenção
-  const contratoResult = handleContratos(method, path, body, params)
+  const contratoResult = handleContratos(method, path, body, params, { equipment, sectors })
   if (contratoResult !== undefined) return contratoResult
   // Story 37.1: fornecedores
   const fornecedorResult = handleFornecedores(method, path, body, params)

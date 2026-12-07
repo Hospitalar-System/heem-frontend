@@ -35,6 +35,7 @@ export const AJUDA: Record<TopicoAjuda, { titulo: string; perguntas: PerguntaAju
       { pergunta: 'Onde ficam os documentos?', resposta: 'Na aba Documentos da ficha, com a validade. A lista de equipamentos filtra os documentos vencidos ou vencendo.' },
       { pergunta: 'O que é o selo de reincidente?', resposta: 'O equipamento teve chamados de falha demais num período curto, pela regra configurada pelo cliente.' },
       { pergunta: 'Onde vejo os custos?', resposta: 'O administrador vê a aba Custos da ficha: aquisição, depreciação e os lançamentos de manutenção.' },
+      { pergunta: 'O que significa "Coberto por"?', resposta: 'O equipamento tem um contrato de manutenção terceirizado vigente com aquele fornecedor, até a data indicada. O administrador define a cobertura no contrato e filtra a lista por com contrato, sem contrato ou contrato vencendo.' },
     ],
   },
   estoque: {

@@ -8,6 +8,7 @@ import { SettingsNav } from '@/features/settings/components/SettingsNav'
 import { useTenantUsers } from '@/features/tenants-users/api/users'
 import { formatBRL } from '@/lib/money'
 import { CAMPO_CONTRATO_LABEL, contratoErrorMessage, dataBr, periodicidadeLabel, situacaoContratoLabel, situacaoTone, tipoContratoLabel, useAnexarPdfContrato, useContrato, useContratoHistorico, type Contrato } from '../api/contratos'
+import { CoberturaSection } from '../components/CoberturaSection'
 import { ContratoFormModal } from '../components/ContratoFormModal'
 import { EncerrarContrato } from './ContratosPage'
 
@@ -45,6 +46,7 @@ export function ContratoDetailPage() {
           {c.observacoes ? <p className="mt-3 break-words text-xs text-text-secondary">{c.observacoes}</p> : null}
           {c.geridoPeloSla ? <p className="mt-3 text-xs text-text-muted">Contrato de prestação de serviço: o valor é só informativo e não gera custo. Identificação e vigência mudam na aba Contrato de SLA da ficha do hospital.</p> : null}
         </section>
+        {!c.geridoPeloSla ? <CoberturaSection contrato={c} /> : null}
         <PdfDoContrato contrato={c} bloqueado={encerrado} />
         <HistoricoContrato id={c.id} />
       </div>}

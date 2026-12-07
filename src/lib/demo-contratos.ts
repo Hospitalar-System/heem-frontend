@@ -17,6 +17,14 @@ const historico: Record<string, Rec[]> = {
   'contrato-m-2': [{ campo: 'valor', valorAntigo: '1650.00', valorNovo: '1800.00', alteradoPor: 'user-demo-1', alteradoEm: iso(30) }],
 }
 
+/** Itens da cobertura (38.2): um contrato cobre equipamentos, setores ou categorias do hospital dele. */
+const coberturas: Record<string, Rec[]> = {
+  'contrato-m-2': [{ tipo: 'equipamento', alvoId: 'equipment-demo-2', nome: 'EQ-1002 · Ventilador pulmonar' }],
+  'contrato-m-3': [{ tipo: 'setor', alvoId: 'sector-demo-3', nome: 'Emergência' }],
+}
+/** Dados da demo que vivem no demo-api (equipamentos e setores), passados a cada chamada. */
+export interface ContextoDemo { equipment: Rec[]; sectors: Rec[] }
+
 export const hospitalNomeDemo = (hospitalId: unknown) => HOSPITAIS[String(hospitalId)] ?? null
 
 /** Situação na data de hoje: encerrado, vencendo (fim em até 30 dias) ou vigente. */
@@ -63,7 +71,77 @@ function registrar(c: Rec, body: Rec) {
   }
 }
 
-export function handleContratos(method: string, path: string, body: Rec, params?: Record<string, unknown>): unknown {
+const hospitalDoEquipamento = (e: Rec, ctx: ContextoDemo) => ctx.sectors.find((x) => x.id === e.setorId)?.hospitalId
+
+/** Contrato terceirizado vigente que cobre o equipamento (ou nulo). */
+export function contratoDoEquipamentoDemo(e: Rec, ctx: ContextoDemo): Rec | null {
+  return contratosTerceirizadosVigentesDemo().find((c) => c.hospitalId === hospitalDoEquipamento(e, ctx)
+    && (coberturas[String(c.id)] ?? []).some((i) => (i.tipo === 'equipamento' && i.alvoId === e.id) || (i.tipo === 'setor' && i.alvoId === e.setorId) || (i.tipo === 'categoria' && i.alvoId === e.categoriaId))) ?? null
+}
+
+const equipamentosCobertos = (c: Rec, ctx: ContextoDemo) => ctx.equipment.filter((e) => contratoDoEquipamentoDemo(e, ctx)?.id === c.id)
+const setorNome = (e: Rec, ctx: ContextoDemo) => String(ctx.sectors.find((x) => x.id === e.setorId)?.nome ?? '')
+
+/** Cobertura, selo e lista de equipamentos por contrato (Story 38.2). */
+function handleCobertura(method: string, path: string, body: Rec, params: Record<string, unknown> | undefined, ctx: ContextoDemo): unknown {
+  const selo = path.match(/^\/contratos\/equipamentos\/([^/]+)\/cobertura$/)
+  if (selo && method === 'get') {
+    const e = ctx.equipment.find((x) => x.id === selo[1])
+    if (!e) throw problem(404, 'NAO_ENCONTRADO')
+    const c = contratoDoEquipamentoDemo(e, ctx)
+    if (!c) return { coberto: false }
+    const v = view(c)
+    return { coberto: true, contratoId: c.id, identificacao: c.identificacao, fornecedorId: c.fornecedorId, fornecedorNome: v.fornecedorNome, contatoNome: 'Ana Souza', contatoEmail: 'contato@fornecedor.example', contatoTelefone: '(51) 3000-1000', vigenciaFim: c.vigenciaFim }
+  }
+  if (path === '/contratos/equipamentos' && method === 'get') {
+    const hoje = day(0), limite = day(30)
+    return ctx.equipment
+      .filter((e) => !params?.hospitalId || hospitalDoEquipamento(e, ctx) === params.hospitalId)
+      .filter((e) => !params?.setorId || e.setorId === params.setorId)
+      .map((e) => ({ e, c: contratoDoEquipamentoDemo(e, ctx) }))
+      .filter(({ c }) => params?.situacao === 'sem' ? !c : params?.situacao === 'vencendo' ? Boolean(c) && String(c?.vigenciaFim) >= hoje && String(c?.vigenciaFim) <= limite : params?.situacao === 'com' ? Boolean(c) : true)
+      .map(({ e, c }) => ({ id: e.id, codigo: e.codigo, nome: e.nome, setorNome: setorNome(e, ctx), hospitalId: hospitalDoEquipamento(e, ctx), contratoId: c?.id ?? null, fornecedorId: c?.fornecedorId ?? null, fornecedorNome: c ? view(c).fornecedorNome : null, vigenciaFim: c?.vigenciaFim ?? null }))
+  }
+  const um = path.match(/^\/contratos\/([^/]+)\/cobertura(?:\/(equipamentos|importar))?$/)
+  if (!um) return undefined
+  const c = contratos.find((x) => x.id === um[1])
+  if (!c) throw problem(404, 'NAO_ENCONTRADO')
+  const itens = coberturas[String(c.id)] ?? (coberturas[String(c.id)] = [])
+  if (!um[2] && method === 'get') return itens
+  if (!um[2] && method === 'put') {
+    if (situacaoContratoDemo(c) === 'encerrado') throw problem(409, 'CONTRATO_ENCERRADO')
+    const novos = ((body.itens as Rec[] | undefined) ?? []).map((i) => ({ tipo: i.tipo, alvoId: i.alvoId, nome: nomeDoAlvo(i, ctx) }))
+    const provisorio = { ...coberturas, [String(c.id)]: novos }
+    const conflito = ctx.equipment.some((e) => {
+      const donos = contratosTerceirizadosVigentesDemo().filter((x) => x.hospitalId === hospitalDoEquipamento(e, ctx) && (provisorio[String(x.id)] ?? []).some((i) => (i.tipo === 'equipamento' && i.alvoId === e.id) || (i.tipo === 'setor' && i.alvoId === e.setorId) || (i.tipo === 'categoria' && i.alvoId === e.categoriaId)))
+      return donos.length > 1 && donos.some((x) => x.id === c.id)
+    })
+    if (conflito) throw problem(409, 'EQUIPAMENTO_JA_COBERTO')
+    coberturas[String(c.id)] = novos
+    return novos
+  }
+  if (um[2] === 'equipamentos' && method === 'get') return equipamentosCobertos(c, ctx).map((e) => ({ id: e.id, codigo: e.codigo, nome: e.nome, setorNome: setorNome(e, ctx) }))
+  if (um[2] === 'importar' && method === 'post') {
+    const codigos = ((body.codigos as string[] | undefined) ?? []).map((x) => String(x).trim()).filter(Boolean)
+    const adicionados: string[] = [], jaCobertos: string[] = [], naoEncontrados: string[] = []
+    for (const codigo of codigos) {
+      const e = ctx.equipment.find((x) => String(x.codigo).toLowerCase() === codigo.toLowerCase() && hospitalDoEquipamento(x, ctx) === c.hospitalId)
+      if (!e) naoEncontrados.push(codigo)
+      else if (itens.some((i) => i.tipo === 'equipamento' && i.alvoId === e.id)) jaCobertos.push(codigo)
+      else { itens.push({ tipo: 'equipamento', alvoId: e.id, nome: `${e.codigo} · ${e.nome}` }); adicionados.push(codigo) }
+    }
+    return { adicionados: adicionados.length, jaCobertos: jaCobertos.length, naoEncontrados }
+  }
+  return undefined
+}
+
+const nomeDoAlvo = (i: Rec, ctx: ContextoDemo) => i.tipo === 'equipamento' ? (() => { const e = ctx.equipment.find((x) => x.id === i.alvoId); return e ? `${e.codigo} · ${e.nome}` : String(i.alvoId) })()
+  : i.tipo === 'setor' ? String(ctx.sectors.find((x) => x.id === i.alvoId)?.nome ?? i.alvoId) : String(i.alvoId)
+
+export function handleContratos(method: string, path: string, body: Rec, params: Record<string, unknown> | undefined, ctx: ContextoDemo): unknown {
+  const cobertura = handleCobertura(method, path, body, params, ctx)
+  if (cobertura !== undefined) return cobertura
+
   if (path === '/contratos') {
     if (method === 'get') {
       return contratos.map((c) => view(c))
