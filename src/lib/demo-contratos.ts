@@ -184,7 +184,8 @@ export function handleContratos(method: string, path: string, body: Rec, params:
         .filter((c) => !params?.tipo || c.tipo === params.tipo)
         .filter((c) => !params?.hospitalId || c.hospitalId === params.hospitalId)
         .filter((c) => !params?.fornecedorId || c.fornecedorId === params.fornecedorId)
-        .filter((c) => !params?.situacao || c.situacao === params.situacao)
+        // como no servidor, 'vigente' inclui os que estão vencendo
+        .filter((c) => !params?.situacao || c.situacao === params.situacao || (params.situacao === 'vigente' && c.situacao === 'vencendo'))
         .sort((a, b) => String(a.vigenciaFim).localeCompare(String(b.vigenciaFim)))
     }
     if (method === 'post') {

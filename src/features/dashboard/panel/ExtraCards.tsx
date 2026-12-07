@@ -2,6 +2,7 @@ import type { UseQueryResult } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
 import { formatBRL } from '@/lib/money'
 import { plural } from '@/lib/plural'
+import { useContratosPage, type TipoContrato } from '@/features/contratos/api/contratos'
 import type { ReportIndicators } from '../api/reports'
 import { formatCount, formatMetric, formatPercent } from '../components/report-format'
 import type { Aviso } from './avisos'
@@ -114,20 +115,33 @@ export function ContratosCard({ query }: { query: IndicatorsQuery }) {
   const c = query.data?.contratos ?? null
   if (!query.isPending && !query.isError && !c) return null
   const hospitais = (c?.custoAnualPorHospital ?? []).slice(0, 3)
-  return <ExtraCard id="extra-contratos" title="Contratos de manutenção" subtitle="Vigência, cobertura e custo anual" chip="Agora" className="flex flex-col">
+  return <ExtraCard id="extra-contratos" title="Contratos de manutenção" subtitle="Vigência, cobertura e custo anual" chip="Agora">
     {query.isPending ? <ExtraLoading label="Carregando os contratos" />
       : query.isError ? <ExtraError message="Não foi possível carregar os contratos." onRetry={() => void query.refetch()} />
       : c ? <>
-        {/* as linhas crescem por igual até a altura do cartão ao lado (Avisos), sem vão embaixo */}
-        <div className="flex flex-1 flex-col [&>*]:grow">
+        <div>
           <ExtraRow label="Contratos vigentes" value={formatCount(c.vigentes)} to="/settings/cadastros/contratos?situacao=vigente" />
           <ExtraRow label="Vencendo em 30 dias" value={formatCount(c.vencendo)} tone={c.vencendo > 0 ? 'warning' : 'neutral'} to="/settings/cadastros/contratos?situacao=vencendo" />
           <ExtraRow label="Equipamentos sem cobertura" value={formatCount(c.equipamentosSemCobertura)} tone={c.equipamentosSemCobertura > 0 ? 'warning' : 'neutral'} to="/assets?contrato=sem" />
           <ExtraRow label="Custo anual dos contratos" value={c.custoAnual == null ? '—' : formatBRL(c.custoAnual)} />
         </div>
+        <VigentesPorTipo />
         {hospitais.length ? <ExtraSub title="Custo anual por hospital"><ol aria-label="Custo anual por hospital">{hospitais.map((h, index) => <li key={h.hospitalId} className="flex justify-between gap-3 py-1 text-[13px]"><span className="min-w-0 truncate text-text-primary" title={`${index + 1}. ${h.hospitalNome}`}>{index + 1}. {h.hospitalNome}</span><span className="shrink-0 tabular-nums text-text-secondary">{formatBRL(h.custoAnual)}</span></li>)}</ol></ExtraSub> : null}
       </> : null}
   </ExtraCard>
+}
+
+/** Divisão dos vigentes por tipo: o total de cada um vem do X-Total-Count da própria lista de contratos. */
+function VigentesPorTipo() {
+  const terceirizado = useVigentesDoTipo('terceirizado')
+  const servico = useVigentesDoTipo('prestacao_servico')
+  if (terceirizado === undefined || servico === undefined) return null
+  const linhas = [{ label: 'Terceirizado', total: terceirizado }, { label: 'Prestação de serviço', total: servico }]
+  return <ExtraSub title="Vigentes por tipo"><ul aria-label="Contratos vigentes por tipo">{linhas.map((l) => <li key={l.label} aria-label={`${l.label}: ${formatCount(l.total)}`} className="flex justify-between gap-3 py-1 text-[13px]"><span className="min-w-0 truncate text-text-primary">{l.label}</span><span className="shrink-0 tabular-nums text-text-secondary">{formatCount(l.total)}</span></li>)}</ul></ExtraSub>
+}
+
+function useVigentesDoTipo(tipo: TipoContrato): number | undefined {
+  return useContratosPage({ tipo, situacao: 'vigente' }, { pagina: 0, tamanho: 1 }).data?.total
 }
 
 /** Produtividade (Epic 23): top 5 técnicos por OTs concluídas e o tempo médio de execução. */
