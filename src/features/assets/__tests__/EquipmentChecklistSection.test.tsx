@@ -86,7 +86,7 @@ describe('EquipmentChecklistSection', () => {
     const user = setup({ categories: [{ id: 'cat-1', nome: 'Bombas', ativa: true, checklistPadraoId: null, origem: 'manual', revisada: true }] })
     await openTab(user)
     expect(await screen.findByText(/Nenhum checklist padrão/)).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Ir para Categorias' })).toHaveAttribute('href', '/settings/categories')
+    expect(screen.getByRole('link', { name: 'Ir para Categorias' })).toHaveAttribute('href', '/settings/cadastros/categorias')
   })
 
   it('lists executions with the conformity summary, linking the code for admins', async () => {

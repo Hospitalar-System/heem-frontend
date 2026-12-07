@@ -7,6 +7,7 @@ import { SettingsNav } from '../components/SettingsNav'
 import { RecurrenceRuleSection } from '../components/RecurrenceRuleSection'
 import { AutoOpenTicketSection } from '../components/AutoOpenTicketSection'
 import { StockExpirySection } from '../components/StockExpirySection'
+import { StockIdleSection } from '../components/StockIdleSection'
 import { VidaUtilLinkSection } from '../components/VidaUtilLinkSection'
 import { clientConfigErrorMessage, JANELA_MAX, JANELA_MIN, JANELA_PADRAO, useClientConfig, useSaveClientConfig } from '../api/client-config'
 
@@ -37,7 +38,7 @@ export function QualityWindowPage() {
     save.mutate(parsed, { onSuccess: () => toast.success('Janela salva. Vale para os próximos cálculos.') })
   }
 
-  return <AdminPageShell help="configuracoes" tabs={<SettingsNav />} title="Regras do cliente" subtitle="Qualidade da análise, selo de reincidência, chamado da preventiva Não apto, aviso de vencimento do estoque e vida útil dos equipamentos">
+  return <AdminPageShell help="configuracoes" sideNav={<SettingsNav />} title="Regras do cliente" subtitle="Qualidade da análise, selo de reincidência, chamado da preventiva Não apto, aviso de vencimento do estoque e vida útil dos equipamentos">
     <div className="mx-auto max-w-3xl space-y-4">
       <section className="rounded-lg border border-border bg-surface p-4 md:p-5">
         <div className="mb-4">
@@ -73,6 +74,7 @@ export function QualityWindowPage() {
       {typeof config.data?.abrirChamadoAutomatico === 'boolean' ? <AutoOpenTicketSection config={config.data} /> : null}
       {/* Story 30.6: só aparece quando o backend já devolve o prazo. */}
       {typeof config.data?.estoqueVencimentoDias === 'number' ? <StockExpirySection config={config.data} /> : null}
+      {typeof config.data?.estoqueParadoDias === 'number' ? <StockIdleSection config={config.data} /> : null}
       {/* Story 32.7: vida útil por marca e modelo (tela própria). */}
       <VidaUtilLinkSection />
     </div>

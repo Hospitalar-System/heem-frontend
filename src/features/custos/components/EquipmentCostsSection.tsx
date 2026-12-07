@@ -1,5 +1,8 @@
 import { FileText, History, Paperclip, Plus } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
+import { Link } from 'react-router-dom'
+import { FornecedorSelect } from '@/features/fornecedores/components/FornecedorSelect'
+import type { FornecedorEscolhido } from '@/features/fornecedores/api/fornecedores'
 import { toast } from 'sonner'
 import { Badge } from '@/components/ui/Badge'
 import { DatePicker } from '@/components/ui/DatePicker'
@@ -72,7 +75,7 @@ function AquisicaoCard({ equipmentId }: { equipmentId: string }) {
         <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 text-xs">
           <Info label="Valor de aquisição" value={formatBRL(a.valorAquisicao)} />
           <Info label="Data de aquisição" value={formatDate(a.dataAquisicao)} />
-          <Info label="Fornecedor" value={a.fornecedor || '—'} />
+          <div className="min-w-0"><dt className="text-[11px] text-text-muted">Fornecedor</dt><dd className="mt-0.5 break-words font-medium text-text-primary">{a.fornecedorId && a.fornecedor ? <Link to={`/settings/cadastros/fornecedores/${a.fornecedorId}`} className="underline decoration-dotted underline-offset-4 hover:text-primary">{a.fornecedor}</Link> : a.fornecedor || '—'}</dd></div>
           <Info label="Vida útil" value={vidaUtilTexto(a)} />
           <Info label="Valor depreciado hoje" value={formatBRL(a.valorDepreciado)} />
           <Info label="Valor contábil" value={a.valorAquisicao !== null && a.valorAquisicao !== undefined && a.valorDepreciado !== null && a.valorDepreciado !== undefined ? formatBRL(Math.max(0, a.valorAquisicao - a.valorDepreciado)) : '—'} />
@@ -96,7 +99,7 @@ function AquisicaoModal({ equipmentId, aquisicao, onClose }: { equipmentId: stri
   const salvar = useSalvarAquisicao(equipmentId)
   const [valor, setValor] = useState(moneyText(aquisicao.valorAquisicao))
   const [data, setData] = useState(aquisicao.dataAquisicao ?? '')
-  const [fornecedor, setFornecedor] = useState(aquisicao.fornecedor ?? '')
+  const [fornecedor, setFornecedor] = useState<FornecedorEscolhido | null>(aquisicao.fornecedor ? { id: aquisicao.fornecedorId ?? null, nome: aquisicao.fornecedor } : null)
   const [vidaUtil, setVidaUtil] = useState(aquisicao.vidaUtilInformadaAnos ? String(aquisicao.vidaUtilInformadaAnos) : '')
   const [erro, setErro] = useState<string | null>(null)
 
@@ -108,7 +111,7 @@ function AquisicaoModal({ equipmentId, aquisicao, onClose }: { equipmentId: stri
     const anos = vidaUtil.trim() ? Number(vidaUtil) : null
     if (anos !== null && (!Number.isInteger(anos) || anos < 1 || anos > 50)) { setErro('A vida útil vai de 1 a 50 anos.'); return }
     try {
-      await salvar.mutateAsync({ valorAquisicao: valorNumero, dataAquisicao: data || null, fornecedor: fornecedor.trim() || null, vidaUtilAnos: anos, notaFiscalId: aquisicao.notaFiscalId ?? null })
+      await salvar.mutateAsync({ valorAquisicao: valorNumero, dataAquisicao: data || null, fornecedor: fornecedor?.nome.trim() || null, fornecedorId: fornecedor?.id ?? null, vidaUtilAnos: anos, notaFiscalId: aquisicao.notaFiscalId ?? null })
       toast.success('Aquisição salva.')
       onClose()
     } catch (error) {
@@ -121,7 +124,7 @@ function AquisicaoModal({ equipmentId, aquisicao, onClose }: { equipmentId: stri
       <div className="grid gap-3 sm:grid-cols-2">
         <label className={labelClass}>Valor de aquisição (R$)<MoneyInput value={valor} onValueChange={setValor} className={fieldClass} /></label>
         <div className={labelClass}><span id="aquisicao-data">Data de aquisição</span><DatePicker aria-labelledby="aquisicao-data" value={data} onChange={setData} /></div>
-        <label className={labelClass}>Fornecedor<input maxLength={150} value={fornecedor} onChange={(event) => setFornecedor(event.target.value)} className={fieldClass} /></label>
+        <FornecedorSelect value={fornecedor} onChange={setFornecedor} disabled={salvar.isPending} />
         <label className={labelClass}>Vida útil (anos)<input inputMode="numeric" placeholder={String(aquisicao.vidaUtilAnos)} value={vidaUtil} onChange={(event) => setVidaUtil(event.target.value.replace(/\D/g, ''))} className={fieldClass} /></label>
       </div>
       <p className="-mt-2 text-[11px] text-text-muted">Em branco, vale a referência de marca, modelo ou categoria (em Configurações, Regras do cliente) ou o padrão de 10 anos.</p>

@@ -5,7 +5,7 @@ import type { Hospital } from '@/features/assets/types'
 import type { TenantUser, TenantUserInput } from '../types'
 
 const key = ['tenant-users'] as const
-export function useTenantUsers() { return useQuery({ queryKey: key, queryFn: async () => (await apiClient.get<TenantUser[]>('/users')).data }) }
+export function useTenantUsers(enabled = true) { return useQuery({ queryKey: key, queryFn: async () => (await apiClient.get<TenantUser[]>('/users')).data, enabled }) }
 /** Usuários paginados no servidor (`pagina` 0-based, total em X-Total-Count). */
 export function useTenantUsersPage(params: { pagina: number; tamanho: number; role?: string; ativo?: boolean }) {
   return usePagedQuery<TenantUser>([...key, 'list'], '/users', { ...params })

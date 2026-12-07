@@ -78,7 +78,7 @@ export function SlaPolicyPage() {
     }
   }
 
-  return <AdminPageShell help="configuracoes" tabs={<SettingsNav />} title="Política de SLA" subtitle="Prazos de atendimento e resolução por severidade">
+  return <AdminPageShell help="configuracoes" sideNav={<SettingsNav />} title="Política de SLA" subtitle="Prazos de atendimento e resolução por severidade">
     <div className="mx-auto max-w-5xl space-y-4">
       <section className="rounded-lg border border-border bg-surface p-4 md:p-5">
         <div className="mb-4">
@@ -91,38 +91,40 @@ export function SlaPolicyPage() {
 
         {policy.data && <form onSubmit={form.handleSubmit(submit)}>
           <div className="overflow-x-auto">
-            <table className="tabular-nums w-full min-w-[680px] border-collapse text-left">
-              <thead><tr className="table-head text-[11px]">
+            <table className="tabular-nums w-full border-collapse text-left max-sm:block sm:min-w-[600px]">
+              <thead className="max-sm:sr-only"><tr className="table-head text-[11px]">
                 <th scope="col" className="px-3 py-3">Severidade</th>
                 <th scope="col" className="px-3 py-3">Prazo de atendimento</th>
                 <th scope="col" className="px-3 py-3">Prazo de resolução</th>
                 <th scope="col" className="px-3 py-3">Origem</th>
               </tr></thead>
-              <tbody>{policy.data.map((item, index) => {
+              <tbody className="max-sm:block">{policy.data.map((item, index) => {
                 const rowError = form.formState.errors.rows?.[index]
                 const label = severityLabels[item.severidade]
                 const rowPath = `rows.${index}` as const
-                return <tr key={item.severidade} className="row-divider">
-                  <th scope="row" className="px-3 py-3 text-xs font-semibold text-text-primary">{label}</th>
-                  <td className="px-3 py-3">
+                return <tr key={item.severidade} className="row-divider max-sm:block max-sm:py-2">
+                  <th scope="row" className="px-3 py-3 text-xs font-semibold text-text-primary max-sm:block max-sm:px-0 max-sm:py-1">{label}</th>
+                  <td className="px-3 py-3 max-sm:block max-sm:px-0 max-sm:py-1">
+                    <span aria-hidden="true" className="mb-1 block text-[11px] text-text-muted sm:hidden">Prazo de atendimento</span>
                     <div className="flex items-start gap-2">
                       <div className="flex gap-1.5">
-                        <input type="number" min="1" step="1" aria-label={`Prazo de atendimento, ${label}`} aria-invalid={Boolean(rowError?.atendimento?.valor)} className={`${inputClass} w-24`} {...form.register(`${rowPath}.atendimento.valor`, { valueAsNumber: true })} onChange={(event) => { form.register(`${rowPath}.atendimento.valor`, { valueAsNumber: true }).onChange(event); setSaveNotice('') }} />
-                        <FormSelect size="sm" control={form.control} name={`${rowPath}.atendimento.unidade`} aria-label={`Unidade do atendimento, ${label}`} className="!w-28 min-w-28 shrink-0" onValueChange={() => setSaveNotice('')} options={[{ value: 'min', label: 'min' }, { value: 'h', label: 'horas' }]} />
+                        <input type="number" min="1" step="1" aria-label={`Prazo de atendimento, ${label}`} aria-invalid={Boolean(rowError?.atendimento?.valor)} className={`${inputClass} !w-20`} {...form.register(`${rowPath}.atendimento.valor`, { valueAsNumber: true })} onChange={(event) => { form.register(`${rowPath}.atendimento.valor`, { valueAsNumber: true }).onChange(event); setSaveNotice('') }} />
+                        <FormSelect size="sm" control={form.control} name={`${rowPath}.atendimento.unidade`} aria-label={`Unidade do atendimento, ${label}`} className="!w-24 min-w-24 shrink-0" onValueChange={() => setSaveNotice('')} options={[{ value: 'min', label: 'min' }, { value: 'h', label: 'horas' }]} />
                       </div>
                       {rowError?.atendimento?.valor?.message && <p role="alert" className="max-w-32 text-[11px] text-danger">{rowError.atendimento.valor.message}</p>}
                     </div>
                   </td>
-                  <td className="px-3 py-3">
+                  <td className="px-3 py-3 max-sm:block max-sm:px-0 max-sm:py-1">
+                    <span aria-hidden="true" className="mb-1 block text-[11px] text-text-muted sm:hidden">Prazo de resolução</span>
                     <div className="flex items-start gap-2">
                       <div className="flex gap-1.5">
-                        <input type="number" min="1" step="1" aria-label={`Prazo de resolução, ${label}`} aria-invalid={Boolean(rowError?.resolucao?.valor)} className={`${inputClass} w-24`} {...form.register(`${rowPath}.resolucao.valor`, { valueAsNumber: true })} onChange={(event) => { form.register(`${rowPath}.resolucao.valor`, { valueAsNumber: true }).onChange(event); setSaveNotice('') }} />
-                        <FormSelect size="sm" control={form.control} name={`${rowPath}.resolucao.unidade`} aria-label={`Unidade da resolução, ${label}`} className="!w-28 min-w-28 shrink-0" onValueChange={() => setSaveNotice('')} options={[{ value: 'min', label: 'min' }, { value: 'h', label: 'horas' }]} />
+                        <input type="number" min="1" step="1" aria-label={`Prazo de resolução, ${label}`} aria-invalid={Boolean(rowError?.resolucao?.valor)} className={`${inputClass} !w-20`} {...form.register(`${rowPath}.resolucao.valor`, { valueAsNumber: true })} onChange={(event) => { form.register(`${rowPath}.resolucao.valor`, { valueAsNumber: true }).onChange(event); setSaveNotice('') }} />
+                        <FormSelect size="sm" control={form.control} name={`${rowPath}.resolucao.unidade`} aria-label={`Unidade da resolução, ${label}`} className="!w-24 min-w-24 shrink-0" onValueChange={() => setSaveNotice('')} options={[{ value: 'min', label: 'min' }, { value: 'h', label: 'horas' }]} />
                       </div>
                       {rowError?.resolucao?.valor?.message && <p role="alert" className="max-w-36 text-[11px] text-danger">{rowError.resolucao.valor.message}</p>}
                     </div>
                   </td>
-                  <td className="px-3 py-3"><StatusBadge tone={item.padrao ? 'neutral' : 'success'}>{item.padrao ? 'Padrão do sistema' : 'Personalizado'}</StatusBadge></td>
+                  <td className="px-3 py-3 max-sm:block max-sm:px-0 max-sm:py-1"><StatusBadge tone={item.padrao ? 'neutral' : 'success'}>{item.padrao ? 'Padrão do sistema' : 'Personalizado'}</StatusBadge></td>
                 </tr>
               })}</tbody>
             </table>

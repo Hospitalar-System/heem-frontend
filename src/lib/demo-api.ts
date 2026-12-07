@@ -4,6 +4,9 @@ import { isValidCnpj } from '@/lib/br-documents'
 import { demoExportDataUrl } from '@/lib/demo-export-files'
 import type { DemoExportFormat } from '@/lib/demo-export-files'
 import { handleEstoque, indicadoresEstoqueDemo } from '@/lib/demo-estoque'
+import { handleCotacoes } from '@/lib/demo-cotacoes'
+import { handleRequisicoes } from '@/lib/demo-requisicoes'
+import { handleFornecedores } from '@/lib/demo-fornecedores'
 import { handleAgenda, indicadoresAgendaDemo } from '@/lib/demo-agenda'
 import { chamadoAguardaOrcamento, handleCustos, handleOrcamentos, indicadoresCustosDemo } from '@/lib/demo-custos'
 import { handleVidaUtil } from '@/lib/demo-vida-util'
@@ -199,7 +202,7 @@ const userHospitals = new Map<string, string[]>(users.map((user) => [user.id as 
 const exportsById = new Map<string, RecordValue>()
 const importsById = new Map<string, { tipo: string; polls: number }>()
 /** Story 23.2: configuração do cliente (janela da qualidade da análise). */
-let clientConfig: RecordValue = { janelaQualidadeAnaliseDias: 30, padrao: true, atualizadoEm: null, atualizadoPor: null, reincidenciaChamados: 3, reincidenciaDias: 90, abrirChamadoAutomatico: false, estoqueVencimentoDias: 30 }
+let clientConfig: RecordValue = { janelaQualidadeAnaliseDias: 30, padrao: true, atualizadoEm: null, atualizadoPor: null, reincidenciaChamados: 3, reincidenciaDias: 90, abrirChamadoAutomatico: false, estoqueVencimentoDias: 30, estoqueParadoDias: 90 }
 let slaPolicy: RecordValue[] = [
   { severidade: 'CRITICA', atendimentoMin: 15, resolucaoMin: 120, padrao: true },
   { severidade: 'ALTA', atendimentoMin: 30, resolucaoMin: 240, padrao: true },
@@ -223,7 +226,7 @@ export const demoApiAdapter: AxiosAdapter = async (config) => {
 }
 
 /** Rotas que o backend pagina (`pagina` 0-based + `tamanho`, total em X-Total-Count). */
-const PAGINATED_PATHS = new Set(['/chamados', '/ordens-de-trabalho', '/users', '/hospitais', '/planos-preventivos', '/campanhas-preventivas', '/checklists', '/equipamentos', '/categorias-equipamento', '/vida-util-referencias'])
+const PAGINATED_PATHS = new Set(['/chamados', '/ordens-de-trabalho', '/users', '/hospitais', '/planos-preventivos', '/campanhas-preventivas', '/checklists', '/equipamentos', '/categorias-equipamento', '/fornecedores', '/compras/requisicoes', '/vida-util-referencias'])
 const PAGINATED_PATTERNS = [/^\/equipamentos\/[^/]+\/historico-estado$/, /^\/equipamentos\/[^/]+\/movimentacoes$/, /^\/hospitais\/[^/]+\/setores$/, /^\/equipamentos\/[^/]+\/documentos$/, /^\/equipamentos\/[^/]+\/execucoes-checklist$/]
 
 const SEVERITY_RANK: Record<string, number> = { CRITICA: 0, ALTA: 1, MEDIA: 2, BAIXA: 3 }
@@ -280,6 +283,7 @@ const minutosAtras = (m: number) => new Date(Date.now() - m * 60_000).toISOStrin
 const demoNotificacoes: RecordValue[] = [
   { id: 'notif-demo-1', tipo: 'chamado_atribuido', titulo: 'Chamado CH-0002 atribuído a você', texto: 'Alarme de pressão recorrente durante o autoteste · Centro Cirúrgico', alvoTipo: 'chamado', alvoId: 'ticket-demo-2', link: '/chamados/ticket-demo-2', criadaEm: minutosAtras(12), lidaEm: null },
   { id: 'notif-demo-2', tipo: 'sla_vencido', titulo: 'SLA vencido no CH-0001', texto: 'Leitura de SpO2 oscilando durante o monitoramento · UTI Adulto', alvoTipo: 'chamado', alvoId: 'ticket-demo-1', link: '/chamados/ticket-demo-1', criadaEm: minutosAtras(95), lidaEm: null },
+  { id: 'notif-demo-req', tipo: 'requisicao_compra', titulo: 'Requisição REQ-0001 aguarda aprovação', texto: 'Rafael Costa pediu sensores de SpO2 e bateria', alvoTipo: 'requisicao', alvoId: 'req-demo-1', link: null, criadaEm: minutosAtras(60 * 20), lidaEm: null },
   { id: 'notif-demo-3', tipo: 'estoque_alertas', titulo: 'Estoque: 1 item abaixo do mínimo', texto: 'Bateria do monitor multiparamétrico e 1 lote vencendo', alvoTipo: 'estoque', alvoId: null, link: '/estoque/alertas', criadaEm: minutosAtras(60 * 5), lidaEm: null },
   { id: 'notif-demo-4', tipo: 'documento_vencendo', titulo: 'Documento vence em 15 dias', texto: 'Certificado de calibração do Monitor multiparamétrico', alvoTipo: 'equipamento', alvoId: 'equipment-demo-1', link: '/equipamentos/equipment-demo-1', criadaEm: minutosAtras(60 * 26), lidaEm: minutosAtras(60 * 20) },
 ]
@@ -288,7 +292,7 @@ const demoPreventive = { atrasadas: 2, concluidasNoPrazo: 19, concluidasForaDoPr
 function demoIndicators(agrupar: unknown) {
   const total = { mtbfHoras: 186, mttaHoras: 1.8, triagemHoras: 3.2, mttrHoras: 5.4, esperaPecaHoras: 12.5, slaAtendimentoPct: 94.5, slaResolucaoPct: 88.2, disponibilidadePercentual: 98.6, qtdOtsPreventivas: 24, qtdOtsCorretivas: 8, preventiva: demoPreventive }
   // Story 29.2 (só no total): resolvidos com e sem OT e assinaturas pendentes.
-  const sinais = { estoque: indicadoresEstoqueDemo(), agendaPreventiva: indicadoresAgendaDemo(), custos: indicadoresCustosDemo(), orcamentos: { aguardandoAprovacao: 1, decididosNoPeriodo: 2, horasMediaAteDecisao: 7, taxaAprovacaoPercentual: 50, valorAprovadoNoPeriodo: 640.5 }, chamadosResolvidosComOt: 6, chamadosResolvidosSemOt: 4, resolvidosSemOtPct: 40, assinaturasPendentes: { ots: 2, chamados: 1, campanhas: 0 }, esperaPorMotivo: [{ motivo: 'aguardando_orcamento', chamados: 2, horasTotais: 52, horasMedias: 26 }, { motivo: 'fornecedor_externo', chamados: 1, horasTotais: 18, horasMedias: 18 }], chamadosDePreventiva: { manuais: 2, automaticos: 1 }, produtividadeTecnicos: [{ tecnicoId: 'tec-1', nome: 'Rafael Mendes', otsConcluidas: 14, tempoMedioExecucaoMin: 96.5 }, { tecnicoId: 'tec-2', nome: 'Carla Souza', otsConcluidas: 9, tempoMedioExecucaoMin: 74 }, { tecnicoId: 'tec-3', nome: 'Bruno Lima', otsConcluidas: 4, tempoMedioExecucaoMin: null }], parquePorEstado: [{ estado: 'ativo', quantidade: 118 }, { estado: 'nao_apto', quantidade: 6 }, { estado: 'em_manutencao', quantidade: 9 }, { estado: 'inativo', quantidade: 3 }, { estado: 'desativado', quantidade: 2 }, { estado: 'descartado', quantidade: 1 }, { estado: 'obsoleto', quantidade: 4 }], emprestimos: { abertos: 3, atrasados: 1, semDataPrevista: 1 } }
+  const sinais = { estoque: indicadoresEstoqueDemo(), agendaPreventiva: indicadoresAgendaDemo(), custos: indicadoresCustosDemo(), compras: { requisicoesAbertas: 3, tempoMedioAteEntradaHoras: 52.5, economia: 186.4, requisicoesComEconomia: 2, gastoPorFornecedor: [{ fornecedorId: 'fornecedor-demo-1', nome: 'MedPeças', valor: 4820.9, notas: 3 }, { fornecedorId: 'fornecedor-demo-3', nome: 'Distribuidora Saúde S.A.', valor: 1260, notas: 1 }] }, orcamentos: { aguardandoAprovacao: 1, decididosNoPeriodo: 2, horasMediaAteDecisao: 7, taxaAprovacaoPercentual: 50, valorAprovadoNoPeriodo: 640.5 }, chamadosResolvidosComOt: 6, chamadosResolvidosSemOt: 4, resolvidosSemOtPct: 40, assinaturasPendentes: { ots: 2, chamados: 1, campanhas: 0 }, esperaPorMotivo: [{ motivo: 'aguardando_orcamento', chamados: 2, horasTotais: 52, horasMedias: 26 }, { motivo: 'fornecedor_externo', chamados: 1, horasTotais: 18, horasMedias: 18 }], chamadosDePreventiva: { manuais: 2, automaticos: 1 }, produtividadeTecnicos: [{ tecnicoId: 'tec-1', nome: 'Rafael Mendes', otsConcluidas: 14, tempoMedioExecucaoMin: 96.5 }, { tecnicoId: 'tec-2', nome: 'Carla Souza', otsConcluidas: 9, tempoMedioExecucaoMin: 74 }, { tecnicoId: 'tec-3', nome: 'Bruno Lima', otsConcluidas: 4, tempoMedioExecucaoMin: null }], parquePorEstado: [{ estado: 'ativo', quantidade: 118 }, { estado: 'nao_apto', quantidade: 6 }, { estado: 'em_manutencao', quantidade: 9 }, { estado: 'inativo', quantidade: 3 }, { estado: 'desativado', quantidade: 2 }, { estado: 'descartado', quantidade: 1 }, { estado: 'obsoleto', quantidade: 4 }], emprestimos: { abertos: 3, atrasados: 1, semDataPrevista: 1 } }
   const groups = agrupar === 'setor'
     ? [
       { grupoId: 'sector-demo-1', grupoNome: 'UTI Adulto', ...total, mtbfHoras: 240, mttaHoras: 1.2, mttrHoras: 4.1, qtdOtsPreventivas: 10, qtdOtsCorretivas: 3 },
@@ -345,6 +349,15 @@ function handleRequest(method: string, path: string, body: RecordValue, params?:
   const signatureResult = handleSignatures(method, path, body)
   if (signatureResult !== undefined) return signatureResult
   if (path.startsWith('/estoque/')) return handleEstoque(method, path, body, params)
+  // Story 37.2: requisições de compra
+  // Story 37.3: cotações (antes das requisições: iniciar cotação e aprovar com vencedora)
+  const cotacaoResult = handleCotacoes(method, path, body)
+  if (cotacaoResult !== undefined) return cotacaoResult
+  const requisicaoResult = handleRequisicoes(method, path, body, params)
+  if (requisicaoResult !== undefined) return requisicaoResult
+  // Story 37.1: fornecedores
+  const fornecedorResult = handleFornecedores(method, path, body, params)
+  if (fornecedorResult !== undefined) return fornecedorResult
   // Epic 27: agenda das preventivas
   const agendaResult = handleAgenda(method, path, params)
   if (agendaResult !== undefined) return agendaResult
@@ -444,6 +457,7 @@ function handleRequest(method: string, path: string, body: RecordValue, params?:
       }
       if (typeof body.abrirChamadoAutomatico === 'boolean') clientConfig = { ...clientConfig, abrirChamadoAutomatico: body.abrirChamadoAutomatico, ...stamp }
       if (body.estoqueVencimentoDias !== undefined) clientConfig = { ...clientConfig, estoqueVencimentoDias: Number(body.estoqueVencimentoDias), ...stamp }
+      if (body.estoqueParadoDias !== undefined) clientConfig = { ...clientConfig, estoqueParadoDias: Number(body.estoqueParadoDias), ...stamp }
       if (body.janelaQualidadeAnaliseDias !== undefined) {
         const dias = Number(body.janelaQualidadeAnaliseDias)
         if (!Number.isInteger(dias) || dias < 7 || dias > 365) throw demoProblem(400, { code: 'JANELA_INVALIDA' })

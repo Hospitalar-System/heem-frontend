@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { endOfSystemDay, startOfSystemDay } from '@/lib/system-day'
 import { EMERGENCIAS_CONTEUDO, OT_STATUS_VALUES, OT_TIPO_VALUES } from '../api/documents'
-import { CUSTOS_CONTEUDO, EXPORT_CONTENTS, EXPORT_FORMATS, MOVIMENTACAO_ESTOQUE_CONTEUDO, ORCAMENTOS_CONTEUDO, POSICAO_PARQUE_CONTEUDO, PRODUTIVIDADE_CONTEUDO, SITUACOES_ORCAMENTO } from '../api/reports'
+import { COMPRAS_CONTEUDO, CUSTOS_CONTEUDO, EXPORT_CONTENTS, EXPORT_FORMATS, MOVIMENTACAO_ESTOQUE_CONTEUDO, ORCAMENTOS_CONTEUDO, POSICAO_PARQUE_CONTEUDO, PRODUTIVIDADE_CONTEUDO, SITUACOES_COMPRA, SITUACOES_ORCAMENTO } from '../api/reports'
 import type { ExportRequest } from '../api/reports'
 
 /**
@@ -43,12 +43,13 @@ export const exportContentLabels: Record<(typeof EXPORT_CONTENTS)[number], strin
   movimentacao_estoque: 'Movimentação do estoque',
   orcamentos: 'Orçamentos',
   custos: 'Custos de manutenção',
+  compras: 'Requisições de compra',
 }
 
 /** Conteúdos que usam o período da página (os demais: campanha usa a campanha; posição do parque, uma data). */
 export const usesPeriod = (conteudo: string) => conteudo !== 'campanha' && conteudo !== POSICAO_PARQUE_CONTEUDO
 /** Produtividade não filtra por setor (o backend não aceita setorId nela). */
-export const usesSector = (conteudo: string) => conteudo !== PRODUTIVIDADE_CONTEUDO && conteudo !== MOVIMENTACAO_ESTOQUE_CONTEUDO && conteudo !== ORCAMENTOS_CONTEUDO
+export const usesSector = (conteudo: string) => conteudo !== PRODUTIVIDADE_CONTEUDO && conteudo !== MOVIMENTACAO_ESTOQUE_CONTEUDO && conteudo !== ORCAMENTOS_CONTEUDO && conteudo !== COMPRAS_CONTEUDO
 
 export const exportFormatLabels: Record<(typeof EXPORT_FORMATS)[number], string> = { pdf: 'PDF', xlsx: 'XLSX', csv: 'CSV' }
 
@@ -69,6 +70,7 @@ export const exportBuilderSchema = z.object({
   localEstoqueId: z.string(),
   categoriaEstoque: z.union([z.enum(['peca', 'insumo', 'ferramenta', 'equipamento_reserva']), z.literal('')]),
   situacaoOrcamento: z.union([z.enum(SITUACOES_ORCAMENTO), z.literal('')]),
+  situacaoCompra: z.union([z.enum(SITUACOES_COMPRA), z.literal('')]),
   categoriaEquipamentoId: z.string(),
 }).superRefine((value, ctx) => {
   if (value.conteudo === 'campanha') {
@@ -105,7 +107,7 @@ export function dataReferenciaError(value: string, now = new Date()): string | n
 export function defaultExportValues(now = new Date(), conteudo: ExportBuilderValues['conteudo'] = 'chamados'): ExportBuilderValues {
   const from = new Date(now)
   from.setDate(from.getDate() - 29)
-  return { conteudo, desde: isoDate(from), ate: isoDate(now), hospitalId: '', setorId: '', campanhaId: '', tipoOt: '', statusOt: '', nivel: 'completo', orientacao: defaultOrientation(conteudo), formato: 'pdf', tecnicoId: '', dataReferencia: isoDate(now), localEstoqueId: '', categoriaEstoque: '', situacaoOrcamento: '', categoriaEquipamentoId: '' }
+  return { conteudo, desde: isoDate(from), ate: isoDate(now), hospitalId: '', setorId: '', campanhaId: '', tipoOt: '', statusOt: '', nivel: 'completo', orientacao: defaultOrientation(conteudo), formato: 'pdf', tecnicoId: '', dataReferencia: isoDate(now), localEstoqueId: '', categoriaEstoque: '', situacaoOrcamento: '', situacaoCompra: '', categoriaEquipamentoId: '' }
 }
 
 /** Hoje no formato do DatePicker (AAAA-MM-DD), para o limite da data de referência. */
@@ -162,6 +164,17 @@ export function buildExportBody(values: ExportBuilderValues): ExportRequest {
       ate: endOfDay(values.ate),
       ...(values.hospitalId ? { hospitalId: values.hospitalId } : {}),
       ...(values.situacaoOrcamento ? { situacaoOrcamento: values.situacaoOrcamento } : {}),
+    }
+  }
+  if (values.conteudo === COMPRAS_CONTEUDO) {
+    return {
+      conteudo: values.conteudo,
+      formato: values.formato,
+      ...layout,
+      desde: startOfDay(values.desde),
+      ate: endOfDay(values.ate),
+      ...(values.hospitalId ? { hospitalId: values.hospitalId } : {}),
+      ...(values.situacaoCompra ? { situacaoOrcamento: values.situacaoCompra } : {}),
     }
   }
   if (values.conteudo === PRODUTIVIDADE_CONTEUDO) {
