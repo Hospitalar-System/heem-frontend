@@ -20,6 +20,8 @@ const NotificationsPage = lazy(() => import('@/features/dashboard/pages/Notifica
 const HospitalsPage = lazy(() => import('@/features/assets/pages/HospitalsPage').then((module) => ({ default: module.HospitalsPage })))
 const HospitalDetailPage = lazy(() => import('@/features/assets/pages/HospitalDetailPage').then((module) => ({ default: module.HospitalDetailPage })))
 const FornecedoresPage = lazy(() => import('@/features/fornecedores/pages/FornecedoresPage').then((module) => ({ default: module.FornecedoresPage })))
+const ContratosPage = lazy(() => import('@/features/contratos/pages/ContratosPage').then((module) => ({ default: module.ContratosPage })))
+const ContratoDetailPage = lazy(() => import('@/features/contratos/pages/ContratoDetailPage').then((module) => ({ default: module.ContratoDetailPage })))
 const FornecedorDetailPage = lazy(() => import('@/features/fornecedores/pages/FornecedorDetailPage').then((module) => ({ default: module.FornecedorDetailPage })))
 const CategoriesPage = lazy(() => import('@/features/assets/pages/CategoriesPage').then((module) => ({ default: module.CategoriesPage })))
 const UsersPage = lazy(() => import('@/features/tenants-users/pages/UsersPage').then((module) => ({ default: module.UsersPage })))
@@ -83,6 +85,8 @@ export const routes = [
   { path: '/settings', element: <SettingsIndexRedirect /> },
   { path: '/settings/cadastros/fornecedores', element: <RequireRole role="admin_cliente" allowPlatformAdmin={false} deniedTo="/access-denied"><Suspense fallback={<RouteContentFallback />}><FornecedoresPage /></Suspense></RequireRole> },
   { path: '/settings/cadastros/fornecedores/:id', element: <RequireRole role="admin_cliente" allowPlatformAdmin={false} deniedTo="/access-denied"><Suspense fallback={<RouteContentFallback />}><FornecedorDetailPage /></Suspense></RequireRole> },
+  { path: '/settings/cadastros/contratos', element: <RequireRole role="admin_cliente" allowPlatformAdmin={false} deniedTo="/access-denied"><Suspense fallback={<RouteContentFallback />}><ContratosPage /></Suspense></RequireRole> },
+  { path: '/settings/cadastros/contratos/:id', element: <RequireRole role="admin_cliente" allowPlatformAdmin={false} deniedTo="/access-denied"><Suspense fallback={<RouteContentFallback />}><ContratoDetailPage /></Suspense></RequireRole> },
   { path: '/settings/cadastros/categorias', element: <RequireRole role="admin_cliente" allowPlatformAdmin={false} deniedTo="/access-denied"><Suspense fallback={<RouteContentFallback />}><CategoriesPage /></Suspense></RequireRole> },
   { path: '/settings/regras/sla', element: <RequireRole role="admin_cliente" allowPlatformAdmin={false} deniedTo="/access-denied"><Suspense fallback={<RouteContentFallback />}><SlaPolicyPage /></Suspense></RequireRole> },
   { path: '/settings/regras/qualidade-da-analise', element: <RequireRole role="admin_cliente" allowPlatformAdmin={false} deniedTo="/access-denied"><Suspense fallback={<RouteContentFallback />}><QualityWindowPage /></Suspense></RequireRole> },

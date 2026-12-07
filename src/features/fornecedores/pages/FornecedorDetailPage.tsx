@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import { ArrowLeft, Pencil, PowerOff } from 'lucide-react'
 import { AdminPageShell } from '@/components/layout/AdminPageShell'
 import { StatusBadge } from '@/components/ui/StatusBadge'
+import { useContratosPage } from '@/features/contratos/api/contratos'
 import { SettingsNav } from '@/features/settings/components/SettingsNav'
 import { useTenantUsers } from '@/features/tenants-users/api/users'
 import { maskCnpj } from '@/lib/br-documents'
@@ -18,7 +19,7 @@ const secondaryButton = 'inline-flex h-9 items-center gap-1.5 rounded-md border 
 /** Uma aba da ficha. As de cotações (37.3) e contratos (38.1) entram acrescentando um item aqui. */
 type Aba = { id: string; label: string; contagem?: number }
 
-const SITUACAO_ORCAMENTO: Record<string, string> = { pendente: 'Pendente', aprovado: 'Aprovado', reprovado: 'Reprovado', vencido: 'Vencido', cancelado: 'Cancelado', escolhida: 'Escolhida', descartada: 'Descartada' }
+const SITUACAO_ORCAMENTO: Record<string, string> = { pendente: 'Pendente', aprovado: 'Aprovado', reprovado: 'Reprovado', vencido: 'Vencido', cancelado: 'Cancelado', escolhida: 'Escolhida', descartada: 'Descartada', vigente: 'Vigente', vencendo: 'Vencendo', encerrado: 'Encerrado' }
 
 /** Story 37.1: ficha do fornecedor, com o que está ligado a ele (orçamentos e notas fiscais, gasto total) e o histórico. */
 export function FornecedorDetailPage() {
@@ -26,6 +27,7 @@ export function FornecedorDetailPage() {
   const fornecedor = useFornecedor(id)
   const ficha = useFornecedorFicha(id)
   const [aba, setAba] = useState('notas')
+  const contratos = useContratosPage({ fornecedorId: id }, { pagina: 0, tamanho: 20 }, Boolean(id))
   const [editando, setEditando] = useState(false)
   const [desativando, setDesativando] = useState(false)
   const f = fornecedor.data
@@ -33,6 +35,7 @@ export function FornecedorDetailPage() {
     { id: 'notas', label: 'Notas fiscais', contagem: ficha.data?.notasFiscais },
     { id: 'orcamentos', label: 'Orçamentos', contagem: ficha.data?.orcamentos },
     { id: 'cotacoes', label: 'Cotações', contagem: ficha.data?.cotacoes },
+    { id: 'contratos', label: 'Contratos', contagem: contratos.data?.total },
     { id: 'historico', label: 'Histórico' },
   ]
 
@@ -61,6 +64,7 @@ export function FornecedorDetailPage() {
             {aba === 'notas' ? <ListaVinculos carregando={ficha.isLoading} erro={ficha.isError} itens={ficha.data?.ultimasNotas ?? []} total={ficha.data?.notasFiscais ?? 0} vazio="Nenhuma nota fiscal ligada a este fornecedor." rotulo={(v) => `Nota ${v.rotulo ?? ''}`} link={(v) => `/custos/notas/${v.id}`} /> : null}
             {aba === 'orcamentos' ? <ListaVinculos carregando={ficha.isLoading} erro={ficha.isError} itens={ficha.data?.ultimosOrcamentos ?? []} total={ficha.data?.orcamentos ?? 0} vazio="Nenhum orçamento ligado a este fornecedor." rotulo={(v) => v.rotulo ?? 'Orçamento'} /> : null}
             {aba === 'cotacoes' ? <ListaVinculos carregando={ficha.isLoading} erro={ficha.isError} itens={ficha.data?.ultimasCotacoes ?? []} total={ficha.data?.cotacoes ?? 0} vazio="Nenhuma cotação deste fornecedor." rotulo={(v) => `Requisição ${v.rotulo ?? ''}`} /> : null}
+            {aba === 'contratos' ? <ListaVinculos carregando={contratos.isLoading} erro={contratos.isError} itens={(contratos.data?.items ?? []).map((c) => ({ id: c.id, rotulo: c.identificacao, data: c.vigenciaFim, situacao: c.situacao }))} total={contratos.data?.total ?? 0} vazio="Nenhum contrato de manutenção com este fornecedor." rotulo={(v) => v.rotulo ?? 'Contrato'} link={(v) => `/settings/cadastros/contratos/${v.id}`} /> : null}
             {aba === 'historico' ? <HistoricoFornecedor id={f.id} /> : null}
           </div>
         </section>
