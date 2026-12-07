@@ -1,5 +1,6 @@
 import { Plus } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
+import { Link, useInRouterContext } from 'react-router-dom'
 import { toast } from 'sonner'
 import { Badge } from '@/components/ui/Badge'
 import { Checkbox } from '@/components/ui/Checkbox'
@@ -57,9 +58,17 @@ export function HospitalSlaContracts({ hospitalId }: { hospitalId: string }) {
         </div>
         <button type="button" onClick={() => setForm(c)} className="self-start text-xs font-medium text-primary hover:underline" aria-label={`Editar ${c.identificacao}`}>Editar</button>
       </li>)}</ul>}
-    <p className="mt-3 text-[11px] text-text-muted">Prazos: atendimento / resolução.</p>
+    <p className="mt-3 text-[11px] text-text-muted">Prazos: atendimento / resolução. <ContratosManutencaoLink hospitalId={hospitalId} /></p>
     {form ? <ContratoModal hospitalId={hospitalId} contrato={form === 'novo' ? null : form} onClose={() => setForm(null)} /> : null}
   </section>
+}
+
+/** Story 38.1: o contrato de SLA é o de prestação de serviço; os demais contratos de manutenção ficam em Configurações. */
+function ContratosManutencaoLink({ hospitalId }: { hospitalId: string }) {
+  const inRouter = useInRouterContext()
+  const to = `/settings/cadastros/contratos?hospitalId=${hospitalId}`
+  const className = 'font-medium text-primary hover:underline'
+  return inRouter ? <Link to={to} className={className}>Ver os contratos de manutenção deste hospital</Link> : <a href={to} className={className}>Ver os contratos de manutenção deste hospital</a>
 }
 
 function ContratoModal({ hospitalId, contrato, onClose }: { hospitalId: string; contrato: ContratoSla | null; onClose: () => void }) {

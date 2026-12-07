@@ -21,7 +21,7 @@ describe('SettingsNav (Story 37.5)', () => {
     render(<MemoryRouter initialEntries={['/settings/regras/sla']}><SettingsNav /></MemoryRouter>)
     const nav = screen.getByRole('navigation', { name: 'Configurações' })
     expect(within(nav).getAllByRole('group').map((g) => g.getAttribute('aria-labelledby'))).toEqual(['settings-group-cadastros', 'settings-group-regras', 'settings-group-empresa'])
-    expect(within(nav).getAllByRole('link').map((a) => a.textContent)).toEqual(['Fornecedores', 'Categorias', 'Importação em lote', 'Política de SLA', 'Qualidade da análise e avisos', 'Perfil da empresa', 'Usuários e papéis'])
+    expect(within(nav).getAllByRole('link').map((a) => a.textContent)).toEqual(['Fornecedores', 'Contratos de manutenção', 'Categorias', 'Importação em lote', 'Política de SLA', 'Qualidade da análise e avisos', 'Perfil da empresa', 'Usuários e papéis'])
     expect(screen.getByRole('link', { name: 'Política de SLA' })).toHaveAttribute('aria-current', 'page')
     expect(screen.getByRole('link', { name: 'Categorias' })).not.toHaveAttribute('aria-current')
     expect(screen.getByRole('link', { name: 'Qualidade da análise e avisos' })).toHaveAttribute('href', '/settings/regras/qualidade-da-analise')
@@ -29,22 +29,22 @@ describe('SettingsNav (Story 37.5)', () => {
     expect(screen.getByRole('link', { name: 'Perfil da empresa' })).toHaveAttribute('href', '/settings/empresa/perfil')
   })
 
-  it('Fornecedores aparece (37.1); Contratos de manutenção ainda não (flag disponivel desligada)', () => {
+  it('Fornecedores (37.1) e Contratos de manutenção (38.1) aparecem; todos os itens do registro estão disponíveis', () => {
     login(['admin_cliente'])
     render(<MemoryRouter><SettingsNav /></MemoryRouter>)
     expect(screen.getByRole('link', { name: 'Fornecedores' })).toHaveAttribute('href', '/settings/cadastros/fornecedores')
-    expect(screen.queryByRole('link', { name: 'Contratos de manutenção' })).not.toBeInTheDocument()
-    expect(settingsSections.filter((s) => !s.disponivel).map((s) => s.label)).toEqual(['Contratos de manutenção'])
+    expect(screen.getByRole('link', { name: 'Contratos de manutenção' })).toHaveAttribute('href', '/settings/cadastros/contratos')
+    expect(settingsSections.filter((s) => !s.disponivel)).toEqual([])
   })
 
   it('item só aparece quando disponivel e permitido; seção sem item some', () => {
     const contratos = settingsSections.find((s) => s.label === 'Contratos de manutenção')!
-    contratos.disponivel = true
+    contratos.disponivel = false
     try {
-      expect(getSettingsGroups(['admin_cliente']).find((g) => g.id === 'cadastros')!.items.map((i) => i.label)).toEqual(['Fornecedores', 'Contratos de manutenção', 'Categorias', 'Importação em lote'])
+      expect(getSettingsGroups(['admin_cliente']).find((g) => g.id === 'cadastros')!.items.map((i) => i.label)).toEqual(['Fornecedores', 'Categorias', 'Importação em lote'])
       expect(getSettingsSections(['tecnico'])).toEqual([])
     } finally {
-      contratos.disponivel = false
+      contratos.disponivel = true
     }
     expect(getSettingsGroups(['super_admin']).map((g) => g.id)).toEqual(['empresa'])
   })

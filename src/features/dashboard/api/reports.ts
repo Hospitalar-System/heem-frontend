@@ -52,6 +52,8 @@ export interface IndicatorValues {
   custos?: import('@/features/custos/api/custos').IndicadoresCustos | null
   /** Story 37.4 (aditivo, só o Admin do Cliente): requisições de compra, economia e gasto por fornecedor. */
   compras?: IndicadoresCompras | null
+  /** Story 38.4 (aditivo): contratos de manutenção (só o Admin do Cliente). */
+  contratos?: IndicadoresContratos | null
   /** Story 27.1 (aditivo): aderência e carga por semana da agenda das preventivas. */
   agendaPreventiva?: import('../components/AgendaPreventivaIndicators').IndicadoresAgendaPreventiva | null
   /** Story 24.6 (aditivo, só no total): empréstimos de equipamento em aberto, atrasados e sem data prevista. */
@@ -131,7 +133,11 @@ export const CUSTOS_CONTEUDO = 'custos'
 /** Story 37.4 (VERON-RQ): requisições de compra do período; hospital e situação (campo situacaoOrcamento) opcionais, sem setor. */
 export const COMPRAS_CONTEUDO = 'compras'
 export const SITUACOES_COMPRA = ['rascunho', 'em_cotacao', 'aguardando_aprovacao', 'aprovada', 'parcialmente_atendida', 'atendida', 'cancelada'] as const
-export const EXPORT_CONTENTS = ['chamados', 'ordens_trabalho', 'medicoes', 'indicadores', 'campanha', EMERGENCIAS_CONTEUDO, PRODUTIVIDADE_CONTEUDO, EVOLUCAO_PARQUE_CONTEUDO, POSICAO_PARQUE_CONTEUDO, MOVIMENTACAO_ESTOQUE_CONTEUDO, ORCAMENTOS_CONTEUDO, CUSTOS_CONTEUDO, COMPRAS_CONTEUDO] as const
+/** Story 38.4 (VERON-CM): contratos de manutenção; hospital e situação do contrato (campo situacaoOrcamento) opcionais, sem setor. */
+export const CONTRATOS_CONTEUDO = 'contratos'
+export const SITUACOES_CONTRATO_EXPORT = ['vigente', 'vencendo', 'encerrado'] as const
+
+export const EXPORT_CONTENTS = ['chamados', 'ordens_trabalho', 'medicoes', 'indicadores', 'campanha', EMERGENCIAS_CONTEUDO, PRODUTIVIDADE_CONTEUDO, EVOLUCAO_PARQUE_CONTEUDO, POSICAO_PARQUE_CONTEUDO, MOVIMENTACAO_ESTOQUE_CONTEUDO, ORCAMENTOS_CONTEUDO, CUSTOS_CONTEUDO, COMPRAS_CONTEUDO, CONTRATOS_CONTEUDO] as const
 export const EXPORT_FORMATS = ['pdf', 'xlsx', 'csv'] as const
 
 /**
@@ -159,7 +165,7 @@ export const exportRequestSchema = z.object({
   localEstoqueId: z.string().optional(),
   categoriaEstoque: z.enum(['peca', 'insumo', 'ferramenta', 'equipamento_reserva']).optional(),
   /** Só com conteudo=orcamentos. */
-  situacaoOrcamento: z.union([z.enum(SITUACOES_ORCAMENTO), z.enum(SITUACOES_COMPRA)]).optional(),
+  situacaoOrcamento: z.union([z.enum(SITUACOES_ORCAMENTO), z.enum(SITUACOES_COMPRA), z.enum(SITUACOES_CONTRATO_EXPORT)]).optional(),
   /** Só com conteudo=custos. */
   categoriaEquipamentoId: z.string().optional(),
 }).superRefine((value, ctx) => {
@@ -373,4 +379,12 @@ export interface IndicadoresCompras {
   economia?: number | null
   requisicoesComEconomia: number
   gastoPorFornecedor: { fornecedorId: string; nome: string; valor: number; notas: number }[]
+}
+
+export interface IndicadoresContratos {
+  vigentes: number
+  vencendo: number
+  equipamentosSemCobertura: number
+  custoAnual?: number | null
+  custoAnualPorHospital?: { hospitalId: string; hospitalNome: string; custoAnual: number }[]
 }

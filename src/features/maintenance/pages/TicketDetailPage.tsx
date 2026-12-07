@@ -25,6 +25,7 @@ import { EXPORT_BACKEND_SUPPORT } from '@/features/dashboard/components/export-b
 import { GenerateDocumentButton } from '@/features/dashboard/components/GenerateDocumentButton'
 import { FinalizeSignatureModal } from '../components/FinalizeSignatureModal'
 import { SignaturesSection } from '../components/SignaturesSection'
+import { ContratoNoAtendimento } from '@/features/contratos/components/ContratoNoAtendimento'
 import { OrcamentosSection } from '../components/OrcamentosSection'
 import { UserAvatar } from '@/features/auth/components/ProfilePhotoModal'
 import { hasSignature } from '../types/signatures'
@@ -286,6 +287,8 @@ export function TicketDetailPage() {
         </div>
         {ticket.data.otOrigemId ? <p className="mt-4 text-xs text-text-secondary">Aberto a partir da preventiva que saiu Não apto: <Link to={`/work-orders/${ticket.data.otOrigemId}`} className="font-medium text-primary underline">abrir OT de origem</Link>{ticket.data.abertoAutomaticamente ? <span className="ml-2"><Badge variant="info" outline>Aberto automaticamente</Badge></span> : null}</p> : null}
       </section>
+
+      <ContratoNoAtendimento equipamentoId={ticket.data.equipamentoId} alvo={{ chamadoId: ticket.data.id }} />
 
       {normalizedStatus === 'PAUSADO' ? <section aria-label="Atendimento pausado" className="rounded-lg border border-border bg-surface px-5 py-4 text-xs text-text-secondary">
         <h3 className="text-sm font-semibold text-text-primary">Atendimento pausado: {pauseReasonLabel(ticket.data.pausaMotivo)}</h3>

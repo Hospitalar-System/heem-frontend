@@ -27,6 +27,8 @@ const eventos: Record<string, Rec[]> = {
 const pausado: Record<string, number> = { 'ticket-demo-3': 22 * 3600 }
 
 /** Chamados da demo com orçamento pendente (selo na lista). */
+/** Orçamento da demo por id (o selo de serviço coberto por contrato, Story 38.3, consulta). */
+export const orcamentoDemoPorId = (id: string) => orcamentos.find((o) => o.id === id)
 export const chamadoAguardaOrcamento = (chamadoId: string) => orcamentos.some((o) => o.chamadoId === chamadoId && o.situacao === 'pendente')
 
 const url = (chave: unknown) => (typeof chave === 'string' && chave ? `data:text/plain,${encodeURIComponent('Arquivo de demonstração')}` : null)
