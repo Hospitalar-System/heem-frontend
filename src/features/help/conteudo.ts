@@ -43,7 +43,9 @@ export const AJUDA: Record<TopicoAjuda, { titulo: string; perguntas: PerguntaAju
       { pergunta: 'Como dou entrada em peças?', resposta: 'O administrador registra a entrada no item ou, com a nota fiscal, pela nota (Custos > Notas fiscais), que leva o valor da compra.' },
       { pergunta: 'Qual a diferença entre retirada e baixa?', resposta: 'Na retirada, o técnico leva o item e devolve depois. A baixa consome o item numa OT, e o custo entra no equipamento.' },
       { pergunta: 'O que é uma contagem?', resposta: 'É a conferência física de um local. As diferenças viram ajustes depois da aprovação, com histórico.' },
-      { pergunta: 'Onde vejo o que está acabando?', resposta: 'Em Alertas: itens abaixo do mínimo e lotes vencendo.' },
+      { pergunta: 'Onde vejo o que está acabando?', resposta: 'Na Visão geral, o primeiro número mostra os itens abaixo do mínimo e o segundo, os lotes vencendo. Em Alertas, o detalhe de cada um.' },
+      { pergunta: 'O que é um item parado?', resposta: 'É o item com saldo e sem nenhuma movimentação há 90 dias (o prazo é do cliente). Ele aparece na Visão geral, do mais valioso para o menos, para decidir o que reaproveitar ou revisar.' },
+      { pergunta: 'Por que um valor aparece como "sem custo"?', resposta: 'O item nunca entrou com valor unitário. Ele fica fora do valor em estoque, nunca como zero. Registre a entrada com o valor para calcular.' },
     ],
   },
   relatorios: {
