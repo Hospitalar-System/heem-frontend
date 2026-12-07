@@ -137,6 +137,12 @@ function descreverEvento(h: RequisicaoHistorico) {
   return h.evento
 }
 
+/**
+ * O detalhe da aprovação é a justificativa da escolha da cotação (texto do administrador, que pode citar fornecedor e
+ * preço): só o administrador o lê. O backend também deixa de mandá-lo; o web não depende disso.
+ */
+const detalheVisivel = (h: RequisicaoHistorico, isAdmin: boolean) => Boolean(h.detalhe) && (isAdmin || h.situacaoNova !== 'aprovada')
+
 function Historico({ id, solicitanteId, solicitanteNome, isAdmin }: { id: string; solicitanteId: string; solicitanteNome?: string | null; isAdmin: boolean }) {
   const historico = useRequisicaoHistorico(id)
   const usuarios = useTenantUsers(isAdmin)
@@ -148,7 +154,7 @@ function Historico({ id, solicitanteId, solicitanteNome, isAdmin }: { id: string
       : historico.isError ? <p role="alert" className="text-xs text-danger">Não foi possível carregar o histórico.</p>
         : !historico.data?.length ? <p className="rounded-lg border border-dashed border-border p-4 text-sm text-text-secondary">Sem registros.</p>
           : <ul className="space-y-2">{historico.data.map((h, i) => <li key={`${h.evento}-${h.em}-${i}`} className="rounded-lg border border-border bg-surface px-4 py-3 text-xs text-text-secondary">
-            <span className="font-medium text-text-primary">{descreverEvento(h)}</span>{h.detalhe ? <span className="break-words">: {h.detalhe}</span> : null}
+            <span className="font-medium text-text-primary">{descreverEvento(h)}</span>{detalheVisivel(h, isAdmin) ? <span className="break-words">: {h.detalhe}</span> : null}
             <span className="block text-[11px] text-text-muted">{autor(h.autorId)} · {dataHora.format(new Date(h.em))}</span>
           </li>)}</ul>}
   </section>

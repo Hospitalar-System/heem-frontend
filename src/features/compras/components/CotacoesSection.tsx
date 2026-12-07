@@ -3,6 +3,7 @@ import { toast } from 'sonner'
 import { FileText, Paperclip, Pencil, Plus } from 'lucide-react'
 import { DatePicker } from '@/components/ui/DatePicker'
 import { Field, Modal } from '@/components/ui/Modal'
+import { MoneyInput } from '@/components/ui/MoneyInput'
 import { StatusBadge } from '@/components/ui/StatusBadge'
 import { formatQtd } from '@/features/estoque/api/estoque'
 import { inputClass, primaryButton, secondaryButton } from '@/features/estoque/components/estoque-ui'
@@ -10,6 +11,7 @@ import { FornecedorSelect } from '@/features/fornecedores/components/FornecedorS
 import type { FornecedorEscolhido } from '@/features/fornecedores/api/fornecedores'
 import { useTenantUsers } from '@/features/tenants-users/api/users'
 import { formatBRL, formatMoneyInput, parseDecimal } from '@/lib/money'
+import { plural } from '@/lib/plural'
 import { rotuloCampoCotacao, SITUACAO_COTACAO, useAnexarCotacao, useAprovarComCotacao, useComparativo, useCotacoesHistorico, useSalvarCotacao, type Comparativo, type Cotacao } from '../api/cotacoes'
 import { requisicaoErrorMessage, type Requisicao } from '../api/requisicoes'
 
@@ -153,7 +155,7 @@ function CotacaoFormModal({ r, cotacao, comparativo, onClose }: { r: Requisicao;
       <div className="space-y-2">
         {r.itens.map((i) => <div key={i.id} className="grid grid-cols-[1fr_9rem] items-end gap-3">
           <div className="min-w-0 text-sm text-text-primary"><span className="block break-words font-medium">{i.nome ?? 'Item'}</span><span className="text-[11px] text-text-muted">{formatQtd(i.quantidadePedida)} {i.unidade}</span></div>
-          <Field label="Valor unitário (R$)"><input inputMode="decimal" aria-label={`Valor unitário de ${i.nome ?? 'item'}`} className={inputClass} value={valores[i.id] ?? ''} onChange={(e) => setValores((v) => ({ ...v, [i.id]: e.target.value }))} placeholder="0,00" /></Field>
+          <Field label="Valor unitário (R$)"><MoneyInput aria-label={`Valor unitário de ${i.nome ?? 'item'}`} className={inputClass} value={valores[i.id] ?? ''} onValueChange={(texto) => setValores((v) => ({ ...v, [i.id]: texto }))} /></Field>
         </div>)}
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
@@ -200,7 +202,7 @@ export function AprovarCotacaoModal({ r, onClose }: { r: Requisicao; onClose: ()
         {cotacoes.map((x) => <label key={x.id} className="flex cursor-pointer items-start gap-3 rounded-lg border border-border px-3 py-2 text-sm has-[:checked]:border-primary">
           <input type="radio" name="vencedora" value={x.id} checked={escolhida === x.id} onChange={() => { setEscolhida(x.id); setErro('') }} className="mt-1" />
           <span className="min-w-0 flex-1"><span className="block font-medium text-text-primary">{x.fornecedorNome}</span>
-            <span className="block text-xs text-text-secondary">{formatBRL(x.total)}{x.prazoEntregaDias !== null && x.prazoEntregaDias !== undefined ? ` · ${x.prazoEntregaDias} dias` : ''}{x.vencida ? ' · proposta vencida' : ''}</span></span>
+            <span className="block text-xs text-text-secondary">{formatBRL(x.total)}{x.prazoEntregaDias !== null && x.prazoEntregaDias !== undefined ? ` · ${plural(x.prazoEntregaDias, 'dia', 'dias')}` : ''}{x.vencida ? ' · proposta vencida' : ''}</span></span>
           <span className="flex flex-wrap justify-end gap-1">{x.menorPreco ? <StatusBadge tone="success">Menor preço</StatusBadge> : null}{x.menorPrazo ? <StatusBadge tone="info">Menor prazo</StatusBadge> : null}</span>
         </label>)}
       </fieldset>

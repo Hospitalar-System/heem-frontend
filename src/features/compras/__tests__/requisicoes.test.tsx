@@ -195,6 +195,28 @@ describe('Requisições de compra (Story 37.2)', () => {
     expect(await screen.findByText(/Cancelada: Compra feita por outro contrato/)).toBeInTheDocument()
   })
 
+  it.each([
+    ['administrador', comoAdmin, true],
+    ['técnico', comoTecnico, false],
+  ])('histórico: o motivo da escolha da cotação só aparece para o administrador (%s)', async (_papel, entrar, ve) => {
+    entrar()
+    const aprovada = { id: 'req-x', codigo: 'REQ-0009', situacao: 'aprovada', solicitanteId: 'user-demo-tecnico', solicitanteNome: 'Rafael Costa', criadoEm: '2026-12-01T10:00:00Z', atualizadoEm: '2026-12-02T10:00:00Z', itens: [] }
+    const historico = [
+      { evento: 'situacao', situacaoAnterior: 'em_cotacao', situacaoNova: 'aprovada', detalhe: 'MedPeças entrega antes, apesar de R$ 90 a mais', autorId: 'user-demo-admin', em: '2026-12-02T10:00:00Z' },
+      { evento: 'situacao', situacaoAnterior: 'rascunho', situacaoNova: 'cancelada', detalhe: 'Pedido repetido', autorId: 'user-demo-admin', em: '2026-12-02T11:00:00Z' },
+      { evento: 'situacao', situacaoAnterior: 'em_cotacao', situacaoNova: 'aprovada', detalhe: null, autorId: null, em: '2026-12-02T12:00:00Z' },
+    ]
+    vi.mocked(apiClient.get).mockImplementation((async (url: string) => ({ data: url.endsWith('/historico') ? historico : url.endsWith('/cotacoes') ? { requisicaoId: 'req-x', situacaoRequisicao: 'aprovada', cotacoes: [], valoresTravados: true } : url === '/hospitais' ? hospitais : url === '/users' ? usuarios : aprovada, headers: {} })) as never)
+    renderAt('/estoque/requisicoes/req-x')
+    expect(await screen.findByText(/Pedido repetido/)).toBeInTheDocument()
+    expect(screen.getAllByText(/Aprovada/).length).toBeGreaterThan(1)
+    expect(Boolean(screen.queryByText(/MedPeças entrega antes/))).toBe(ve)
+    if (!ve) {
+      expect(screen.queryByText(/R$/)).not.toBeInTheDocument()
+      expect(vi.mocked(apiClient.get).mock.calls.some(([url]) => String(url).includes('/cotacoes') || String(url).startsWith('/fornecedores'))).toBe(false)
+    }
+  })
+
   it('a aba Requisições aparece no menu do Estoque', () => {
     comoTecnico()
     render(<MemoryRouter><EstoqueNav /></MemoryRouter>)

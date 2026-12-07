@@ -10,13 +10,16 @@ import { AgendaCard, AvisosCard, ComprasCard, CostsCard, ParkCard, ProductivityC
  */
 export function AdminExtras({ indicators }: { indicators: Pick<UseQueryResult<ReportIndicators>, 'data' | 'isPending' | 'isError' | 'refetch'> }) {
   const extras = useDashboardExtras(true)
+  // Cartões que só existem quando o backend manda o bloco. Com número ímpar deles, os Avisos ocupam a linha inteira
+  // para nenhum cartão ficar sozinho.
+  const opcionais = [indicators.data?.compras].filter((bloco) => indicators.isPending || indicators.isError || bloco).length
   return <section aria-label="Indicadores adicionais" className="grid gap-4 xl:grid-cols-2 xl:gap-5">
     <StockCard query={indicators} />
     <CostsCard query={indicators} />
-    <ComprasCard query={indicators} />
     <AgendaCard query={indicators} />
     <ProductivityCard query={indicators} />
+    <ComprasCard query={indicators} />
     <ParkCard query={indicators} />
-    <AvisosCard avisos={avisosDoAdmin(indicators, extras)} />
+    <AvisosCard avisos={avisosDoAdmin(indicators, extras)} largo={opcionais % 2 === 1} />
   </section>
 }

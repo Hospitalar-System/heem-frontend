@@ -6,8 +6,8 @@ import { Link } from 'react-router-dom'
  * Cartão dos indicadores adicionais do dashboard (Epic 31). Mesma linguagem dos cartões de gráfico que já existem
  * (rounded-xl, borda, fundo, sombra leve, título de 14 px, subtítulo de 11 px, selo de 10 px) e altura que acompanha o conteúdo.
  */
-export function ExtraCard({ id, title, subtitle, chip, children }: { id: string; title: string; subtitle?: string; chip?: string; children: ReactNode }) {
-  return <section aria-labelledby={`${id}-title`} className="min-w-0 rounded-xl border border-border bg-surface p-4 shadow-sm shadow-black/[0.04] xl:p-5">
+export function ExtraCard({ id, title, subtitle, chip, className = '', children }: { id: string; title: string; subtitle?: string; chip?: string; className?: string; children: ReactNode }) {
+  return <section aria-labelledby={`${id}-title`} className={`min-w-0 rounded-xl border border-border bg-surface p-4 shadow-sm shadow-black/[0.04] xl:p-5 ${className}`}>
     <div className="mb-3 flex items-start justify-between gap-3">
       <div>
         <h2 id={`${id}-title`} className="text-sm font-semibold text-text-primary">{title}</h2>

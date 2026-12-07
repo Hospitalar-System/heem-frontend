@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { apiClient } from '@/lib/axios'
 import { usePagedQuery } from '@/lib/pagination'
 import { estoqueKey } from '@/features/estoque/api/estoque'
+import { requisicoesKey } from '@/features/compras/api/requisicoes'
 
 /** Epic 32 (Épico K): custos do equipamento, notas fiscais de entrada e indicadores de custo. Só o Admin do Cliente. */
 export const custosKey = ['custos'] as const
@@ -190,7 +191,7 @@ export function useDarEntradaNota(notaId: string) {
   const client = useQueryClient()
   return useMutation({
     mutationFn: async (input: { localId: string; itens: LinhaEntrada[]; requisicaoId?: string }) => (await apiClient.post<ResultadoEntrada>(`/notas-fiscais/${notaId}/entrada-estoque`, input)).data,
-    onSuccess: () => Promise.all([client.invalidateQueries({ queryKey: notasKey }), client.invalidateQueries({ queryKey: estoqueKey })]),
+    onSuccess: () => Promise.all([client.invalidateQueries({ queryKey: notasKey }), client.invalidateQueries({ queryKey: estoqueKey }), client.invalidateQueries({ queryKey: requisicoesKey })]),
   })
 }
 

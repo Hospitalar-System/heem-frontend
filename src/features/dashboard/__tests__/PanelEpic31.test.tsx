@@ -116,6 +116,15 @@ describe('Painel do Epic 31', () => {
     expect(spans(0)).toEqual([])
   })
 
+  it('avisos em linha inteira: três colunas e nenhum atalho esticado em xl', () => {
+    const avisos = Array.from({ length: 9 }, (_, i) => ({ key: `k${i}`, label: `Aviso ${i}`, value: String(i), tone: 'neutral' as const }))
+    render(<MemoryRouter><AvisosCard avisos={avisos} largo /></MemoryRouter>)
+    const lista = screen.getByRole('list', { name: 'Avisos' })
+    expect(lista.className).toContain('xl:grid-cols-3')
+    expect(screen.getByRole('region', { name: 'Avisos' }).className).toContain('xl:col-span-2')
+    expect(within(lista).getAllByRole('listitem').at(-1)?.className).toContain('xl:col-span-1')
+  })
+
   it('contratos de SLA vencendo contam só contrato com fim em até 30 dias', () => {
     const now = Date.parse('2026-12-02T12:00:00')
     expect(contratosVencendo([
