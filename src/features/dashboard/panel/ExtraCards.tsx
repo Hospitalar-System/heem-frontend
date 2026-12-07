@@ -157,6 +157,17 @@ const toneTag = { warning: { text: 'Atenção', cls: 'badge-warning' }, danger: 
 const toneValue = { neutral: 'text-text-primary', warning: 'text-warning', danger: 'text-danger' } as const
 
 /** Avisos: um atalho por tema, com o número e a tela de origem (empréstimos, contratos, visitas, reincidentes...). */
+/**
+ * Classes do último atalho para a grade fechar sem buraco com qualquer quantidade: duas colunas a partir de sm
+ * (ímpar ocupa as duas) e, na linha inteira, três colunas em xl (o último ocupa o que sobrar da linha).
+ */
+function classeDoUltimo(total: number, largo: boolean) {
+  const sm = total % 2 === 1 ? 'sm:col-span-2' : ''
+  if (!largo) return sm
+  const xl = total % 3 === 1 ? 'xl:col-span-3' : total % 3 === 2 ? 'xl:col-span-2' : 'xl:col-span-1'
+  return `${sm} ${xl}`.trim()
+}
+
 export function AvisosCard({ avisos, largo = false }: { avisos: Aviso[]; /** Linha inteira em xl, em três colunas, quando o cartão ficaria sozinho. */ largo?: boolean }) {
   return <ExtraCard id="extra-avisos" title="Avisos" subtitle="Atalhos para o que pede atenção" chip="Agora" className={largo ? 'xl:col-span-2' : ''}>
     <ul aria-label="Avisos" className={`grid grid-cols-1 gap-2 sm:grid-cols-2 ${largo ? 'xl:grid-cols-3' : ''}`}>
@@ -164,9 +175,8 @@ export function AvisosCard({ avisos, largo = false }: { avisos: Aviso[]; /** Lin
         const tag = a.tone === 'neutral' ? null : toneTag[a.tone]
         const body = <><span className="flex items-start justify-between gap-2"><span className="text-[11px] font-medium text-text-secondary">{a.label}</span>{tag ? <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold ${tag.cls}`}>{tag.text}</span> : null}</span><span className="mt-0.5 flex items-baseline gap-1.5"><span className={`text-sm font-semibold tabular-nums ${toneValue[a.tone]}`}>{a.value}</span>{a.note ? <span className="text-[11px] text-text-muted">{a.note}</span> : null}</span></>
         const cls = `block rounded-lg border bg-bg px-3 py-2 ${toneBorder[a.tone]}`
-        // quantidade ímpar: o último atalho ocupa as duas colunas, sem deixar a célula da direita vazia
-        const ultimoImpar = index === avisos.length - 1 && avisos.length % 2 === 1
-        return <li key={a.key} className={ultimoImpar ? `sm:col-span-2 ${largo ? 'xl:col-span-1' : ''}` : undefined}>{a.to
+        const ultimo = index === avisos.length - 1 ? classeDoUltimo(avisos.length, largo) : ''
+        return <li key={a.key} className={ultimo || undefined}>{a.to
           ? <Link to={a.to} aria-label={`${a.label}: ${a.value}${a.note ? `, ${a.note}` : ''}${tag ? `, ${tag.text.toLowerCase()}` : ''}`} className={`${cls} outline-none hover:bg-surface-hi focus-visible:ring-2 focus-visible:ring-primary`}>{body}</Link>
           : <div role="group" aria-label={`${a.label}: ${a.value}`} className={cls}>{body}</div>}</li>
       })}

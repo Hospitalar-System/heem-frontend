@@ -74,7 +74,7 @@ export function UsersPage() {
 
   const userColumns: DataColumn<TenantUser>[] = [
     { key: 'nome', header: 'Nome', cell: (user) => <><div className="text-sm font-medium text-text-primary">{user.nome}</div><div className="mt-0.5 text-[11px] text-text-muted">{user.codigo}{user.role === 'tecnico' && user.crea ? ` · CREA ${user.crea}` : ''}</div></> },
-    { key: 'email', header: 'E-mail', cell: (user) => <span className="text-sm text-text-secondary">{user.email}</span> },
+    { key: 'email', header: 'E-mail', cell: (user) => <span className="break-all text-sm text-text-secondary">{user.email}</span> },
     { key: 'papel', header: 'Papel', cell: (user) => <span className="text-sm text-text-primary">{roles[user.role] ?? user.role}</span> },
     { key: 'hospitais', header: 'Hospitais', className: 'max-w-[240px]', cell: (user) => {
       const index = items.findIndex((item) => item.id === user.id)
@@ -92,7 +92,8 @@ export function UsersPage() {
       getRowId={(user) => user.id}
       rowActions={userActions}
       rowLabel={(user) => user.nome}
-      minWidth="780px"
+      minWidth="640px"
+      mobileCard={(user) => <span className="block min-w-0 break-words"><span className="flex flex-wrap items-center gap-2 text-sm font-medium text-text-primary">{user.nome}<StatusBadge tone={user.ativo ? 'success' : 'neutral'}>{user.ativo ? 'Ativo' : 'Inativo'}</StatusBadge></span><span className="mt-1 block break-all text-text-secondary">{user.email}</span><span className="mt-0.5 block text-[11px] text-text-muted">{roles[user.role] ?? user.role} · {user.codigo}</span></span>}
       isLoading={users.isLoading}
       loadingLabel="Carregando usuários"
       error={users.isError ? { message: 'Não foi possível carregar os usuários.', onRetry: () => void users.refetch() } : null}

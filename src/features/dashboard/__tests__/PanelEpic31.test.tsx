@@ -125,6 +125,22 @@ describe('Painel do Epic 31', () => {
     expect(within(lista).getAllByRole('listitem').at(-1)?.className).toContain('xl:col-span-1')
   })
 
+  it('avisos: a grade fecha sem buraco com qualquer quantidade, em uma, duas e três colunas', () => {
+    for (const largo of [false, true]) for (let n = 1; n <= 12; n += 1) {
+      const avisos = Array.from({ length: n }, (_, i) => ({ key: `k${i}`, label: `Aviso ${i}`, value: String(i), tone: 'neutral' as const }))
+      const { unmount } = render(<MemoryRouter><AvisosCard avisos={avisos} largo={largo} /></MemoryRouter>)
+      const classes = within(screen.getByRole('list', { name: 'Avisos' })).getAllByRole('listitem').map((li) => li.className)
+      unmount()
+      // células ocupadas = atalhos de uma coluna + colunas do último
+      const ocupadas = (prefixos: string[]) => classes.reduce((total, c) => {
+        const spans = prefixos.map((p) => c.match(new RegExp(`${p}:col-span-([0-9])`))?.[1]).filter(Boolean)
+        return total + Number(spans.at(-1) ?? 1)
+      }, 0)
+      expect([largo, n, ocupadas(['sm']) % 2]).toEqual([largo, n, 0])
+      if (largo) expect([largo, n, ocupadas(['sm', 'xl']) % 3]).toEqual([largo, n, 0])
+    }
+  })
+
   it('contratos de SLA vencendo contam só contrato com fim em até 30 dias', () => {
     const now = Date.parse('2026-12-02T12:00:00')
     expect(contratosVencendo([

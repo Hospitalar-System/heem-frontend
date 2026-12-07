@@ -66,7 +66,7 @@ export function FornecedorSelect({ value, onChange, label = 'Fornecedor', disabl
         required={required && !value}
         disabled={disabled}
         maxLength={150}
-        placeholder="Digite para buscar o fornecedor"
+        placeholder="Buscar fornecedor"
         className={inputClass}
         value={texto}
         onFocus={() => setAberto(true)}

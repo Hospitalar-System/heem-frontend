@@ -38,7 +38,7 @@ export function AdminPageShell({ title, subtitle, action, tabs, sideNav, help, c
           </div>
         </header>
         {sideNav
-          ? <div className="min-w-0 flex-1 p-4 md:p-6 lg:flex lg:items-start lg:gap-6 xl:px-8 xl:py-7"><aside className="min-w-0 lg:sticky lg:top-[92px] lg:w-56 lg:shrink-0">{sideNav}</aside><div className="min-w-0 flex-1">{tabs}{children}</div></div>
+          ? <div className="min-w-0 flex-1 p-4 md:p-6 xl:flex xl:items-start xl:gap-6 xl:px-8 xl:py-7"><aside className="min-w-0 xl:sticky xl:top-[92px] xl:w-52 xl:shrink-0">{sideNav}</aside><div className="min-w-0 flex-1">{tabs}{children}</div></div>
           : <div className="min-w-0 flex-1 p-4 md:p-6 xl:px-8 xl:py-7">{tabs}{children}</div>}
       </section>
     </main>

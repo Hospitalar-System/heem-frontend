@@ -1,10 +1,11 @@
-import { useMemo, useState } from 'react'
+import { Fragment, useMemo, useState, type ReactNode } from 'react'
 import { toast } from 'sonner'
-import { FileText, Paperclip, Pencil, Plus } from 'lucide-react'
+import { Check, FileText, Paperclip, Pencil, Plus } from 'lucide-react'
 import { DatePicker } from '@/components/ui/DatePicker'
 import { Field, Modal } from '@/components/ui/Modal'
 import { MoneyInput } from '@/components/ui/MoneyInput'
 import { StatusBadge } from '@/components/ui/StatusBadge'
+import { useIsMobile } from '@/components/ui/useIsMobile'
 import { formatQtd } from '@/features/estoque/api/estoque'
 import { inputClass, primaryButton, secondaryButton } from '@/features/estoque/components/estoque-ui'
 import { FornecedorSelect } from '@/features/fornecedores/components/FornecedorSelect'
@@ -53,45 +54,89 @@ export function CotacoesSection({ r, onAprovar }: { r: Requisicao; onAprovar: ()
   </section>
 }
 
+/** Destaque com ícone e texto: o menor valor não depende só de cor. */
+function Menor({ children }: { children: string }) {
+  return <span className="flex items-center justify-end gap-1 text-[11px] font-medium text-success"><Check size={12} aria-hidden="true" />{children}</span>
+}
+
+/** Comparativo por fornecedor: tabela a partir de sm; no celular, um bloco por fornecedor (nada fica fora da tela). */
 function Comparar({ r, c, onEditar, travado }: { r: Requisicao; c: Comparativo; onEditar: (c: Cotacao) => void; travado: boolean }) {
   const anexar = useAnexarCotacao(r.id)
+  const celular = useIsMobile()
   const unico = c.cotacoes.length === 1
   async function enviar(cotacao: Cotacao, file: File | undefined) {
     if (!file) return
     try { await anexar.mutateAsync({ cotacaoId: cotacao.id, file }); toast.success('Anexo adicionado.') } catch (error) { toast.error(requisicaoErrorMessage(error, 'Não foi possível anexar o arquivo.')) }
   }
-  return <div className="overflow-x-auto rounded-lg border border-border bg-surface">
+
+  const nome = (x: Cotacao) => x.fornecedorNome ?? 'Fornecedor'
+  const selo = (x: Cotacao) => x.vencedora ? <StatusBadge tone="success">Vencedora</StatusBadge> : <StatusBadge tone={SITUACAO_COTACAO[x.situacao]?.tone ?? 'neutral'}>{SITUACAO_COTACAO[x.situacao]?.label ?? x.situacao}</StatusBadge>
+  const linhaDe = (x: Cotacao, itemId: string) => x.itens.find((l) => l.requisicaoItemId === itemId)
+  const preco = (x: Cotacao, itemId: string) => {
+    const linha = linhaDe(x, itemId)
+    return <>{linha?.valorUnitario === null || linha?.valorUnitario === undefined ? '—' : formatBRL(linha.valorUnitario)}{linha?.menorPreco ? <Menor>menor preço</Menor> : null}</>
+  }
+  const total = (x: Cotacao) => <>{formatBRL(x.total)}{x.menorPreco ? <Menor>menor total</Menor> : null}</>
+  const prazo = (x: Cotacao) => <>{x.prazoEntregaDias === null || x.prazoEntregaDias === undefined ? '—' : plural(x.prazoEntregaDias, 'dia', 'dias')}{x.menorPrazo ? <Menor>menor prazo</Menor> : null}</>
+  const validade = (x: Cotacao) => <>{x.validade ? diaTexto(x.validade) : '—'}{x.vencida ? <span className="block text-[11px] font-medium text-danger">vencida</span> : null}</>
+  const anexos = (x: Cotacao) => <>
+    <ul className="space-y-1">{x.anexos.map((a) => <li key={a.id}><a href={a.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 break-all text-primary underline"><FileText size={12} aria-hidden="true" />{a.nome}</a>{a.aposAprovacao ? <span className="ml-1 text-[11px] text-text-muted">(após a aprovação)</span> : null}</li>)}</ul>
+    {/* relative: o input sr-only (absoluto) fica preso ao rótulo e não alarga a página */}
+    <label className="relative mt-1 inline-flex cursor-pointer items-center gap-1 font-medium text-primary hover:underline"><Paperclip size={12} aria-hidden="true" />Anexar PDF<input type="file" accept="application/pdf,image/*" className="sr-only" aria-label={`Anexar arquivo à cotação de ${x.fornecedorNome ?? 'fornecedor'}`} disabled={anexar.isPending} onChange={(e) => { void enviar(x, e.target.files?.[0]); e.target.value = '' }} /></label>
+  </>
+  const editar = (x: Cotacao) => <button type="button" onClick={() => onEditar(x)} className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline" aria-label={`Editar cotação de ${x.fornecedorNome ?? 'fornecedor'}`}><Pencil size={12} aria-hidden="true" />Editar</button>
+  const avisoUnico = unico ? 'Com uma só cotação não há comparação: o menor preço e o menor prazo só aparecem com duas ou mais.' : null
+
+  if (celular) {
+    const par = (rotulo: string, valor: ReactNode, forte = false) => <div className="flex items-start justify-between gap-3 py-2">
+      <dt className="min-w-0 break-words text-text-secondary">{rotulo}</dt>
+      <dd className={`shrink-0 max-w-[60%] break-words text-right tabular-nums ${forte ? destaque : 'text-text-primary'}`}>{valor}</dd>
+    </div>
+    return <div>
+      <ul aria-label="Comparativo das cotações por fornecedor" className="grid gap-2">
+        {c.cotacoes.map((x) => <li key={x.id} className="rounded-lg border border-border bg-surface px-4 py-3 text-xs">
+          <div className="flex items-start justify-between gap-2"><p className="min-w-0 break-words text-sm font-semibold text-text-primary">{nome(x)}</p>{selo(x)}</div>
+          <dl className="mt-1 divide-y divide-border">
+            {r.itens.map((i) => <Fragment key={i.id}>{par(`${i.nome ?? 'Item'} (${formatQtd(i.quantidadePedida)} ${i.unidade})`, preco(x, i.id), Boolean(linhaDe(x, i.id)?.menorPreco))}</Fragment>)}
+            {par('Total', total(x), true)}
+            {par('Prazo de entrega', prazo(x), Boolean(x.menorPrazo))}
+            {par('Validade', validade(x))}
+            {x.observacao ? par('Observação', x.observacao) : null}
+            {par('Anexos', anexos(x))}
+          </dl>
+          {!travado ? <div className="mt-2 flex justify-end">{editar(x)}</div> : null}
+        </li>)}
+      </ul>
+      {avisoUnico ? <p className="mt-2 text-[11px] text-text-muted">{avisoUnico}</p> : null}
+    </div>
+  }
+
+  return <div className="relative overflow-x-auto rounded-lg border border-border bg-surface">
     <table className="w-full min-w-[520px] text-left text-sm">
       <caption className="sr-only">Comparativo das cotações por fornecedor</caption>
-      <thead className="border-b border-border text-[11px] uppercase text-text-muted"><tr>
+      <thead className="border-b border-border text-[11px] text-text-muted"><tr>
         <th scope="col" className="px-4 py-2 font-medium">Item</th>
         {c.cotacoes.map((x) => <th key={x.id} scope="col" className="px-4 py-2 text-right font-medium">
-          <span className="block normal-case text-text-primary">{x.fornecedorNome ?? 'Fornecedor'}</span>
-          <span className="mt-1 inline-flex flex-wrap justify-end gap-1">{x.vencedora ? <StatusBadge tone="success">Vencedora</StatusBadge> : <StatusBadge tone={SITUACAO_COTACAO[x.situacao]?.tone ?? 'neutral'}>{SITUACAO_COTACAO[x.situacao]?.label ?? x.situacao}</StatusBadge>}</span>
+          <span className="block text-text-primary">{nome(x)}</span>
+          <span className="mt-1 inline-flex flex-wrap justify-end gap-1">{selo(x)}</span>
         </th>)}
       </tr></thead>
       <tbody className="divide-y divide-border">
         {r.itens.map((i) => <tr key={i.id}>
           <th scope="row" className="px-4 py-2 font-medium text-text-primary">{i.nome ?? 'Item'}<span className="block text-[11px] font-normal text-text-muted">{formatQtd(i.quantidadePedida)} {i.unidade}</span></th>
-          {c.cotacoes.map((x) => {
-            const linha = x.itens.find((l) => l.requisicaoItemId === i.id)
-            return <td key={x.id} className={`whitespace-nowrap px-4 py-2 text-right tabular-nums ${linha?.menorPreco ? destaque : 'text-text-secondary'}`}>
-              {linha?.valorUnitario === null || linha?.valorUnitario === undefined ? '—' : formatBRL(linha.valorUnitario)}
-              {linha?.menorPreco ? <span className="block text-[11px] font-medium text-success">menor preço</span> : null}
-            </td>
-          })}
+          {c.cotacoes.map((x) => <td key={x.id} className={`whitespace-nowrap px-4 py-2 text-right tabular-nums ${linhaDe(x, i.id)?.menorPreco ? destaque : 'text-text-secondary'}`}>{preco(x, i.id)}</td>)}
         </tr>)}
         <tr className="border-t-2 border-border">
           <th scope="row" className="px-4 py-2 font-semibold text-text-primary">Total</th>
-          {c.cotacoes.map((x) => <td key={x.id} className={`whitespace-nowrap px-4 py-2 text-right tabular-nums ${x.menorPreco ? destaque : 'text-text-secondary'}`}>{formatBRL(x.total)}{x.menorPreco ? <span className="block text-[11px] font-medium text-success">menor total</span> : null}</td>)}
+          {c.cotacoes.map((x) => <td key={x.id} className={`whitespace-nowrap px-4 py-2 text-right tabular-nums ${x.menorPreco ? destaque : 'text-text-secondary'}`}>{total(x)}</td>)}
         </tr>
         <tr>
           <th scope="row" className="px-4 py-2 font-medium text-text-primary">Prazo de entrega</th>
-          {c.cotacoes.map((x) => <td key={x.id} className={`whitespace-nowrap px-4 py-2 text-right tabular-nums ${x.menorPrazo ? destaque : 'text-text-secondary'}`}>{x.prazoEntregaDias === null || x.prazoEntregaDias === undefined ? '—' : `${x.prazoEntregaDias} ${x.prazoEntregaDias === 1 ? 'dia' : 'dias'}`}{x.menorPrazo ? <span className="block text-[11px] font-medium text-success">menor prazo</span> : null}</td>)}
+          {c.cotacoes.map((x) => <td key={x.id} className={`whitespace-nowrap px-4 py-2 text-right tabular-nums ${x.menorPrazo ? destaque : 'text-text-secondary'}`}>{prazo(x)}</td>)}
         </tr>
         <tr>
           <th scope="row" className="px-4 py-2 font-medium text-text-primary">Validade</th>
-          {c.cotacoes.map((x) => <td key={x.id} className="whitespace-nowrap px-4 py-2 text-right text-text-secondary">{x.validade ? diaTexto(x.validade) : '—'}{x.vencida ? <span className="block text-[11px] font-medium text-danger">vencida</span> : null}</td>)}
+          {c.cotacoes.map((x) => <td key={x.id} className="whitespace-nowrap px-4 py-2 text-right text-text-secondary">{validade(x)}</td>)}
         </tr>
         <tr>
           <th scope="row" className="px-4 py-2 font-medium text-text-primary">Observação</th>
@@ -99,18 +144,15 @@ function Comparar({ r, c, onEditar, travado }: { r: Requisicao; c: Comparativo; 
         </tr>
         <tr>
           <th scope="row" className="px-4 py-2 font-medium text-text-primary">Anexos</th>
-          {c.cotacoes.map((x) => <td key={x.id} className="px-4 py-2 text-right text-xs">
-            <ul className="space-y-1">{x.anexos.map((a) => <li key={a.id}><a href={a.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 break-all text-primary underline"><FileText size={12} aria-hidden="true" />{a.nome}</a>{a.aposAprovacao ? <span className="ml-1 text-[11px] text-text-muted">(após a aprovação)</span> : null}</li>)}</ul>
-            <label className="mt-1 inline-flex cursor-pointer items-center gap-1 font-medium text-primary hover:underline"><Paperclip size={12} aria-hidden="true" />Anexar PDF<input type="file" accept="application/pdf,image/*" className="sr-only" aria-label={`Anexar arquivo à cotação de ${x.fornecedorNome ?? 'fornecedor'}`} disabled={anexar.isPending} onChange={(e) => { void enviar(x, e.target.files?.[0]); e.target.value = '' }} /></label>
-          </td>)}
+          {c.cotacoes.map((x) => <td key={x.id} className="px-4 py-2 text-right text-xs">{anexos(x)}</td>)}
         </tr>
         {!travado ? <tr>
           <th scope="row" className="px-4 py-2 font-medium text-text-primary"><span className="sr-only">Ações</span></th>
-          {c.cotacoes.map((x) => <td key={x.id} className="px-4 py-2 text-right"><button type="button" onClick={() => onEditar(x)} className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline" aria-label={`Editar cotação de ${x.fornecedorNome ?? 'fornecedor'}`}><Pencil size={12} aria-hidden="true" />Editar</button></td>)}
+          {c.cotacoes.map((x) => <td key={x.id} className="px-4 py-2 text-right">{editar(x)}</td>)}
         </tr> : null}
       </tbody>
     </table>
-    {unico ? <p className="border-t border-border px-4 py-2 text-[11px] text-text-muted">Com uma só cotação não há comparação: o menor preço e o menor prazo só aparecem com duas ou mais.</p> : null}
+    {avisoUnico ? <p className="border-t border-border px-4 py-2 text-[11px] text-text-muted">{avisoUnico}</p> : null}
   </div>
 }
 

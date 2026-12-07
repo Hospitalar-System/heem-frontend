@@ -65,7 +65,7 @@ export function FornecedoresPage() {
       isLoading={lista.isLoading}
       loadingLabel="Carregando fornecedores"
       pagination={{ page: pagination.page, size: pagination.size, total: lista.data?.total ?? 0, onPageChange: pagination.setPage, onSizeChange: pagination.setSize }}
-      minWidth="720px"
+      minWidth="640px"
       error={lista.isError ? { message: 'Não foi possível carregar os fornecedores.', onRetry: () => void lista.refetch() } : null}
       empty={{
         icon: <Building2 />,
