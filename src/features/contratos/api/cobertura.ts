@@ -92,3 +92,6 @@ export function coberturaErrorMessage(error: unknown, fallback = 'Não foi poss�
   }
   return fallback
 }
+
+/** Contato do fornecedor do selo (nome, telefone e e-mail), em uma linha. */
+export const contatoDoSelo = (s: SeloCobertura) => [s.contatoNome, s.contatoTelefone, s.contatoEmail].filter(Boolean).join(' · ')

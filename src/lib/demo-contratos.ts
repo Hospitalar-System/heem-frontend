@@ -1,3 +1,4 @@
+import { orcamentoDemoPorId } from '@/lib/demo-custos'
 import { nomeFornecedorDemo } from '@/lib/demo-fornecedores'
 
 /** Modo demonstração do Epic 38 (contratos de manutenção). Estado só em memória, como o resto da demo. */
@@ -19,7 +20,7 @@ const historico: Record<string, Rec[]> = {
 
 /** Itens da cobertura (38.2): um contrato cobre equipamentos, setores ou categorias do hospital dele. */
 const coberturas: Record<string, Rec[]> = {
-  'contrato-m-2': [{ tipo: 'equipamento', alvoId: 'equipment-demo-2', nome: 'EQ-1002 · Ventilador pulmonar' }],
+  'contrato-m-2': [{ tipo: 'equipamento', alvoId: 'equipment-demo-1', nome: 'EQ-1001 · Monitor multiparamétrico' }, { tipo: 'equipamento', alvoId: 'equipment-demo-2', nome: 'EQ-1002 · Ventilador pulmonar' }],
   'contrato-m-3': [{ tipo: 'setor', alvoId: 'sector-demo-3', nome: 'Emergência' }],
 }
 /** Dados da demo que vivem no demo-api (equipamentos e setores), passados a cada chamada. */
@@ -138,9 +139,44 @@ function handleCobertura(method: string, path: string, body: Rec, params: Record
 const nomeDoAlvo = (i: Rec, ctx: ContextoDemo) => i.tipo === 'equipamento' ? (() => { const e = ctx.equipment.find((x) => x.id === i.alvoId); return e ? `${e.codigo} · ${e.nome}` : String(i.alvoId) })()
   : i.tipo === 'setor' ? String(ctx.sectors.find((x) => x.id === i.alvoId)?.nome ?? i.alvoId) : String(i.alvoId)
 
+const acionamentos: Rec[] = [
+  { id: 'acionamento-demo-1', contratoId: 'contrato-m-2', identificacao: 'Manutenção de ventiladores 2026', chamadoId: 'ticket-demo-3', ordemTrabalhoId: null, data: day(-2), protocolo: 'BT-4521', observacao: 'Fornecedor agendou a visita para a semana.', criadoPor: 'user-demo-1', criadoEm: iso(2) },
+]
+
+/** Acionamento do contrato e serviço externo coberto (Story 38.3). */
+function handleAtendimento(method: string, path: string, body: Rec, params: Record<string, unknown> | undefined, ctx: ContextoDemo): unknown {
+  if (path === '/contratos/acionamentos') {
+    if (method === 'get') {
+      return acionamentos.filter((a) => (!params?.chamadoId || a.chamadoId === params.chamadoId) && (!params?.ordemTrabalhoId || a.ordemTrabalhoId === params.ordemTrabalhoId) && (!params?.contratoId || a.contratoId === params.contratoId))
+        .sort((a, b) => String(b.criadoEm).localeCompare(String(a.criadoEm)))
+    }
+    if (method === 'post') {
+      const c = contratos.find((x) => x.id === body.contratoId)
+      if (!c) throw problem(404, 'NAO_ENCONTRADO')
+      if (c.tipo !== 'terceirizado') throw problem(400, 'CONTRATO_SEM_ACIONAMENTO')
+      if (situacaoContratoDemo(c) === 'encerrado') throw problem(409, 'CONTRATO_ENCERRADO')
+      if (Boolean(body.chamadoId) === Boolean(body.ordemTrabalhoId)) throw problem(400, 'ALVO_OBRIGATORIO')
+      const novo = { id: id('acionamento'), contratoId: c.id, identificacao: c.identificacao, chamadoId: body.chamadoId ?? null, ordemTrabalhoId: body.ordemTrabalhoId ?? null, data: body.data, protocolo: body.protocolo ?? null, observacao: body.observacao ?? null, criadoPor: 'user-demo-1', criadoEm: new Date().toISOString() }
+      acionamentos.push(novo)
+      return novo
+    }
+  }
+  if (path === '/contratos/servicos-cobertos' && method === 'get') {
+    return String(params?.orcamentoIds ?? '').split(',').filter(Boolean).flatMap((oid) => {
+      const o = orcamentoDemoPorId(oid)
+      const e = o && ctx.equipment.find((x) => x.id === o.equipamentoId)
+      const c = e && o?.tipo === 'servico_externo' ? contratoDoEquipamentoDemo(e, ctx) : null
+      return c ? [{ orcamentoId: oid, contratoId: c.id, identificacao: c.identificacao, fornecedorId: c.fornecedorId, fornecedorNome: view(c).fornecedorNome }] : []
+    })
+  }
+  return undefined
+}
+
 export function handleContratos(method: string, path: string, body: Rec, params: Record<string, unknown> | undefined, ctx: ContextoDemo): unknown {
   const cobertura = handleCobertura(method, path, body, params, ctx)
   if (cobertura !== undefined) return cobertura
+  const atendimento = handleAtendimento(method, path, body, params, ctx)
+  if (atendimento !== undefined) return atendimento
 
   if (path === '/contratos') {
     if (method === 'get') {

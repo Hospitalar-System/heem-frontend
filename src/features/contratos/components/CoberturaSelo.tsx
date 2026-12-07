@@ -2,10 +2,7 @@ import { ShieldCheck } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Badge } from '@/components/ui/Badge'
 import { dataBr } from '../api/contratos'
-import { useSeloEquipamento, type SeloCobertura } from '../api/cobertura'
-
-/** Contato do fornecedor (nome, telefone e e-mail), em uma linha. */
-export const contatoDoSelo = (s: SeloCobertura) => [s.contatoNome, s.contatoTelefone, s.contatoEmail].filter(Boolean).join(' · ')
+import { contatoDoSelo, useSeloEquipamento } from '../api/cobertura'
 
 /**
  * Story 38.2 (e 38.3 no chamado e na OT): "Coberto por <fornecedor> até dd/mm". Só aparece quando há contrato terceirizado
