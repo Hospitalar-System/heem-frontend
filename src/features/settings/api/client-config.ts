@@ -41,6 +41,7 @@ export function useSaveClientConfig() {
 export function clientConfigErrorMessage(error: unknown) {
   const response = (error as { response?: { status?: number; data?: { code?: string } } } | null)?.response
   if (response?.data?.code === 'JANELA_INVALIDA') return `A janela deve ficar entre ${JANELA_MIN} e ${JANELA_MAX} dias.`
+  if (response?.data?.code === 'PARADO_INVALIDO') return 'O prazo do item parado deve ficar entre 7 e 730 dias.'
   if (response?.status === 403) return 'Só o administrador do cliente pode alterar esta configuração.'
   if (!response) return 'Sem conexão com o servidor. Verifique a internet e tente novamente.'
   return 'Não foi possível salvar a configuração. Tente novamente.'

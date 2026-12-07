@@ -31,7 +31,13 @@ export function EstoqueVisaoGeralPage() {
   const mapaLocais = useMemo(() => new Map((locais.data ?? []).map((l) => [l.id, l])), [locais.data])
   const estado = { isPending: visao.isPending, isError: visao.isError, refetch: () => void visao.refetch() }
   const r = visao.data?.resumo
-  const comValores = Boolean(visao.data?.comValores)
+  // Sem resposta (carregando ou erro) o cartão segue o papel: o administrador não vê o cartão do técnico.
+  const comValores = visao.data ? visao.data.comValores : isAdmin
+  // Os atalhos levam o local filtrado junto (Story 36.2: abrir a origem já filtrada).
+  const itensFiltrados = (extra: Record<string, string> = {}) => {
+    const query = new URLSearchParams({ ...extra, ...(localId ? { localId } : {}) }).toString()
+    return query ? `/estoque/itens?${query}` : '/estoque/itens'
+  }
 
   return <AdminPageShell help="estoque" tabs={<EstoqueNav />} title="Estoque" subtitle="Visão geral: o retrato do que você tem, usa e precisa repor">
     <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label="Ações rápidas">
@@ -48,11 +54,11 @@ export function EstoqueVisaoGeralPage() {
 
     <div className="space-y-5">
       <section aria-label="Números principais" className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4 xl:gap-5">
-        <CartaoNumero rotulo="Abaixo do mínimo" valor={formatQtd(r?.itensAbaixoDoMinimo)} nota={(r?.itensAbaixoDoMinimo ?? 0) > 0 ? 'Precisa repor' : 'Tudo em dia'} tom={(r?.itensAbaixoDoMinimo ?? 0) > 0 ? 'warning' : 'success'} to="/estoque/itens?abaixoDoMinimo=true" estado={estado} />
+        <CartaoNumero rotulo="Abaixo do mínimo" valor={formatQtd(r?.itensAbaixoDoMinimo)} nota={(r?.itensAbaixoDoMinimo ?? 0) > 0 ? 'Precisa repor' : 'Tudo em dia'} tom={(r?.itensAbaixoDoMinimo ?? 0) > 0 ? 'warning' : 'success'} to={itensFiltrados({ abaixoDoMinimo: 'true' })} estado={estado} />
         <CartaoNumero rotulo="Lotes vencendo" valor={formatQtd(r?.lotesVencendo)} nota={(r?.lotesVencendo ?? 0) > 0 ? 'Use ou descarte antes' : 'Nenhum lote no prazo de aviso'} tom={(r?.lotesVencendo ?? 0) > 0 ? 'warning' : 'success'} to={isAdmin ? '/estoque/alertas' : undefined} estado={estado} />
         <CartaoNumero rotulo="Pendentes de devolução" valor={formatQtd(r?.retiradasPendentes)} nota={(r?.retiradasPendentes ?? 0) > 0 ? 'Itens com os técnicos' : 'Nada pendente'} tom={(r?.retiradasPendentes ?? 0) > 0 ? 'info' : 'success'} to="/estoque/retiradas" estado={estado} />
         {comValores
-          ? <CartaoNumero rotulo="Valor em estoque" valor={formatMoney(r?.valorParado)} nota={(r?.itensSemCusto ?? 0) > 0 ? plural(r?.itensSemCusto ?? 0, 'item sem custo', 'itens sem custo') : 'Pelo custo médio'} tom={(r?.itensSemCusto ?? 0) > 0 ? 'warning' : 'neutral'} estado={estado} />
+          ? <CartaoNumero rotulo="Valor em estoque" valor={formatMoney(r?.valorParado)} nota={(r?.itensSemCusto ?? 0) > 0 ? plural(r?.itensSemCusto ?? 0, 'item sem custo', 'itens sem custo') : 'Pelo custo médio'} tom={(r?.itensSemCusto ?? 0) > 0 ? 'warning' : 'neutral'} to={itensFiltrados()} estado={estado} />
           : <CartaoNumero rotulo="Itens parados" valor={formatQtd(visao.data?.parados.total)} nota={`Sem movimento há ${plural(visao.data?.parados.dias ?? 90, 'dia', 'dias')}`} tom={(visao.data?.parados.total ?? 0) > 0 ? 'warning' : 'success'} estado={estado} />}
       </section>
 
