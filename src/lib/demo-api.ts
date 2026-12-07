@@ -6,6 +6,7 @@ import type { DemoExportFormat } from '@/lib/demo-export-files'
 import { handleEstoque, indicadoresEstoqueDemo } from '@/lib/demo-estoque'
 import { handleAgenda, indicadoresAgendaDemo } from '@/lib/demo-agenda'
 import { chamadoAguardaOrcamento, handleCustos, handleOrcamentos, indicadoresCustosDemo } from '@/lib/demo-custos'
+import { handleVidaUtil } from '@/lib/demo-vida-util'
 import { contratoVigente, handleSlaContratos } from '@/lib/demo-sla-contratos'
 
 
@@ -222,7 +223,7 @@ export const demoApiAdapter: AxiosAdapter = async (config) => {
 }
 
 /** Rotas que o backend pagina (`pagina` 0-based + `tamanho`, total em X-Total-Count). */
-const PAGINATED_PATHS = new Set(['/chamados', '/ordens-de-trabalho', '/users', '/hospitais', '/planos-preventivos', '/campanhas-preventivas', '/checklists', '/equipamentos', '/categorias-equipamento'])
+const PAGINATED_PATHS = new Set(['/chamados', '/ordens-de-trabalho', '/users', '/hospitais', '/planos-preventivos', '/campanhas-preventivas', '/checklists', '/equipamentos', '/categorias-equipamento', '/vida-util-referencias'])
 const PAGINATED_PATTERNS = [/^\/equipamentos\/[^/]+\/historico-estado$/, /^\/equipamentos\/[^/]+\/movimentacoes$/, /^\/hospitais\/[^/]+\/setores$/, /^\/equipamentos\/[^/]+\/documentos$/, /^\/equipamentos\/[^/]+\/execucoes-checklist$/]
 
 const SEVERITY_RANK: Record<string, number> = { CRITICA: 0, ALTA: 1, MEDIA: 2, BAIXA: 3 }
@@ -350,6 +351,9 @@ function handleRequest(method: string, path: string, body: RecordValue, params?:
   // Épico K: orçamentos; o selo do chamado acompanha os orçamentos pendentes
   const orcamentoResult = handleOrcamentos(method, path, body, params)
   if (orcamentoResult !== undefined) return orcamentoResult
+  // Story 32.7: referências de vida útil por marca e modelo
+  const vidaUtilResult = handleVidaUtil(method, path, body, params)
+  if (vidaUtilResult !== undefined) return vidaUtilResult
   const custoResult = handleCustos(method, path, body)
   if (custoResult !== undefined) return custoResult
   for (const ticket of tickets) ticket.aguardandoOrcamento = chamadoAguardaOrcamento(String(ticket.id))

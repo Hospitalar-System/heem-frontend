@@ -1,4 +1,5 @@
 import { getAuthState } from '@/features/auth/session'
+import { vidaUtilDaReferencia } from '@/lib/demo-vida-util'
 
 /**
  * Modo demonstração do Épico K (Epics 28 e 32): orçamentos do chamado/OT. Estado só em memória, como o resto da demo.
@@ -159,7 +160,10 @@ const itemLido = { indice: 1, codigo: 'SNS-SPO2', descricao: 'Sensor de SpO2 adu
 const anosEntre = (desde: string) => (Date.now() - Date.parse(`${desde}T12:00:00`)) / (365.25 * 86400000)
 function aquisicaoView(equipamentoId: string) {
   const a = aquisicoes[equipamentoId] ?? {}
-  const vida = Number(a.vidaUtilInformadaAnos ?? VIDA_UTIL_PADRAO)
+  // Story 32.7: a informada no equipamento vence; senão a referência mais específica; senão o padrão.
+  const informada = a.vidaUtilInformadaAnos !== null && a.vidaUtilInformadaAnos !== undefined
+  const referencia = informada ? null : vidaUtilDaReferencia(equipamentoId)
+  const vida = informada ? Number(a.vidaUtilInformadaAnos) : referencia?.anos ?? VIDA_UTIL_PADRAO
   const valor = typeof a.valorAquisicao === 'number' ? a.valorAquisicao : null
   const data = typeof a.dataAquisicao === 'string' ? a.dataAquisicao : null
   const decorrido = valor !== null && data ? Math.min(100, Math.max(0, (anosEntre(data) / vida) * 100)) : null
@@ -167,6 +171,7 @@ function aquisicaoView(equipamentoId: string) {
     equipamentoId, valorAquisicao: valor, dataAquisicao: data, fornecedor: a.fornecedor ?? null, vidaUtilInformadaAnos: a.vidaUtilInformadaAnos ?? null, vidaUtilAnos: vida, notaFiscalId: a.notaFiscalId ?? null,
     valorDepreciado: decorrido === null || valor === null ? null : Math.round(valor * decorrido) / 100, vidaUtilDecorridaPercentual: decorrido === null ? null : Math.round(decorrido * 10) / 10,
     vidaUtilEsgotada: decorrido !== null && decorrido >= 100, atualizadoEm: a.atualizadoEm ?? null, atualizadoPor: a.atualizadoPor ?? null,
+    vidaUtilOrigem: informada ? 'equipamento' : referencia?.origem ?? 'padrao', vidaUtilFonte: referencia?.fonte ?? null, vidaUtilReferencia: referencia?.referencia ?? null,
   }
 }
 const textoHistorico = (campo: string, value: unknown) => (value === null || value === undefined || value === '' ? null : typeof value === 'number' && /valor/i.test(campo) ? value.toFixed(2) : String(value))

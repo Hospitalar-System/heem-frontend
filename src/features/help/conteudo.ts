@@ -2,7 +2,7 @@
  * Story 34.2: ajuda curta por tela (3 a 6 perguntas). Conteúdo estático e versionado no front; o Pedro revisa os textos.
  * Ao mudar qualquer texto, suba a VERSAO_AJUDA (aparece no rodapé do painel).
  */
-export const VERSAO_AJUDA = '2026-12-01'
+export const VERSAO_AJUDA = '2026-12-08'
 
 export type TopicoAjuda = 'chamados' | 'ots' | 'equipamento' | 'estoque' | 'relatorios' | 'configuracoes'
 export type PerguntaAjuda = { pergunta: string; resposta: string }
@@ -60,6 +60,7 @@ export const AJUDA: Record<TopicoAjuda, { titulo: string; perguntas: PerguntaAju
       { pergunta: 'Onde mudo os prazos de SLA?', resposta: 'Em Política de SLA, para o cliente todo. Para um hospital com contrato próprio, cadastre o contrato na ficha do hospital, aba Contrato de SLA.' },
       { pergunta: 'Como convido um técnico?', resposta: 'Em Usuários, cadastre a pessoa com o papel de técnico e vincule os hospitais que ela atende.' },
       { pergunta: 'O que são as categorias?', resposta: 'Agrupam os equipamentos e trazem o checklist padrão da preventiva.' },
+      { pergunta: 'Como defino a vida útil por marca e modelo?', resposta: 'Em Regras do cliente, abra Vida útil por marca e modelo. Cadastre a vida útil por marca e modelo, por marca e categoria ou por categoria, uma a uma ou por planilha. A depreciação usa a mais específica: a informada no equipamento, depois marca e modelo, marca e categoria, categoria e, por fim, 10 anos.' },
       { pergunta: 'Posso importar dados em lote?', resposta: 'Sim, em Importações, pela planilha modelo. O sistema valida antes de gravar.' },
     ],
   },

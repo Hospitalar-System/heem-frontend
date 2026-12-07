@@ -35,6 +35,7 @@ const ChecklistsPage = lazy(() => import('@/features/maintenance/pages/Checklist
 const QualityWindowPage = lazy(() => import('@/features/settings/pages/QualityWindowPage').then((module) => ({ default: module.QualityWindowPage })))
 const SlaPolicyPage = lazy(() => import('@/features/sla-policy/pages/SlaPolicyPage').then((module) => ({ default: module.SlaPolicyPage })))
 const BatchImportPage = lazy(() => import('@/features/imports/pages/BatchImportPage').then((module) => ({ default: module.BatchImportPage })))
+const VidaUtilPage = lazy(() => import('@/features/vida-util/pages/VidaUtilPage').then((module) => ({ default: module.VidaUtilPage })))
 const CompanyProfilePage = lazy(() => import('@/features/settings/pages/CompanyProfilePage').then((module) => ({ default: module.CompanyProfilePage })))
 const PreventiveRoutinesPage = lazy(() => import('@/features/maintenance/pages/PreventiveRoutinesPage').then((module) => ({ default: module.PreventiveRoutinesPage })))
 const EstoqueItensPage = lazy(() => import('@/features/estoque/pages/EstoqueItensPage').then((module) => ({ default: module.EstoqueItensPage })))
@@ -80,6 +81,7 @@ export const routes = [
   { path: '/settings/categories', element: <RequireRole role="admin_cliente" allowPlatformAdmin={false} deniedTo="/access-denied"><Suspense fallback={<RouteContentFallback />}><CategoriesPage /></Suspense></RequireRole> },
   { path: '/settings/sla-policy', element: <RequireRole role="admin_cliente" allowPlatformAdmin={false} deniedTo="/access-denied"><Suspense fallback={<RouteContentFallback />}><SlaPolicyPage /></Suspense></RequireRole> },
   { path: '/settings/quality-analysis', element: <RequireRole role="admin_cliente" allowPlatformAdmin={false} deniedTo="/access-denied"><Suspense fallback={<RouteContentFallback />}><QualityWindowPage /></Suspense></RequireRole> },
+  { path: '/settings/quality-analysis/vida-util', element: <RequireRole role="admin_cliente" allowPlatformAdmin={false} deniedTo="/access-denied"><Suspense fallback={<RouteContentFallback />}><VidaUtilPage /></Suspense></RequireRole> },
   { path: '/settings/imports', element: <RequireRole role="admin_cliente" allowPlatformAdmin={false} deniedTo="/access-denied"><Suspense fallback={<RouteContentFallback />}><BatchImportPage /></Suspense></RequireRole> },
   { path: '/settings/company', element: <RequireRole allowPlatformAdmin={false}><Suspense fallback={<RouteContentFallback />}><CompanyProfilePage /></Suspense></RequireRole> },
   { path: '/settings/users', element: <RequireRole role="admin_cliente"><Suspense fallback={<RouteContentFallback />}><UsersPage /></Suspense></RequireRole> },
