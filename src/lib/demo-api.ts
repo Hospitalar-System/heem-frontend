@@ -201,7 +201,7 @@ const userHospitals = new Map<string, string[]>(users.map((user) => [user.id as 
 const exportsById = new Map<string, RecordValue>()
 const importsById = new Map<string, { tipo: string; polls: number }>()
 /** Story 23.2: configuração do cliente (janela da qualidade da análise). */
-let clientConfig: RecordValue = { janelaQualidadeAnaliseDias: 30, padrao: true, atualizadoEm: null, atualizadoPor: null, reincidenciaChamados: 3, reincidenciaDias: 90, abrirChamadoAutomatico: false, estoqueVencimentoDias: 30 }
+let clientConfig: RecordValue = { janelaQualidadeAnaliseDias: 30, padrao: true, atualizadoEm: null, atualizadoPor: null, reincidenciaChamados: 3, reincidenciaDias: 90, abrirChamadoAutomatico: false, estoqueVencimentoDias: 30, estoqueParadoDias: 90 }
 let slaPolicy: RecordValue[] = [
   { severidade: 'CRITICA', atendimentoMin: 15, resolucaoMin: 120, padrao: true },
   { severidade: 'ALTA', atendimentoMin: 30, resolucaoMin: 240, padrao: true },
@@ -453,6 +453,7 @@ function handleRequest(method: string, path: string, body: RecordValue, params?:
       }
       if (typeof body.abrirChamadoAutomatico === 'boolean') clientConfig = { ...clientConfig, abrirChamadoAutomatico: body.abrirChamadoAutomatico, ...stamp }
       if (body.estoqueVencimentoDias !== undefined) clientConfig = { ...clientConfig, estoqueVencimentoDias: Number(body.estoqueVencimentoDias), ...stamp }
+      if (body.estoqueParadoDias !== undefined) clientConfig = { ...clientConfig, estoqueParadoDias: Number(body.estoqueParadoDias), ...stamp }
       if (body.janelaQualidadeAnaliseDias !== undefined) {
         const dias = Number(body.janelaQualidadeAnaliseDias)
         if (!Number.isInteger(dias) || dias < 7 || dias > 365) throw demoProblem(400, { code: 'JANELA_INVALIDA' })

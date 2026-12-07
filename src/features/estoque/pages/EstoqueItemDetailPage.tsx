@@ -37,7 +37,7 @@ export function EstoqueItemDetailPage() {
   const total = comSaldo.reduce((soma, s) => soma + Number(s.quantidade), 0)
 
   if (item.isLoading) return <AdminPageShell help="estoque" title="Item do estoque" subtitle="Estoque"><p aria-busy="true" className="text-sm text-text-muted">Carregando item…</p></AdminPageShell>
-  if (item.isError || !item.data) return <AdminPageShell help="estoque" title="Item do estoque" subtitle="Estoque"><section role="alert" className="rounded-lg border border-danger/40 bg-surface p-5 text-sm"><p>Não foi possível carregar este item.</p><button type="button" onClick={() => void item.refetch()} className="mt-3 text-primary underline">Tentar novamente</button><Link to="/estoque" className="ml-4 inline-flex items-center gap-2 text-text-secondary underline"><ArrowLeft size={14} />Itens do estoque</Link></section></AdminPageShell>
+  if (item.isError || !item.data) return <AdminPageShell help="estoque" title="Item do estoque" subtitle="Estoque"><section role="alert" className="rounded-lg border border-danger/40 bg-surface p-5 text-sm"><p>Não foi possível carregar este item.</p><button type="button" onClick={() => void item.refetch()} className="mt-3 text-primary underline">Tentar novamente</button><Link to="/estoque/itens" className="ml-4 inline-flex items-center gap-2 text-text-secondary underline"><ArrowLeft size={14} />Itens do estoque</Link></section></AdminPageShell>
   const dados = item.data
   const unidade = dados.unidade
 
@@ -53,7 +53,7 @@ export function EstoqueItemDetailPage() {
 
   return <AdminPageShell help="estoque" title={dados.nome} subtitle="Item do estoque">
     <div className="mx-auto max-w-6xl space-y-5">
-      <Link to="/estoque" className="inline-flex items-center gap-2 text-xs font-medium text-text-secondary hover:text-text-primary"><ArrowLeft size={14} />Itens do estoque</Link>
+      <Link to="/estoque/itens" className="inline-flex items-center gap-2 text-xs font-medium text-text-secondary hover:text-text-primary"><ArrowLeft size={14} />Itens do estoque</Link>
       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
         <div className="min-w-0">
           <p className="text-xs text-text-muted">{[dados.codigoInterno, CATEGORIA_LABEL[dados.categoria], MODO_LABEL[dados.modoControle]].filter(Boolean).join(' · ')}</p>
