@@ -73,7 +73,7 @@ describe('Epic 36 web: visão geral do estoque (Story 36.2)', () => {
     clearAuthSession()
     vi.mocked(apiClient.get).mockImplementation(responder() as never)
   })
-  afterEach(() => clearAuthSession())
+  afterEach(() => { clearAuthSession(); vi.unstubAllGlobals() })
 
   it('o administrador vê os números, o valor em estoque, as ações rápidas e a sub-navegação com a Visão geral primeiro', async () => {
     comoAdmin()
@@ -155,6 +155,30 @@ describe('Epic 36 web: visão geral do estoque (Story 36.2)', () => {
     const valor = screen.getByRole('link', { name: /^Valor em estoque:/ })
     expect(within(valor).getByText('—')).toBeInTheDocument()
     expect(within(valor).queryByText(/R\$\s*0/)).not.toBeInTheDocument()
+  })
+
+  it('no celular cada item parado vira um bloco, sem tabela, com saldo, valor e última movimentação', async () => {
+    comoAdmin()
+    vi.stubGlobal('matchMedia', (query: string) => ({ matches: query === '(max-width: 639px)', media: query, addEventListener: () => {}, removeEventListener: () => {} }))
+    renderAt('/estoque')
+    const lista = await screen.findByRole('list', { name: 'Itens parados no estoque' })
+    expect(screen.queryByRole('table', { name: 'Itens parados no estoque' })).not.toBeInTheDocument()
+    expect(within(lista).getByText(/30 un · R\$\s*114,00/)).toBeInTheDocument()
+    expect(within(lista).getByText(/3 un · sem custo/)).toBeInTheDocument()
+    expect(within(lista).getByText('Nunca movimentado')).toBeInTheDocument()
+  })
+
+  it('demonstração: o filtro de local vale para a série, o consumo por equipamento e os parados', () => {
+    const ler = (localId?: string) => handleEstoque('get', '/estoque/visao-geral', {}, { dias: 30, ...(localId ? { localId } : {}) }) as VisaoGeralEstoque
+    const usosNaSerie = (v: VisaoGeralEstoque) => v.consumo.serieMensal.reduce((t, m) => t + m.usos, 0)
+    const central = ler('local-demo-central')
+    expect(central.consumo.maisUsados).toEqual([])
+    expect(usosNaSerie(central)).toBe(0)
+    expect(central.consumo.porSetor).toEqual([])
+    expect(central.consumo.porEquipamento).toEqual([])
+    expect(central.parados.total).toBe(3)
+    expect(ler('local-demo-van').parados.total).toBe(0)
+    expect(usosNaSerie(ler())).toBeGreaterThan(0)
   })
 
   it('com a leitura fora do ar, os blocos mostram o erro e tentam de novo', async () => {

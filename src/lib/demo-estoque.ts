@@ -23,6 +23,8 @@ const itens: Rec[] = [
   { ...base, id: 'item-demo-bateria', nome: 'Bateria do monitor multiparamétrico', categoria: 'peca', unidade: 'un', modoControle: 'quantidade', codigoInterno: 'PC-0031', fabricante: 'Philips', modelo: 'M4605A', fornecedorHabitual: 'MedPeças Ltda.', estoqueMinimo: 2 },
   { ...base, id: 'item-demo-analisador', nome: 'Analisador de segurança elétrica', categoria: 'ferramenta', unidade: 'un', modoControle: 'identificado', codigoInterno: 'FR-0003', fabricante: 'Fluke', modelo: 'ESA612' },
   { ...base, id: 'item-demo-bomba', nome: 'Bomba de infusão reserva', categoria: 'equipamento_reserva', unidade: 'un', modoControle: 'identificado', codigoInterno: 'ER-0007', fabricante: 'B. Braun', modelo: 'Infusomat Space', voltaAoEstoque: true },
+  { ...base, id: 'item-demo-fusivel', nome: 'Fusível 5 A do bisturi elétrico', categoria: 'peca', unidade: 'un', modoControle: 'quantidade', codigoInterno: 'PC-0044' },
+  { ...base, id: 'item-demo-cabo', nome: 'Cabo de ECG 5 vias', categoria: 'peca', unidade: 'un', modoControle: 'quantidade', codigoInterno: 'PC-0007' },
 ]
 
 const unidades: Rec[] = [
@@ -48,6 +50,13 @@ const movimentacoes: Rec[] = [
   mov({ tipo: 'baixa', itemId: 'item-demo-bateria', quantidade: 1, localOrigemId: 'local-demo-sl', ordemTrabalhoId: 'order-demo-2', equipamentoId: 'equipment-demo-2', autorId: 'user-demo-2', ocorridoEm: ago(0, 6) }),
   mov({ tipo: 'baixa', itemId: 'item-demo-bateria', quantidade: 2, localOrigemId: 'local-demo-uti', ordemTrabalhoId: 'order-demo-2', autorId: 'user-demo-2', motivo: 'Baixa offline', ocorridoEm: ago(0, 4) }),
 ]
+// Story 36.2: saldo antigo, sem movimentação no prazo (o cabo entrou sem valor).
+movimentacoes.push(
+  mov({ tipo: 'entrada', itemId: 'item-demo-fusivel', quantidade: 30, localDestinoId: 'local-demo-central', valorUnitario: 3.8, ocorridoEm: ago(210) }),
+  mov({ tipo: 'entrada', itemId: 'item-demo-cabo', quantidade: 3, localDestinoId: 'local-demo-prateleira', ocorridoEm: ago(140) }),
+)
+/** Saldo que veio da carga inicial e nunca teve movimentação (só a visão geral o mostra). */
+const NUNCA_MOVIMENTADO = { itemId: 'item-demo-carga', nome: 'Manguito de pressão infantil', unidade: 'un', saldo: 4, valor: 212, ultimaMovimentacao: null, localId: 'local-demo-central' }
 const devolvido = new Map<string, number>()
 const encerradas = new Set<string>()
 
@@ -348,12 +357,24 @@ function visaoGeralDemo(params?: Record<string, unknown>): Rec {
   const agora = new Date()
   const serie = Array.from({ length: 12 }, (_, n) => {
     const mes = new Date(Date.UTC(agora.getUTCFullYear(), agora.getUTCMonth() - (11 - n), 1)).toISOString().slice(0, 10)
-    const doMes = movimentacoes.filter((m) => ehUso(m) && String(m.ocorridoEm).slice(0, 7) === mes.slice(0, 7))
+    const doMes = movimentacoes.filter((m) => ehUso(m) && noEscopo.has(m.localOrigemId as string) && String(m.ocorridoEm).slice(0, 7) === mes.slice(0, 7))
     return { mes, usos: doMes.length, quantidade: doMes.reduce((t, m) => t + Number(m.quantidade), 0), valor: null }
   })
-  const a = alertas()
-  const pendentes = movimentacoes.filter((m) => m.tipo === 'retirada').map(retiradaView).filter((r) => r.voltaAoEstoque && Number(r.pendente) > 0).length
-  const parados = itens.filter((i) => i.ativo && totalDoItem(i.id) > 0 && !movimentacoes.some((m) => m.itemId === i.id && Date.parse(String(m.ocorridoEm)) >= Date.now() - 90 * 86400000))
+  const a = alertas().filter((x) => !params?.localId || saldos().some((s) => s.itemId === x.itemId && noEscopo.has(s.localId as string)))
+  // consumo por setor e equipamento: só os usos ligados a um equipamento (na demonstração, o monitor da UTI)
+  const comEquipamento = usos.filter((m) => m.equipamentoId || m.ordemTrabalhoId)
+  const valorComEquipamento = comEquipamento.reduce((t, m) => t + Number(m.quantidade) * (custo(m.itemId) ?? 0), 0)
+  const grupo = comEquipamento.length ? { usos: comEquipamento.length, valor: valorComEquipamento } : null
+  const pendentes = movimentacoes.filter((m) => m.tipo === 'retirada' && noEscopo.has(m.localOrigemId as string)).map(retiradaView).filter((r) => r.voltaAoEstoque && Number(r.pendente) > 0).length
+  const saldoNoEscopo = (itemId: unknown) => doEscopo.filter((x) => x.itemId === itemId).reduce((t, x) => t + Number(x.quantidade), 0)
+  const ultimaDe = (itemId: unknown) => movimentacoes.filter((m) => m.itemId === itemId).map((m) => String(m.ocorridoEm)).sort().at(-1) ?? null
+  const parados = [
+    ...itens.filter((i) => i.ativo && saldoNoEscopo(i.id) > 0 && Date.parse(ultimaDe(i.id) ?? '') < Date.now() - 90 * 86400000).map((i) => {
+      const c = custo(i.id)
+      return { itemId: i.id as string, nome: i.nome as string, unidade: i.unidade as string, saldo: saldoNoEscopo(i.id), valor: c === null ? null : saldoNoEscopo(i.id) * c, ultimaMovimentacao: ultimaDe(i.id) }
+    }),
+    ...(noEscopo.has(NUNCA_MOVIMENTADO.localId) ? [{ itemId: NUNCA_MOVIMENTADO.itemId, nome: NUNCA_MOVIMENTADO.nome, unidade: NUNCA_MOVIMENTADO.unidade, saldo: NUNCA_MOVIMENTADO.saldo, valor: NUNCA_MOVIMENTADO.valor, ultimaMovimentacao: null }] : []),
+  ].sort((x, y) => (y.valor ?? -1) - (x.valor ?? -1))
   return {
     desde: new Date(limite).toISOString(),
     ate: new Date().toISOString(),
@@ -379,17 +400,14 @@ function visaoGeralDemo(params?: Record<string, unknown>): Rec {
         const c = custo(itemId)
         return { itemId, nome: i.nome, unidade: i.unidade, quantidade, valor: c === null ? null : quantidade * c }
       }),
-      porSetor: [{ id: 'sector-demo-1', codigo: 'UTI', nome: 'UTI Adulto', usos: 2, valor: 640 }],
-      porEquipamento: [{ id: 'equipment-demo-2', codigo: 'EQ-0002', nome: 'Monitor multiparamétrico', setorId: 'sector-demo-1', setorNome: 'UTI Adulto', usos: 2, valor: 640 }],
+      porSetor: grupo ? [{ id: 'sector-demo-1', codigo: 'UTI', nome: 'UTI Adulto', ...grupo }] : [],
+      porEquipamento: grupo ? [{ id: 'equipment-demo-2', codigo: 'EQ-0002', nome: 'Monitor multiparamétrico', setorId: 'sector-demo-1', setorNome: 'UTI Adulto', ...grupo }] : [],
       serieMensal: serie,
     },
     parados: {
       dias: 90,
       total: parados.length,
-      itens: parados.map((i) => {
-        const c = custo(i.id)
-        return { itemId: i.id, nome: i.nome, unidade: i.unidade, saldo: totalDoItem(i.id), valor: c === null ? null : totalDoItem(i.id) * c, ultimaMovimentacao: null }
-      }),
+      itens: parados,
     },
   }
 }

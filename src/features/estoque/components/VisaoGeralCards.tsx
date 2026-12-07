@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { AlertCircle, Boxes, ChevronRight, PackageSearch } from 'lucide-react'
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { chartTooltipProps } from '@/components/charts/ChartTooltip'
+import { useIsMobile } from '@/components/ui/useIsMobile'
 import { plural } from '@/lib/plural'
 import { formatMoney, formatQtd } from '../api/estoque'
 import type { VisaoGeralEstoque } from '../types'
@@ -122,18 +123,26 @@ export function ItensParados({ data, estado }: { data?: VisaoGeralEstoque; estad
   const parados = data?.parados
   const itens = parados?.itens ?? []
   const comValores = Boolean(data?.comValores)
+  const celular = useIsMobile()
+  const valorDo = (i: (typeof itens)[number]) => (i.valor === null ? 'sem custo' : formatMoney(i.valor))
   return <Cartao id="visao-parados" titulo="Itens parados" nota={parados ? `Com saldo e sem movimentação há ${plural(parados.dias, 'dia', 'dias')} (prazo do cliente)` : undefined} estado={estado} vazio={itens.length === 0} vazioTexto="Nenhum item parado. Tudo que tem saldo foi movimentado dentro do prazo.">
     <div className="mb-2 flex items-center gap-2 text-xs text-text-secondary"><PackageSearch aria-hidden="true" size={14} className="text-warning" />{plural(parados?.total ?? 0, 'item parado', 'itens parados')}</div>
-    <div className="overflow-x-auto"><table className="w-full min-w-[480px] text-xs">
+    {celular ? <ul aria-label="Itens parados no estoque" className="divide-y divide-border text-xs">
+      {itens.map((i) => <li key={i.itemId} className="py-2.5 first:pt-0 last:pb-0">
+        <Link to={`/estoque/itens/${i.itemId}`} className={`font-medium text-text-primary ${linkClass}`}>{i.nome}</Link>
+        <p className="mt-1 tabular-nums text-text-secondary">{formatQtd(i.saldo)} {i.unidade}{comValores ? ` · ${valorDo(i)}` : ''}</p>
+        <p className="mt-0.5 text-[11px] text-text-muted">{ultimaMovimentacao(i.ultimaMovimentacao)}</p>
+      </li>)}
+    </ul> : <div className="overflow-x-auto"><table className="w-full min-w-[480px] text-xs">
       <caption className="sr-only">Itens parados no estoque</caption>
       <thead><tr className="border-b border-border text-left text-[11px] text-text-muted"><th scope="col" className="py-2 pr-3 font-medium">Item</th><th scope="col" className="px-3 py-2 text-right font-medium">Saldo</th>{comValores ? <th scope="col" className="px-3 py-2 text-right font-medium">Valor</th> : null}<th scope="col" className="py-2 pl-3 font-medium">Última movimentação</th></tr></thead>
-      <tbody>{itens.map((i) => <tr key={i.itemId} className="border-b border-border/60 last:border-0">
+      <tbody>{itens.map((i) => <tr key={i.itemId} className="border-b border-border last:border-0">
         <td className="max-w-[16rem] truncate py-2 pr-3"><Link to={`/estoque/itens/${i.itemId}`} className={`font-medium text-text-primary ${linkClass}`}>{i.nome}</Link></td>
         <td className="whitespace-nowrap px-3 py-2 text-right tabular-nums text-text-secondary">{formatQtd(i.saldo)} {i.unidade}</td>
-        {comValores ? <td className="whitespace-nowrap px-3 py-2 text-right tabular-nums text-text-secondary">{i.valor === null ? 'sem custo' : formatMoney(i.valor)}</td> : null}
+        {comValores ? <td className="whitespace-nowrap px-3 py-2 text-right tabular-nums text-text-secondary">{valorDo(i)}</td> : null}
         <td className="whitespace-nowrap py-2 pl-3 text-text-secondary">{ultimaMovimentacao(i.ultimaMovimentacao)}</td>
       </tr>)}</tbody>
-    </table></div>
+    </table></div>}
     {parados && parados.total > itens.length ? <p className="mt-3 text-[11px] text-text-muted">Mostrando os {itens.length} de maior valor, de {parados.total} itens parados.</p> : null}
   </Cartao>
 }
