@@ -7,6 +7,7 @@ import { handleEstoque, indicadoresEstoqueDemo } from '@/lib/demo-estoque'
 import { handleCotacoes } from '@/lib/demo-cotacoes'
 import { handleRequisicoes } from '@/lib/demo-requisicoes'
 import { handleFornecedores } from '@/lib/demo-fornecedores'
+import { handleContratos } from '@/lib/demo-contratos'
 import { handleAgenda, indicadoresAgendaDemo } from '@/lib/demo-agenda'
 import { chamadoAguardaOrcamento, handleCustos, handleOrcamentos, indicadoresCustosDemo } from '@/lib/demo-custos'
 import { handleVidaUtil } from '@/lib/demo-vida-util'
@@ -226,8 +227,8 @@ export const demoApiAdapter: AxiosAdapter = async (config) => {
 }
 
 /** Rotas que o backend pagina (`pagina` 0-based + `tamanho`, total em X-Total-Count). */
-const PAGINATED_PATHS = new Set(['/chamados', '/ordens-de-trabalho', '/users', '/hospitais', '/planos-preventivos', '/campanhas-preventivas', '/checklists', '/equipamentos', '/categorias-equipamento', '/fornecedores', '/compras/requisicoes', '/vida-util-referencias'])
-const PAGINATED_PATTERNS = [/^\/equipamentos\/[^/]+\/historico-estado$/, /^\/equipamentos\/[^/]+\/movimentacoes$/, /^\/hospitais\/[^/]+\/setores$/, /^\/equipamentos\/[^/]+\/documentos$/, /^\/equipamentos\/[^/]+\/execucoes-checklist$/]
+const PAGINATED_PATHS = new Set(['/chamados', '/ordens-de-trabalho', '/users', '/hospitais', '/planos-preventivos', '/campanhas-preventivas', '/checklists', '/equipamentos', '/categorias-equipamento', '/fornecedores', '/compras/requisicoes', '/contratos', '/contratos/equipamentos', '/vida-util-referencias'])
+const PAGINATED_PATTERNS = [/^\/equipamentos\/[^/]+\/historico-estado$/, /^\/equipamentos\/[^/]+\/movimentacoes$/, /^\/hospitais\/[^/]+\/setores$/, /^\/equipamentos\/[^/]+\/documentos$/, /^\/equipamentos\/[^/]+\/execucoes-checklist$/, /^\/contratos\/[^/]+\/cobertura\/equipamentos$/]
 
 const SEVERITY_RANK: Record<string, number> = { CRITICA: 0, ALTA: 1, MEDIA: 2, BAIXA: 3 }
 const SORTABLE: Record<string, string[]> = {
@@ -292,7 +293,7 @@ const demoPreventive = { atrasadas: 2, concluidasNoPrazo: 19, concluidasForaDoPr
 function demoIndicators(agrupar: unknown) {
   const total = { mtbfHoras: 186, mttaHoras: 1.8, triagemHoras: 3.2, mttrHoras: 5.4, esperaPecaHoras: 12.5, slaAtendimentoPct: 94.5, slaResolucaoPct: 88.2, disponibilidadePercentual: 98.6, qtdOtsPreventivas: 24, qtdOtsCorretivas: 8, preventiva: demoPreventive }
   // Story 29.2 (só no total): resolvidos com e sem OT e assinaturas pendentes.
-  const sinais = { estoque: indicadoresEstoqueDemo(), agendaPreventiva: indicadoresAgendaDemo(), custos: indicadoresCustosDemo(), compras: { requisicoesAbertas: 3, tempoMedioAteEntradaHoras: 52.5, economia: 186.4, requisicoesComEconomia: 2, gastoPorFornecedor: [{ fornecedorId: 'fornecedor-demo-1', nome: 'MedPeças', valor: 4820.9, notas: 3 }, { fornecedorId: 'fornecedor-demo-3', nome: 'Distribuidora Saúde S.A.', valor: 1260, notas: 1 }] }, orcamentos: { aguardandoAprovacao: 1, decididosNoPeriodo: 2, horasMediaAteDecisao: 7, taxaAprovacaoPercentual: 50, valorAprovadoNoPeriodo: 640.5 }, chamadosResolvidosComOt: 6, chamadosResolvidosSemOt: 4, resolvidosSemOtPct: 40, assinaturasPendentes: { ots: 2, chamados: 1, campanhas: 0 }, esperaPorMotivo: [{ motivo: 'aguardando_orcamento', chamados: 2, horasTotais: 52, horasMedias: 26 }, { motivo: 'fornecedor_externo', chamados: 1, horasTotais: 18, horasMedias: 18 }], chamadosDePreventiva: { manuais: 2, automaticos: 1 }, produtividadeTecnicos: [{ tecnicoId: 'tec-1', nome: 'Rafael Mendes', otsConcluidas: 14, tempoMedioExecucaoMin: 96.5 }, { tecnicoId: 'tec-2', nome: 'Carla Souza', otsConcluidas: 9, tempoMedioExecucaoMin: 74 }, { tecnicoId: 'tec-3', nome: 'Bruno Lima', otsConcluidas: 4, tempoMedioExecucaoMin: null }], parquePorEstado: [{ estado: 'ativo', quantidade: 118 }, { estado: 'nao_apto', quantidade: 6 }, { estado: 'em_manutencao', quantidade: 9 }, { estado: 'inativo', quantidade: 3 }, { estado: 'desativado', quantidade: 2 }, { estado: 'descartado', quantidade: 1 }, { estado: 'obsoleto', quantidade: 4 }], emprestimos: { abertos: 3, atrasados: 1, semDataPrevista: 1 } }
+  const sinais = { estoque: indicadoresEstoqueDemo(), agendaPreventiva: indicadoresAgendaDemo(), custos: indicadoresCustosDemo(), contratos: { vigentes: 3, vencendo: 1, equipamentosSemCobertura: 37, custoAnual: 128400, custoAnualPorHospital: [{ hospitalId: 'hospital-demo-1', hospitalNome: 'Hospital São Lucas', custoAnual: 84000 }, { hospitalId: 'hospital-demo-2', hospitalNome: 'Clínica Vital Norte', custoAnual: 44400 }] }, compras: { requisicoesAbertas: 3, tempoMedioAteEntradaHoras: 52.5, economia: 186.4, requisicoesComEconomia: 2, gastoPorFornecedor: [{ fornecedorId: 'fornecedor-demo-1', nome: 'MedPeças', valor: 4820.9, notas: 3 }, { fornecedorId: 'fornecedor-demo-3', nome: 'Distribuidora Saúde S.A.', valor: 1260, notas: 1 }] }, orcamentos: { aguardandoAprovacao: 1, decididosNoPeriodo: 2, horasMediaAteDecisao: 7, taxaAprovacaoPercentual: 50, valorAprovadoNoPeriodo: 640.5 }, chamadosResolvidosComOt: 6, chamadosResolvidosSemOt: 4, resolvidosSemOtPct: 40, assinaturasPendentes: { ots: 2, chamados: 1, campanhas: 0 }, esperaPorMotivo: [{ motivo: 'aguardando_orcamento', chamados: 2, horasTotais: 52, horasMedias: 26 }, { motivo: 'fornecedor_externo', chamados: 1, horasTotais: 18, horasMedias: 18 }], chamadosDePreventiva: { manuais: 2, automaticos: 1 }, produtividadeTecnicos: [{ tecnicoId: 'tec-1', nome: 'Rafael Mendes', otsConcluidas: 14, tempoMedioExecucaoMin: 96.5 }, { tecnicoId: 'tec-2', nome: 'Carla Souza', otsConcluidas: 9, tempoMedioExecucaoMin: 74 }, { tecnicoId: 'tec-3', nome: 'Bruno Lima', otsConcluidas: 4, tempoMedioExecucaoMin: null }], parquePorEstado: [{ estado: 'ativo', quantidade: 118 }, { estado: 'nao_apto', quantidade: 6 }, { estado: 'em_manutencao', quantidade: 9 }, { estado: 'inativo', quantidade: 3 }, { estado: 'desativado', quantidade: 2 }, { estado: 'descartado', quantidade: 1 }, { estado: 'obsoleto', quantidade: 4 }], emprestimos: { abertos: 3, atrasados: 1, semDataPrevista: 1 } }
   const groups = agrupar === 'setor'
     ? [
       { grupoId: 'sector-demo-1', grupoNome: 'UTI Adulto', ...total, mtbfHoras: 240, mttaHoras: 1.2, mttrHoras: 4.1, qtdOtsPreventivas: 10, qtdOtsCorretivas: 3 },
@@ -355,6 +356,9 @@ function handleRequest(method: string, path: string, body: RecordValue, params?:
   if (cotacaoResult !== undefined) return cotacaoResult
   const requisicaoResult = handleRequisicoes(method, path, body, params)
   if (requisicaoResult !== undefined) return requisicaoResult
+  // Epic 38: contratos de manutenção
+  const contratoResult = handleContratos(method, path, body, params, { equipment, sectors })
+  if (contratoResult !== undefined) return contratoResult
   // Story 37.1: fornecedores
   const fornecedorResult = handleFornecedores(method, path, body, params)
   if (fornecedorResult !== undefined) return fornecedorResult

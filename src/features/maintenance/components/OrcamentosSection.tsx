@@ -16,6 +16,7 @@ import {
   useDecidirOrcamento, useEditarOrcamento, useOrcamentoDetalhe, useOrcamentos, useRegistrarOrcamento, useRemoverAnexoOrcamento,
   type CategoriaAnexo, type Orcamento, type OrcamentoAlvo, type OrcamentoEvento, type OrcamentoTipo,
 } from '../api/orcamentos'
+import { useServicosCobertos } from '@/features/contratos/api/atendimento'
 import { SignatureCanvas, type SignatureCanvasHandle } from './SignatureCanvas'
 
 const fieldClass = 'h-10 w-full rounded-md border border-border bg-bg px-3 text-sm text-text-primary outline-none focus:border-primary focus:ring-2 focus:ring-primary/20'
@@ -67,6 +68,9 @@ export function OrcamentosSection({ alvo, aberto, className = '' }: { alvo: Orca
   const canRegister = aberto && (isAdmin || isTechnician)
   const canDecide = isAdmin || isInternal
   const orcamentos = query.data?.orcamentos ?? []
+  // Story 38.3: serviço externo coberto por contrato terceirizado vigente não gera custo de orçamento (só o administrador consulta)
+  const cobertos = useServicosCobertos(orcamentos.filter((o) => o.tipo === 'servico_externo').map((o) => o.id), isAdmin)
+  const coberturaPorOrcamento = new Map((Array.isArray(cobertos.data) ? cobertos.data : []).map((c) => [c.orcamentoId, c]))
   const alvoNome = alvo.chamadoId ? 'chamado' : 'OT'
 
   return <section aria-labelledby="orcamentos-title" className={`rounded-lg border border-border bg-surface p-5 ${className}`}>
@@ -91,7 +95,7 @@ export function OrcamentosSection({ alvo, aberto, className = '' }: { alvo: Orca
         const podeEditar = podeCancelar
         return <li key={item.id} className="flex flex-col gap-2 py-3 first:pt-0 last:pb-0 sm:flex-row sm:items-start sm:justify-between sm:gap-3">
           <div className="min-w-0 sm:flex-1">
-            <div className="flex flex-wrap items-center gap-2"><Badge variant={orcamentoSituacaoTone(item.situacao)}>{orcamentoSituacaoLabel(item.situacao)}</Badge><Badge>{orcamentoTipoLabel(item.tipo)}</Badge><span className="text-xs font-semibold text-text-primary">{item.fornecedor}</span></div>
+            <div className="flex flex-wrap items-center gap-2"><Badge variant={orcamentoSituacaoTone(item.situacao)}>{orcamentoSituacaoLabel(item.situacao)}</Badge><Badge>{orcamentoTipoLabel(item.tipo)}</Badge>{coberturaPorOrcamento.has(item.id) ? <Badge variant="info" title={coberturaPorOrcamento.get(item.id)?.identificacao}>Coberto pelo contrato: sem custo de orçamento</Badge> : null}<span className="text-xs font-semibold text-text-primary">{item.fornecedor}</span></div>
             <p className="mt-1 break-words text-xs text-text-secondary">{item.descricao}</p>
             <p className="mt-1 text-[11px] text-text-muted">{item.valor !== null && item.valor !== undefined ? <><span className="font-semibold text-text-primary">{formatBRL(item.valor)}</span> · </> : null}Válido até {formatDate(item.validade)} · registrado em {formatDateTime(item.registradoEm)}{item.editadoEm ? ` · editado em ${formatDateTime(item.editadoEm)}` : ''}{item.qtdAnexos ? ` · ${item.qtdAnexos} ${item.qtdAnexos === 1 ? 'anexo' : 'anexos'}` : ''}</p>
             {item.motivo && !pendente ? <p className="mt-1 break-words text-[11px] text-text-secondary">Motivo: {item.motivo}</p> : null}
