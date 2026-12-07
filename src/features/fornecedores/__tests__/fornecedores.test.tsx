@@ -6,6 +6,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { clearAuthSession, setAuthSession } from '@/features/auth/session'
 import { apiClient } from '@/lib/axios'
+import { Modal } from '@/components/ui/Modal'
 import { chooseOption } from '@/test/select-helpers'
 import { chooseRowAction } from '@/test/row-action-helpers'
 import { FornecedorSelect } from '../components/FornecedorSelect'
@@ -211,6 +212,34 @@ describe('FornecedorSelect (Story 37.1)', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Salvar fornecedor' }))
     await waitFor(() => expect(screen.getByTestId('escolhido')).toHaveTextContent('f-new:Nova Ltda.'))
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
+  it('dentro de outro formulário e outro modal: salvar o fornecedor não envia o formulário de fora, e Esc fecha só o de cima', async () => {
+    const user = userEvent.setup()
+    const enviar = vi.fn((event: { preventDefault: () => void }) => event.preventDefault())
+    const fechar = vi.fn()
+    vi.mocked(apiClient.post).mockResolvedValue({ data: { id: 'f-new', razaoSocial: 'Nova Ltda.', nomeFantasia: null, cnpj: '45997418000153', ativo: true, criadoEm: '', atualizadoEm: '' } } as never)
+    render(<Modal title="Registrar orçamento" onClose={fechar}><form onSubmit={enviar}><Campo /></form></Modal>, { wrapper: Providers })
+    const abrirNovo = async () => {
+      await user.type(screen.getByRole('combobox', { name: 'Fornecedor' }), 'Nova Ltda.')
+      await user.click(await screen.findByRole('option', { name: /Novo fornecedor/ }))
+      return screen.findByRole('dialog', { name: 'Novo fornecedor' })
+    }
+
+    await abrirNovo()
+    await user.keyboard('{Escape}')
+    expect(screen.queryByRole('dialog', { name: 'Novo fornecedor' })).not.toBeInTheDocument()
+    expect(screen.getByRole('dialog', { name: 'Registrar orçamento' })).toBeInTheDocument()
+    expect(fechar).not.toHaveBeenCalled()
+
+    await user.clear(screen.getByRole('combobox', { name: 'Fornecedor' }))
+    const dialog = await abrirNovo()
+    // eslint-disable-next-line testing-library/no-node-access -- o que se testa é justamente a posição no DOM
+    expect(dialog.closest('form')).toBeNull()
+    await user.type(within(dialog).getByLabelText(/^CNPJ/), '45997418000153')
+    await user.click(within(dialog).getByRole('button', { name: 'Salvar fornecedor' }))
+    await waitFor(() => expect(screen.getByTestId('escolhido')).toHaveTextContent('f-new:Nova Ltda.'))
+    expect(enviar).not.toHaveBeenCalled()
   })
 
   it('Esc fecha a lista e setas navegam', async () => {

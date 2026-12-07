@@ -82,7 +82,7 @@ export function ContratoFormModal({ contrato, hospitalInicial, onClose, onSaved 
         <Checkbox containerClassName="self-end pb-2" checked={renovacao} onCheckedChange={setRenovacao} label="Renovação automática" />
       </div>
       <Field label="Observações (opcional)"><textarea maxLength={1000} rows={2} className="w-full rounded-md border border-border bg-bg px-3 py-2 text-sm text-text-primary outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" value={observacoes} onChange={(e) => setObservacoes(e.target.value)} /></Field>
-      {erro ? <p role="alert" className="rounded-md border border-danger/40 p-3 text-xs text-danger">{erro}</p> : null}
+      {erro ? <p role="alert" className="rounded-md border border-danger p-3 text-xs text-danger">{erro}</p> : null}
       <div className="flex justify-end gap-2 border-t border-border pt-4"><button type="button" disabled={salvar.isPending} onClick={onClose} className={secondaryButton}>Cancelar</button><button type="submit" disabled={salvar.isPending} className={primaryButton}>{salvar.isPending ? 'Salvando…' : 'Salvar contrato'}</button></div>
     </form>
   </Modal>

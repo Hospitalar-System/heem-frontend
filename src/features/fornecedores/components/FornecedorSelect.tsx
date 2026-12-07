@@ -1,5 +1,6 @@
 import { Plus, X } from 'lucide-react'
 import { useEffect, useId, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { maskCnpj } from '@/lib/br-documents'
 import { nomeDoFornecedor, useFornecedoresBusca, type Fornecedor, type FornecedorEscolhido } from '../api/fornecedores'
 import { FornecedorFormModal } from './FornecedorFormModal'
@@ -65,7 +66,7 @@ export function FornecedorSelect({ value, onChange, label = 'Fornecedor', disabl
         required={required && !value}
         disabled={disabled}
         maxLength={150}
-        placeholder="Digite para buscar o fornecedor"
+        placeholder="Buscar fornecedor"
         className={inputClass}
         value={texto}
         onFocus={() => setAberto(true)}
@@ -81,6 +82,7 @@ export function FornecedorSelect({ value, onChange, label = 'Fornecedor', disabl
       {opcoes.map((f, i) => <li key={f.id} id={`${uid}-op-${i}`} role="option" aria-selected={i === ativa} onMouseEnter={() => setAtiva(i)} onMouseDown={(event) => { event.preventDefault(); escolher(f) }} className={`cursor-pointer px-3 py-2 text-sm font-normal text-text-primary ${i === ativa ? 'bg-bg' : ''}`}><span className="block font-medium">{nomeDoFornecedor(f)}</span><span className="block text-[11px] text-text-muted">{maskCnpj(f.cnpj)}{f.nomeFantasia ? ` · ${f.razaoSocial}` : ''}</span></li>)}
       <li id={`${uid}-op-${opcoes.length}`} role="option" aria-selected={ativa === opcoes.length} onMouseEnter={() => setAtiva(opcoes.length)} onMouseDown={(event) => { event.preventDefault(); setNovo(true) }} className={`flex cursor-pointer items-center gap-2 border-t border-border px-3 py-2 text-sm font-medium text-primary ${ativa === opcoes.length ? 'bg-bg' : ''}`}><Plus aria-hidden="true" size={14} />Novo fornecedor</li>
     </ul> : null}
-    {novo ? <FornecedorFormModal nomeInicial={termo} onClose={() => { setNovo(false); setAberto(false) }} onSaved={(f) => escolher(f)} /> : null}
+    {/* fora do formulário de quem usa o campo: formulário não pode ficar dentro de formulário */}
+    {novo ? createPortal(<FornecedorFormModal nomeInicial={termo} onClose={() => { setNovo(false); setAberto(false) }} onSaved={(f) => escolher(f)} />, document.body) : null}
   </div>
 }

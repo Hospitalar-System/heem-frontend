@@ -74,7 +74,7 @@ function PdfDoContrato({ contrato, bloqueado }: { contrato: Contrato; bloqueado:
   }
   return <section aria-label="PDF do contrato" className="rounded-lg border border-border bg-surface p-4 md:p-5">
     <h2 className="text-sm font-semibold text-text-primary">PDF do contrato</h2>
-    <div className="mt-3 flex flex-wrap items-center gap-3 text-xs">
+    <div className="relative mt-3 flex flex-wrap items-center gap-3 text-xs">
       {contrato.pdfNome ? <>
         <span className="inline-flex min-w-0 items-center gap-1.5 text-text-primary"><FileText aria-hidden="true" size={14} className="shrink-0" />{contrato.pdfUrl ? <a href={contrato.pdfUrl} target="_blank" rel="noreferrer" className="truncate font-medium underline decoration-dotted underline-offset-4 hover:text-primary">{contrato.pdfNome}</a> : <span className="truncate">{contrato.pdfNome}</span>}</span>
         {!bloqueado ? <button type="button" disabled={anexar.isPending} onClick={() => void enviar(null)} className="inline-flex items-center gap-1 font-medium text-danger hover:underline disabled:opacity-50"><Trash2 size={12} />Remover</button> : null}
@@ -93,7 +93,7 @@ function HistoricoContrato({ id }: { id: string }) {
   const nomes = useMemo(() => new Map((usuarios.data ?? []).map((u) => [u.id, u.nome])), [usuarios.data])
   const valor = (campo: string, v?: string | null) => {
     if (v === null || v === undefined || v === '') return '—'
-    if (campo === 'renovacaoAutomatica') return v === 'true' ? 'Sim' : 'Não'
+    if (campo === 'renovacaoAutomatica' || campo === 'encerrado') return v === 'true' ? 'Sim' : 'Não'
     if (campo === 'vigenciaInicio' || campo === 'vigenciaFim') return dataBr(v)
     if (campo === 'periodicidade') return periodicidadeLabel(v)
     if (campo === 'fornecedorId') return 'Outro fornecedor'

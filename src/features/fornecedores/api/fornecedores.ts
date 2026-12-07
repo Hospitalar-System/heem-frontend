@@ -109,12 +109,11 @@ const errorMessages: Record<string, string> = {
 
 export function fornecedorErrorMessage(error: unknown, fallback = 'Não foi possível concluir. Tente novamente.') {
   if (typeof error === 'object' && error !== null && 'response' in error) {
-    const response = (error as { response?: { status?: number; data?: { code?: string; detail?: string } } }).response
+    const response = (error as { response?: { status?: number; data?: { code?: string } } }).response
     const code = response?.data?.code
     if (code && errorMessages[code]) return errorMessages[code]
     if (response?.status === 403) return 'Só o administrador do cliente acessa os fornecedores.'
     if (response?.status === 404) return 'Fornecedor não encontrado.'
-    if (response?.data?.detail) return response.data.detail
   }
   return fallback
 }

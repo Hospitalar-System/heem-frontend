@@ -4,6 +4,7 @@ import { toast } from 'sonner'
 import { ArrowLeft, Check, ClipboardList, Pencil, Send, XCircle } from 'lucide-react'
 import { AdminPageShell } from '@/components/layout/AdminPageShell'
 import { Field, Modal } from '@/components/ui/Modal'
+import { useIsMobile } from '@/components/ui/useIsMobile'
 import { useHospitals } from '@/features/assets/api/assets'
 import { getAuthState } from '@/features/auth/session'
 import { formatQtd } from '@/features/estoque/api/estoque'
@@ -105,11 +106,24 @@ function Itens({ r, isAdmin }: { r: Requisicao; isAdmin: boolean }) {
   // Story 37.4: depois de aprovada, a nota fiscal vai fechando os itens (a entrada de estoque escolhe a requisição).
   const atendimento = ['aprovada', 'parcialmente_atendida', 'atendida'].includes(String(r.situacao))
   const completos = r.itens.filter((i) => i.quantidadeRecebida >= i.quantidadePedida).length
+  const celular = useIsMobile()
+  const nomeDo = (i: (typeof r.itens)[number]) => <><Link to={`/estoque/itens/${i.itemId}`} className="font-medium text-text-primary underline decoration-dotted underline-offset-4">{i.nome ?? 'Item'}</Link>{i.codigoInterno ? <span className="block text-[11px] text-text-muted">{i.codigoInterno}</span> : null}{i.observacao ? <span className="block break-words text-[11px] text-text-secondary">{i.observacao}</span> : null}</>
+  const recebido = (i: (typeof r.itens)[number]) => <>{formatQtd(i.quantidadeRecebida)} {i.unidade}{atendimento && i.quantidadeRecebida < i.quantidadePedida ? <span className="block text-[11px] text-warning">Falta {formatQtd(i.quantidadePedida - i.quantidadeRecebida)}</span> : null}</>
+  const estimado = (i: (typeof r.itens)[number]) => (i.valorEstimado === null || i.valorEstimado === undefined ? '—' : formatBRL(i.valorEstimado))
   return <section aria-labelledby="req-itens-title">
     <h2 id="req-itens-title" className="mb-2 text-sm font-semibold text-text-primary">Itens</h2>
-    <div className="overflow-x-auto rounded-lg border border-border bg-surface">
+    {celular ? <ul aria-label="Itens da requisição" className="grid gap-2">
+      {r.itens.map((i) => <li key={i.id} className="rounded-lg border border-border bg-surface px-4 py-3 text-xs">
+        <div className="break-words text-sm">{nomeDo(i)}</div>
+        <dl className="mt-2 space-y-1 tabular-nums">
+          <div className="flex justify-between gap-3"><dt className="text-text-secondary">Pedido</dt><dd className="text-right text-text-primary">{formatQtd(i.quantidadePedida)} {i.unidade}</dd></div>
+          <div className="flex justify-between gap-3"><dt className="text-text-secondary">Recebido</dt><dd className="text-right text-text-primary">{recebido(i)}</dd></div>
+          {isAdmin ? <div className="flex justify-between gap-3"><dt className="text-text-secondary">Valor estimado</dt><dd className="text-right text-text-primary">{estimado(i)}</dd></div> : null}
+        </dl>
+      </li>)}
+    </ul> : <div className="relative overflow-x-auto rounded-lg border border-border bg-surface">
       <table className="w-full min-w-[420px] text-left text-sm">
-        <thead className="border-b border-border text-[11px] uppercase text-text-muted"><tr>
+        <thead className="border-b border-border text-[11px] text-text-muted"><tr>
           <th scope="col" className="px-4 py-2 font-medium">Item</th>
           <th scope="col" className="px-4 py-2 text-right font-medium">Pedido</th>
           <th scope="col" className="px-4 py-2 text-right font-medium">Recebido</th>
@@ -117,14 +131,14 @@ function Itens({ r, isAdmin }: { r: Requisicao; isAdmin: boolean }) {
         </tr></thead>
         <tbody className="divide-y divide-border">
           {r.itens.map((i) => <tr key={i.id}>
-            <td className="px-4 py-2"><Link to={`/estoque/itens/${i.itemId}`} className="font-medium text-text-primary underline decoration-dotted underline-offset-4">{i.nome ?? 'Item'}</Link>{i.codigoInterno ? <span className="block text-[11px] text-text-muted">{i.codigoInterno}</span> : null}{i.observacao ? <span className="block break-words text-[11px] text-text-secondary">{i.observacao}</span> : null}</td>
+            <td className="px-4 py-2">{nomeDo(i)}</td>
             <td className="whitespace-nowrap px-4 py-2 text-right tabular-nums">{formatQtd(i.quantidadePedida)} {i.unidade}</td>
-            <td className="whitespace-nowrap px-4 py-2 text-right tabular-nums text-text-secondary">{formatQtd(i.quantidadeRecebida)} {i.unidade}{atendimento && i.quantidadeRecebida < i.quantidadePedida ? <span className="block text-[11px] text-warning">Falta {formatQtd(i.quantidadePedida - i.quantidadeRecebida)}</span> : null}</td>
-            {isAdmin ? <td className="whitespace-nowrap px-4 py-2 text-right tabular-nums text-text-secondary">{i.valorEstimado === null || i.valorEstimado === undefined ? '—' : formatBRL(i.valorEstimado)}</td> : null}
+            <td className="whitespace-nowrap px-4 py-2 text-right tabular-nums text-text-secondary">{recebido(i)}</td>
+            {isAdmin ? <td className="whitespace-nowrap px-4 py-2 text-right tabular-nums text-text-secondary">{estimado(i)}</td> : null}
           </tr>)}
         </tbody>
       </table>
-    </div>
+    </div>}
     {atendimento ? <p className="mt-2 text-[11px] text-text-muted">Atendimento pela nota fiscal: {completos} de {r.itens.length} {r.itens.length === 1 ? 'item completo' : 'itens completos'}. As notas aparecem no histórico; a entrada de estoque pela nota escolhe esta requisição.</p> : null}
   </section>
 }
@@ -137,6 +151,12 @@ function descreverEvento(h: RequisicaoHistorico) {
   return h.evento
 }
 
+/**
+ * O detalhe da aprovação é a justificativa da escolha da cotação (texto do administrador, que pode citar fornecedor e
+ * preço): só o administrador o lê. O backend também deixa de mandá-lo; o web não depende disso.
+ */
+const detalheVisivel = (h: RequisicaoHistorico, isAdmin: boolean) => Boolean(h.detalhe) && (isAdmin || h.situacaoNova !== 'aprovada')
+
 function Historico({ id, solicitanteId, solicitanteNome, isAdmin }: { id: string; solicitanteId: string; solicitanteNome?: string | null; isAdmin: boolean }) {
   const historico = useRequisicaoHistorico(id)
   const usuarios = useTenantUsers(isAdmin)
@@ -148,7 +168,7 @@ function Historico({ id, solicitanteId, solicitanteNome, isAdmin }: { id: string
       : historico.isError ? <p role="alert" className="text-xs text-danger">Não foi possível carregar o histórico.</p>
         : !historico.data?.length ? <p className="rounded-lg border border-dashed border-border p-4 text-sm text-text-secondary">Sem registros.</p>
           : <ul className="space-y-2">{historico.data.map((h, i) => <li key={`${h.evento}-${h.em}-${i}`} className="rounded-lg border border-border bg-surface px-4 py-3 text-xs text-text-secondary">
-            <span className="font-medium text-text-primary">{descreverEvento(h)}</span>{h.detalhe ? <span className="break-words">: {h.detalhe}</span> : null}
+            <span className="font-medium text-text-primary">{descreverEvento(h)}</span>{detalheVisivel(h, isAdmin) ? <span className="break-words">: {h.detalhe}</span> : null}
             <span className="block text-[11px] text-text-muted">{autor(h.autorId)} · {dataHora.format(new Date(h.em))}</span>
           </li>)}</ul>}
   </section>

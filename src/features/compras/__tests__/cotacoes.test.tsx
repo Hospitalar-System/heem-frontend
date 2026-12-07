@@ -51,7 +51,22 @@ describe('Cotações da requisição de compra (Story 37.3)', () => {
     vi.mocked(apiClient.post).mockImplementation(responder('post') as never)
     vi.mocked(apiClient.put).mockImplementation(responder('put') as never)
   })
-  afterEach(() => clearAuthSession())
+  afterEach(() => { clearAuthSession(); vi.unstubAllGlobals() })
+
+  it('no celular o comparativo vira um bloco por fornecedor e os itens também, sem tabela', async () => {
+    comoAdmin()
+    vi.stubGlobal('matchMedia', (query: string) => ({ matches: query === '(max-width: 639px)', media: query, addEventListener: () => {}, removeEventListener: () => {} }))
+    renderAt('/estoque/requisicoes/req-demo-4')
+    const lista = await screen.findByRole('list', { name: 'Comparativo das cotações por fornecedor' })
+    expect(screen.queryByRole('table')).not.toBeInTheDocument()
+    expect(within(lista).getByText('MedPeças')).toBeInTheDocument()
+    expect(within(lista).getByText(/Biotec/)).toBeInTheDocument()
+    expect(within(lista).getByText('menor total')).toBeInTheDocument()
+    expect(within(lista).getByText('menor prazo')).toBeInTheDocument()
+    expect(within(lista).getAllByRole('button', { name: /Editar cotação de/ })).toHaveLength(2)
+    expect(screen.getByRole('list', { name: 'Itens da requisição' })).toHaveTextContent(/Pedido30/)
+    expect(screen.getByRole('list', { name: 'Itens da requisição' })).toHaveTextContent(/Valor estimado/)
+  })
 
   it('técnico não vê nem consulta cotações', async () => {
     setAuthSession('token', { id: 'user-demo-tecnico', name: 'Rafael Costa', roles: ['tecnico'], tenantId: 'tenant-1' })

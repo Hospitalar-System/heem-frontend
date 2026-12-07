@@ -59,11 +59,10 @@ const errorMessages: Record<string, string> = {
 
 export function acionamentoErrorMessage(error: unknown, fallback = 'Não foi possível registrar o acionamento.') {
   if (typeof error === 'object' && error !== null && 'response' in error) {
-    const response = (error as { response?: { status?: number; data?: { code?: string; detail?: string } } }).response
+    const response = (error as { response?: { status?: number; data?: { code?: string } } }).response
     const code = response?.data?.code
     if (code && errorMessages[code]) return errorMessages[code]
     if (response?.status === 404) return 'Chamado, OT ou contrato não encontrado.'
-    if (response?.data?.detail) return response.data.detail
   }
   return fallback
 }

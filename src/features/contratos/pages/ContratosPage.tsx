@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import { Eye, FileText, Pencil, Search } from 'lucide-react'
+import { Eye, FileText, Pencil } from 'lucide-react'
 import { toast } from 'sonner'
 import { AdminPageShell } from '@/components/layout/AdminPageShell'
 import { PageAction } from '@/components/ui/PageAction'
@@ -50,7 +50,7 @@ export function ContratosPage() {
       <label className="min-w-0"><span className="sr-only">Filtrar por tipo</span><Select size="sm" aria-label="Filtrar por tipo" value={tipo} onChange={mudar(setTipo)} options={[{ value: '', label: 'Todos os tipos' }, ...TIPOS_CONTRATO.map((t) => ({ value: t.value, label: t.label.split(' (')[0] }))]} /></label>
       <label className="min-w-0"><span className="sr-only">Filtrar por situação</span><Select size="sm" aria-label="Filtrar por situação" value={situacao} onChange={mudar(setSituacao)} options={[{ value: '', label: 'Todas as situações' }, ...SITUACOES_CONTRATO]} /></label>
       <label className="min-w-0"><span className="sr-only">Filtrar por hospital</span><Select size="sm" aria-label="Filtrar por hospital" value={hospitalId} onChange={mudar(setHospitalId)} options={[{ value: '', label: 'Todos os hospitais' }, ...(hospitais.data ?? []).map((h) => ({ value: h.id, label: h.nome }))]} /></label>
-      <label className="relative min-w-0"><span className="sr-only">Filtrar por fornecedor</span><Search aria-hidden="true" size={14} className="pointer-events-none absolute left-3 top-1/2 z-10 -translate-y-1/2 text-text-muted" /><Select size="sm" aria-label="Filtrar por fornecedor" className="pl-6" value={fornecedorId} onChange={mudar(setFornecedorId)} options={[{ value: '', label: 'Todos os fornecedores' }, ...(fornecedores.data?.items ?? []).map((f) => ({ value: f.id, label: f.nomeFantasia || f.razaoSocial }))]} /></label>
+      <label className="min-w-0"><span className="sr-only">Filtrar por fornecedor</span><Select size="sm" aria-label="Filtrar por fornecedor" value={fornecedorId} onChange={mudar(setFornecedorId)} options={[{ value: '', label: 'Todos os fornecedores' }, ...(fornecedores.data?.items ?? []).map((f) => ({ value: f.id, label: f.nomeFantasia || f.razaoSocial }))]} /></label>
     </FilterBar>
     <DataTable
       label="Contratos de manutenção"

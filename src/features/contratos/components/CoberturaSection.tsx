@@ -24,9 +24,9 @@ const chave = (i: Pick<ItemCobertura, 'tipo' | 'alvoId'>) => `${i.tipo}:${i.alvo
  */
 export function CoberturaSection({ contrato }: { contrato: Contrato }) {
   const itens = useCobertura(contrato.id)
-  const [pagina, setPagina] = useState(0)
+  const [pagina, setPagina] = useState(1)
   const [tamanho, setTamanho] = useState(10)
-  const cobertos = useEquipamentosCobertos(contrato.id, { pagina, tamanho })
+  const cobertos = useEquipamentosCobertos(contrato.id, { pagina: pagina - 1, tamanho })
   const [editando, setEditando] = useState(false)
   const [importando, setImportando] = useState(false)
   const encerrado = contrato.situacao === 'encerrado'
@@ -53,7 +53,7 @@ export function CoberturaSection({ contrato }: { contrato: Contrato }) {
       : itens.isError ? <p role="alert" className="mt-4 text-xs text-danger">Não foi possível carregar a cobertura. <button type="button" onClick={() => void itens.refetch()} className="font-semibold text-primary underline">Tentar novamente</button></p>
       : lista.length === 0 ? <p className="mt-4 rounded-md border border-dashed border-border px-4 py-5 text-center text-xs text-text-muted">Nenhum item na cobertura. Escolha equipamentos, setores ou categorias.</p>
       : <ul aria-label="Itens da cobertura" className="mt-4 flex flex-wrap gap-2">{lista.map((i) => <li key={chave(i)} className="rounded-md bg-bg px-2 py-1 text-[11px] text-text-secondary"><span className="text-text-muted">{tipoAlvoLabel(i.tipo)}:</span> <span className="font-medium text-text-primary">{i.nome ?? i.alvoId}</span></li>)}</ul>}
-    <h3 className="mb-2 mt-5 text-xs font-semibold uppercase text-text-muted">Equipamentos cobertos{cobertos.data ? ` (${cobertos.data.total})` : ''}</h3>
+    <h3 className="mb-2 mt-5 text-xs font-semibold text-text-primary">Equipamentos cobertos{cobertos.data ? ` (${cobertos.data.total})` : ''}</h3>
     <DataTable
       label="Equipamentos cobertos"
       columns={columns}
@@ -62,8 +62,9 @@ export function CoberturaSection({ contrato }: { contrato: Contrato }) {
       rowLabel={(e) => e.nome}
       isLoading={cobertos.isLoading}
       loadingLabel="Carregando equipamentos cobertos"
-      pagination={{ page: pagina, size: tamanho, total: cobertos.data?.total ?? 0, onPageChange: setPagina, onSizeChange: (s) => { setTamanho(s); setPagina(0) } }}
+      pagination={{ page: pagina, size: tamanho, total: cobertos.data?.total ?? 0, onPageChange: setPagina, onSizeChange: (s) => { setTamanho(s); setPagina(1) } }}
       minWidth="420px"
+      mobileCard={(e) => <span className="block min-w-0 break-words"><span className="block font-medium text-text-primary">{e.nome}</span><span className="mt-0.5 block text-text-muted">{[e.codigo, e.setorNome].filter(Boolean).join(' · ')}</span></span>}
       error={cobertos.isError ? { message: 'Não foi possível carregar os equipamentos cobertos.', onRetry: () => void cobertos.refetch() } : null}
       empty={{ title: 'Nenhum equipamento coberto', description: 'Quando a cobertura tiver itens, os equipamentos resolvidos aparecem aqui.' }}
     />

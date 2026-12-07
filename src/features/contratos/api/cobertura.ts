@@ -85,10 +85,9 @@ const errorMessages: Record<string, string> = {
 
 export function coberturaErrorMessage(error: unknown, fallback = 'Não foi possível salvar a cobertura.') {
   if (typeof error === 'object' && error !== null && 'response' in error) {
-    const response = (error as { response?: { data?: { code?: string; detail?: string } } }).response
+    const response = (error as { response?: { data?: { code?: string } } }).response
     const code = response?.data?.code
     if (code && errorMessages[code]) return errorMessages[code]
-    if (response?.data?.detail) return response.data.detail
   }
   return fallback
 }

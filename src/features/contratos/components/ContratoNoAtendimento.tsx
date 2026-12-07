@@ -14,7 +14,8 @@ const inputClass = 'h-10 w-full rounded-md border border-border bg-bg px-3 text-
 const primaryButton = 'h-9 rounded-md bg-primary px-3 text-xs font-semibold text-bg-brand disabled:opacity-50'
 const secondaryButton = 'h-9 rounded-md border border-border px-3 text-xs font-medium text-text-primary hover:bg-surface disabled:opacity-50'
 const dataHora = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
-const hoje = () => new Date().toISOString().slice(0, 10)
+// data local: em UTC o dia vira antes da meia-noite no Brasil
+const hoje = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` }
 
 /**
  * Story 38.3: no chamado e na OT de um equipamento coberto por contrato terceirizado vigente, o selo "Coberto por …" com o

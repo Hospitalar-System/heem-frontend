@@ -30,6 +30,11 @@ const historico: Record<string, Rec[]> = {
     { evento: 'criada', situacaoAnterior: null, situacaoNova: 'rascunho', detalhe: null, autorId: 'user-demo-2', em: iso(2) },
   ],
   'req-demo-2': [{ evento: 'criada', situacaoAnterior: null, situacaoNova: 'rascunho', detalhe: null, autorId: 'user-demo-2', em: iso(0) }],
+  'req-demo-5': [
+    { evento: 'situacao', situacaoAnterior: 'aguardando_aprovacao', situacaoNova: 'aprovada', detalhe: null, autorId: 'user-demo-1', em: iso(2) },
+    { evento: 'situacao', situacaoAnterior: 'rascunho', situacaoNova: 'aguardando_aprovacao', detalhe: null, autorId: 'user-demo-1', em: iso(3) },
+    { evento: 'criada', situacaoAnterior: null, situacaoNova: 'rascunho', detalhe: null, autorId: 'user-demo-1', em: iso(4) },
+  ],
   'req-demo-3': [
     { evento: 'situacao', situacaoAnterior: 'aguardando_aprovacao', situacaoNova: 'aprovada', detalhe: null, autorId: 'user-demo-1', em: iso(8) },
     { evento: 'situacao', situacaoAnterior: 'rascunho', situacaoNova: 'aguardando_aprovacao', detalhe: null, autorId: 'user-demo-1', em: iso(9) },

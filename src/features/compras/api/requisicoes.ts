@@ -152,12 +152,11 @@ const errorMessages: Record<string, string> = {
 
 export function requisicaoErrorMessage(error: unknown, fallback = 'Não foi possível concluir. Tente novamente.') {
   if (typeof error === 'object' && error !== null && 'response' in error) {
-    const response = (error as { response?: { status?: number; data?: { code?: string; detail?: string } } }).response
+    const response = (error as { response?: { status?: number; data?: { code?: string } } }).response
     const code = response?.data?.code
     if (code && errorMessages[code]) return errorMessages[code]
     if (response?.status === 403) return 'Você não tem permissão para esta ação.'
     if (response?.status === 404) return 'Requisição não encontrada.'
-    if (response?.data?.detail) return response.data.detail
   }
   return fallback
 }

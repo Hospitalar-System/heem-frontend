@@ -85,7 +85,8 @@ export function CategoriesPage() {
       isLoading={categories.isLoading}
       loadingLabel="Carregando categorias"
       pagination={{ page: pagination.page, size: pagination.size, total: categories.data?.total ?? 0, onPageChange: pagination.setPage, onSizeChange: pagination.setSize }}
-      minWidth="900px"
+      minWidth="640px"
+      mobileCard={(category) => <span className="block min-w-0 break-words"><span className="flex flex-wrap items-center gap-2 text-sm font-medium text-text-primary">{category.nome}{needsReview(category) ? <StatusBadge tone="warning">Revisar</StatusBadge> : null}<StatusBadge tone={category.ativa ? 'success' : 'neutral'}>{category.ativa ? 'Ativa' : 'Inativa'}</StatusBadge></span><span className="mt-1 block text-text-secondary">Checklist padrão: {category.checklistPadraoId ? checklistName.get(category.checklistPadraoId) ?? 'Checklist indisponível' : '—'}</span><span className="mt-0.5 block text-[11px] text-text-muted">{category.origem === 'carga' ? 'Carga inicial' : 'Manual'} · Equipamentos: {category.quantidadeEquipamentos ?? '—'}</span></span>}
       error={categories.isError ? { message: 'Não foi possível carregar as categorias.', onRetry: () => void categories.refetch() } : null}
       empty={{
         icon: <Tags />,

@@ -46,6 +46,7 @@ describe('Cobertura do contrato (Story 38.2)', () => {
     render(<Providers path="/settings/cadastros/contratos/c-1"><div /></Providers>)
     expect(await screen.findByRole('list', { name: 'Itens da cobertura' })).toHaveTextContent('UTI Adulto')
     expect(await screen.findByText('EQ-1')).toBeInTheDocument()
+    expect(apiClient.get).toHaveBeenCalledWith('/contratos/c-1/cobertura/equipamentos', { params: { pagina: 0, tamanho: 10 } })
     await user.click(screen.getByRole('button', { name: /editar cobertura/i }))
     const dialog = await screen.findByRole('dialog')
     await chooseOption(user, 'Setor', 'Centro Cirúrgico')
@@ -90,9 +91,15 @@ describe('Cobertura do contrato (Story 38.2)', () => {
 
   it('a lista por contrato pede /contratos/equipamentos com a situação e mostra "Sem contrato"', async () => {
     vi.mocked(apiClient.get).mockResolvedValue({ data: [{ id: 'e-3', codigo: 'EQ-3', nome: 'Desfibrilador', setorNome: 'Emergência', hospitalId: 'h-2', contratoId: null }], headers: { 'x-total-count': '1' } } as never)
-    render(<Providers><EquipamentosPorContrato situacao="sem" hospitalId="h-2" page={0} size={10} onPageChange={() => {}} onSizeChange={() => {}} onClear={() => {}} /></Providers>)
+    render(<Providers><EquipamentosPorContrato situacao="sem" hospitalId="h-2" page={1} size={10} onPageChange={() => {}} onSizeChange={() => {}} onClear={() => {}} /></Providers>)
     expect(await screen.findByText('Desfibrilador')).toBeInTheDocument()
     expect(screen.getByText('Sem contrato')).toBeInTheDocument()
     expect(apiClient.get).toHaveBeenCalledWith('/contratos/equipamentos', { params: { hospitalId: 'h-2', situacao: 'sem', pagina: 0, tamanho: 10 } })
+  })
+
+  it('a segunda página da tela é a página 1 do servidor', async () => {
+    vi.mocked(apiClient.get).mockResolvedValue({ data: [], headers: { 'x-total-count': '25' } } as never)
+    render(<Providers><EquipamentosPorContrato situacao="com" page={2} size={10} onPageChange={() => {}} onSizeChange={() => {}} onClear={() => {}} /></Providers>)
+    await waitFor(() => expect(apiClient.get).toHaveBeenCalledWith('/contratos/equipamentos', { params: { situacao: 'com', pagina: 1, tamanho: 10 } }))
   })
 })
