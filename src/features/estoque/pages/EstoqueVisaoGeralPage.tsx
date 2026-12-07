@@ -6,7 +6,7 @@ import { FilterBar } from '@/components/ui/FilterBar'
 import { Select } from '@/components/ui/Select'
 import { plural } from '@/lib/plural'
 import { caminhoDoLocal, formatMoney, formatQtd, useLocaisEstoque, useVisaoGeralEstoque } from '../api/estoque'
-import { AtencaoDoEstoque, CartaoNumero, ConsumoDoPeriodo, ConsumoPorSetorEEquipamento, ItensParados, SaldoPorLocal } from '../components/VisaoGeralCards'
+import { AtencaoDoEstoque, CartaoNumero, ConsumoDoPeriodo, ConsumoPorEquipamento, ConsumoPorSetor, ItensParados, SaldoPorLocal } from '../components/VisaoGeralCards'
 import { EstoqueNav } from '../components/EstoqueNav'
 import { useEhAdminEstoque } from '../components/estoque-ui'
 import { EntradaModal } from '../components/MovimentoModals'
@@ -68,9 +68,11 @@ export function EstoqueVisaoGeralPage() {
       </div>
 
       <div className="grid gap-5 xl:grid-cols-2">
-        <ConsumoPorSetorEEquipamento data={visao.data} estado={estado} />
-        <AtencaoDoEstoque data={visao.data} estado={estado} admin={isAdmin} />
+        <ConsumoPorSetor data={visao.data} estado={estado} />
+        <ConsumoPorEquipamento data={visao.data} estado={estado} />
       </div>
+
+      <AtencaoDoEstoque data={visao.data} estado={estado} admin={isAdmin} />
 
       <ItensParados data={visao.data} estado={estado} />
     </div>

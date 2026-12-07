@@ -94,18 +94,21 @@ export function ConsumoDoPeriodo({ data, estado }: { data?: VisaoGeralEstoque; e
   </Cartao>
 }
 
-/** Onde se consome: setores e equipamentos com mais registros de uso. */
-export function ConsumoPorSetorEEquipamento({ data, estado }: { data?: VisaoGeralEstoque; estado: EstadoLeitura }) {
-  const setores = data?.consumo.porSetor ?? []
-  const equipamentos = data?.consumo.porEquipamento ?? []
-  const comValores = Boolean(data?.comValores)
-  const linha = (nome: string, usos: number, valor: number | null, chave: string, apoio?: string | null) => <li key={chave} className="flex justify-between gap-3"><span className="min-w-0"><span className="block truncate text-text-primary">{nome}</span>{apoio ? <span className="block truncate text-[11px] text-text-muted">{apoio}</span> : null}</span><span className="shrink-0 whitespace-nowrap tabular-nums text-text-secondary">{plural(usos, 'uso', 'usos')}{comValores && valor !== null ? ` · ${formatMoney(valor)}` : ''}</span></li>
-  return <Cartao id="visao-consumo-onde" titulo="Onde se consome" nota="Só entram os usos ligados a um equipamento (baixa, OT ou chamado)" estado={estado} vazio={setores.length === 0 && equipamentos.length === 0} vazioTexto="Nenhum uso ligado a equipamento no período." className="h-full">
-    <h3 className="text-xs font-medium text-text-secondary">Por setor</h3>
-    {setores.length === 0 ? <p className="mt-2 text-xs text-text-muted">Nenhum setor no período.</p> : <ul aria-label="Consumo por setor" className="mt-2 space-y-2 text-xs">{setores.slice(0, 5).map((s) => linha(s.nome, s.usos, s.valor, s.id, s.codigo))}</ul>}
-    <h3 className="mt-4 text-xs font-medium text-text-secondary">Por equipamento</h3>
-    {equipamentos.length === 0 ? <p className="mt-2 text-xs text-text-muted">Nenhum equipamento no período.</p> : <ul aria-label="Consumo por equipamento" className="mt-2 space-y-2 text-xs">{equipamentos.slice(0, 5).map((e) => linha(e.nome, e.usos, e.valor, e.id, [e.codigo, e.setorNome].filter(Boolean).join(' · ')))}</ul>}
+/** Onde se consome, em dois cartões de mesma forma (par de alturas parecidas): por setor e por equipamento. */
+function ConsumoPorGrupo({ id, titulo, rotulo, vazioTexto, grupos, comValores, estado }: { id: string; titulo: string; rotulo: string; vazioTexto: string; grupos: { id: string; nome: string; apoio: string | null; usos: number; valor: number | null }[]; comValores: boolean; estado: EstadoLeitura }) {
+  return <Cartao id={id} titulo={titulo} nota="Usos ligados a um equipamento (baixa, OT ou chamado)" estado={estado} vazio={grupos.length === 0} vazioTexto={vazioTexto} className="h-full">
+    <ul aria-label={rotulo} className="space-y-2 text-xs">{grupos.slice(0, 5).map((g) => <li key={g.id} className="flex justify-between gap-3"><span className="min-w-0"><span className="block truncate text-text-primary">{g.nome}</span>{g.apoio ? <span className="block truncate text-[11px] text-text-muted">{g.apoio}</span> : null}</span><span className="shrink-0 whitespace-nowrap tabular-nums text-text-secondary">{plural(g.usos, 'uso', 'usos')}{comValores && g.valor !== null ? ` · ${formatMoney(g.valor)}` : ''}</span></li>)}</ul>
   </Cartao>
+}
+
+export function ConsumoPorSetor({ data, estado }: { data?: VisaoGeralEstoque; estado: EstadoLeitura }) {
+  const grupos = (data?.consumo.porSetor ?? []).map((s) => ({ id: s.id, nome: s.nome, apoio: s.codigo, usos: s.usos, valor: s.valor }))
+  return <ConsumoPorGrupo id="visao-consumo-setor" titulo="Consumo por setor" rotulo="Consumo por setor" vazioTexto="Nenhum setor com uso no período." grupos={grupos} comValores={Boolean(data?.comValores)} estado={estado} />
+}
+
+export function ConsumoPorEquipamento({ data, estado }: { data?: VisaoGeralEstoque; estado: EstadoLeitura }) {
+  const grupos = (data?.consumo.porEquipamento ?? []).map((e) => ({ id: e.id, nome: e.nome, apoio: [e.codigo, e.setorNome].filter(Boolean).join(' · ') || null, usos: e.usos, valor: e.valor }))
+  return <ConsumoPorGrupo id="visao-consumo-equipamento" titulo="Consumo por equipamento" rotulo="Consumo por equipamento" vazioTexto="Nenhum equipamento com uso no período." grupos={grupos} comValores={Boolean(data?.comValores)} estado={estado} />
 }
 
 function ultimaMovimentacao(iso: string | null) {
