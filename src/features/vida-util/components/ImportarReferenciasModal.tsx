@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import { Download, Upload } from 'lucide-react'
 import { toast } from 'sonner'
 import { Modal } from '@/components/ui/Modal'
+import { plural } from '@/lib/plural'
 import { useCategories } from '@/features/assets/api/categories'
 import { useLoteReferencias, vidaUtilErrorMessage, mensagemDoCodigo, type ResultadoLote } from '../api/vida-util'
 import { converterPlanilha, decodificarCsv, MODELO_CSV, type PlanilhaLida } from '../utils/planilha'
@@ -52,7 +53,7 @@ export function ImportarReferenciasModal({ onClose }: { onClose: () => void }) {
       const doServidor = resultado.erros.map((e) => ({ linha: validas[e.linha - 1]?.linha ?? e.linha, mensagem: mensagemDoCodigo(e.codigo, 'O servidor recusou esta linha.') }))
       const problemas = [...invalidas.map((l) => ({ linha: l.linha, mensagem: l.erro! })), ...doServidor].sort((a, b) => a.linha - b.linha)
       setRelatorio({ resultado, problemas })
-      toast.success(`${resultado.criadas} criada(s) e ${resultado.atualizadas} atualizada(s).`)
+      toast.success(`${plural(resultado.criadas, 'criada', 'criadas')} e ${plural(resultado.atualizadas, 'atualizada', 'atualizadas')}.`)
     } catch (error) {
       setErro(vidaUtilErrorMessage(error, 'Não foi possível importar a planilha.'))
     }
@@ -69,18 +70,18 @@ export function ImportarReferenciasModal({ onClose }: { onClose: () => void }) {
       <p className="text-[11px] leading-5 text-text-muted">Colunas: marca, modelo, categoria, vida_util_anos, fonte e observacao. Use marca e modelo, marca e categoria, ou só a categoria. No Excel, salve como "CSV (separado por vírgulas)".</p>
 
       {lida?.erroGeral ? <p role="alert" className="rounded-md border border-danger p-3 text-danger">{lida.erroGeral}</p> : null}
-      {lida && !lida.erroGeral && !relatorio ? <p>{validas.length} linha(s) pronta(s) para importar{invalidas.length > 0 ? `, ${invalidas.length} com problema (não serão enviadas)` : ''}.</p> : null}
+      {lida && !lida.erroGeral && !relatorio ? <p>{plural(validas.length, 'linha pronta', 'linhas prontas')} para importar{invalidas.length > 0 ? `, ${invalidas.length} com problema (não serão enviadas)` : ''}.</p> : null}
       {lida && !relatorio && invalidas.length > 0 ? <ul className="max-h-32 space-y-1 overflow-y-auto rounded-md border border-border p-2 text-danger">{invalidas.map((l) => <li key={l.linha}>Linha {l.linha}: {l.erro}</li>)}</ul> : null}
 
       {relatorio ? <div role="status" className="space-y-2 rounded-md border border-border p-3">
-        <p className="font-medium text-text-primary">{relatorio.resultado.criadas} criada(s), {relatorio.resultado.atualizadas} atualizada(s), {relatorio.problemas.length} com problema.</p>
+        <p className="font-medium text-text-primary">{plural(relatorio.resultado.criadas, 'criada', 'criadas')}, {plural(relatorio.resultado.atualizadas, 'atualizada', 'atualizadas')}, {relatorio.problemas.length} com problema.</p>
         {relatorio.problemas.length > 0 ? <ul className="max-h-32 space-y-1 overflow-y-auto text-danger">{relatorio.problemas.map((p) => <li key={`${p.linha}-${p.mensagem}`}>Linha {p.linha}: {p.mensagem}</li>)}</ul> : null}
       </div> : null}
       {erro ? <p role="alert" className="rounded-md border border-danger p-3 text-danger">{erro}</p> : null}
 
       <div className="flex justify-end gap-2 border-t border-border pt-4">
         <button type="button" disabled={lote.isPending} onClick={onClose} className="h-9 rounded-md border border-border px-3 text-xs font-medium text-text-primary hover:bg-surface disabled:opacity-50">{relatorio ? 'Fechar' : 'Cancelar'}</button>
-        {!relatorio ? <button type="button" disabled={lote.isPending || validas.length === 0} onClick={() => void enviar()} className={primaryButton}>{lote.isPending ? 'Importando…' : `Importar ${validas.length || ''} linha(s)`.trim()}</button> : null}
+        {!relatorio ? <button type="button" disabled={lote.isPending || validas.length === 0} onClick={() => void enviar()} className={primaryButton}>{lote.isPending ? 'Importando…' : validas.length ? `Importar ${plural(validas.length, 'linha', 'linhas')}` : 'Importar linhas'}</button> : null}
       </div>
     </div>
   </Modal>

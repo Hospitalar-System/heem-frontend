@@ -5,7 +5,7 @@ import { AdminPageShell } from '@/components/layout/AdminPageShell'
 import { PageAction } from '@/components/ui/PageAction'
 import { FilterBar, filterInputClass } from '@/components/ui/FilterBar'
 import { Modal } from '@/components/ui/Modal'
-import { useIsMobile } from '@/components/ui/useIsMobile'
+import { useMediaQuery } from '@/components/ui/useIsMobile'
 import { Select } from '@/components/ui/Select'
 import { DataTable, type DataColumn } from '@/components/ui/DataTable'
 import { StatusBadge } from '@/components/ui/StatusBadge'
@@ -36,7 +36,8 @@ export function VidaUtilPage() {
   const search = useServerSearch(pagination)
   const lista = useReferenciasPage({ q: search.term, nivel: nivel || undefined, ativo: situacao === 'ativas' ? true : situacao === 'inativas' ? false : undefined }, pagination.apiParams)
   usePageClamp(pagination, lista.data?.total, !lista.isPlaceholderData)
-  const mobile = useIsMobile()
+  // abaixo desta largura os dois botões no cabeçalho cortam o título
+  const semEspaco = useMediaQuery('(max-width: 1439px)')
   const temFiltro = Boolean(search.term || nivel || situacao !== 'ativas')
 
   async function reativar(r: ReferenciaVidaUtil) {
@@ -56,17 +57,17 @@ export function VidaUtilPage() {
     { key: 'situacao', header: 'Situação', hideBelow: 'sm', cell: (r) => <StatusBadge tone={r.ativo ? 'success' : 'neutral'}>{r.ativo ? 'Ativa' : 'Desativada'}</StatusBadge> },
   ]
 
-  // No celular as duas ações descem para o corpo da página, para o título caber no cabeçalho.
+  // Sem espaço no cabeçalho, as duas ações descem para o corpo da página.
   const acoes = <div className="flex flex-wrap items-center gap-2"><button type="button" onClick={() => setImportando(true)} className={`${secondaryButton} inline-flex items-center justify-center gap-1.5 max-sm:flex-1`}><Upload size={14} aria-hidden="true" />Importar planilha</button><PageAction onClick={() => setCriando(true)} className="max-sm:flex-1">Nova referência</PageAction></div>
 
   return <AdminPageShell help="configuracoes" sideNav={<SettingsNav />} tituloEmDuasLinhas title="Vida útil por marca e modelo" subtitle="Referências que a depreciação usa quando o equipamento não tem a vida útil informada"
-    action={mobile ? undefined : acoes}>
-    {mobile ? <div className="mb-4">{acoes}</div> : null}
+    action={semEspaco ? undefined : acoes}>
+    {semEspaco ? <div className="mb-4">{acoes}</div> : null}
     <p className="mb-4 max-w-3xl text-xs leading-5 text-text-secondary">Ordem usada no cálculo: a vida útil informada no próprio equipamento, a de marca e modelo, a de marca e categoria, a da categoria e, por fim, o padrão de 10 anos. Quem decide é sempre o administrador: o sistema não sugere valores.</p>
     <FilterBar label="Filtros de referências" className="mb-4">
       <label className="min-w-0"><span className="sr-only">Filtrar por tipo</span><Select size="sm" aria-label="Filtrar por tipo" value={nivel} onChange={(next) => { setNivel(next); pagination.resetPage() }} options={niveis} /></label>
       <label className="min-w-0"><span className="sr-only">Filtrar por situação</span><Select size="sm" aria-label="Filtrar por situação" value={situacao} onChange={(next) => { setSituacao(next); pagination.resetPage() }} options={situacoes} /></label>
-      <label className="relative min-w-0"><span className="sr-only">Buscar referência</span><Search aria-hidden="true" size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted" /><input aria-label="Buscar referência" type="search" placeholder="Marca, modelo ou categoria" value={search.input} onChange={(event) => search.setInput(event.target.value)} className={`${filterInputClass} pl-8`} /></label>
+      <label className="relative min-w-0"><span className="sr-only">Buscar referência</span><Search aria-hidden="true" size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted" /><input aria-label="Buscar referência" type="search" placeholder="Buscar referência" value={search.input} onChange={(event) => search.setInput(event.target.value)} className={`${filterInputClass} pl-8`} /></label>
     </FilterBar>
     <DataTable
       label="Referências de vida útil"

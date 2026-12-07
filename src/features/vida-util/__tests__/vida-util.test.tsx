@@ -153,7 +153,7 @@ describe('Vida útil por marca e modelo (Story 32.7)', () => {
     Object.defineProperty(file, 'text', { value: async () => csv })
     await waitFor(() => expect(within(dialog).getByRole('button', { name: /Escolher arquivo/ })).toBeEnabled())
     await user.upload(within(dialog).getByLabelText('Arquivo da planilha'), file)
-    expect(await within(dialog).findByText(/2 linha\(s\) pronta\(s\) para importar, 2 com problema/)).toBeInTheDocument()
+    expect(await within(dialog).findByText(/2 linhas prontas para importar, 2 com problema/)).toBeInTheDocument()
     expect(within(dialog).getByText(/Linha 3: Vida útil deve ser um número inteiro de 1 a 50 anos/)).toBeInTheDocument()
     vi.mocked(apiClient.post).mockResolvedValueOnce({ data: { criadas: 1, atualizadas: 0, erros: [{ linha: 2, codigo: 'CATEGORIA_INVALIDA', mensagem: 'x' }] } } as never)
     await user.click(within(dialog).getByRole('button', { name: /Importar 2 linha/ }))
@@ -162,7 +162,7 @@ describe('Vida útil por marca e modelo (Story 32.7)', () => {
       { marca: null, modelo: null, categoriaId: 'c-2', anos: 7, fonte: 'receita_federal', observacao: null },
     ] }))
     const relatorio = await within(dialog).findByRole('status')
-    expect(within(relatorio).getByText('1 criada(s), 0 atualizada(s), 3 com problema.')).toBeInTheDocument()
+    expect(within(relatorio).getByText('1 criada, 0 atualizadas, 3 com problema.')).toBeInTheDocument()
     // o erro do servidor (2ª linha enviada) volta como a linha 5 da planilha, não como a 2
     expect(within(relatorio).getByText(/Linha 4: Categoria não encontrada\./)).toBeInTheDocument()
     expect(within(relatorio).getByText(/Linha 5: Vida útil deve ser/)).toBeInTheDocument()
