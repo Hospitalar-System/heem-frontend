@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { z } from 'zod'
 import { apiClient } from '@/lib/axios'
+import { MINHAS_EXPORTACOES_KEY } from './exportacoes'
 import { EMERGENCIAS_CONTEUDO, OT_STATUS_VALUES, OT_TIPO_VALUES } from './documents'
 
 export interface ReportFilters {
@@ -290,7 +291,7 @@ export function useRequestReportExport() {
       const { data } = await apiClient.post<unknown>('/relatorios/exportacoes', validRequest)
       return exportStatusSchema.parse(data)
     },
-    onSuccess: (exportation) => queryClient.setQueryData(['report-export', exportation.id], exportation),
+    onSuccess: (exportation) => { queryClient.setQueryData(['report-export', exportation.id], exportation); void queryClient.invalidateQueries({ queryKey: [MINHAS_EXPORTACOES_KEY] }) },
   })
 }
 
@@ -302,7 +303,7 @@ export function useRequestCampaignExport() {
       const { data } = await apiClient.post<unknown>('/relatorios/exportacoes', { conteudo: 'campanha', formato, campanhaId, ...(nivel ? { nivel } : {}) })
       return exportStatusSchema.parse(data)
     },
-    onSuccess: (exportation) => queryClient.setQueryData(['report-export', exportation.id], exportation),
+    onSuccess: (exportation) => { queryClient.setQueryData(['report-export', exportation.id], exportation); void queryClient.invalidateQueries({ queryKey: [MINHAS_EXPORTACOES_KEY] }) },
   })
 }
 

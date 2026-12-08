@@ -44,7 +44,7 @@ export interface ExportFiltersSummary {
  * Exportação compacta: "Conteúdo [tipo] [opções] [Excel] [CSV] [PDF]". Nível, orientação e filtros de OT ficam
  * num popover do botão de opções. Período, hospital e setor vêm dos filtros da página.
  */
-export function ExportBuilder({ filters, onContentChange, conteudos }: { filters: ExportFiltersSummary; /** Avisa a página do conteúdo escolhido (ex.: a posição do parque desliga Desde e Até). */ onContentChange?: (conteudo: ExportBuilderValues['conteudo']) => void; /** Restringe os conteúdos (ex.: a tela de Custos só exporta custos); o primeiro é o inicial. */ conteudos?: readonly ExportBuilderValues['conteudo'][] }) {
+export function ExportBuilder({ filters, conteudos, semSeletorDeConteudo }: { filters: ExportFiltersSummary; /** Na página de um relatório o conteúdo já está escolhido. */ semSeletorDeConteudo?: boolean; /** Restringe os conteúdos (ex.: a tela de Custos só exporta custos); o primeiro é o inicial. */ conteudos?: readonly ExportBuilderValues['conteudo'][] }) {
   const { desde, ate, hospitalId, setorId, invalidRange } = filters
   const ids = useId()
   const [values, setValues] = useState<ExportBuilderValues>(() => defaultExportValues(new Date(), conteudos?.[0]))
@@ -91,8 +91,6 @@ export function ExportBuilder({ filters, onContentChange, conteudos }: { filters
     setLastBody(body)
     void flow.start(body, exportFilename(body))
   }
-
-  useEffect(() => { onContentChange?.(conteudo) }, [conteudo, onContentChange])
 
   // Trocar o tipo reaplica a orientação padrão dele, se a pessoa ainda não escolheu uma.
   useEffect(() => {
@@ -145,12 +143,12 @@ export function ExportBuilder({ filters, onContentChange, conteudos }: { filters
   const summary = lastBody ? `${exportContentLabels[lastBody.conteudo]} em ${exportFormatLabels[lastBody.formato]}` : ''
 
   return (
-    <div className="col-span-full grid gap-2">
-      <div className="relative flex flex-wrap items-end justify-end gap-2">
-        <label className={`${fieldLabel} w-full min-[480px]:w-auto min-[480px]:min-w-44`}>
-          <span>Conteúdo</span>
-          <Select size="sm" aria-label="Conteúdo da exportação" value={conteudo} onChange={(next) => { setCampaignError(false); setDateError(null); patch({ conteudo: next as ExportBuilderValues['conteudo'] }) }} options={contentOptions.map((value) => ({ value, label: exportContentLabels[value] }))} />
-        </label>
+    <div className={`col-span-full grid gap-2 ${semSeletorDeConteudo ? '[&>p]:!text-left' : ''}`}>
+      <div className={`relative flex flex-wrap items-end gap-2 ${semSeletorDeConteudo ? 'justify-start' : 'justify-end'}`}>
+        {!semSeletorDeConteudo && <label className={`${fieldLabel} w-full min-[480px]:w-auto min-[480px]:min-w-44`}>
+            <span>Conteúdo</span>
+            <Select size="sm" aria-label="Conteúdo da exportação" value={conteudo} onChange={(next) => { setCampaignError(false); setDateError(null); patch({ conteudo: next as ExportBuilderValues['conteudo'] }) }} options={contentOptions.map((value) => ({ value, label: exportContentLabels[value] }))} />
+          </label>}
         {isProductivity && (
           <label className={`${fieldLabel} w-full min-[480px]:w-auto min-[480px]:min-w-44`}>
             <span>Técnico</span>

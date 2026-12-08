@@ -114,16 +114,14 @@ describe('ReportsPage', () => {
     expect(screen.queryByText('Tempo médio de atendimento')).not.toBeInTheDocument()
   })
 
-  it('duas abas (39.1): os indicadores não têm gerador e a aba Relatórios tem um único conjunto de filtros', async () => {
+  it('duas abas (39.1): os indicadores não têm gerador e a aba Relatórios é o catálogo', async () => {
     const view = render(<ReportsPage />, { wrapper: TestProviders })
     await screen.findByText('286 h')
     expect(within(screen.getByRole('navigation', { name: 'Relatórios e indicadores' })).getAllByRole('link').map((a) => a.getAttribute('href'))).toEqual(['/reports/relatorios', '/reports/indicadores'])
     expect(screen.queryByRole('combobox', { name: 'Conteúdo da exportação' })).not.toBeInTheDocument()
     view.unmount()
     render(<RelatoriosPage />, { wrapper: TestProviders })
-    expect(screen.getAllByRole('combobox', { name: 'Hospital' })).toHaveLength(1)
-    expect(screen.getByRole('combobox', { name: 'Conteúdo da exportação' })).toBeInTheDocument()
-    for (const name of ['Exportar Excel', 'Exportar CSV', 'Exportar PDF', 'Opções de exportação']) expect(screen.getByRole('button', { name })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Ordens de trabalho/ })).toHaveAttribute('href', '/reports/relatorios/ordens_trabalho')
   })
 
   it('explica MTTA, MTTR e MTBF e mostra as severidades da disponibilidade', async () => {
@@ -335,16 +333,6 @@ describe('ReportsPage', () => {
     })
   })
 
-  it('posição do parque no gerador desliga Desde e Até (a data de referência substitui o período); outro conteúdo religa', async () => {
-    const user = userEvent.setup()
-    render(<RelatoriosPage />, { wrapper: TestProviders })
-    expect(screen.getByRole('button', { name: 'Data inicial' })).toBeEnabled()
-    await chooseOption(user, 'Conteúdo da exportação', 'Posição do parque numa data')
-    expect(screen.getByRole('button', { name: 'Data inicial' })).toBeDisabled()
-    expect(screen.getByRole('button', { name: 'Data final' })).toBeDisabled()
-    await chooseOption(user, 'Conteúdo da exportação', 'Evolução do parque')
-    expect(screen.getByRole('button', { name: 'Data inicial' })).toBeEnabled()
-  })
 
   it('impede um período invertido: dias anteriores ao início ficam desabilitados', async () => {
     const user = userEvent.setup()

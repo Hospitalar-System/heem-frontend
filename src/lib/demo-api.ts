@@ -226,8 +226,11 @@ export const demoApiAdapter: AxiosAdapter = async (config) => {
   } as AxiosResponse
 }
 
+/** Story 39.2: o que foi pedido nesta sessão de demonstração. */
+const demoExportacoes: RecordValue[] = []
+
 /** Rotas que o backend pagina (`pagina` 0-based + `tamanho`, total em X-Total-Count). */
-const PAGINATED_PATHS = new Set(['/chamados', '/ordens-de-trabalho', '/users', '/hospitais', '/planos-preventivos', '/campanhas-preventivas', '/checklists', '/equipamentos', '/categorias-equipamento', '/fornecedores', '/compras/requisicoes', '/contratos', '/contratos/equipamentos', '/vida-util-referencias'])
+const PAGINATED_PATHS = new Set(['/chamados', '/ordens-de-trabalho', '/users', '/hospitais', '/planos-preventivos', '/campanhas-preventivas', '/checklists', '/equipamentos', '/categorias-equipamento', '/fornecedores', '/compras/requisicoes', '/contratos', '/contratos/equipamentos', '/vida-util-referencias', '/relatorios/exportacoes'])
 const PAGINATED_PATTERNS = [/^\/equipamentos\/[^/]+\/historico-estado$/, /^\/equipamentos\/[^/]+\/movimentacoes$/, /^\/hospitais\/[^/]+\/setores$/, /^\/equipamentos\/[^/]+\/documentos$/, /^\/equipamentos\/[^/]+\/execucoes-checklist$/, /^\/contratos\/[^/]+\/cobertura\/equipamentos$/]
 
 const SEVERITY_RANK: Record<string, number> = { CRITICA: 0, ALTA: 1, MEDIA: 2, BAIXA: 3 }
@@ -412,8 +415,11 @@ function handleRequest(method: string, path: string, body: RecordValue, params?:
   if (path === '/relatorios/visitas-nao-realizadas') return demoNotDoneVisits
   if (path === '/relatorios/avaliacoes-chamados') return { quantidade: 9, media: 4.4, porTecnico: [{ id: 'user-demo-2', nome: 'Rafael Costa', quantidade: 7, media: 4.6 }, { id: null, nome: 'Sem responsável', quantidade: 2, media: 3.5 }], porHospital: [{ id: 'hospital-demo-1', nome: 'Hospital São Lucas', quantidade: 9, media: 4.4 }] }
   if (path === '/relatorios/conformidade') return ['CRITICO', 'ALTO', 'MEDIO', 'BAIXO'].map((nivelRisco, index) => ({ nivelRisco, percentualConforme: [96, 92, 98, 100][index], totalMedicoes: [25, 38, 54, 12][index] }))
+  if (path === '/relatorios/exportacoes' && method === 'get') return demoExportacoes.filter((e) => !params?.conteudo || e.conteudo === params.conteudo)
   if (path === '/relatorios/exportacoes' && method === 'post') {
     const id = makeId('export')
+    const pedido: RecordValue = { id, conteudo: body.conteudo, formato: body.formato, tema: body.tema ?? null, status: 'concluido', solicitadoEm: new Date().toISOString(), urlDownload: demoExportDataUrl(String(body.conteudo), (['pdf', 'xlsx', 'csv'].includes(body.formato as string) ? body.formato : 'csv') as DemoExportFormat) }
+    demoExportacoes.unshift(pedido)
     // Efetivos como o backend: nível padrão COMPLETO; orientação só em PDF (padrão PAISAGEM nas listagens, RETRATO nos demais).
     const isPdf = body.formato === 'pdf'
     const nivel = String(body.nivel ?? 'COMPLETO').toUpperCase()

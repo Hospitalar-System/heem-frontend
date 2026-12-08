@@ -32,6 +32,8 @@ const EquipmentFormPage = lazy(() => import('@/features/assets/pages/EquipmentFo
 const EquipmentDetailPage = lazy(() => import('@/features/assets/pages/EquipmentDetailPage').then((module) => ({ default: module.EquipmentDetailPage })))
 import { ABA_PADRAO, ROTA_INDICADORES, ROTA_RELATORIOS } from '@/features/dashboard/components/reports-routes'
 const ReportsPage = lazy(() => import('@/features/dashboard/pages/ReportsPage').then((module) => ({ default: module.ReportsPage })))
+const MinhasExportacoesPage = lazy(() => import('@/features/dashboard/pages/MinhasExportacoesPage').then((module) => ({ default: module.MinhasExportacoesPage })))
+const RelatorioPage = lazy(() => import('@/features/dashboard/pages/RelatorioPage').then((module) => ({ default: module.RelatorioPage })))
 const RelatoriosPage = lazy(() => import('@/features/dashboard/pages/RelatoriosPage').then((module) => ({ default: module.RelatoriosPage })))
 const TicketsPage = lazy(() => import('@/features/maintenance/pages/TicketsPage').then((module) => ({ default: module.TicketsPage })))
 const TicketDetailPage = lazy(() => import('@/features/maintenance/pages/TicketDetailPage').then((module) => ({ default: module.TicketDetailPage })))
@@ -89,6 +91,8 @@ export const routes = [
   { path: '/reports/export', element: <LegacyRedirect to={ROTA_RELATORIOS} /> },
   { path: ROTA_INDICADORES, element: <RequireRole role="admin_cliente"><Suspense fallback={<RouteContentFallback />}><ReportsPage /></Suspense></RequireRole> },
   { path: ROTA_RELATORIOS, element: <RequireRole role="admin_cliente"><Suspense fallback={<RouteContentFallback />}><RelatoriosPage /></Suspense></RequireRole> },
+  { path: `${ROTA_RELATORIOS}/minhas`, element: <RequireRole role="admin_cliente"><Suspense fallback={<RouteContentFallback />}><MinhasExportacoesPage /></Suspense></RequireRole> },
+  { path: `${ROTA_RELATORIOS}/:tipo`, element: <RequireRole role="admin_cliente"><Suspense fallback={<RouteContentFallback />}><RelatorioPage /></Suspense></RequireRole> },
   { path: '/settings', element: <SettingsIndexRedirect /> },
   { path: '/settings/cadastros/fornecedores', element: <RequireRole role="admin_cliente" allowPlatformAdmin={false} deniedTo="/access-denied"><Suspense fallback={<RouteContentFallback />}><FornecedoresPage /></Suspense></RequireRole> },
   { path: '/settings/cadastros/fornecedores/:id', element: <RequireRole role="admin_cliente" allowPlatformAdmin={false} deniedTo="/access-denied"><Suspense fallback={<RouteContentFallback />}><FornecedorDetailPage /></Suspense></RequireRole> },
