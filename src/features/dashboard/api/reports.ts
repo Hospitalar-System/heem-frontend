@@ -1,6 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { z } from 'zod'
 import { apiClient } from '@/lib/axios'
+import { MINHAS_EXPORTACOES_KEY } from './exportacoes'
+import { TEMAS_IDS } from '../components/reports-themes'
 import { EMERGENCIAS_CONTEUDO, OT_STATUS_VALUES, OT_TIPO_VALUES } from './documents'
 
 export interface ReportFilters {
@@ -150,6 +152,9 @@ export const exportRequestSchema = z.object({
   ate: z.string().datetime({ offset: true }).optional(),
   hospitalId: z.string().optional(),
   setorId: z.string().optional(),
+  /** Só com conteudo=indicadores: a aba exportada (Story 39.4) e o agrupamento da tela. */
+  tema: z.enum(TEMAS_IDS).optional(),
+  agrupar: z.enum(['hospital', 'setor']).optional(),
   campanhaId: z.string().optional(),
   conteudo: z.enum(EXPORT_CONTENTS),
   formato: z.enum(EXPORT_FORMATS),
@@ -290,7 +295,7 @@ export function useRequestReportExport() {
       const { data } = await apiClient.post<unknown>('/relatorios/exportacoes', validRequest)
       return exportStatusSchema.parse(data)
     },
-    onSuccess: (exportation) => queryClient.setQueryData(['report-export', exportation.id], exportation),
+    onSuccess: (exportation) => { queryClient.setQueryData(['report-export', exportation.id], exportation); void queryClient.invalidateQueries({ queryKey: [MINHAS_EXPORTACOES_KEY] }) },
   })
 }
 
@@ -302,7 +307,7 @@ export function useRequestCampaignExport() {
       const { data } = await apiClient.post<unknown>('/relatorios/exportacoes', { conteudo: 'campanha', formato, campanhaId, ...(nivel ? { nivel } : {}) })
       return exportStatusSchema.parse(data)
     },
-    onSuccess: (exportation) => queryClient.setQueryData(['report-export', exportation.id], exportation),
+    onSuccess: (exportation) => { queryClient.setQueryData(['report-export', exportation.id], exportation); void queryClient.invalidateQueries({ queryKey: [MINHAS_EXPORTACOES_KEY] }) },
   })
 }
 

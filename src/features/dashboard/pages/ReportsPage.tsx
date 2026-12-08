@@ -1,176 +1,149 @@
 import { useMemo, useState } from 'react'
+import { useParams } from 'react-router-dom'
 import { endOfSystemDay, startOfSystemDay } from '@/lib/system-day'
 import { AdminPageShell } from '@/components/layout/AdminPageShell'
 import { useHospitals, useSectors } from '@/features/assets/api/assets'
-import { MOVIMENTACAO_ESTOQUE_CONTEUDO, ORCAMENTOS_CONTEUDO, POSICAO_PARQUE_CONTEUDO, useNotDoneVisits, useQualityAnalysis, useRecurrentEquipments, useTicketRatings, useReportBacklog, useReportIndicators, useReportPartReplacements, useReportTopEquipment, useRiskCompliance } from '../api/reports'
-import { ReportQualityAnalysis } from '../components/ReportQualityAnalysis'
-import { ReportNotDoneVisits } from '../components/ReportNotDoneVisits'
-import { ReportTicketRatings } from '../components/ReportTicketRatings'
-import { ReportRecurrentEquipment } from '../components/ReportRecurrentEquipment'
-import type { ReportFilters, ReportGrouping } from '../api/reports'
-import { ExportBuilder } from '../components/ExportBuilder'
-import { ReportBacklog } from '../components/ReportBacklog'
+import { useReportIndicators } from '../api/reports'
+import type { ReportFilters, ReportGrouping, ReportIndicators } from '../api/reports'
+import { ReportsNav } from '../components/ReportsNav'
+import { periodoDoMes } from '../components/report-period'
 import { ReportGroups } from '../components/ReportGroups'
-import { ReportIndicatorCards } from '../components/ReportIndicatorCards'
+import { CartoesDeTempo, EsperaPorMotivo, LegendaDosIndicadores, OrdensNoPeriodo, ResolucaoEAssinaturas } from '../components/ReportIndicatorCards'
 import { ReportBudgetIndicators } from '../components/ReportBudgetIndicators'
 import { ReportStockIndicators } from '../components/ReportStockIndicators'
-import { ReportTopEquipment } from '../components/ReportTopEquipment'
-import { ReportPartReplacements } from '../components/ReportPartReplacements'
-import { formatPercent, getErrorMessage } from '../components/report-format'
-import { SectionError, SectionSkeleton } from '../components/report-ui'
+import { SecaoAvaliacoes, SecaoBacklog, SecaoConformidade, SecaoMaisChamados, SecaoQualidade, SecaoReincidentes, SecaoTrocasDePeca, SecaoVisitasNaoRealizadas } from '../components/ReportSections'
+import { ThemeActions } from '../components/ThemeActions'
+import { ThemeNav } from '../components/ThemeNav'
+import { ThemeOverview } from '../components/ThemeOverview'
+import { temaComSetor, TEMAS, type TemaId } from '../components/reports-themes'
+import { AgendaCard, ComprasCard, ContratosCard, CostsCard, ParkCard, ProductivityCard, type IndicatorsQuery } from '../panel/ExtraCards'
+import { getErrorMessage } from '../components/report-format'
+import { SectionError } from '../components/report-ui'
 import { Select } from '@/components/ui/Select'
 import { FilterBar } from '@/components/ui/FilterBar'
 import { DatePicker } from '@/components/ui/DatePicker'
 
-function dateRange() {
-  const now = new Date()
-  return {
-    desde: new Date(Date.UTC(now.getFullYear(), now.getMonth(), 1)).toISOString(),
-    ate: new Date(Date.UTC(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59, 999)).toISOString(),
-  }
-}
-
-function dateInputValue(value: string) {
-  return value.slice(0, 10)
-}
-
-const startOfDay = startOfSystemDay
-const endOfDay = endOfSystemDay
-
-const riskLabels: Record<string, string> = {
-  CRITICO: 'Crítico',
-  ALTO: 'Alto',
-  MEDIO: 'Médio',
-  BAIXO: 'Baixo',
-  SEMI_CRITICO: 'Semicrítico',
-  NAO_CRITICO: 'Não crítico',
-}
+const JANELA = 'Período filtrado'
 
 export function ReportsPage() {
-  const initialRange = useMemo(dateRange, [])
-  const [desde, setDesde] = useState(dateInputValue(initialRange.desde))
-  const [ate, setAte] = useState(dateInputValue(initialRange.ate))
+  const { tema: slug } = useParams()
+  const tema: TemaId = TEMAS.find((item) => item.slug === slug)?.id ?? 'visao_geral'
+  const comSetor = temaComSetor(tema)
+  const comAgrupamento = tema === 'visao_geral'
+  const inicial = useMemo(() => periodoDoMes(), [])
+  const [desde, setDesde] = useState(inicial.desde)
+  const [ate, setAte] = useState(inicial.ate)
   const [hospitalId, setHospitalId] = useState('')
   const [setorId, setSetorId] = useState('')
   const [agrupar, setAgrupar] = useState<ReportGrouping>('hospital')
-  // Story 24.4: com "Posição do parque" no gerador, a data de referência substitui o período: Desde e Até ficam desligados.
-  const [exportContent, setExportContent] = useState('')
-  const periodOff = exportContent === POSICAO_PARQUE_CONTEUDO
-  // Story 30.8: a movimentação do estoque não usa setor nem agrupamento.
-  const estoqueOff = exportContent === MOVIMENTACAO_ESTOQUE_CONTEUDO || exportContent === ORCAMENTOS_CONTEUDO
   const hospitals = useHospitals()
   const sectors = useSectors(hospitalId)
-  const filters: ReportFilters = {
-    desde: startOfDay(desde),
-    ate: endOfDay(ate),
-    ...(hospitalId ? { hospitalId } : {}),
-    ...(setorId ? { setorId } : {}),
-  }
+  // O setor continua escolhido entre as abas, mas só vale onde o filtro aparece.
+  const setorAplicado = comSetor ? setorId : ''
+  const escopo = { ...(hospitalId ? { hospitalId } : {}), ...(setorAplicado ? { setorId: setorAplicado } : {}) }
+  const filters: ReportFilters = { desde: startOfSystemDay(desde), ate: endOfSystemDay(ate), ...escopo }
   const indicators = useReportIndicators(filters, agrupar)
-  const backlog = useReportBacklog({ ...(hospitalId ? { hospitalId } : {}), ...(setorId ? { setorId } : {}) })
-  const topEquipment = useReportTopEquipment(filters)
-  const partReplacements = useReportPartReplacements(filters)
-  const compliance = useRiskCompliance(filters)
-  const quality = useQualityAnalysis(filters)
-  const recurrent = useRecurrentEquipments({ ...(hospitalId ? { hospitalId } : {}), ...(setorId ? { setorId } : {}) })
-  const notDone = useNotDoneVisits(filters)
-  const ratings = useTicketRatings(filters)
   const invalidRange = !desde || !ate || desde > ate
   const metrics = indicators.data
 
   return (
-    <AdminPageShell help="relatorios" title="Relatórios & Indicadores" subtitle="Indicadores de manutenção e conformidade">
+    <AdminPageShell help="relatorios" tituloEmDuasLinhas title="Relatórios & Indicadores" subtitle="Indicadores de manutenção e conformidade">
+      <ReportsNav />
       <div className="space-y-5">
-        <FilterBar label="Filtros do relatório" className="items-end" dense>
+        <ThemeNav />
+        <FilterBar label="Filtros dos indicadores" className="items-end" dense>
           <label className="grid min-w-0 gap-1 text-xs text-text-secondary">
             <span>Desde</span>
-            <DatePicker size="sm" required aria-label="Data inicial" value={desde} max={ate || undefined} disabled={periodOff} onChange={setDesde} />
+            <DatePicker size="sm" required aria-label="Data inicial" value={desde} max={ate || undefined} onChange={setDesde} />
           </label>
           <label className="grid min-w-0 gap-1 text-xs text-text-secondary">
             <span>Até</span>
-            <DatePicker size="sm" required aria-label="Data final" value={ate} min={desde || undefined} disabled={periodOff} onChange={setAte} />
+            <DatePicker size="sm" required aria-label="Data final" value={ate} min={desde || undefined} onChange={setAte} />
           </label>
           <label className="grid min-w-0 gap-1 text-xs text-text-secondary">
             <span>Hospital</span>
             <Select size="sm" aria-label="Hospital" value={hospitalId} onChange={(next) => { setHospitalId(next); setSetorId('') }} options={[{ value: '', label: 'Todos' }, ...(hospitals.data ?? []).map((hospital) => ({ value: hospital.id, label: hospital.nome }))]} />
           </label>
-          <label className="grid min-w-0 gap-1 text-xs text-text-secondary">
+          {comSetor && <label className="grid min-w-0 gap-1 text-xs text-text-secondary">
             <span>Setor</span>
-            <Select size="sm" aria-label="Setor" value={setorId} disabled={!hospitalId || estoqueOff} onChange={setSetorId} options={[{ value: '', label: 'Todos' }, ...(sectors.data ?? []).map((sector) => ({ value: sector.id, label: sector.nome }))]} />
-          </label>
-          <label className="grid min-w-0 gap-1 text-xs text-text-secondary">
+            <Select size="sm" aria-label="Setor" value={setorId} disabled={!hospitalId} onChange={setSetorId} options={[{ value: '', label: 'Todos' }, ...(sectors.data ?? []).map((sector) => ({ value: sector.id, label: sector.nome }))]} />
+          </label>}
+          {comAgrupamento && <label className="grid min-w-0 gap-1 text-xs text-text-secondary">
             <span>Agrupar por</span>
-            <Select size="sm" aria-label="Agrupar por" value={agrupar} disabled={estoqueOff} onChange={(next) => setAgrupar(next as ReportGrouping)} options={[{ value: 'hospital', label: 'Hospital' }, { value: 'setor', label: 'Setor' }]} />
-          </label>
-          <ExportBuilder filters={{ desde, ate, hospitalId, setorId, invalidRange }} onContentChange={setExportContent} />
+            <Select size="sm" aria-label="Agrupar por" value={agrupar} onChange={(next) => setAgrupar(next as ReportGrouping)} options={[{ value: 'hospital', label: 'Hospital' }, { value: 'setor', label: 'Setor' }]} />
+          </label>}
         </FilterBar>
 
         {invalidRange && <p role="alert" className="text-xs text-danger">Informe um período válido: a data inicial deve ser anterior ou igual à data final.</p>}
 
+        <ThemeActions tema={tema} filters={{ desde, ate, hospitalId, setorId: setorAplicado, invalidRange }} agrupar={comAgrupamento ? agrupar : undefined} />
+
         {indicators.isLoading ? <ReportSkeleton /> : indicators.isError ? (
-          <ReportError message={getErrorMessage(indicators.error, 'Não foi possível carregar os indicadores.')} onRetry={() => void indicators.refetch()} />
-        ) : metrics && (
-          <>
-            <ReportIndicatorCards metrics={metrics} />
-            {metrics.estoque ? <ReportStockIndicators data={metrics.estoque} /> : null}
-            {metrics.orcamentos ? <ReportBudgetIndicators data={metrics.orcamentos} /> : null}
-            <ReportGroups groups={metrics.grupos ?? []} grouping={agrupar} />
-          </>
-        )}
+          <SectionError message={getErrorMessage(indicators.error, 'Não foi possível carregar os indicadores.')} onRetry={() => void indicators.refetch()} />
+        ) : metrics && <NumerosDoTema tema={tema} metrics={metrics} filters={filters} query={indicators} agrupar={agrupar} />}
 
-        {compliance.isLoading ? <ReportSkeleton /> : compliance.isError ? (
-          <ReportError message={getErrorMessage(compliance.error, 'Não foi possível carregar a conformidade.')} onRetry={() => void compliance.refetch()} />
-        ) : (
-          <section aria-labelledby="compliance-title" className="rounded-lg border border-border bg-surface p-4 xl:p-5">
-            <div className="mb-4 flex items-start justify-between gap-3">
-              <div><h2 id="compliance-title" className="text-sm font-semibold text-text-primary">Conformidade por nível de risco</h2><p className="mt-1 text-xs text-text-muted">Percentual conforme e medições no período</p></div>
-            </div>
-            {compliance.data?.length ? <div className="grid gap-x-8 gap-y-4 md:grid-cols-3">
-              {compliance.data.map((item) => <div key={item.nivelRisco}>
-                <div className="mb-2 flex items-baseline justify-between gap-2"><span className="text-xs font-medium text-text-secondary">{riskLabels[item.nivelRisco] ?? item.nivelRisco}</span><span className="text-sm font-semibold text-text-primary">{formatPercent(item.percentualConforme)}</span></div>
-                <div role="progressbar" aria-label={`Conformidade ${riskLabels[item.nivelRisco] ?? item.nivelRisco}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={item.percentualConforme ?? 0} className="h-2 overflow-hidden rounded-full bg-bg"><div className="h-full rounded-full bg-primary" style={{ width: `${Math.min(100, Math.max(0, item.percentualConforme ?? 0))}%` }} /></div>
-                <p className="mt-1.5 text-[11px] text-text-muted">{item.totalMedicoes.toLocaleString('pt-BR')} medições</p>
-              </div>)}
-            </div> : <p className="rounded-md border border-dashed border-border px-4 py-6 text-center text-xs text-text-muted">Nenhuma medição encontrada para os filtros selecionados.</p>}
-          </section>
-        )}
-
-
-        {backlog.isLoading ? <SectionSkeleton label="Carregando backlog" /> : backlog.isError ? (
-          <SectionError message={getErrorMessage(backlog.error, 'Não foi possível carregar o backlog.')} onRetry={() => void backlog.refetch()} />
-        ) : backlog.data && <ReportBacklog backlog={backlog.data} hospitalId={hospitalId || undefined} setorId={setorId || undefined} />}
-
-        {topEquipment.isLoading ? <SectionSkeleton label="Carregando equipamentos com mais chamados" /> : topEquipment.isError ? (
-          <SectionError message={getErrorMessage(topEquipment.error, 'Não foi possível carregar os equipamentos com mais chamados.')} onRetry={() => void topEquipment.refetch()} />
-        ) : topEquipment.data && <ReportTopEquipment items={topEquipment.data} desde={invalidRange ? undefined : desde} ate={invalidRange ? undefined : ate} />}
-
-        {quality.isLoading ? <SectionSkeleton label="Carregando qualidade da análise" /> : quality.isError ? (
-          <SectionError message={getErrorMessage(quality.error, 'Não foi possível carregar a qualidade da análise.')} onRetry={() => void quality.refetch()} />
-        ) : typeof quality.data?.janelaDias === 'number' && <ReportQualityAnalysis data={quality.data} />}
-
-        {recurrent.isLoading ? <SectionSkeleton label="Carregando equipamentos reincidentes" /> : recurrent.isError ? (
-          <SectionError message={getErrorMessage(recurrent.error, 'Não foi possível carregar os equipamentos reincidentes.')} onRetry={() => void recurrent.refetch()} />
-        ) : typeof recurrent.data?.chamadosMinimos === 'number' && <ReportRecurrentEquipment data={recurrent.data} />}
-        {notDone.isLoading ? <SectionSkeleton label="Carregando visitas não realizadas" /> : notDone.isError ? (
-          <SectionError message={getErrorMessage(notDone.error, 'Não foi possível carregar as visitas não realizadas.')} onRetry={() => void notDone.refetch()} />
-        ) : typeof notDone.data?.encerradas === 'number' && <ReportNotDoneVisits data={notDone.data} />}
-
-        {ratings.isLoading ? <SectionSkeleton label="Carregando avaliações" /> : ratings.isError ? (
-          <SectionError message={getErrorMessage(ratings.error, 'Não foi possível carregar as avaliações.')} onRetry={() => void ratings.refetch()} />
-        ) : typeof ratings.data?.quantidade === 'number' && <ReportTicketRatings data={ratings.data} />}
-
-        {partReplacements.isLoading ? <SectionSkeleton label="Carregando trocas de peça" /> : partReplacements.isError ? (
-          <SectionError message={getErrorMessage(partReplacements.error, 'Não foi possível carregar as trocas de peça.')} onRetry={() => void partReplacements.refetch()} />
-        ) : partReplacements.data && <ReportPartReplacements items={partReplacements.data} />}
+        {tema === 'chamados' && <>
+          <SecaoBacklog escopo={escopo} />
+          <SecaoMaisChamados filters={filters} desde={invalidRange ? undefined : desde} ate={invalidRange ? undefined : ate} />
+          <SecaoAvaliacoes filters={filters} />
+        </>}
+        {tema === 'preventivas_ots' && <SecaoVisitasNaoRealizadas filters={filters} />}
+        {tema === 'equipamentos' && <>
+          <SecaoConformidade filters={filters} />
+          <SecaoReincidentes escopo={escopo} />
+        </>}
+        {tema === 'estoque_compras' && <SecaoTrocasDePeca filters={filters} />}
+        {tema === 'equipe' && <SecaoQualidade filters={filters} />}
       </div>
     </AdminPageShell>
   )
 }
 
-function ReportSkeleton() {
-  return <div aria-label="Carregando indicadores" aria-busy="true" className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4"><span className="sr-only">Carregando indicadores do relatório.</span>{Array.from({ length: 4 }, (_, index) => <div key={index} className="h-[126px] animate-pulse rounded-lg border border-border bg-surface" />)}</div>
+/** Os números que vêm da leitura de indicadores, só os da aba aberta. */
+function NumerosDoTema({ tema, metrics, filters, query, agrupar }: { tema: TemaId; metrics: ReportIndicators; filters: ReportFilters; query: IndicatorsQuery; agrupar: ReportGrouping }) {
+  switch (tema) {
+    case 'visao_geral':
+      return <>
+        <ThemeOverview metrics={metrics} filters={filters} />
+        <ReportGroups groups={metrics.grupos ?? []} grouping={agrupar} />
+        <LegendaDosIndicadores metrics={metrics} termos={['MTTA', 'MTTR', 'MTBF']} />
+      </>
+    case 'chamados':
+      return <>
+        <CartoesDeTempo metrics={metrics} cartoes={['mtta', 'mttr', 'triagem', 'espera', 'slaAtendimento', 'slaResolucao']} />
+        <LegendaDosIndicadores metrics={metrics} termos={['MTTA', 'MTTR', 'MTBF', 'Triagem', 'Espera de peça']} comSeveridades={false} />
+        <ResolucaoEAssinaturas metrics={metrics} />
+        <EsperaPorMotivo metrics={metrics} />
+      </>
+    case 'preventivas_ots':
+      return <>
+        <OrdensNoPeriodo metrics={metrics} />
+        {metrics.agendaPreventiva ? <AgendaCard query={query} /> : null}
+      </>
+    case 'equipamentos':
+      return <>
+        <CartoesDeTempo metrics={metrics} cartoes={['disponibilidade', 'mtbf']} />
+        <LegendaDosIndicadores metrics={metrics} termos={['MTBF']} />
+        {metrics.parquePorEstado?.length ? <ParkCard query={query} /> : null}
+      </>
+    case 'estoque_compras':
+      return <>
+        {metrics.estoque ? <ReportStockIndicators data={metrics.estoque} /> : null}
+        <ComprasCard query={query} janela={JANELA} />
+      </>
+    case 'custos_contratos':
+      return <>
+        {metrics.orcamentos ? <ReportBudgetIndicators data={metrics.orcamentos} /> : null}
+        <div className="grid items-start gap-4 xl:grid-cols-2">
+          <CostsCard query={query} janela={JANELA} />
+          <ContratosCard query={query} hospitalId={filters.hospitalId} />
+        </div>
+      </>
+    case 'equipe':
+      return <ProductivityCard query={query} janela={JANELA} />
+  }
 }
 
-function ReportError({ message, onRetry }: { message: string; onRetry: () => void }) {
-  return <SectionError message={message} onRetry={onRetry} />
+function ReportSkeleton() {
+  return <div aria-label="Carregando indicadores" aria-busy="true" className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4"><span className="sr-only">Carregando indicadores do relatório.</span>{Array.from({ length: 4 }, (_, index) => <div key={index} className="h-[126px] animate-pulse rounded-lg border border-border bg-surface" />)}</div>
 }

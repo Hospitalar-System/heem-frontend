@@ -54,7 +54,15 @@ export function ReportGroups({ groups, grouping }: { groups: IndicatorGroup[]; g
               </BarChart>
             </ResponsiveContainer>
           </div>
-          <div className="overflow-x-auto">
+          <ul aria-label={title} className="grid gap-2 p-3 sm:hidden">
+            {sorted.map((group) => (
+              <li key={group.grupoId} className="rounded-lg border border-border bg-bg px-3 py-2.5 text-xs tabular-nums">
+                <p className="font-semibold text-text-primary">{group.grupoNome}</p>
+                <dl className="mt-1">{columns.map(({ key, label }) => <div key={key} className="flex items-baseline justify-between gap-3 py-0.5"><dt className="text-text-secondary">{label}</dt><dd className="whitespace-nowrap font-medium text-text-primary">{cell(group, key)}</dd></div>)}</dl>
+              </li>
+            ))}
+          </ul>
+          <div className="hidden overflow-x-auto sm:block">
             <table className="tabular-nums w-full text-xs">
               <caption className="sr-only">{title}</caption>
               <thead className="text-text-secondary">
@@ -67,7 +75,7 @@ export function ReportGroups({ groups, grouping }: { groups: IndicatorGroup[]; g
                 {sorted.map((group) => (
                   <tr key={group.grupoId} className="row-divider">
                     <th scope="row" className="px-4 py-2 text-left font-medium text-text-primary">{group.grupoNome}</th>
-                    {columns.map(({ key }) => <td key={key} className="px-4 py-2 text-right tabular-nums text-text-secondary">{cell(group, key)}</td>)}
+                    {columns.map(({ key }) => <td key={key} className="whitespace-nowrap px-4 py-2 text-right tabular-nums text-text-secondary">{cell(group, key)}</td>)}
                   </tr>
                 ))}
               </tbody>
