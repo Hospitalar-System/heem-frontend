@@ -54,7 +54,7 @@ export function DashboardKpis({ data }: { data: DashboardSummary }) {
   return (
     <section aria-label="Indicadores operacionais" className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4 xl:gap-5">
       {cards.map(({ label, value, note, noteTone, ...card }) => (
-        <article key={label} aria-label={label} className="relative flex min-h-[118px] flex-col rounded-lg border border-border bg-surface p-4 xl:min-h-[147px] xl:p-5">
+        <article key={label} aria-label={label} className="relative flex min-h-[138px] flex-col rounded-lg border border-border bg-surface p-4 xl:min-h-[167px] xl:p-5">
           <h2 className="text-[13px] font-medium leading-5 text-text-secondary">{label}</h2>
           {/* com valor, a Disponibilidade mostra o número no centro do medidor */}
           {'percentual' in card && card.percentual !== null

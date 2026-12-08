@@ -13,7 +13,9 @@ describe('Medidor do cartão Disponibilidade', () => {
     const medidor = within(cartao()).getByRole('img', { name: 'Disponibilidade 98,6%: Ótimo' })
     expect(medidor).toHaveAttribute('title', 'Disponibilidade 98,6%: Ótimo')
     expect(within(cartao()).getByText('98,6%')).toBeInTheDocument()
-    expect(within(cartao()).getByText('Ótimo')).toBeInTheDocument()
+    // a palavra tem dois lugares (ao lado do medidor e, no cartão estreito, dentro do arco); o CSS mostra um
+    expect(within(cartao()).getByTestId('estado-disponibilidade')).toHaveTextContent('Ótimo')
+    for (const marco of ['25%', '50%', '75%', '100%']) expect(within(medidor).getByText(marco)).toBeInTheDocument()
     expect(screen.getAllByRole('img')).toHaveLength(1)
   })
 
