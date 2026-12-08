@@ -7,6 +7,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { apiClient } from '@/lib/axios'
 import { clearAuthSession, setAuthSession } from '@/features/auth/session'
 import { ReportsPage } from '../pages/ReportsPage'
+import { RelatoriosPage } from '../pages/RelatoriosPage'
 import { chooseOption } from '@/test/select-helpers'
 import { chooseDate } from '@/test/date-helpers'
 
@@ -113,11 +114,14 @@ describe('ReportsPage', () => {
     expect(screen.queryByText('Tempo médio de atendimento')).not.toBeInTheDocument()
   })
 
-  it('usa um único conjunto de filtros e a exportação fica compacta no canto, sem card Gerar relatório', async () => {
-    render(<ReportsPage />, { wrapper: TestProviders })
+  it('duas abas (39.1): os indicadores não têm gerador e a aba Relatórios tem um único conjunto de filtros', async () => {
+    const view = render(<ReportsPage />, { wrapper: TestProviders })
     await screen.findByText('286 h')
+    expect(within(screen.getByRole('navigation', { name: 'Relatórios e indicadores' })).getAllByRole('link').map((a) => a.getAttribute('href'))).toEqual(['/reports/relatorios', '/reports/indicadores'])
+    expect(screen.queryByRole('combobox', { name: 'Conteúdo da exportação' })).not.toBeInTheDocument()
+    view.unmount()
+    render(<RelatoriosPage />, { wrapper: TestProviders })
     expect(screen.getAllByRole('combobox', { name: 'Hospital' })).toHaveLength(1)
-    expect(screen.queryByText('Gerar relatório')).not.toBeInTheDocument()
     expect(screen.getByRole('combobox', { name: 'Conteúdo da exportação' })).toBeInTheDocument()
     for (const name of ['Exportar Excel', 'Exportar CSV', 'Exportar PDF', 'Opções de exportação']) expect(screen.getByRole('button', { name })).toBeInTheDocument()
   })
@@ -333,8 +337,7 @@ describe('ReportsPage', () => {
 
   it('posição do parque no gerador desliga Desde e Até (a data de referência substitui o período); outro conteúdo religa', async () => {
     const user = userEvent.setup()
-    render(<ReportsPage />, { wrapper: TestProviders })
-    await screen.findByText('286 h')
+    render(<RelatoriosPage />, { wrapper: TestProviders })
     expect(screen.getByRole('button', { name: 'Data inicial' })).toBeEnabled()
     await chooseOption(user, 'Conteúdo da exportação', 'Posição do parque numa data')
     expect(screen.getByRole('button', { name: 'Data inicial' })).toBeDisabled()

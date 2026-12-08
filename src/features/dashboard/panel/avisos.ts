@@ -1,3 +1,4 @@
+import { ROTA_INDICADORES } from '../components/reports-routes'
 import type { UseQueryResult } from '@tanstack/react-query'
 import { plural } from '@/lib/plural'
 import type { ReportIndicators } from '../api/reports'
@@ -31,12 +32,12 @@ export function avisosDoAdmin(ind: IndicatorsQuery, extras: Extras, now = Date.n
   return [
     { key: 'emprestimos', label: 'Empréstimos em atraso', value: pick(ind, d?.emprestimos ? formatCount(d.emprestimos.atrasados) : unknown), note: d?.emprestimos ? `${formatCount(d.emprestimos.abertos)} em aberto` : undefined, tone: (d?.emprestimos?.atrasados ?? 0) > 0 ? 'danger' : 'neutral', to: '/assets?emprestimo=atrasado' },
     { key: 'contratos', label: 'Contratos de SLA vencendo', value: pick(ind, sla ? formatCount(contratosVencendo(sla, now)) : unknown), note: 'em 30 dias', tone: sla && contratosVencendo(sla, now) > 0 ? 'warning' : 'neutral', to: '/hospitals' },
-    { key: 'nao-realizadas', label: 'Visitas não realizadas', value: pick(extras.notDone, notDone ? formatCount(notDone.naoRealizadas) : unknown), note: notDone ? `${formatCount(notDone.emUsoSeguidas?.length ?? 0)} equip. em uso` : undefined, tone: (notDone?.emUsoSeguidas?.length ?? 0) > 0 ? 'warning' : 'neutral', to: '/reports' },
-    { key: 'reincidentes', label: 'Equipamentos reincidentes', value: pick(extras.recurrent, extras.recurrent.data ? formatCount((extras.recurrent.data.equipamentos?.length ?? 0)) : unknown), tone: (extras.recurrent.data?.equipamentos?.length ?? 0) > 0 ? 'warning' : 'neutral', to: '/reports' },
+    { key: 'nao-realizadas', label: 'Visitas não realizadas', value: pick(extras.notDone, notDone ? formatCount(notDone.naoRealizadas) : unknown), note: notDone ? `${formatCount(notDone.emUsoSeguidas?.length ?? 0)} equip. em uso` : undefined, tone: (notDone?.emUsoSeguidas?.length ?? 0) > 0 ? 'warning' : 'neutral', to: ROTA_INDICADORES },
+    { key: 'reincidentes', label: 'Equipamentos reincidentes', value: pick(extras.recurrent, extras.recurrent.data ? formatCount((extras.recurrent.data.equipamentos?.length ?? 0)) : unknown), tone: (extras.recurrent.data?.equipamentos?.length ?? 0) > 0 ? 'warning' : 'neutral', to: ROTA_INDICADORES },
     { key: 'sem-ot', label: 'Resolvidos sem OT', value: pick(ind, formatPercent(d?.resolvidosSemOtPct ?? null)), note: d?.chamadosResolvidosSemOt == null ? undefined : plural(d.chamadosResolvidosSemOt, 'chamado', 'chamados'), tone: 'neutral', to: '/tickets' },
     { key: 'preventiva', label: 'Chamados de preventiva', value: pick(ind, d?.chamadosDePreventiva ? formatCount(d.chamadosDePreventiva.manuais + d.chamadosDePreventiva.automaticos) : unknown), note: d?.chamadosDePreventiva ? plural(d.chamadosDePreventiva.automaticos, 'automático', 'automáticos') : undefined, tone: 'neutral', to: '/tickets' },
-    { key: 'pecas', label: 'Peças trocadas', value: pick(extras.parts, pecas ? formatCount(pecas.reduce((sum, p) => sum + p.pecas, 0)) : unknown), note: pecas ? plural(pecas.reduce((sum, p) => sum + p.trocas, 0), 'troca', 'trocas') : undefined, tone: 'neutral', to: '/reports' },
-    { key: 'avaliacao', label: 'Avaliação média', value: pick(extras.ratings, ratings?.media == null ? unknown : `${formatMetric(ratings.media)} / 5`), note: ratings ? plural(ratings.quantidade, 'avaliação', 'avaliações') : undefined, tone: 'neutral', to: '/reports' },
+    { key: 'pecas', label: 'Peças trocadas', value: pick(extras.parts, pecas ? formatCount(pecas.reduce((sum, p) => sum + p.pecas, 0)) : unknown), note: pecas ? plural(pecas.reduce((sum, p) => sum + p.trocas, 0), 'troca', 'trocas') : undefined, tone: 'neutral', to: ROTA_INDICADORES },
+    { key: 'avaliacao', label: 'Avaliação média', value: pick(extras.ratings, ratings?.media == null ? unknown : `${formatMetric(ratings.media)} / 5`), note: ratings ? plural(ratings.quantidade, 'avaliação', 'avaliações') : undefined, tone: 'neutral', to: ROTA_INDICADORES },
     { key: 'estoque', label: 'Estoque em alerta', value: pick(ind, estoque ? formatCount(estoque.itensAbaixoDoMinimo + estoque.lotesVencendo) : unknown), note: estoque ? `${formatCount(estoque.itensAbaixoDoMinimo)} abaixo do mínimo · ${plural(estoque.lotesVencendo, 'lote vencendo', 'lotes vencendo')}` : undefined, tone: estoque && estoque.itensAbaixoDoMinimo + estoque.lotesVencendo > 0 ? 'warning' : 'neutral', to: '/estoque/alertas' },
   ]
 }

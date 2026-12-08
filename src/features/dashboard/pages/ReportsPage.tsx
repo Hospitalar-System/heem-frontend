@@ -2,13 +2,14 @@ import { useMemo, useState } from 'react'
 import { endOfSystemDay, startOfSystemDay } from '@/lib/system-day'
 import { AdminPageShell } from '@/components/layout/AdminPageShell'
 import { useHospitals, useSectors } from '@/features/assets/api/assets'
-import { MOVIMENTACAO_ESTOQUE_CONTEUDO, ORCAMENTOS_CONTEUDO, POSICAO_PARQUE_CONTEUDO, useNotDoneVisits, useQualityAnalysis, useRecurrentEquipments, useTicketRatings, useReportBacklog, useReportIndicators, useReportPartReplacements, useReportTopEquipment, useRiskCompliance } from '../api/reports'
+import { useNotDoneVisits, useQualityAnalysis, useRecurrentEquipments, useTicketRatings, useReportBacklog, useReportIndicators, useReportPartReplacements, useReportTopEquipment, useRiskCompliance } from '../api/reports'
 import { ReportQualityAnalysis } from '../components/ReportQualityAnalysis'
 import { ReportNotDoneVisits } from '../components/ReportNotDoneVisits'
 import { ReportTicketRatings } from '../components/ReportTicketRatings'
 import { ReportRecurrentEquipment } from '../components/ReportRecurrentEquipment'
 import type { ReportFilters, ReportGrouping } from '../api/reports'
-import { ExportBuilder } from '../components/ExportBuilder'
+import { ReportsNav } from '../components/ReportsNav'
+import { periodoDoMes } from '../components/report-period'
 import { ReportBacklog } from '../components/ReportBacklog'
 import { ReportGroups } from '../components/ReportGroups'
 import { ReportIndicatorCards } from '../components/ReportIndicatorCards'
@@ -21,18 +22,6 @@ import { SectionError, SectionSkeleton } from '../components/report-ui'
 import { Select } from '@/components/ui/Select'
 import { FilterBar } from '@/components/ui/FilterBar'
 import { DatePicker } from '@/components/ui/DatePicker'
-
-function dateRange() {
-  const now = new Date()
-  return {
-    desde: new Date(Date.UTC(now.getFullYear(), now.getMonth(), 1)).toISOString(),
-    ate: new Date(Date.UTC(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59, 999)).toISOString(),
-  }
-}
-
-function dateInputValue(value: string) {
-  return value.slice(0, 10)
-}
 
 const startOfDay = startOfSystemDay
 const endOfDay = endOfSystemDay
@@ -47,17 +36,12 @@ const riskLabels: Record<string, string> = {
 }
 
 export function ReportsPage() {
-  const initialRange = useMemo(dateRange, [])
-  const [desde, setDesde] = useState(dateInputValue(initialRange.desde))
-  const [ate, setAte] = useState(dateInputValue(initialRange.ate))
+  const inicial = useMemo(() => periodoDoMes(), [])
+  const [desde, setDesde] = useState(inicial.desde)
+  const [ate, setAte] = useState(inicial.ate)
   const [hospitalId, setHospitalId] = useState('')
   const [setorId, setSetorId] = useState('')
   const [agrupar, setAgrupar] = useState<ReportGrouping>('hospital')
-  // Story 24.4: com "Posição do parque" no gerador, a data de referência substitui o período: Desde e Até ficam desligados.
-  const [exportContent, setExportContent] = useState('')
-  const periodOff = exportContent === POSICAO_PARQUE_CONTEUDO
-  // Story 30.8: a movimentação do estoque não usa setor nem agrupamento.
-  const estoqueOff = exportContent === MOVIMENTACAO_ESTOQUE_CONTEUDO || exportContent === ORCAMENTOS_CONTEUDO
   const hospitals = useHospitals()
   const sectors = useSectors(hospitalId)
   const filters: ReportFilters = {
@@ -80,15 +64,16 @@ export function ReportsPage() {
 
   return (
     <AdminPageShell help="relatorios" title="Relatórios & Indicadores" subtitle="Indicadores de manutenção e conformidade">
+      <ReportsNav />
       <div className="space-y-5">
-        <FilterBar label="Filtros do relatório" className="items-end" dense>
+        <FilterBar label="Filtros dos indicadores" className="items-end" dense>
           <label className="grid min-w-0 gap-1 text-xs text-text-secondary">
             <span>Desde</span>
-            <DatePicker size="sm" required aria-label="Data inicial" value={desde} max={ate || undefined} disabled={periodOff} onChange={setDesde} />
+            <DatePicker size="sm" required aria-label="Data inicial" value={desde} max={ate || undefined} onChange={setDesde} />
           </label>
           <label className="grid min-w-0 gap-1 text-xs text-text-secondary">
             <span>Até</span>
-            <DatePicker size="sm" required aria-label="Data final" value={ate} min={desde || undefined} disabled={periodOff} onChange={setAte} />
+            <DatePicker size="sm" required aria-label="Data final" value={ate} min={desde || undefined} onChange={setAte} />
           </label>
           <label className="grid min-w-0 gap-1 text-xs text-text-secondary">
             <span>Hospital</span>
@@ -96,13 +81,12 @@ export function ReportsPage() {
           </label>
           <label className="grid min-w-0 gap-1 text-xs text-text-secondary">
             <span>Setor</span>
-            <Select size="sm" aria-label="Setor" value={setorId} disabled={!hospitalId || estoqueOff} onChange={setSetorId} options={[{ value: '', label: 'Todos' }, ...(sectors.data ?? []).map((sector) => ({ value: sector.id, label: sector.nome }))]} />
+            <Select size="sm" aria-label="Setor" value={setorId} disabled={!hospitalId} onChange={setSetorId} options={[{ value: '', label: 'Todos' }, ...(sectors.data ?? []).map((sector) => ({ value: sector.id, label: sector.nome }))]} />
           </label>
           <label className="grid min-w-0 gap-1 text-xs text-text-secondary">
             <span>Agrupar por</span>
-            <Select size="sm" aria-label="Agrupar por" value={agrupar} disabled={estoqueOff} onChange={(next) => setAgrupar(next as ReportGrouping)} options={[{ value: 'hospital', label: 'Hospital' }, { value: 'setor', label: 'Setor' }]} />
+            <Select size="sm" aria-label="Agrupar por" value={agrupar} onChange={(next) => setAgrupar(next as ReportGrouping)} options={[{ value: 'hospital', label: 'Hospital' }, { value: 'setor', label: 'Setor' }]} />
           </label>
-          <ExportBuilder filters={{ desde, ate, hospitalId, setorId, invalidRange }} onContentChange={setExportContent} />
         </FilterBar>
 
         {invalidRange && <p role="alert" className="text-xs text-danger">Informe um período válido: a data inicial deve ser anterior ou igual à data final.</p>}
