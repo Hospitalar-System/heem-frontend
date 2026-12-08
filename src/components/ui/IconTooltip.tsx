@@ -1,13 +1,37 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
+
+const MARGEM = 8
 
 /**
  * Ícone com explicação (padrão pedido pelo Pedro): o texto aparece no hover, no foco do teclado e no toque, e é também
  * o nome acessível. A cor nunca carrega a informação sozinha: o texto diz tudo.
  */
-export function IconTooltip({ label, children, className = '', align = 'center' }: { label: string; children: ReactNode; className?: string; align?: 'center' | 'end' }) {
+export function IconTooltip({ label, children, className = '' }: { label: string; children: ReactNode; className?: string }) {
   const [open, setOpen] = useState(false)
   const id = useId()
   const ref = useRef<HTMLSpanElement>(null)
+  const dica = useRef<HTMLSpanElement>(null)
+
+  // A dica vai para o body, em posição fixa: tabela ou cartão com overflow não a cortam, e perto da borda ela abre para dentro da tela.
+  useLayoutEffect(() => {
+    if (!open || !ref.current || !dica.current) return
+    const alvo = ref.current.getBoundingClientRect()
+    const { offsetWidth: largura, offsetHeight: altura } = dica.current
+    const maximo = document.documentElement.clientWidth - largura - MARGEM
+    const acima = alvo.top - altura - 6
+    dica.current.style.left = `${Math.max(MARGEM, Math.min(alvo.left + alvo.width / 2 - largura / 2, maximo))}px`
+    dica.current.style.top = `${acima >= MARGEM ? acima : alvo.bottom + 6}px`
+  }, [open, label])
+
+  // Rolar deixaria a dica fora do lugar.
+  useEffect(() => {
+    if (!open) return
+    const fechar = () => setOpen(false)
+    window.addEventListener('scroll', fechar, true)
+    window.addEventListener('resize', fechar)
+    return () => { window.removeEventListener('scroll', fechar, true); window.removeEventListener('resize', fechar) }
+  }, [open])
 
   // No toque, fecha ao tocar fora.
   useEffect(() => {
@@ -30,6 +54,6 @@ export function IconTooltip({ label, children, className = '', align = 'center' 
     >
       {children}
     </button>
-    {open ? <span id={id} role="tooltip" className={`pointer-events-none absolute bottom-[calc(100%+6px)] z-50 w-max max-w-[16rem] whitespace-normal rounded-md border border-border bg-surface px-2.5 py-1.5 text-left text-[11px] font-medium leading-4 text-text-primary shadow-lg ${align === 'end' ? 'right-0' : 'left-1/2 -translate-x-1/2'}`}>{label}</span> : null}
+    {open ? createPortal(<span ref={dica} id={id} role="tooltip" className="pointer-events-none fixed left-0 top-0 z-[100] w-max max-w-[min(16rem,calc(100vw-16px))] whitespace-normal rounded-md border border-border bg-surface px-2.5 py-1.5 text-left text-[11px] font-medium leading-4 text-text-primary shadow-lg">{label}</span>, document.body) : null}
   </span>
 }
