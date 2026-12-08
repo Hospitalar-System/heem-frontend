@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState, type PropsWithChildren } from 'react'
-import { MemoryRouter, useLocation } from 'react-router-dom'
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { apiClient } from '@/lib/axios'
 import { clearAuthSession, setAuthSession } from '@/features/auth/session'
@@ -23,8 +23,11 @@ function LocationProbe() {
 
 function TestProviders({ children }: PropsWithChildren) {
   const [client] = useState(() => new QueryClient({ defaultOptions: { queries: { retry: false } } }))
-  return <QueryClientProvider client={client}><MemoryRouter>{children}<LocationProbe /></MemoryRouter></QueryClientProvider>
+  return <QueryClientProvider client={client}><MemoryRouter initialEntries={[`/reports/indicadores${aba ? `/${aba}` : ''}`]}><Routes><Route path="/reports/indicadores/:tema?" element={children} /></Routes><LocationProbe /></MemoryRouter></QueryClientProvider>
 }
+
+/** Slug da aba aberta no próximo render; vazio é a Visão geral. */
+let aba = ''
 
 const preventiva = { atrasadas: 2, concluidasNoPrazo: 19, concluidasForaDoPrazo: 3, percentualNoPrazo: 86.4, canceladas: 1 }
 const indicatorsFixture = {
@@ -67,6 +70,7 @@ function rowNames(table: HTMLElement) {
 describe('ReportsPage', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    aba = ''
     clearAuthSession()
     setAuthSession('token', { id: 'user-1', name: 'Ana', roles: ['admin_cliente'], tenantId: 'tenant-1' })
     vi.mocked(apiClient.get).mockImplementation(async (url) => {
@@ -84,24 +88,70 @@ describe('ReportsPage', () => {
     vi.mocked(apiClient.post).mockResolvedValue({ data: { id: 'export-1', status: 'pendente', urlDownload: null } } as never)
   })
 
-  it('shows API indicators and omits Figma demo values', async () => {
+  it('nenhum indicador some (39.3): cada valor das leituras aparece na aba do seu tema', async () => {
+    const cartao = (nome: string) => within(screen.getByRole('region', { name: 'Indicadores do período' })).getByRole('article', { name: nome })
+    const user = userEvent.setup()
     render(<ReportsPage />, { wrapper: TestProviders })
+    const temas = within(screen.getByRole('navigation', { name: 'Temas dos indicadores' }))
+    expect(temas.getAllByRole('link').map((link) => link.textContent)).toEqual(['Visão geral', 'Chamados', 'Preventivas e OTs', 'Equipamentos', 'Estoque e compras', 'Custos e contratos', 'Equipe'])
+    expect(await screen.findByRole('link', { name: 'Ver Chamados' })).toHaveAttribute('href', '/reports/indicadores/chamados')
 
-    expect(await screen.findByText('286 h')).toBeInTheDocument()
-    const cards = within(screen.getByRole('region', { name: 'Indicadores do período' }))
-    expect(cards.getByRole('article', { name: 'MTTA — tempo médio de atendimento' })).toHaveTextContent('2,4 h')
-    expect(cards.getByRole('article', { name: 'MTTR — tempo médio de resolução' })).toHaveTextContent('8,1 h')
-    expect(cards.getByRole('article', { name: 'Disponibilidade média' })).toHaveTextContent('97,4%')
-    expect(cards.getByRole('article', { name: 'SLA de atendimento cumprido' })).toHaveTextContent('91,3%')
-    expect(cards.getByRole('article', { name: 'SLA de resolução cumprido' })).toHaveTextContent('84,7%')
-    expect(screen.getByText('Conformidade por nível de risco')).toBeInTheDocument()
-    expect(screen.getByText('94%')).toBeInTheDocument()
-    expect(screen.queryByText(/API ainda não disponibiliza essa agregação/)).not.toBeInTheDocument()
+    await user.click(temas.getByRole('link', { name: 'Chamados' }))
+    expect(cartao('MTTA — tempo médio de atendimento')).toHaveTextContent('2,4 h')
+    expect(cartao('MTTR — tempo médio de resolução')).toHaveTextContent('8,1 h')
+    expect(cartao('Tempo de triagem')).toHaveTextContent('3,7 h')
+    expect(cartao('Espera de peça')).toHaveTextContent('12,5 h')
+    expect(cartao('SLA de atendimento cumprido')).toHaveTextContent('91,3%')
+    expect(cartao('SLA de resolução cumprido')).toHaveTextContent('84,7%')
+    expect(await screen.findByLabelText('Total do backlog')).toHaveTextContent('11')
+
+    await user.click(temas.getByRole('link', { name: 'Equipamentos' }))
+    expect(cartao('MTBF médio')).toHaveTextContent('286 h')
+    expect(cartao('Disponibilidade média')).toHaveTextContent('97,4%')
+    expect(await screen.findByText('94%')).toBeInTheDocument()
+
+    await user.click(temas.getByRole('link', { name: 'Preventivas e OTs' }))
+    expect(screen.getByRole('region', { name: 'Ordens de trabalho no período' })).toHaveTextContent('23')
+    expect(screen.getByText('Santa Casa')).toBeInTheDocument()
+
+    await user.click(temas.getByRole('link', { name: 'Equipe' }))
+    expect(await screen.findByRole('region', { name: 'Qualidade da análise' })).toBeInTheDocument()
+  })
+
+  it('filtro que não se aplica à aba não aparece, e o setor volta ao retornar (39.3)', async () => {
+    aba = 'chamados'
+    const user = userEvent.setup()
+    render(<ReportsPage />, { wrapper: TestProviders })
+    await chooseOption(user, 'Hospital', 'Santa Casa')
+    await chooseOption(user, 'Setor', 'UTI Adulto')
+    expect(screen.queryByRole('combobox', { name: 'Agrupar por' })).not.toBeInTheDocument()
+    const temas = within(screen.getByRole('navigation', { name: 'Temas dos indicadores' }))
+    await user.click(temas.getByRole('link', { name: 'Custos e contratos' }))
+    expect(screen.queryByRole('combobox', { name: 'Setor' })).not.toBeInTheDocument()
+    expect(screen.getByRole('combobox', { name: 'Hospital' })).toHaveTextContent('Santa Casa')
+    await user.click(temas.getByRole('link', { name: 'Chamados' }))
+    expect(screen.getByRole('combobox', { name: 'Setor' })).toHaveTextContent('UTI Adulto')
+  })
+
+  it.each([
+    ['preventivas-ots', { tema: 'preventivas_ots', agrupar: 'hospital' }],
+    ['custos-contratos', { tema: 'custos_contratos' }],
+    ['', { tema: 'visao_geral' }],
+  ])('Exportar da aba "%s" pede o relatório de indicadores do tema (39.3)', async (slug, esperado) => {
+    aba = slug
+    const user = userEvent.setup()
+    render(<ReportsPage />, { wrapper: TestProviders })
+    await user.click(screen.getByRole('button', { name: 'Exportar Excel' }))
+    await waitFor(() => expect(apiClient.post).toHaveBeenCalledWith('/relatorios/exportacoes', expect.objectContaining({ conteudo: 'indicadores', formato: 'xlsx', ...esperado })))
+    const body = vi.mocked(apiClient.post).mock.calls[0][1] as Record<string, unknown>
+    expect('agrupar' in body).toBe('agrupar' in esperado)
+    expect(body).not.toHaveProperty('setorId')
   })
 
   it('pede o período do relatório em limites de dia do fuso do sistema (início 03:00 UTC, fim 02:59:59.999 UTC do dia seguinte)', async () => {
+    aba = 'chamados'
     render(<ReportsPage />, { wrapper: TestProviders })
-    await screen.findByText('286 h')
+    await screen.findByText('2,4 h')
     const params = vi.mocked(apiClient.get).mock.calls.find(([url]) => url === '/relatorios/top-equipamentos')?.[1]?.params as { desde: string; ate: string }
     expect(params.desde).toMatch(/^\d{4}-\d{2}-01T03:00:00\.000Z$/)
     expect(params.ate).toMatch(/^\d{4}-\d{2}-\d{2}T02:59:59\.999Z$/)
@@ -109,14 +159,14 @@ describe('ReportsPage', () => {
 
   it('pede os indicadores com agrupar=hospital e não usa campos deprecated', async () => {
     render(<ReportsPage />, { wrapper: TestProviders })
-    await screen.findByText('286 h')
+    await screen.findByText('2,4 h')
     expect(apiClient.get).toHaveBeenCalledWith('/relatorios/indicadores', { params: expect.objectContaining({ agrupar: 'hospital', desde: expect.any(String), ate: expect.any(String) }) })
     expect(screen.queryByText('Tempo médio de atendimento')).not.toBeInTheDocument()
   })
 
   it('duas abas (39.1): os indicadores não têm gerador e a aba Relatórios é o catálogo', async () => {
     const view = render(<ReportsPage />, { wrapper: TestProviders })
-    await screen.findByText('286 h')
+    await screen.findByText('2,4 h')
     expect(within(screen.getByRole('navigation', { name: 'Relatórios e indicadores' })).getAllByRole('link').map((a) => a.getAttribute('href'))).toEqual(['/reports/relatorios', '/reports/indicadores'])
     expect(screen.queryByRole('combobox', { name: 'Conteúdo da exportação' })).not.toBeInTheDocument()
     view.unmount()
@@ -125,6 +175,7 @@ describe('ReportsPage', () => {
   })
 
   it('explica MTTA, MTTR e MTBF e mostra as severidades da disponibilidade', async () => {
+    aba = 'chamados'
     render(<ReportsPage />, { wrapper: TestProviders })
     const legend = within(await screen.findByRole('region', { name: 'Legenda dos indicadores' }))
     expect(legend.getByText(/da abertura do chamado até a primeira resposta/)).toBeInTheDocument()
@@ -134,6 +185,7 @@ describe('ReportsPage', () => {
   })
 
   it('conformidade mostra os níveis de risco com rótulo e acento (Alto, Médio, Baixo)', async () => {
+    aba = 'equipamentos'
     vi.mocked(apiClient.get).mockImplementation(async (url) => {
       if (url === '/relatorios/conformidade') return { data: [{ nivelRisco: 'ALTO', percentualConforme: 90, totalMedicoes: 5 }, { nivelRisco: 'MEDIO', percentualConforme: null, totalMedicoes: 0 }, { nivelRisco: 'BAIXO', percentualConforme: null, totalMedicoes: 0 }] } as never
       if (url === '/relatorios/indicadores') return { data: indicatorsFixture } as never
@@ -150,6 +202,7 @@ describe('ReportsPage', () => {
   })
 
   it('mostra os KPIs de preventiva', async () => {
+    aba = 'preventivas-ots'
     render(<ReportsPage />, { wrapper: TestProviders })
     const section = within(await screen.findByRole('region', { name: 'Ordens de trabalho no período' }))
     expect(section.getByRole('group', { name: 'Preventivas atrasadas' })).toHaveTextContent('2')
@@ -158,6 +211,7 @@ describe('ReportsPage', () => {
   })
 
   it('mostra a tabela agrupada com traços para valores sem dado e troca para setor', async () => {
+    aba = 'preventivas-ots'
     const user = userEvent.setup()
     render(<ReportsPage />, { wrapper: TestProviders })
     const table = await screen.findByRole('table', { name: 'Indicadores por hospital' })
@@ -169,6 +223,7 @@ describe('ReportsPage', () => {
   })
 
   it('renderiza o backlog por severidade e faixa de idade e ordena pelas colunas', async () => {
+    aba = 'chamados'
     const user = userEvent.setup()
     render(<ReportsPage />, { wrapper: TestProviders })
     const table = await screen.findByRole('table', { name: /Backlog de chamados/ })
@@ -180,6 +235,7 @@ describe('ReportsPage', () => {
   })
 
   it('cada linha e célula do backlog é um link para a lista de chamados já filtrada, mantendo hospital e setor', async () => {
+    aba = 'chamados'
     const user = userEvent.setup()
     render(<ReportsPage />, { wrapper: TestProviders })
     const table = await screen.findByRole('table', { name: /Backlog de chamados/ })
@@ -199,6 +255,7 @@ describe('ReportsPage', () => {
   })
 
   it('backlog: só células com chamados ganham cor por faixa (verde, amarelo, vermelho) e o rótulo da faixa fica acessível', async () => {
+    aba = 'chamados'
     render(<ReportsPage />, { wrapper: TestProviders })
     const table = await screen.findByRole('table', { name: /Backlog de chamados/ })
     const alta = within(table).getByRole('row', { name: /Alta/ })
@@ -215,6 +272,7 @@ describe('ReportsPage', () => {
   })
 
   it('top de equipamentos: o nome é um link que leva aos chamados do equipamento no período do relatório', async () => {
+    aba = 'chamados'
     const user = userEvent.setup()
     render(<ReportsPage />, { wrapper: TestProviders })
     const table = await screen.findByRole('table', { name: 'Equipamentos com mais chamados no período' })
@@ -226,6 +284,7 @@ describe('ReportsPage', () => {
   })
 
   it('renderiza o top de equipamentos, ordena e trata equipamento excluído e MTBF nulo', async () => {
+    aba = 'chamados'
     const user = userEvent.setup()
     render(<ReportsPage />, { wrapper: TestProviders })
     const table = await screen.findByRole('table', { name: 'Equipamentos com mais chamados no período' })
@@ -238,9 +297,10 @@ describe('ReportsPage', () => {
   })
 
   it('envia hospital e setor ao backlog (sem período) e ao top de equipamentos', async () => {
+    aba = 'chamados'
     const user = userEvent.setup()
     render(<ReportsPage />, { wrapper: TestProviders })
-    await screen.findByText('286 h')
+    await screen.findByText('2,4 h')
     expect(apiClient.get).toHaveBeenCalledWith('/relatorios/backlog', { params: {} })
     await chooseOption(user, 'Hospital', 'Santa Casa')
     await chooseOption(user, 'Setor', 'UTI Adulto')
@@ -250,6 +310,7 @@ describe('ReportsPage', () => {
   })
 
   it('mostra estados vazios para backlog e top sem dados, sem erro', async () => {
+    aba = 'chamados'
     vi.mocked(apiClient.get).mockImplementation(async (url) => {
       if (url === '/relatorios/indicadores') return { data: { ...indicatorsFixture, grupos: [] } } as never
       if (url === '/relatorios/backlog') return { data: { porSeveridade: [], total: 0 } } as never
@@ -259,11 +320,11 @@ describe('ReportsPage', () => {
     render(<ReportsPage />, { wrapper: TestProviders })
     expect(await screen.findByText('Nenhum chamado em aberto para os filtros selecionados.')).toBeInTheDocument()
     expect(screen.getByText('Nenhum chamado aberto no período para os filtros selecionados.')).toBeInTheDocument()
-    expect(screen.getByText('Nenhum grupo encontrado para os filtros selecionados.')).toBeInTheDocument()
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 
   it('mostra skeletons enquanto backlog e top carregam', async () => {
+    aba = 'chamados'
     vi.mocked(apiClient.get).mockImplementation((url) => {
       if (url === '/relatorios/backlog' || url === '/relatorios/top-equipamentos') return new Promise(() => {}) as never
       return Promise.resolve({ data: url === '/relatorios/indicadores' ? indicatorsFixture : [] }) as never
@@ -274,6 +335,7 @@ describe('ReportsPage', () => {
   })
 
   it('mostra o ProblemDetail de 403 em backlog e top sem derrubar os indicadores e permite tentar de novo', async () => {
+    aba = 'chamados'
     const user = userEvent.setup()
     const forbidden = { response: { status: 403, data: { detail: 'Acesso negado ao relatório.' } } }
     let denied = true
@@ -286,7 +348,7 @@ describe('ReportsPage', () => {
       return { data: [] } as never
     })
     render(<ReportsPage />, { wrapper: TestProviders })
-    expect(await screen.findByText('286 h')).toBeInTheDocument()
+    expect(await screen.findByText('2,4 h')).toBeInTheDocument()
     expect((await screen.findAllByText('Acesso negado ao relatório.')).length).toBe(2)
     denied = false
     await user.click(screen.getAllByRole('button', { name: 'Tentar novamente' })[0])
@@ -305,6 +367,7 @@ describe('ReportsPage', () => {
   })
 
   it('qualidade da análise (Story 23.4): janela, totais, técnicos ordenados pelo percentual e casos com aviso de truncamento', async () => {
+    aba = 'equipe'
     render(<ReportsPage />, { wrapper: TestProviders })
     const section = await screen.findByRole('region', { name: 'Qualidade da análise' })
     expect(within(section).getByText(/em até 45 dias/)).toBeInTheDocument()
@@ -319,11 +382,12 @@ describe('ReportsPage', () => {
   })
 
   it('qualidade da análise usa o período e o hospital, sem o setor', async () => {
+    aba = 'equipe'
     const user = userEvent.setup()
     render(<ReportsPage />, { wrapper: TestProviders })
     await screen.findByRole('region', { name: 'Qualidade da análise' })
     await chooseOption(user, 'Hospital', 'Santa Casa')
-    await chooseOption(user, 'Setor', 'UTI Adulto')
+    expect(screen.queryByRole('combobox', { name: 'Setor' })).not.toBeInTheDocument()
     await waitFor(() => {
       const calls = vi.mocked(apiClient.get).mock.calls.filter(([url]) => url === '/relatorios/qualidade-analise')
       const last = calls.at(-1)?.[1] as { params: Record<string, string> }
@@ -337,7 +401,7 @@ describe('ReportsPage', () => {
   it('impede um período invertido: dias anteriores ao início ficam desabilitados', async () => {
     const user = userEvent.setup()
     render(<ReportsPage />, { wrapper: TestProviders })
-    await screen.findByText('286 h')
+    await screen.findByText('2,4 h')
     await chooseDate(user, 'Data inicial', '2026-07-31')
     await user.click(screen.getByRole('button', { name: 'Data final' }))
     while (screen.getByTestId('datepicker-title').textContent !== 'julho de 2026') await user.click(screen.getByRole('button', { name: 'Mês anterior' }))

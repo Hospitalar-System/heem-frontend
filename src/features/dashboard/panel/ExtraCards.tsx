@@ -42,10 +42,10 @@ export function AgendaCard({ query }: { query: IndicatorsQuery }) {
 }
 
 /** Estoque (Epic 30): alertas, valor parado e itens mais usados. */
-export function StockCard({ query }: { query: IndicatorsQuery }) {
+export function StockCard({ query, janela = WINDOW }: { query: IndicatorsQuery; janela?: string }) {
   const e = query.data?.estoque ?? null
   const maisUsados = Array.isArray(e?.maisUsados) ? e.maisUsados.slice(0, 3) : []
-  return <ExtraCard id="extra-stock" title="Estoque" subtitle="Alertas e consumo" chip={WINDOW}>
+  return <ExtraCard id="extra-stock" title="Estoque" subtitle="Alertas e consumo" chip={janela}>
     {query.isPending ? <ExtraLoading label="Carregando o estoque" />
       : query.isError ? <ExtraError message="Não foi possível carregar o estoque." onRetry={() => void query.refetch()} />
       : !e ? <ExtraEmpty title="Sem dados de estoque" hint="Aparecem quando houver itens e movimentações." />
@@ -66,11 +66,11 @@ export function StockCard({ query }: { query: IndicatorsQuery }) {
 }
 
 /** Custos e orçamentos (Epics 28 e 32). */
-export function CostsCard({ query }: { query: IndicatorsQuery }) {
+export function CostsCard({ query, janela = WINDOW }: { query: IndicatorsQuery; janela?: string }) {
   const c = query.data?.custos ?? null
   const o = query.data?.orcamentos ?? null
   const maisCaros = (c?.maisCaros ?? []).slice(0, 3)
-  return <ExtraCard id="extra-costs" title="Custos e orçamentos" subtitle="Manutenção e aprovações" chip={WINDOW}>
+  return <ExtraCard id="extra-costs" title="Custos e orçamentos" subtitle="Manutenção e aprovações" chip={janela}>
     {query.isPending ? <ExtraLoading label="Carregando custos e orçamentos" />
       : query.isError ? <ExtraError message="Não foi possível carregar custos e orçamentos." onRetry={() => void query.refetch()} />
       : !c && !o ? <ExtraEmpty title="Sem custos nem orçamentos" hint="Aparecem quando houver lançamentos ou orçamentos no período." />
@@ -88,11 +88,11 @@ export function CostsCard({ query }: { query: IndicatorsQuery }) {
 }
 
 /** Compras (Epic 37): requisições abertas, tempo até a entrada, economia e gasto por fornecedor. Só o administrador; sem o bloco, o cartão não aparece. */
-export function ComprasCard({ query }: { query: IndicatorsQuery }) {
+export function ComprasCard({ query, janela = WINDOW }: { query: IndicatorsQuery; janela?: string }) {
   const c = query.data?.compras ?? null
   if (!query.isPending && !query.isError && !c) return null
   const fornecedores = (c?.gastoPorFornecedor ?? []).slice(0, 3)
-  return <ExtraCard id="extra-compras" title="Compras" subtitle="Requisições, economia e fornecedores" chip={WINDOW}>
+  return <ExtraCard id="extra-compras" title="Compras" subtitle="Requisições, economia e fornecedores" chip={janela}>
     {query.isPending ? <ExtraLoading label="Carregando as compras" />
       : query.isError ? <ExtraError message="Não foi possível carregar as compras." onRetry={() => void query.refetch()} />
       : c ? <>
@@ -111,7 +111,7 @@ export function ComprasCard({ query }: { query: IndicatorsQuery }) {
 }
 
 /** Contratos de manutenção (Epic 38): vigentes, vencendo, equipamentos sem cobertura e custo anual. Só o administrador; sem o bloco, o cartão não aparece. */
-export function ContratosCard({ query }: { query: IndicatorsQuery }) {
+export function ContratosCard({ query, hospitalId }: { query: IndicatorsQuery; hospitalId?: string }) {
   const c = query.data?.contratos ?? null
   if (!query.isPending && !query.isError && !c) return null
   const hospitais = (c?.custoAnualPorHospital ?? []).slice(0, 3)
@@ -125,34 +125,34 @@ export function ContratosCard({ query }: { query: IndicatorsQuery }) {
           <ExtraRow label="Equipamentos sem cobertura" value={formatCount(c.equipamentosSemCobertura)} tone={c.equipamentosSemCobertura > 0 ? 'warning' : 'neutral'} to="/assets?contrato=sem" />
           <ExtraRow label="Custo anual dos contratos" value={c.custoAnual == null ? '—' : formatBRL(c.custoAnual)} />
         </div>
-        <VigentesPorTipo />
+        <VigentesPorTipo hospitalId={hospitalId} />
         {hospitais.length ? <ExtraSub title="Custo anual por hospital"><ol aria-label="Custo anual por hospital">{hospitais.map((h, index) => <li key={h.hospitalId} className="flex justify-between gap-3 py-1 text-[13px]"><span className="min-w-0 truncate text-text-primary" title={`${index + 1}. ${h.hospitalNome}`}>{index + 1}. {h.hospitalNome}</span><span className="shrink-0 tabular-nums text-text-secondary">{formatBRL(h.custoAnual)}</span></li>)}</ol></ExtraSub> : null}
       </> : null}
   </ExtraCard>
 }
 
 /** Divisão dos vigentes por tipo: o total de cada um vem do X-Total-Count da própria lista de contratos. */
-function VigentesPorTipo() {
-  const terceirizado = useVigentesDoTipo('terceirizado')
-  const servico = useVigentesDoTipo('prestacao_servico')
+function VigentesPorTipo({ hospitalId }: { hospitalId?: string }) {
+  const terceirizado = useVigentesDoTipo('terceirizado', hospitalId)
+  const servico = useVigentesDoTipo('prestacao_servico', hospitalId)
   if (terceirizado === undefined || servico === undefined) return null
   const linhas = [{ label: 'Terceirizado', total: terceirizado }, { label: 'Prestação de serviço', total: servico }]
   return <ExtraSub title="Vigentes por tipo"><ul aria-label="Contratos vigentes por tipo">{linhas.map((l) => <li key={l.label} aria-label={`${l.label}: ${formatCount(l.total)}`} className="flex justify-between gap-3 py-1 text-[13px]"><span className="min-w-0 truncate text-text-primary">{l.label}</span><span className="shrink-0 tabular-nums text-text-secondary">{formatCount(l.total)}</span></li>)}</ul></ExtraSub>
 }
 
-function useVigentesDoTipo(tipo: TipoContrato): number | undefined {
-  return useContratosPage({ tipo, situacao: 'vigente' }, { pagina: 0, tamanho: 1 }).data?.total
+function useVigentesDoTipo(tipo: TipoContrato, hospitalId?: string): number | undefined {
+  return useContratosPage({ tipo, situacao: 'vigente', ...(hospitalId ? { hospitalId } : {}) }, { pagina: 0, tamanho: 1 }).data?.total
 }
 
 /** Produtividade (Epic 23): top 5 técnicos por OTs concluídas e o tempo médio de execução. */
-export function ProductivityCard({ query }: { query: IndicatorsQuery }) {
+export function ProductivityCard({ query, janela = WINDOW }: { query: IndicatorsQuery; janela?: string }) {
   const lista = (query.data?.produtividadeTecnicos ?? []).slice(0, 5)
   const max = Math.max(1, ...lista.map((t) => t.otsConcluidas))
   const total = lista.reduce((sum, t) => sum + t.otsConcluidas, 0)
   const comTempo = lista.filter((t) => t.tempoMedioExecucaoMin != null)
   const pesoTempo = comTempo.reduce((sum, t) => sum + t.otsConcluidas, 0)
   const tempoGeral = pesoTempo > 0 ? comTempo.reduce((sum, t) => sum + (t.tempoMedioExecucaoMin as number) * t.otsConcluidas, 0) / pesoTempo : null
-  return <ExtraCard id="extra-productivity" title="Produtividade" subtitle="OTs concluídas por técnico" chip={WINDOW}>
+  return <ExtraCard id="extra-productivity" title="Produtividade" subtitle="OTs concluídas por técnico" chip={janela}>
     {query.isPending ? <ExtraLoading label="Carregando a produtividade" />
       : query.isError ? <ExtraError message="Não foi possível carregar a produtividade." onRetry={() => void query.refetch()} />
       : lista.length === 0 ? <ExtraEmpty title="Sem OTs concluídas por técnico" hint="Aparecem quando houver OTs concluídas no período." />

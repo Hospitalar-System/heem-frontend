@@ -44,7 +44,7 @@ export interface ExportFiltersSummary {
  * Exportação compacta: "Conteúdo [tipo] [opções] [Excel] [CSV] [PDF]". Nível, orientação e filtros de OT ficam
  * num popover do botão de opções. Período, hospital e setor vêm dos filtros da página.
  */
-export function ExportBuilder({ filters, conteudos, semSeletorDeConteudo }: { filters: ExportFiltersSummary; /** Na página de um relatório o conteúdo já está escolhido. */ semSeletorDeConteudo?: boolean; /** Restringe os conteúdos (ex.: a tela de Custos só exporta custos); o primeiro é o inicial. */ conteudos?: readonly ExportBuilderValues['conteudo'][] }) {
+export function ExportBuilder({ filters, conteudos, semSeletorDeConteudo, extra }: { filters: ExportFiltersSummary; /** Campos a mais no pedido (ex.: o tema da aba de indicadores). */ extra?: Pick<ExportRequest, 'tema' | 'agrupar'>; /** Na página de um relatório o conteúdo já está escolhido. */ semSeletorDeConteudo?: boolean; /** Restringe os conteúdos (ex.: a tela de Custos só exporta custos); o primeiro é o inicial. */ conteudos?: readonly ExportBuilderValues['conteudo'][] }) {
   const { desde, ate, hospitalId, setorId, invalidRange } = filters
   const ids = useId()
   const [values, setValues] = useState<ExportBuilderValues>(() => defaultExportValues(new Date(), conteudos?.[0]))
@@ -135,7 +135,7 @@ export function ExportBuilder({ filters, conteudos, semSeletorDeConteudo }: { fi
     }
     setCampaignError(false)
     setMenuOpen(false)
-    send(buildExportBody({ ...values, formato, desde, ate, hospitalId, setorId: hospitalId && usesSector(conteudo) ? setorId : '' }))
+    send({ ...buildExportBody({ ...values, formato, desde, ate, hospitalId, setorId: hospitalId && usesSector(conteudo) ? setorId : '' }), ...extra })
   }
 
   const busy = flow.phase === 'requesting' || flow.phase === 'generating'

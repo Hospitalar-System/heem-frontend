@@ -89,7 +89,7 @@ export const routes = [
   { path: '/assets/:id', element: <RequireRole><RequireEquipmentRole><Suspense fallback={<RouteContentFallback />}><EquipmentDetailPage /></Suspense></RequireEquipmentRole></RequireRole> },
   { path: '/reports', element: <LegacyRedirect to={ABA_PADRAO} /> },
   { path: '/reports/export', element: <LegacyRedirect to={ROTA_RELATORIOS} /> },
-  { path: ROTA_INDICADORES, element: <RequireRole role="admin_cliente"><Suspense fallback={<RouteContentFallback />}><ReportsPage /></Suspense></RequireRole> },
+  { path: `${ROTA_INDICADORES}/:tema?`, element: <RequireRole role="admin_cliente"><Suspense fallback={<RouteContentFallback />}><ReportsPage /></Suspense></RequireRole> },
   { path: ROTA_RELATORIOS, element: <RequireRole role="admin_cliente"><Suspense fallback={<RouteContentFallback />}><RelatoriosPage /></Suspense></RequireRole> },
   { path: `${ROTA_RELATORIOS}/minhas`, element: <RequireRole role="admin_cliente"><Suspense fallback={<RouteContentFallback />}><MinhasExportacoesPage /></Suspense></RequireRole> },
   { path: `${ROTA_RELATORIOS}/:tipo`, element: <RequireRole role="admin_cliente"><Suspense fallback={<RouteContentFallback />}><RelatorioPage /></Suspense></RequireRole> },
