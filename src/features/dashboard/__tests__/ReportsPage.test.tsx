@@ -112,7 +112,10 @@ describe('ReportsPage', () => {
 
     await user.click(temas.getByRole('link', { name: 'Preventivas e OTs' }))
     expect(screen.getByRole('region', { name: 'Ordens de trabalho no período' })).toHaveTextContent('23')
-    expect(screen.getByText('Santa Casa')).toBeInTheDocument()
+    expect(screen.queryByRole('table', { name: 'Indicadores por hospital' })).not.toBeInTheDocument()
+
+    await user.click(temas.getByRole('link', { name: 'Visão geral' }))
+    expect(screen.getByRole('table', { name: 'Indicadores por hospital' })).toHaveTextContent('Santa Casa')
 
     await user.click(temas.getByRole('link', { name: 'Equipe' }))
     expect(await screen.findByRole('region', { name: 'Qualidade da análise' })).toBeInTheDocument()
@@ -134,9 +137,9 @@ describe('ReportsPage', () => {
   })
 
   it.each([
-    ['preventivas-ots', { tema: 'preventivas_ots', agrupar: 'hospital' }],
+    ['preventivas-ots', { tema: 'preventivas_ots' }],
     ['custos-contratos', { tema: 'custos_contratos' }],
-    ['', { tema: 'visao_geral' }],
+    ['', { tema: 'visao_geral', agrupar: 'hospital' }],
   ])('Exportar da aba "%s" pede o relatório de indicadores do tema (39.3)', async (slug, esperado) => {
     aba = slug
     const user = userEvent.setup()
@@ -175,13 +178,13 @@ describe('ReportsPage', () => {
   })
 
   it('explica MTTA, MTTR e MTBF e mostra as severidades da disponibilidade', async () => {
-    aba = 'chamados'
+    aba = ''
     render(<ReportsPage />, { wrapper: TestProviders })
     const legend = within(await screen.findByRole('region', { name: 'Legenda dos indicadores' }))
     expect(legend.getByText(/da abertura do chamado até a primeira resposta/)).toBeInTheDocument()
     expect(legend.getByText(/até o chamado ser resolvido/)).toBeInTheDocument()
     expect(legend.getByText(/intervalo médio entre aberturas de chamados do mesmo equipamento/)).toBeInTheDocument()
-    expect(legend.getByText(/Severidades consideradas na disponibilidade: ALTA, CRITICA/)).toBeInTheDocument()
+    expect(legend.getByText(/Severidades consideradas na disponibilidade: Alta e Crítica/)).toBeInTheDocument()
   })
 
   it('conformidade mostra os níveis de risco com rótulo e acento (Alto, Médio, Baixo)', async () => {
@@ -211,7 +214,7 @@ describe('ReportsPage', () => {
   })
 
   it('mostra a tabela agrupada com traços para valores sem dado e troca para setor', async () => {
-    aba = 'preventivas-ots'
+    aba = ''
     const user = userEvent.setup()
     render(<ReportsPage />, { wrapper: TestProviders })
     const table = await screen.findByRole('table', { name: 'Indicadores por hospital' })

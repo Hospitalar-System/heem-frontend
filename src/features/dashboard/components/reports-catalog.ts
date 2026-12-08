@@ -41,10 +41,8 @@ export const CATALOGO: { tema: string; cartoes: CartaoDeRelatorio[] }[] = [
     doTipo('orcamentos', 'Os orçamentos do período e a decisão de cada um.'),
     doTipo('contratos', 'Os contratos de manutenção, com vigência, valor e cobertura.'),
   ] },
-  { tema: 'Equipe', cartoes: [
+  { tema: 'Equipe e indicadores', cartoes: [
     doTipo('produtividade', 'O que cada técnico concluiu e o tempo médio de execução.'),
-  ] },
-  { tema: 'Indicadores', cartoes: [
     doTipo('indicadores', 'Os indicadores de manutenção do período em um documento.'),
   ] },
 ]

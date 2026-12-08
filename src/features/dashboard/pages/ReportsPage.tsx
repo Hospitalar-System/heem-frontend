@@ -29,7 +29,7 @@ export function ReportsPage() {
   const { tema: slug } = useParams()
   const tema: TemaId = TEMAS.find((item) => item.slug === slug)?.id ?? 'visao_geral'
   const comSetor = temaComSetor(tema)
-  const comAgrupamento = tema === 'preventivas_ots'
+  const comAgrupamento = tema === 'visao_geral'
   const inicial = useMemo(() => periodoDoMes(), [])
   const [desde, setDesde] = useState(inicial.desde)
   const [ate, setAte] = useState(inicial.ate)
@@ -103,11 +103,15 @@ export function ReportsPage() {
 function NumerosDoTema({ tema, metrics, filters, query, agrupar }: { tema: TemaId; metrics: ReportIndicators; filters: ReportFilters; query: IndicatorsQuery; agrupar: ReportGrouping }) {
   switch (tema) {
     case 'visao_geral':
-      return <ThemeOverview metrics={metrics} filters={filters} />
+      return <>
+        <ThemeOverview metrics={metrics} filters={filters} />
+        <ReportGroups groups={metrics.grupos ?? []} grouping={agrupar} />
+        <LegendaDosIndicadores metrics={metrics} termos={['MTTA', 'MTTR', 'MTBF']} />
+      </>
     case 'chamados':
       return <>
         <CartoesDeTempo metrics={metrics} cartoes={['mtta', 'mttr', 'triagem', 'espera', 'slaAtendimento', 'slaResolucao']} />
-        <LegendaDosIndicadores metrics={metrics} />
+        <LegendaDosIndicadores metrics={metrics} termos={['MTTA', 'MTTR', 'MTBF', 'Triagem', 'Espera de peça']} comSeveridades={false} />
         <ResolucaoEAssinaturas metrics={metrics} />
         <EsperaPorMotivo metrics={metrics} />
       </>
@@ -115,12 +119,11 @@ function NumerosDoTema({ tema, metrics, filters, query, agrupar }: { tema: TemaI
       return <>
         <OrdensNoPeriodo metrics={metrics} />
         {metrics.agendaPreventiva ? <AgendaCard query={query} /> : null}
-        <ReportGroups groups={metrics.grupos ?? []} grouping={agrupar} />
       </>
     case 'equipamentos':
       return <>
         <CartoesDeTempo metrics={metrics} cartoes={['disponibilidade', 'mtbf']} />
-        <LegendaDosIndicadores metrics={metrics} />
+        <LegendaDosIndicadores metrics={metrics} termos={['MTBF']} />
         {metrics.parquePorEstado?.length ? <ParkCard query={query} /> : null}
       </>
     case 'estoque_compras':

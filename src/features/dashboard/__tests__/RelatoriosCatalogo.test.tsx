@@ -40,7 +40,7 @@ describe('Catálogo de relatórios (Story 39.2)', () => {
 
   it('agrupa por tema e leva os documentos de um item só para a lista', () => {
     abrir('/reports/relatorios')
-    expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(['Chamados e OTs', 'Equipamentos', 'Estoque e compras', 'Custos e contratos', 'Equipe', 'Indicadores'])
+    expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(['Chamados e OTs', 'Equipamentos', 'Estoque e compras', 'Custos e contratos', 'Equipe e indicadores'])
     expect(screen.getByRole('link', { name: /Comprovante do chamado/ })).toHaveAttribute('href', '/tickets')
     expect(screen.getByRole('link', { name: /Laudo da OT/ })).toHaveAttribute('href', '/work-orders')
     expect(screen.getByRole('link', { name: /Dossiê do equipamento/ })).toHaveAttribute('href', '/assets')
@@ -61,6 +61,6 @@ describe('Catálogo de relatórios (Story 39.2)', () => {
 
   it('tipo desconhecido volta ao catálogo', () => {
     abrir('/reports/relatorios/inexistente')
-    expect(screen.getByRole('heading', { name: 'Equipe' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Equipe e indicadores' })).toBeInTheDocument()
   })
 })

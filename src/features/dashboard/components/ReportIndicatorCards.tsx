@@ -32,13 +32,18 @@ export function CartoesDeTempo({ metrics, cartoes = TODOS_OS_CARTOES }: { metric
   </section>
 }
 
-export function LegendaDosIndicadores({ metrics }: { metrics: ReportIndicators }) {
+const severidadeLabels: Record<string, string> = { BAIXA: 'Baixa', MEDIA: 'Média', ALTA: 'Alta', CRITICA: 'Crítica' }
+const lista = new Intl.ListFormat('pt-BR', { type: 'conjunction' })
+
+/** Cada aba explica só os termos que mostra; as severidades acompanham a disponibilidade. */
+export function LegendaDosIndicadores({ metrics, termos, comSeveridades = true }: { metrics: ReportIndicators; termos?: string[]; comSeveridades?: boolean }) {
+  const glossario = termos ? reportGlossary.filter(({ term }) => termos.includes(term)) : reportGlossary
   return <section aria-label="Legenda dos indicadores" className="rounded-lg border border-border bg-surface px-5 py-4">
         <h2 className="text-sm font-semibold text-text-primary">Como ler os indicadores</h2>
         <dl className="mt-2 grid gap-x-8 gap-y-1 text-xs text-text-secondary md:grid-cols-2">
-          {reportGlossary.map(({ term, text }) => <div key={term}><dt className="inline font-semibold text-text-primary">{term}: </dt><dd className="inline">{text}</dd></div>)}
+          {glossario.map(({ term, text }) => <div key={term}><dt className="inline font-semibold text-text-primary">{term}: </dt><dd className="inline">{text}</dd></div>)}
         </dl>
-        {metrics.severidadesConsideradas?.length > 0 && <p className="mt-2 text-[11px] text-text-muted">Severidades consideradas na disponibilidade: {metrics.severidadesConsideradas.join(', ')}.</p>}
+        {comSeveridades && metrics.severidadesConsideradas?.length > 0 && <p className="mt-2 text-[11px] text-text-muted">Severidades consideradas na disponibilidade: {lista.format(metrics.severidadesConsideradas.map((severidade) => severidadeLabels[severidade] ?? severidade))}.</p>}
       </section>
 }
 

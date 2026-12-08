@@ -66,11 +66,14 @@ const riskLabels: Record<string, string> = {
   NAO_CRITICO: 'Não crítico',
 }
 
+/** Quatro níveis ficam 2x2 ou em uma linha; nunca três em cima e um sozinho. */
+const colunasDeRisco = (total: number) => (total === 4 ? 'sm:grid-cols-2 xl:grid-cols-4' : total === 2 ? 'sm:grid-cols-2' : total === 1 ? '' : 'md:grid-cols-3')
+
 export function SecaoConformidade({ filters }: { filters: ReportFilters }) {
   const compliance = useRiskCompliance(filters)
   return <Secao query={compliance} carregando="Carregando conformidade" erro="Não foi possível carregar a conformidade.">{(data) => <section aria-labelledby="compliance-title" className="rounded-lg border border-border bg-surface p-4 xl:p-5">
     <div className="mb-4"><h2 id="compliance-title" className="text-sm font-semibold text-text-primary">Conformidade por nível de risco</h2><p className="mt-1 text-xs text-text-muted">Percentual conforme e medições no período</p></div>
-    {data.length ? <div className="grid gap-x-8 gap-y-4 md:grid-cols-3">
+    {data.length ? <div className={`grid gap-x-8 gap-y-4 ${colunasDeRisco(data.length)}`}>
       {data.map((item) => <div key={item.nivelRisco}>
         <div className="mb-2 flex items-baseline justify-between gap-2"><span className="text-xs font-medium text-text-secondary">{riskLabels[item.nivelRisco] ?? item.nivelRisco}</span><span className="text-sm font-semibold text-text-primary">{formatPercent(item.percentualConforme)}</span></div>
         <div role="progressbar" aria-label={`Conformidade ${riskLabels[item.nivelRisco] ?? item.nivelRisco}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={item.percentualConforme ?? 0} className="h-2 overflow-hidden rounded-full bg-bg"><div className="h-full rounded-full bg-primary" style={{ width: `${Math.min(100, Math.max(0, item.percentualConforme ?? 0))}%` }} /></div>

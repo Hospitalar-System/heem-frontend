@@ -16,8 +16,8 @@ export function RelatoriosPage() {
         </div>
         {CATALOGO.map((grupo, index) => <section key={grupo.tema} aria-labelledby={`relatorios-tema-${index}`}>
           <h2 id={`relatorios-tema-${index}`} className="mb-3 text-sm font-semibold text-text-primary">{grupo.tema}</h2>
-          <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
-            {grupo.cartoes.map((cartao) => <li key={cartao.id} className="flex">
+          <ul className="flex flex-wrap gap-3">
+            {grupo.cartoes.map((cartao) => <li key={cartao.id} className="flex min-w-0 grow basis-full sm:basis-[17rem]">
               <Link to={cartao.to} className="flex w-full items-start justify-between gap-3 rounded-lg border border-border bg-surface p-4 outline-none transition-colors hover:border-primary focus-visible:ring-2 focus-visible:ring-primary">
                 <span className="min-w-0">
                   <span className="block text-[13px] font-semibold leading-5 text-text-primary">{cartao.titulo}</span>
