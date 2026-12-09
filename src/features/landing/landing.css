@@ -408,3 +408,9 @@ html:has(.landing) {
   outline: 1px dashed var(--warning);
   outline-offset: 1px;
 }
+
+/* Destino escolhido na caixa de pergunta: contorno verde de 2 px por alguns segundos. */
+[data-destaque='true'] {
+  outline: 2px solid var(--primary);
+  outline-offset: 4px;
+}

@@ -1,9 +1,9 @@
-import { ArrowRight } from 'lucide-react'
 import { resolverTela } from '../assets/telas'
 import { paineis } from '../content/vitrine'
 import type { Interesse } from '../content/vitrine'
 import { useTabs } from '../hooks/useTabs'
 import { focusRing, landingButtonClasses } from './button-classes'
+import { CaixaDePergunta } from './CaixaDePergunta'
 import { FaixaDeProvas } from './FaixaDeProvas'
 import { JanelaIndicadores } from './JanelaIndicadores'
 import { Reveal } from './Reveal'
@@ -33,18 +33,7 @@ export function HeroProduto({ onAgendar }: HeroProdutoProps) {
             <a href="#na-pratica" className={`${landingButtonClasses.ghost} h-12 px-7`}>Ver na prática</a>
           </div>
 
-          <button
-            type="button"
-            onClick={() => onAgendar(ativo.id)}
-            aria-label={`${ativo.pergunta}. Agendar demonstração`}
-            className={`landing-hin mx-auto mt-11 flex w-full max-w-[640px] items-center gap-4 rounded-full border border-border bg-surface py-2 pl-7 pr-2 text-left shadow-[0_20px_60px_var(--shadow)] transition hover:border-primary ${focusRing}`}
-            style={{ animationDelay: '300ms' }}
-          >
-            <span className="min-w-0 flex-1 truncate text-[17px]">{ativo.pergunta}</span>
-            <span aria-hidden="true" className="grid size-[46px] flex-none place-items-center rounded-full bg-primary text-[var(--ink)]">
-              <ArrowRight className="size-5" strokeWidth={2.4} />
-            </span>
-          </button>
+          <CaixaDePergunta pergunta={ativo.pergunta} interesseAtivo={ativo.id} onEscolherPainel={(id) => tabs.select(paineis.findIndex((p) => p.id === id))} onAgendar={onAgendar} />
 
           <div role="tablist" aria-label="Situações do dia a dia" className="landing-hin mt-5 flex flex-wrap justify-center gap-2.5" style={{ animationDelay: '400ms' }}>
             {paineis.map((painel, i) => {
