@@ -4,6 +4,7 @@ import { paineis } from '../content/vitrine'
 import type { Interesse } from '../content/vitrine'
 import { useTabs } from '../hooks/useTabs'
 import { focusRing, landingButtonClasses } from './button-classes'
+import { FaixaDeProvas } from './FaixaDeProvas'
 import { JanelaIndicadores } from './JanelaIndicadores'
 import { Reveal } from './Reveal'
 import { TelaApp } from './TelaApp'
@@ -29,7 +30,7 @@ export function HeroProduto({ onAgendar }: HeroProdutoProps) {
           </p>
           <div className="landing-hin mt-9 flex flex-wrap justify-center gap-3" style={{ animationDelay: '200ms' }}>
             <button type="button" onClick={() => onAgendar()} className={`${landingButtonClasses.primary} h-12 px-7`}>Agendar demonstração</button>
-            <a href="#recursos" className={`${landingButtonClasses.ghost} h-12 px-7`}>Conhecer recursos</a>
+            <a href="#na-pratica" className={`${landingButtonClasses.ghost} h-12 px-7`}>Ver na prática</a>
           </div>
 
           <button
@@ -73,6 +74,8 @@ export function HeroProduto({ onAgendar }: HeroProdutoProps) {
               )
             })}
           </div>
+
+          <FaixaDeProvas />
         </div>
       </section>
 

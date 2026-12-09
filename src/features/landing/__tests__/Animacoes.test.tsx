@@ -135,10 +135,10 @@ describe('revelar ao rolar', () => {
 })
 
 describe('entrada do hero em cascata', () => {
-  it('os filhos do hero entram com atrasos escalonados 0/.1/.2/.3/.4 s', () => {
+  it('os filhos do hero entram com atrasos escalonados 0/.1/.2/.3/.4/.5 s', () => {
     const { container } = renderLanding()
     const filhos = Array.from(container.querySelectorAll<HTMLElement>('.landing-hero .landing-hin'))
-    expect(filhos.map((el) => el.style.animationDelay)).toEqual(['', '100ms', '200ms', '300ms', '400ms'])
+    expect(filhos.map((el) => el.style.animationDelay)).toEqual(['', '100ms', '200ms', '300ms', '400ms', '500ms'])
     expect(css).toMatch(/\.landing-hin\s*\{\s*animation: landing-hin 0\.8s/)
   })
 })
@@ -213,7 +213,7 @@ describe('sem reduced motion todas as animações ficam ativas', () => {
     expect(screen.getByTestId('scroll-progress')).toBeInTheDocument()
     expect(container.querySelectorAll('[data-reveal="pending"]').length).toBeGreaterThan(8)
     expect(container.querySelector('[data-draw="pending"]')).not.toBeNull()
-    expect(container.querySelectorAll('.landing-hero .landing-hin')).toHaveLength(5)
+    expect(container.querySelectorAll('.landing-hero .landing-hin')).toHaveLength(6)
     expect(FakeObserver.instances.length).toBeGreaterThan(9)
     expect(css).toMatch(/\.landing-hin\s*\{\s*animation: landing-hin 0\.8s/)
     expect(css).toMatch(/\.landing \.landing-painel\s*\{\s*animation: landing-hin 0\.45s/)
