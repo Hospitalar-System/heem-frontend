@@ -103,3 +103,6 @@ export function campaignApiError(error: unknown, fallback: string): { message: s
   if (status !== undefined && status >= 500) return { message: 'O servidor está indisponível no momento. Tente novamente em instantes.', status }
   return { message: response.data?.detail ?? fallback, status, code: response.data?.code }
 }
+
+/** "1 pulada" / "2 puladas": concorda o texto com a quantidade. */
+export function plural(n: number, one: string, many: string) { return `${n} ${n === 1 ? one : many}` }

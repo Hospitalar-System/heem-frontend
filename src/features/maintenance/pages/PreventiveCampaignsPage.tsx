@@ -13,7 +13,7 @@ import { CampaignCompletionBar, CampaignStatusBadge } from '../components/Campai
 import type { Campaign, CampaignStatus } from '../types/campaigns'
 import { formatPlanDate } from '../utils/preventive-plans'
 import { DataTable, type DataColumn } from '@/components/ui/DataTable'
-import { campaignApiError, campaignStatusLabels, recurrenceLabel, recurringNextLabel } from '../utils/preventive-campaigns'
+import { campaignApiError, campaignStatusLabels, plural, recurrenceLabel, recurringNextLabel } from '../utils/preventive-campaigns'
 
 const statusOptions = [{ value: '', label: 'Todos os status' }, ...(Object.keys(campaignStatusLabels) as CampaignStatus[]).map((value) => ({ value, label: campaignStatusLabels[value] }))]
 const linkClass = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary'
@@ -40,7 +40,7 @@ export function PreventiveCampaignsPage() {
     { key: 'recorrencia', header: 'Recorrência', cell: (campaign) => <span className="text-text-secondary">{recurrenceLabel(campaign.recorrencia, campaign.intervalo)}{recurringNextLabel(campaign) ? <span className="block text-[11px] text-text-muted">{recurringNextLabel(campaign)}</span> : null}</span> },
     { key: 'proxima', header: 'Próxima data', cell: (campaign) => <span className="text-text-secondary">{campaign.ativa ? formatPlanDate(campaign.proximaData) : '—'}</span> },
     { key: 'conclusao', header: 'Conclusão', cell: (campaign) => <CampaignCompletionBar conclusao={campaign.conclusao} compact /> },
-    { key: 'execucao', header: 'Última execução', cell: (campaign) => <span className="text-text-secondary">{campaign.execucao.geradas} geradas · {campaign.execucao.puladas} puladas · {campaign.execucao.pendencias} pendências<span className="block text-[11px] text-text-muted">{campaign.execucao.processadas} de {campaign.execucao.totalEquipamentos} equipamentos</span></span> },
+    { key: 'execucao', header: 'Última execução', cell: (campaign) => <span className="text-text-secondary">{plural(campaign.execucao.geradas, 'gerada', 'geradas')} · {plural(campaign.execucao.puladas, 'pulada', 'puladas')} · {plural(campaign.execucao.pendencias, 'pendência', 'pendências')}<span className="block text-[11px] text-text-muted">{campaign.execucao.processadas} de {campaign.execucao.totalEquipamentos} equipamentos</span></span> },
   ]
   return <AdminPageShell tabs={<WorkOrdersTabs />} title="Campanha de preventiva" subtitle="Gere as OTs preventivas do parque de um hospital de uma só vez" action={<PageAction to="/work-orders/campanhas/new" collapseLabelOnMobile>Nova campanha</PageAction>}>
     <div className="space-y-4">
