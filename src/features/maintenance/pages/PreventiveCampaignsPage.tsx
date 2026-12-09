@@ -63,7 +63,7 @@ export function PreventiveCampaignsPage() {
         pagination={{ page: pagination.page, size: pagination.size, total, onPageChange: pagination.setPage, onSizeChange: pagination.setSize }}
         getRowId={(campaign) => campaign.id}
         minWidth="900px"
-        rowHeightClass="h-14"
+        rowHeightClass="h-20"
         isLoading={campaigns.isLoading}
         loadingLabel="Carregando campanhas"
         error={campaigns.isError ? { message: forbidden ? 'Acesso não permitido. Apenas o administrador do cliente gerencia campanhas de preventiva.' : campaignApiError(campaigns.error, 'Não foi possível carregar as campanhas.').message, onRetry: forbidden ? undefined : () => void campaigns.refetch() } : null}
