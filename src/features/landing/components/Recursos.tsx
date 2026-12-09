@@ -141,20 +141,22 @@ function CarrosselRecursos() {
       onBlur={() => {
         estado.current.pausado = false
       }}
-      className="mt-16 cursor-grab touch-pan-y overflow-hidden active:cursor-grabbing [mask-image:linear-gradient(to_right,transparent,#000_6%,#000_94%,transparent)]"
+      className="mt-16 cursor-grab touch-pan-y overflow-hidden rounded-[28px] outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary active:cursor-grabbing"
     >
-      <ul ref={faixa} className="flex w-max gap-5 text-left will-change-transform">
-        {recursos.map((recurso) => (
-          <li key={recurso.titulo} className="flex">
-            <CartaoRecurso recurso={recurso} />
-          </li>
-        ))}
-        {recursos.map((recurso) => (
-          <li key={`copia-${recurso.titulo}`} className="flex" aria-hidden="true">
-            <CartaoRecurso recurso={recurso} />
-          </li>
-        ))}
-      </ul>
+      <div className="[mask-image:linear-gradient(to_right,transparent,#000_6%,#000_94%,transparent)]">
+        <ul ref={faixa} className="flex w-max gap-5 text-left will-change-transform">
+          {recursos.map((recurso) => (
+            <li key={recurso.titulo} className="flex">
+              <CartaoRecurso recurso={recurso} />
+            </li>
+          ))}
+          {recursos.map((recurso) => (
+            <li key={`copia-${recurso.titulo}`} className="flex" aria-hidden="true">
+              <CartaoRecurso recurso={recurso} />
+            </li>
+          ))}
+        </ul>
+      </div>
     </div>
   )
 }
