@@ -7,6 +7,7 @@ import { LandingLayout } from '../components/LandingLayout'
 import { NaPratica } from '../components/NaPratica'
 import { Normas } from '../components/Normas'
 import { ParaQuem } from '../components/ParaQuem'
+import { PerguntasFrequentes } from '../components/PerguntasFrequentes'
 import { Recursos } from '../components/Recursos'
 import { DESCRICAO_SEO, NOME_PRODUTO, TAGLINE } from '../brand'
 import type { Interesse } from '../content/vitrine'
@@ -31,6 +32,7 @@ export function LandingPage({ onAgendar }: LandingPageProps) {
       <ParaQuem />
       <Recursos />
       <Normas />
+      <PerguntasFrequentes />
       <ChamadaFinal onAgendar={agendar} />
       {dialogo && <DialogoAgendar interesse={dialogo.interesse} onFechar={() => setDialogo(null)} />}
     </LandingLayout>

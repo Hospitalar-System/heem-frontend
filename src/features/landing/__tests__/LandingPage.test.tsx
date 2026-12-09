@@ -148,14 +148,15 @@ describe('landing sem terceiros', () => {
     expect(readFileSync(path.resolve(dir, '../../../index.html'), 'utf8')).not.toMatch(/googleapis|gstatic/i)
   })
 
-  it('nenhum arquivo da landing carrega URL externa (exceto github.com, linkedin.com, instagram.com, localhost e o namespace SVG)', () => {
+  it('nenhum arquivo da landing carrega URL externa (exceto github.com, linkedin.com, instagram.com, localhost e os namespaces SVG e schema.org)', () => {
     const dir = path.resolve(import.meta.dirname, '..')
     const files = readdirSync(dir, { recursive: true, encoding: 'utf8' }).filter(
       (file) => /\.(tsx?|css)$/.test(file) && !file.includes('__tests__'),
     )
     expect(files.length).toBeGreaterThan(15)
     // linkedin.com e instagram.com: só links de perfil (hrefs, Sobre nós e rodapé); nenhum recurso é carregado de lá
-    const allowed = /^https?:\/\/(www\.w3\.org|github\.com|(www|br)\.linkedin\.com|www\.instagram\.com|localhost)/
+    // schema.org: só o identificador do vocabulário da marcação estruturada do FAQ; nada é carregado de lá
+    const allowed = /^https?:\/\/(www\.w3\.org|schema\.org|github\.com|(www|br)\.linkedin\.com|www\.instagram\.com|localhost)/
     const offenders = files.filter((file) => {
       const urls = readFileSync(path.join(dir, file), 'utf8').match(/https?:\/\/[^\s'"`)]+/g) ?? []
       return urls.some((url) => !allowed.test(url))
