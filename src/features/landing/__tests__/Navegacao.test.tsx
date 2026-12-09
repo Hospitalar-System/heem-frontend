@@ -23,6 +23,14 @@ describe('navegação do cabeçalho (Story 48.1)', () => {
     expect(within(screen.getByRole('banner')).queryByText('Explorar')).not.toBeInTheDocument()
   })
 
+  it('mantém a ordem aprovada: Plataforma, Para quem, Sobre o Veron (também na ordem do foco)', () => {
+    montar()
+    const itens = within(nav()).getAllByRole('button').map((b) => b.textContent).concat(within(nav()).getAllByRole('link').map((l) => l.textContent))
+    expect(itens).toEqual(expect.arrayContaining(['Plataforma', 'Sobre o Veron', 'Para quem']))
+    const ordem = within(nav()).getAllByText(/^(Plataforma|Para quem|Sobre o Veron)$/).map((e) => e.textContent)
+    expect(ordem).toEqual(['Plataforma', 'Para quem', 'Sobre o Veron'])
+  })
+
   it('abre por clique e fecha com Esc devolvendo o foco ao botão', async () => {
     const user = userEvent.setup()
     montar()

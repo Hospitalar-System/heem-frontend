@@ -109,7 +109,7 @@ export function CaixaDePergunta({ pergunta, interesseAtivo, onEscolherPainel, on
   }
 
   return (
-    <div className="landing-hin relative z-30 mx-auto mt-11 w-full max-w-[640px]" style={{ animationDelay: '300ms' }}>
+    <div className="landing-hin relative z-10 mx-auto mt-11 w-full max-w-[640px]" style={{ animationDelay: '300ms' }}>
       <form
         role="search"
         onSubmit={enviar}
@@ -127,7 +127,7 @@ export function CaixaDePergunta({ pergunta, interesseAtivo, onEscolherPainel, on
           autoComplete="off"
           spellCheck={false}
           value={valor}
-          placeholder={pergunta}
+          placeholder="Escreva uma pergunta ou palavra, por exemplo: estoque"
           onChange={(event) => aoDigitar(event.target.value)}
           onKeyDown={aoTeclar}
           className="min-w-0 flex-1 truncate bg-transparent text-[17px] outline-none placeholder:text-text-primary"
@@ -176,7 +176,7 @@ export function CaixaDePergunta({ pergunta, interesseAtivo, onEscolherPainel, on
           <p className="mt-1 text-sm text-text-secondary">
             O que você digitou não é enviado. Só vai o que você escrever no formulário e enviar.
           </p>
-          <button type="button" onClick={() => onAgendar(undefined, 'caixa-de-pergunta')} className={`${landingButtonClasses.ghost} mt-3`}>
+          <button type="button" onClick={() => onAgendar(undefined, 'caixa-de-pergunta')} className={`${landingButtonClasses.primary} mt-3`}>
             Falar com a gente
           </button>
         </div>

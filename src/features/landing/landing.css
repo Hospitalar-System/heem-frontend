@@ -429,7 +429,7 @@ html:has(.landing) {
   border: 1px solid var(--border);
   border-radius: 36px;
   background: var(--surface);
-  box-shadow: 0 -14px 40px var(--shadow);
+  box-shadow: 0 -8px 24px color-mix(in srgb, var(--shadow) 35%, transparent);
 }
 .pilha-faixa {
   display: flex;

@@ -44,10 +44,17 @@ export function FolhaDoMenu({ id, aberta, base, onFechar, onAgendar }: { id: str
 
   useEffect(() => { onFechar() }, [pathname, onFechar])
 
+  const linkParaQuem = (
+          <a key="para-quem" href={`${base}${linkDireto.hash}`} onClick={onFechar} className={`flex min-h-14 items-center rounded-md border-b border-border px-3 text-lg font-semibold text-text-primary ${focusRing}`}>
+            {linkDireto.rotulo}
+          </a>
+  )
+
   return (
     <div id={id} data-testid="menu-movel" inert={!aberta} hidden={!aberta} className={`fixed inset-x-0 bottom-0 top-[72px] z-[19] flex-col overflow-auto bg-bg px-4 pb-6 pt-2 lg:hidden ${aberta ? 'flex' : 'hidden'}`}>
       <nav aria-label="Menu" className="flex flex-1 flex-col">
-        {grupos.map((grupo) => {
+        {[...grupos.slice(0, 1), null, ...grupos.slice(1)].map((grupo) => {
+          if (grupo === null) return linkParaQuem
           const aberto = grupoAberto === grupo.id
           const painel = `${ids}-${grupo.id}`
           return (
@@ -77,9 +84,6 @@ export function FolhaDoMenu({ id, aberta, base, onFechar, onAgendar }: { id: str
             </div>
           )
         })}
-        <a href={`${base}${linkDireto.hash}`} onClick={onFechar} className={`flex min-h-14 items-center rounded-md border-b border-border px-3 text-lg font-semibold text-text-primary ${focusRing}`}>
-          {linkDireto.rotulo}
-        </a>
       </nav>
       {onAgendar ? (
         <button type="button" onClick={() => { onFechar(); onAgendar(undefined, 'menu') }} className={`${landingButtonClasses.primary} mt-6 h-12 w-full text-base`}>

@@ -92,9 +92,16 @@ export function NavegacaoLP({ base }: { base: string }) {
     else if (event.key === 'End') mover(itens.length - 1)
   }
 
+  const linkParaQuem = (
+        <a key="para-quem" href={`${base}${linkDireto.hash}`} onMouseEnter={() => { limpar(); if (temHover() && abertoRef.current) timer.current = setTimeout(() => setAberto(null), 120) }} className={`inline-flex h-10 items-center rounded-md px-3 text-text-secondary transition-colors hover:text-[var(--primary-text)] ${focusRing}`}>
+          {linkDireto.rotulo}
+        </a>
+  )
+
   return (
     <nav ref={raiz} aria-label="Seções da página" className="hidden items-center gap-1 text-[15px] lg:flex">
-      {grupos.map((grupo) => {
+      {[...grupos.slice(0, 1), null, ...grupos.slice(1)].map((grupo) => {
+        if (grupo === null) return linkParaQuem
         const painelId = `${ids}-${grupo.id}`
         const aberta = aberto === grupo.id
         const contem = grupoTemAtual(grupo, pathname)
@@ -147,9 +154,6 @@ export function NavegacaoLP({ base }: { base: string }) {
           </div>
         )
       })}
-      <a href={`${base}${linkDireto.hash}`} onMouseEnter={() => { limpar(); if (temHover() && abertoRef.current) timer.current = setTimeout(() => setAberto(null), 120) }} className={`inline-flex h-10 items-center rounded-md px-3 text-text-secondary transition-colors hover:text-[var(--primary-text)] ${focusRing}`}>
-        {linkDireto.rotulo}
-      </a>
     </nav>
   )
 }

@@ -51,7 +51,7 @@ describe('hero e vitrine', () => {
     expect(screen.getByRole('tab', { name: 'Abrir um chamado' })).toHaveAttribute('aria-selected', 'false')
     expect(screen.getByRole('tabpanel', { name: 'Ver ordens atrasadas' })).toBeVisible()
     expect(screen.getByRole('heading', { level: 3, name: 'A fila de trabalho já organizada.' })).toBeVisible()
-    expect(screen.getByPlaceholderText('Quais ordens de serviço estão atrasadas?')).toBeInTheDocument()
+    expect(screen.getByPlaceholderText('Escreva uma pergunta ou palavra, por exemplo: estoque')).toBeInTheDocument()
   })
 
   it('setas movem a seleção e o foco, com volta circular', async () => {

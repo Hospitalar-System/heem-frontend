@@ -10,11 +10,11 @@ const ATRITO = 3.2
 
 function CartaoRecurso({ recurso }: { recurso: Recurso }) {
   return (
-    <article className="flex h-full w-[min(300px,80vw)] shrink-0 select-none flex-col gap-3 rounded-[28px] bg-surface px-8 pb-10 pt-9 transition hover:bg-[var(--surface-hi)] motion-reduce:transition-none">
+    <article className="relative flex h-full w-[min(300px,80vw)] shrink-0 select-none flex-col gap-3 rounded-[28px] bg-surface px-8 pb-10 pt-9 transition hover:bg-[var(--surface-hi)] motion-reduce:transition-none">
       <div aria-hidden="true" className="mb-[22px] grid size-[52px] place-items-center rounded-2xl bg-[var(--primary-soft)] text-[var(--primary-text)]">
         <recurso.icone className="size-[26px]" strokeWidth={1.8} />
       </div>
-      <span className="text-xs font-semibold uppercase tracking-[0.08em] text-text-muted">{recurso.tema}</span>
+      <span className="absolute right-6 top-6 text-[11px] font-semibold uppercase tracking-[0.08em] text-text-muted">{recurso.tema}</span>
       <h3 className="text-[22px] font-semibold leading-tight tracking-tight">{recurso.titulo}</h3>
       <p className="text-base text-text-secondary">{recurso.texto}</p>
     </article>
