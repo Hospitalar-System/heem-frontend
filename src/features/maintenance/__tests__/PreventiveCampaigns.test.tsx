@@ -120,7 +120,7 @@ describe('Campanha de preventiva', () => {
       expect(within(row).getByText('Geração concluída')).toBeInTheDocument()
       expect(within(row).getByText('A cada 6 meses')).toBeInTheDocument()
       expect(within(row).getByText('10/05/2027')).toBeInTheDocument()
-      expect(within(row).getByText(/7 geradas · 1 pulada · 2 pendências/)).toBeInTheDocument()
+      for (const text of ['7 geradas', '1 pulada', '2 pendências']) expect(within(row).getByText(text)).toBeInTheDocument()
       const other = rowOf('Avulsa UTI')
       expect(within(other).getByText('Falhou')).toBeInTheDocument()
       expect(within(other).getByText('Avulsa')).toBeInTheDocument()
