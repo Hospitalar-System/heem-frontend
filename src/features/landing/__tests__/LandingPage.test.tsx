@@ -91,10 +91,15 @@ describe('LandingPage', () => {
     for (const label of ['Recursos', 'Conformidade', 'Para quem', 'Contato']) {
       expect(within(nav).getByRole('link', { name: label })).toBeInTheDocument()
     }
-    // o rodapé tem dois grupos (Explorar e Institucional); as páginas legais ficam no institucional
+    // O ícone do Instagram fica junto da marca e abre o perfil em nova aba.
     const footer = within(screen.getByRole('contentinfo'))
     expect(footer.getByRole('link', { name: 'Privacidade' })).toHaveAttribute('href', '/privacidade')
     expect(footer.getByRole('link', { name: 'Termos de uso' })).toHaveAttribute('href', '/termos')
+    const instagram = footer.getByRole('link', { name: 'Instagram da Veron, @veron.system (abre em nova aba)' })
+    expect(instagram).toHaveAttribute('href', 'https://www.instagram.com/veron.system/')
+    expect(instagram).toHaveAttribute('target', '_blank')
+    expect(instagram).toHaveAttribute('rel', 'noopener noreferrer')
+    expect(footer.queryByText('@veron.system')).not.toBeInTheDocument()
     expect(screen.getByText('Telas e números são exemplos ilustrativos.')).toBeInTheDocument()
   })
 
