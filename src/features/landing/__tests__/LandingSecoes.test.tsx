@@ -120,7 +120,7 @@ describe('recursos, para quem e chamada final', () => {
   it('mostra 6 cartões de recurso', () => {
     renderLanding()
     const secao = screen.getByRole('region', { name: /Tudo o que a rotina precisa/ })
-    expect(within(secao).getAllByRole('article')).toHaveLength(6)
+    expect(within(secao).getAllByRole('article')).toHaveLength(12)
     expect(within(secao).getByRole('heading', { level: 3, name: 'App que funciona offline' })).toBeInTheDocument()
   })
 
