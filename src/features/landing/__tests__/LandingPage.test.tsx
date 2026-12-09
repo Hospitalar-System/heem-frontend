@@ -38,8 +38,8 @@ describe('LandingPage', () => {
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('A engenharia clínica, em ordem.')
     for (const [id, titulo] of [
       ['produto', 'O produto'],
-      ['recursos', 'Tudo o que a rotina precisa. Nada além disso.'],
-      ['conformidade', 'As normas viram parte do trabalho, não uma etapa à parte.'],
+      ['recursos', 'Tudo o que a rotina precisa, em um só lugar.'],
+      ['conformidade', 'Apoia o seu processo, sem prometer certificação.'],
       ['para-quem', 'Cada pessoa vê só o que precisa.'],
       ['contato', `Veja o ${NOME_PRODUTO} com os equipamentos do seu hospital.`],
     ]) {
@@ -88,8 +88,11 @@ describe('LandingPage', () => {
   it('links de navegação e rodapé existem', () => {
     renderLanding()
     const nav = screen.getByRole('navigation', { name: 'Seções da página' })
-    for (const label of ['Recursos', 'Conformidade', 'Para quem', 'Contato']) {
-      expect(within(nav).getByRole('link', { name: label })).toBeInTheDocument()
+    expect(within(nav).getByRole('link', { name: 'Para quem' })).toHaveAttribute('href', '#para-quem')
+    // Os demais destinos ficam nos painéis dos grupos (fechados, fora do alcance até abrir).
+    expect(within(nav).queryByRole('link', { name: 'Recursos' })).not.toBeInTheDocument()
+    for (const label of ['Recursos', 'Conformidade', 'Contato']) {
+      expect(within(nav).getByRole('link', { name: new RegExp(label), hidden: true })).toBeInTheDocument()
     }
     // O ícone do Instagram fica junto da marca e abre o perfil em nova aba.
     const footer = within(screen.getByRole('contentinfo'))
@@ -145,14 +148,15 @@ describe('landing sem terceiros', () => {
     expect(readFileSync(path.resolve(dir, '../../../index.html'), 'utf8')).not.toMatch(/googleapis|gstatic/i)
   })
 
-  it('nenhum arquivo da landing carrega URL externa (exceto github.com, linkedin.com, instagram.com, localhost e o namespace SVG)', () => {
+  it('nenhum arquivo da landing carrega URL externa (exceto github.com, linkedin.com, instagram.com, localhost e os namespaces SVG e schema.org)', () => {
     const dir = path.resolve(import.meta.dirname, '..')
     const files = readdirSync(dir, { recursive: true, encoding: 'utf8' }).filter(
       (file) => /\.(tsx?|css)$/.test(file) && !file.includes('__tests__'),
     )
     expect(files.length).toBeGreaterThan(15)
     // linkedin.com e instagram.com: só links de perfil (hrefs, Sobre nós e rodapé); nenhum recurso é carregado de lá
-    const allowed = /^https?:\/\/(www\.w3\.org|github\.com|(www|br)\.linkedin\.com|www\.instagram\.com|localhost)/
+    // schema.org: só o identificador do vocabulário da marcação estruturada do FAQ; nada é carregado de lá
+    const allowed = /^https?:\/\/(www\.w3\.org|schema\.org|github\.com|(www|br)\.linkedin\.com|www\.instagram\.com|localhost)/
     const offenders = files.filter((file) => {
       const urls = readFileSync(path.join(dir, file), 'utf8').match(/https?:\/\/[^\s'"`)]+/g) ?? []
       return urls.some((url) => !allowed.test(url))

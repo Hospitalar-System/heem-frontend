@@ -2,19 +2,22 @@ import { X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { NOME_PRODUTO } from '../brand'
 import type { Interesse } from '../content/vitrine'
+import type { SecaoOrigem } from '../content/origem'
 import { interesseParaBackend } from '../schemas/lead-schema'
 import { focusRing } from './button-classes'
 import { FormularioLead } from './FormularioLead'
 
 interface DialogoAgendarProps {
   interesse?: Interesse
+  /** Seção da página de onde o formulário foi aberto; segue no envio do lead. */
+  secao?: SecaoOrigem
   onFechar: () => void
 }
 
 const FOCAVEIS = 'a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])'
 
 /** Diálogo "Quero conhecer o <produto>". Montado só quando aberto: ao fechar, tudo (campos e mensagens) é descartado. */
-export function DialogoAgendar({ interesse, onFechar }: DialogoAgendarProps) {
+export function DialogoAgendar({ interesse, secao, onFechar }: DialogoAgendarProps) {
   const dialogo = useRef<HTMLDivElement>(null)
   const [enviando, setEnviando] = useState(false)
   const bloqueado = useRef(false)
@@ -80,7 +83,7 @@ export function DialogoAgendar({ interesse, onFechar }: DialogoAgendarProps) {
           </button>
           <h2 id="dlg-agendar-titulo" className="mb-2 pr-10 text-[28px] font-bold leading-[1.12] tracking-[-0.03em]">Quero conhecer o {NOME_PRODUTO}</h2>
           <p id="dlg-agendar-lede" className="mb-6 text-[15.5px] text-text-secondary">Deixe seus dados e entramos em contato para mostrar o sistema na prática.</p>
-          <FormularioLead interesseInicial={interesse ? interesseParaBackend[interesse] : undefined} onConcluir={onFechar} onEnviando={setEnviando} />
+          <FormularioLead secaoOrigem={secao} interesseInicial={interesse ? interesseParaBackend[interesse] : undefined} onConcluir={onFechar} onEnviando={setEnviando} />
         </div>
       </div>
     </div>

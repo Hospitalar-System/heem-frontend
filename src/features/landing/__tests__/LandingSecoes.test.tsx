@@ -51,7 +51,7 @@ describe('hero e vitrine', () => {
     expect(screen.getByRole('tab', { name: 'Abrir um chamado' })).toHaveAttribute('aria-selected', 'false')
     expect(screen.getByRole('tabpanel', { name: 'Ver ordens atrasadas' })).toBeVisible()
     expect(screen.getByRole('heading', { level: 3, name: 'A fila de trabalho já organizada.' })).toBeVisible()
-    expect(screen.getByText('Quais ordens de serviço estão atrasadas?')).toBeInTheDocument()
+    expect(screen.getByPlaceholderText('Escreva uma pergunta ou palavra, por exemplo: estoque')).toBeInTheDocument()
   })
 
   it('setas movem a seleção e o foco, com volta circular', async () => {
@@ -79,7 +79,7 @@ describe('hero e vitrine', () => {
 
   it('as telas do app têm alt, lazy, async e dimensões', () => {
     renderLanding()
-    const imagens = screen.getAllByRole('img', { hidden: true }).filter((img) => img.tagName === 'IMG' && !img.hasAttribute('data-brand-mark'))
+    const imagens = within(screen.getByRole('region', { name: 'O produto', hidden: true })).getAllByRole('img', { hidden: true }).filter((img) => img.tagName === 'IMG' && !img.hasAttribute('data-brand-mark'))
     expect(imagens.length).toBe(5)
     for (const img of imagens) {
       expect(img).toHaveAttribute('alt')
@@ -96,10 +96,10 @@ describe('hero e vitrine', () => {
     const onAgendar = vi.fn()
     renderLanding(onAgendar)
     await user.click(screen.getByRole('button', { name: /Quero abrir um chamado para um equipamento/ }))
-    expect(onAgendar).toHaveBeenLastCalledWith('chamado')
+    expect(onAgendar).toHaveBeenLastCalledWith('chamado', 'caixa-de-pergunta')
     await user.click(screen.getByRole('tab', { name: 'Consultar um equipamento' }))
     await user.click(screen.getByRole('button', { name: /Preciso consultar os dados de um equipamento/ }))
-    expect(onAgendar).toHaveBeenLastCalledWith('equipamento')
+    expect(onAgendar).toHaveBeenLastCalledWith('equipamento', 'caixa-de-pergunta')
     await user.click(within(screen.getByRole('tabpanel', { name: 'Consultar um equipamento' })).getByRole('button', { name: /demonstração/ }))
     expect(onAgendar).toHaveBeenCalledTimes(3)
   })
@@ -181,7 +181,7 @@ describe('conformidade', () => {
 
   it('mostra a trilha de 3 blocos e a nota de limitação com o nome do produto', () => {
     renderLanding()
-    const secao = screen.getByRole('region', { name: /As normas viram parte do trabalho/ })
+    const secao = screen.getByRole('region', { name: /Apoia o seu processo, sem prometer certificação/ })
     for (const etapa of ['No cadastro', 'Na medição', 'Na gestão']) expect(within(secao).getByText(etapa)).toBeInTheDocument()
     expect(within(secao).getByText(`${NOME_PRODUTO} apoia o cumprimento das normas, mas não substitui o responsável técnico nem a avaliação regulatória da instituição.`)).toBeInTheDocument()
   })

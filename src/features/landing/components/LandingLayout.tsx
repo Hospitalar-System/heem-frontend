@@ -1,4 +1,4 @@
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import type { PropsWithChildren } from "react";
 import { Link } from "react-router-dom";
 import { ThemeSwitcher } from "@/app/ThemeSwitcher";
@@ -6,8 +6,10 @@ import { getRoleLandingPath } from "@/features/auth/hooks/useLogin";
 import { getAuthState, subscribeAuthState } from "@/features/auth/session";
 import { ScrollProgress } from "./ScrollProgress";
 import { NOME_PRODUTO, TAGLINE } from "../brand";
-import type { Interesse } from "../content/vitrine";
+import type { Agendar } from "../content/origem";
 import { Marca } from "./Marca";
+import { BotaoMenu, FolhaDoMenu } from "./MenuMovel";
+import { NavegacaoLP } from "./NavegacaoLP";
 import { focusRing, landingButtonClasses } from "./button-classes";
 import "@fontsource/inter/latin-400.css";
 import "@fontsource/inter/latin-500.css";
@@ -18,14 +20,6 @@ import "@fontsource/jetbrains-mono/latin-500.css";
 import "../landing.css";
 import { BrandMark } from "@/components/brand/BrandMark";
 import { Instagram, Linkedin } from "lucide-react";
-
-const sectionLinks = [
-  { href: "#recursos", label: "Recursos" },
-  { href: "#conformidade", label: "Conformidade" },
-  { href: "#para-quem", label: "Para quem" },
-  { href: "#contato", label: "Contato" },
-  { to: "/sobre", label: "Sobre nós" },
-];
 
 /** Destino do botão "Entrar": painel do papel quando há sessão; senão (ou papel desconhecido) /login. */
 function useEnterTarget() {
@@ -54,12 +48,31 @@ function useScrolled() {
   return scrolled;
 }
 
+/** Verdadeiro enquanto o hero ainda aparece abaixo do cabeçalho; sem hero na página (páginas legais) é falso. */
+function useHeroVisivel() {
+  const [visivel, setVisivel] = useState(false);
+  useEffect(() => {
+    const atualizar = () => {
+      const hero = document.getElementById("hero");
+      setVisivel(Boolean(hero) && hero!.getBoundingClientRect().bottom > 72);
+    };
+    atualizar();
+    window.addEventListener("scroll", atualizar, { passive: true });
+    window.addEventListener("resize", atualizar);
+    return () => {
+      window.removeEventListener("scroll", atualizar);
+      window.removeEventListener("resize", atualizar);
+    };
+  }, []);
+  return visivel;
+}
+
 interface LandingLayoutProps {
   /**
    * Abre o formulário "Agendar demonstração". Sem ele (páginas legais, fora da landing) o botão vira um link para
    * /#contato e as âncoras de seção passam a apontar para a landing (/#recursos etc.).
    */
-  onAgendar?: (interesse?: Interesse) => void;
+  onAgendar?: Agendar;
 }
 
 export function LandingLayout({
@@ -68,6 +81,9 @@ export function LandingLayout({
 }: PropsWithChildren<LandingLayoutProps>) {
   const enter = useEnterTarget();
   const scrolled = useScrolled();
+  const heroVisivel = useHeroVisivel();
+  const [menuAberto, setMenuAberto] = useState(false);
+  const fecharMenu = useCallback(() => setMenuAberto(false), []);
   const base = onAgendar ? "" : "/";
 
   return (
@@ -84,7 +100,7 @@ export function LandingLayout({
         className="landing-nav sticky top-0 z-20"
         data-scrolled={scrolled}
       >
-        <div className="mx-auto flex h-[72px] w-[min(1120px,100%-32px)] items-center gap-4 lg:gap-8">
+        <div className="mx-auto flex h-[72px] w-[min(1120px,100%-32px)] items-center gap-4 lg:gap-6">
           <a
             href={onAgendar ? "#topo" : "/"}
             aria-label={`${NOME_PRODUTO}, início da página`}
@@ -92,31 +108,8 @@ export function LandingLayout({
           >
             <Marca />
           </a>
-          <nav
-            aria-label="Seções da página"
-            className="mx-auto hidden gap-[30px] text-[15px] text-text-secondary lg:flex"
-          >
-            {sectionLinks.map((link) =>
-              "to" in link ? (
-                <Link
-                  key={link.to}
-                  to={link.to}
-                  className={`rounded-md transition hover:text-text-primary ${focusRing}`}
-                >
-                  {link.label}
-                </Link>
-              ) : (
-                <a
-                  key={link.href}
-                  href={base + link.href}
-                  className={`rounded-md transition hover:text-text-primary ${focusRing}`}
-                >
-                  {link.label}
-                </a>
-              ),
-            )}
-          </nav>
-          <div className="ml-auto flex items-center gap-2 lg:ml-0">
+          <NavegacaoLP base={base} />
+          <div className="ml-auto flex items-center gap-2">
             <ThemeSwitcher variant="landing" />
             <Link
               to={enter.to}
@@ -127,22 +120,24 @@ export function LandingLayout({
             {onAgendar ? (
               <button
                 type="button"
-                onClick={() => onAgendar()}
-                className={`${landingButtonClasses.primary} hidden px-4 sm:inline-flex`}
+                onClick={() => onAgendar(undefined, 'menu')}
+                className={`${landingButtonClasses.primary} ${heroVisivel ? "!bg-[var(--primary-soft)] !text-[var(--primary-text)] hover:!bg-[var(--primary-soft)]" : ""} hidden px-4 sm:inline-flex`}
               >
                 Agendar demonstração
               </button>
             ) : (
               <a
                 href="/#contato"
-                className={`${landingButtonClasses.primary} hidden px-4 sm:inline-flex`}
+                className={`${landingButtonClasses.primary} ${heroVisivel ? "!bg-[var(--primary-soft)] !text-[var(--primary-text)] hover:!bg-[var(--primary-soft)]" : ""} hidden px-4 sm:inline-flex`}
               >
                 Agendar demonstração
               </a>
             )}
+            <BotaoMenu aberto={menuAberto} onAlternar={() => setMenuAberto((v) => !v)} controla="menu-movel" />
           </div>
         </div>
       </header>
+      <FolhaDoMenu id="menu-movel" aberta={menuAberto} base={base} onFechar={fecharMenu} onAgendar={onAgendar} />
 
       <main id="conteudo" tabIndex={-1} className="outline-none">
         {children}
@@ -215,7 +210,7 @@ export function LandingLayout({
                 {onAgendar ? (
                   <button
                     type="button"
-                    onClick={() => onAgendar()}
+                    onClick={() => onAgendar(undefined, 'rodape')}
                     className={`${landingButtonClasses.primary} px-4`}
                   >
                     Agendar demonstração
