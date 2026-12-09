@@ -122,10 +122,10 @@ describe('revelar ao rolar', () => {
     expect(css).toMatch(/\[data-reveal='in'\]\s*\{[^}]*opacity: 1;[^}]*transform: none/)
   })
 
-  it('a landing usa os atrasos da referência: cartões 90 ms, perfis 100 ms (scale), normas 120 ms', () => {
+  it('a landing usa os atrasos da referência: título dos recursos sem atraso, perfis 100 ms (scale), normas 120 ms', () => {
     const { container } = renderLanding()
     const atrasos = (seletor: string) => Array.from(container.querySelectorAll<HTMLElement>(seletor)).map((el) => el.style.getPropertyValue('--reveal-delay'))
-    expect(atrasos('#recursos [data-reveal]').slice(1, 4)).toEqual(['0ms', '90ms', '180ms'])
+    expect(atrasos('#recursos [data-reveal]')).toEqual(['0ms'])
     const perfis = Array.from(container.querySelectorAll<HTMLElement>('#para-quem [data-reveal-variant="scale"]'))
     expect(perfis.map((el) => el.style.getPropertyValue('--reveal-delay'))).toEqual(['0ms', '100ms', '200ms', '300ms'])
     expect(atrasos('#conformidade [data-reveal]')).toContain('120ms')
