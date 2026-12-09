@@ -6,7 +6,7 @@ import { getRoleLandingPath } from "@/features/auth/hooks/useLogin";
 import { getAuthState, subscribeAuthState } from "@/features/auth/session";
 import { ScrollProgress } from "./ScrollProgress";
 import { NOME_PRODUTO, TAGLINE } from "../brand";
-import type { Interesse } from "../content/vitrine";
+import type { Agendar } from "../content/origem";
 import { Marca } from "./Marca";
 import { BotaoMenu, FolhaDoMenu } from "./MenuMovel";
 import { NavegacaoLP } from "./NavegacaoLP";
@@ -72,7 +72,7 @@ interface LandingLayoutProps {
    * Abre o formulário "Agendar demonstração". Sem ele (páginas legais, fora da landing) o botão vira um link para
    * /#contato e as âncoras de seção passam a apontar para a landing (/#recursos etc.).
    */
-  onAgendar?: (interesse?: Interesse) => void;
+  onAgendar?: Agendar;
 }
 
 export function LandingLayout({
@@ -120,7 +120,7 @@ export function LandingLayout({
             {onAgendar ? (
               <button
                 type="button"
-                onClick={() => onAgendar()}
+                onClick={() => onAgendar(undefined, 'menu')}
                 className={`${landingButtonClasses.primary} ${heroVisivel ? "!bg-[var(--primary-soft)] !text-[var(--primary-text)] hover:!bg-[var(--primary-soft)]" : ""} hidden px-4 sm:inline-flex`}
               >
                 Agendar demonstração
@@ -210,7 +210,7 @@ export function LandingLayout({
                 {onAgendar ? (
                   <button
                     type="button"
-                    onClick={() => onAgendar()}
+                    onClick={() => onAgendar(undefined, 'rodape')}
                     className={`${landingButtonClasses.primary} px-4`}
                   >
                     Agendar demonstração

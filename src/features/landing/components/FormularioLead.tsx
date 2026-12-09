@@ -3,6 +3,7 @@ import { Check, Loader2 } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import { descreverErroLead, enviarLead } from '../api/enviarLead'
+import type { SecaoOrigem } from '../content/origem'
 import { NOME_PRODUTO } from '../brand'
 import { leadSchema, opcoesCargo, opcoesInteresse, type LeadFormValues, type ValorInteresse } from '../schemas/lead-schema'
 import { landingButtonClasses } from './button-classes'
@@ -10,6 +11,7 @@ import { SelectLanding } from './SelectLanding'
 
 interface FormularioLeadProps {
   interesseInicial?: ValorInteresse
+  secaoOrigem?: SecaoOrigem
   /** Fecha o diálogo (botão "Voltar à página"). */
   onConcluir: () => void
   /** Informa ao diálogo que há envio em andamento (bloqueia Escape e clique fora). */
@@ -29,7 +31,7 @@ function Campo({ id, rotulo, erro, children }: { id: string; rotulo: string; err
   )
 }
 
-export function FormularioLead({ interesseInicial, onConcluir, onEnviando }: FormularioLeadProps) {
+export function FormularioLead({ interesseInicial, secaoOrigem, onConcluir, onEnviando }: FormularioLeadProps) {
   const {
     register,
     control,
@@ -59,7 +61,7 @@ export function FormularioLead({ interesseInicial, onConcluir, onEnviando }: For
     onEnviando?.(true)
     setErroGeral('')
     try {
-      await enviarLead(valores)
+      await enviarLead(valores, secaoOrigem)
       setConcluido(true)
     } catch (erro) {
       const { mensagem, campo } = descreverErroLead(erro)

@@ -50,7 +50,7 @@ export const politicaPrivacidade: DocumentoLegal = {
       id: 'dados-coletados',
       titulo: 'Quais dados coletamos',
       paragrafos: [
-        'Visitantes do site. No formulário de solicitação de demonstração, coletamos o que você fornece voluntariamente: nome, e-mail profissional, organização, cargo, telefone opcional e descrição do seu interesse.',
+        'Visitantes do site. No formulário de solicitação de demonstração, coletamos o que você fornece voluntariamente: nome, e-mail profissional, organização, cargo, telefone opcional, descrição do seu interesse e a seção da página de onde você abriu o formulário. Essa seção vai junto com o envio, serve para melhorarmos a página e não usa cookies nem armazenamento no seu navegador.',
         'Usuários da plataforma:',
       ],
       itens: [

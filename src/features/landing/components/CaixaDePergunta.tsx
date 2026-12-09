@@ -3,6 +3,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 import type { FormEvent, KeyboardEvent } from 'react'
 import { buscar } from '../content/busca'
 import type { DestinoDeBusca } from '../content/busca'
+import type { Agendar } from '../content/origem'
 import type { Interesse } from '../content/vitrine'
 import { focusRing, landingButtonClasses } from './button-classes'
 
@@ -11,7 +12,7 @@ interface CaixaDePerguntaProps {
   pergunta: string
   interesseAtivo: Interesse
   onEscolherPainel: (id: Interesse) => void
-  onAgendar: (interesse?: Interesse) => void
+  onAgendar: Agendar
 }
 
 const DESTAQUE_MS = 2600
@@ -66,7 +67,7 @@ export function CaixaDePergunta({ pergunta, interesseAtivo, onEscolherPainel, on
   function enviar(event: FormEvent) {
     event.preventDefault()
     if (valor.trim() === '') {
-      onAgendar(interesseAtivo)
+      onAgendar(interesseAtivo, 'caixa-de-pergunta')
       return
     }
     const escolhido = indice >= 0 ? resultados[indice] : resultados[0]
@@ -175,7 +176,7 @@ export function CaixaDePergunta({ pergunta, interesseAtivo, onEscolherPainel, on
           <p className="mt-1 text-sm text-text-secondary">
             O que você digitou não é enviado. Só vai o que você escrever no formulário e enviar.
           </p>
-          <button type="button" onClick={() => onAgendar()} className={`${landingButtonClasses.ghost} mt-3`}>
+          <button type="button" onClick={() => onAgendar(undefined, 'caixa-de-pergunta')} className={`${landingButtonClasses.ghost} mt-3`}>
             Falar com a gente
           </button>
         </div>

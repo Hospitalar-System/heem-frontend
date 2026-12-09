@@ -2,7 +2,7 @@ import { ChevronDown, Menu, X } from 'lucide-react'
 import { useEffect, useId, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { grupos, linkDireto } from '../content/navegacao'
-import type { Interesse } from '../content/vitrine'
+import type { Agendar } from '../content/origem'
 import { focusRing, landingButtonClasses } from './button-classes'
 import { ItemDeNavegacao } from './NavegacaoLP'
 import { grupoTemAtual, useItemAtual } from './navegacao-util'
@@ -29,7 +29,7 @@ export function BotaoMenu({ aberto, onAlternar, controla }: { aberto: boolean; o
  * (um aberto por vez), "Para quem" é link e "Agendar demonstração" fecha a folha. Fica fora do `<header>` porque o
  * `backdrop-filter` dele cria o bloco de contenção de elementos `fixed`.
  */
-export function FolhaDoMenu({ id, aberta, base, onFechar, onAgendar }: { id: string; aberta: boolean; base: string; onFechar: () => void; onAgendar?: (interesse?: Interesse) => void }) {
+export function FolhaDoMenu({ id, aberta, base, onFechar, onAgendar }: { id: string; aberta: boolean; base: string; onFechar: () => void; onAgendar?: Agendar }) {
   const [grupoAberto, setGrupoAberto] = useState<string | null>(null)
   const ids = useId()
   const { pathname } = useLocation()
@@ -82,7 +82,7 @@ export function FolhaDoMenu({ id, aberta, base, onFechar, onAgendar }: { id: str
         </a>
       </nav>
       {onAgendar ? (
-        <button type="button" onClick={() => { onFechar(); onAgendar() }} className={`${landingButtonClasses.primary} mt-6 h-12 w-full text-base`}>
+        <button type="button" onClick={() => { onFechar(); onAgendar(undefined, 'menu') }} className={`${landingButtonClasses.primary} mt-6 h-12 w-full text-base`}>
           Agendar demonstração
         </button>
       ) : (

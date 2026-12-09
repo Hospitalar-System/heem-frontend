@@ -40,7 +40,7 @@ describe('caixa de pergunta digitável (Story 48.3)', () => {
     const { onAgendar, campo } = montar()
     await user.click(campo)
     await user.keyboard('{Enter}')
-    expect(onAgendar).toHaveBeenCalledWith('chamado')
+    expect(onAgendar).toHaveBeenCalledWith('chamado', 'caixa-de-pergunta')
   })
 
   it('digitar mostra a lista com até 3 sugestões e o lugar de cada uma', async () => {
@@ -101,7 +101,7 @@ describe('caixa de pergunta digitável (Story 48.3)', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('Não encontrei isso por aqui.')
     expect(screen.getByText('O que você digitou não é enviado. Só vai o que você escrever no formulário e enviar.')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Falar com a gente' }))
-    expect(onAgendar).toHaveBeenCalledWith()
+    expect(onAgendar).toHaveBeenCalledWith(undefined, 'caixa-de-pergunta')
   })
 
   it('nada digitado vai para a rede nem para o armazenamento', async () => {

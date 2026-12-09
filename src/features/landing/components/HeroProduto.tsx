@@ -1,6 +1,6 @@
 import { resolverTela } from '../assets/telas'
 import { paineis } from '../content/vitrine'
-import type { Interesse } from '../content/vitrine'
+import type { Agendar } from '../content/origem'
 import { useTabs } from '../hooks/useTabs'
 import { focusRing, landingButtonClasses } from './button-classes'
 import { CaixaDePergunta } from './CaixaDePergunta'
@@ -10,7 +10,7 @@ import { Reveal } from './Reveal'
 import { TelaApp } from './TelaApp'
 
 interface HeroProdutoProps {
-  onAgendar: (interesse?: Interesse) => void
+  onAgendar: Agendar
 }
 
 /** Hero (título, barra "ask" e chips) + vitrine #produto, que compartilham a aba selecionada. */
@@ -29,7 +29,7 @@ export function HeroProduto({ onAgendar }: HeroProdutoProps) {
             Chamados, ordens de serviço, medições e indicadores de todos os equipamentos do hospital, no computador e no celular, até sem internet.
           </p>
           <div className="landing-hin mt-9 flex flex-wrap justify-center gap-3" style={{ animationDelay: '200ms' }}>
-            <button type="button" onClick={() => onAgendar()} className={`${landingButtonClasses.primary} h-12 px-7`}>Agendar demonstração</button>
+            <button type="button" onClick={() => onAgendar(undefined, 'hero')} className={`${landingButtonClasses.primary} h-12 px-7`}>Agendar demonstração</button>
             <a href="#na-pratica" className={`${landingButtonClasses.ghost} h-12 px-7`}>Ver na prática</a>
           </div>
 
@@ -87,7 +87,7 @@ export function HeroProduto({ onAgendar }: HeroProdutoProps) {
                     <p key={texto} className="mb-3 text-[17px] text-text-secondary">{texto}</p>
                   ))}
                   <span className="mt-3.5 block text-[13px] text-text-muted">{painel.nota}</span>
-                  <button type="button" onClick={() => onAgendar(painel.id)} className={`${landingButtonClasses.ghost} mt-6`}>
+                  <button type="button" onClick={() => onAgendar(painel.id, 'hero')} className={`${landingButtonClasses.ghost} mt-6`}>
                     Quero ver isso na demonstração
                   </button>
                 </div>

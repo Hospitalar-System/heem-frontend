@@ -1,4 +1,5 @@
 import axios from 'axios'
+import type { SecaoOrigem } from '../content/origem'
 import type { LeadFormValues } from '../schemas/lead-schema'
 
 // Cliente PRÓPRIO e público: sem Bearer, sem refresh, sem cookies e sem modo demo do sistema.
@@ -18,9 +19,11 @@ export type CorpoLead = {
   interesse?: string
   consentimento: true
   website: string
+  /** Seção da página de onde o pedido saiu; opcional e aditivo no contrato. */
+  secaoOrigem?: SecaoOrigem
 }
 
-export function montarCorpoLead(valores: LeadFormValues): CorpoLead {
+export function montarCorpoLead(valores: LeadFormValues, secaoOrigem?: SecaoOrigem): CorpoLead {
   const cargo = valores.cargo.trim()
   const telefone = valores.telefone.trim()
   return {
@@ -32,12 +35,13 @@ export function montarCorpoLead(valores: LeadFormValues): CorpoLead {
     ...(valores.interesse ? { interesse: valores.interesse } : {}),
     consentimento: true,
     website: valores.contato_alt,
+    ...(secaoOrigem ? { secaoOrigem } : {}),
   }
 }
 
 /** Resposta esperada: 202 sem corpo. Qualquer erro é lançado como veio; use `descreverErroLead`. */
-export async function enviarLead(valores: LeadFormValues): Promise<void> {
-  await clientePublico.post('/public/leads', montarCorpoLead(valores))
+export async function enviarLead(valores: LeadFormValues, secaoOrigem?: SecaoOrigem): Promise<void> {
+  await clientePublico.post('/public/leads', montarCorpoLead(valores, secaoOrigem))
 }
 
 export interface ErroLead {
@@ -67,7 +71,7 @@ export function descreverErroLead(erro: unknown): ErroLead {
     if (code === 'CONSENTIMENTO_OBRIGATORIO') {
       return { mensagem: 'É necessário concordar com o contato para enviar o cadastro.', campo: 'consentimento' }
     }
-    if (code === 'VALIDACAO_FALHOU' || code === 'INTERESSE_INVALIDO' || code === 'CAPTCHA_INVALIDO') {
+    if (code === 'VALIDACAO_FALHOU' || code === 'INTERESSE_INVALIDO' || code === 'SECAO_ORIGEM_INVALIDA' || code === 'CAPTCHA_INVALIDO') {
       return { mensagem: 'Confira os dados informados.' }
     }
   }

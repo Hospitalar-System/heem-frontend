@@ -1,11 +1,11 @@
 import { NOME_PRODUTO } from '../brand'
 import { textoCtaFinal } from '../content/textos'
-import type { Interesse } from '../content/vitrine'
+import type { Agendar } from '../content/origem'
 import { landingButtonClasses } from './button-classes'
 import { Reveal } from './Reveal'
 
 interface ChamadaFinalProps {
-  onAgendar: (interesse?: Interesse) => void
+  onAgendar: Agendar
 }
 
 export function ChamadaFinal({ onAgendar }: ChamadaFinalProps) {
@@ -18,7 +18,7 @@ export function ChamadaFinal({ onAgendar }: ChamadaFinalProps) {
             {titulo}
           </h2>
           <p className="mx-auto mb-9 mt-5 max-w-[48ch] text-lg text-text-secondary">{texto}</p>
-          <button type="button" onClick={() => onAgendar()} className={`${landingButtonClasses.primary} h-12 px-7`}>
+          <button type="button" onClick={() => onAgendar(undefined, 'contato')} className={`${landingButtonClasses.primary} h-12 px-7`}>
             Agendar demonstração
           </button>
         </div>

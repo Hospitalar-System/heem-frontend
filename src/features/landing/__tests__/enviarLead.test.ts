@@ -26,6 +26,20 @@ const valores = {
 
 beforeEach(() => post.mockReset())
 
+describe('seção de origem (Story 48.9)', () => {
+  it('vai no corpo só quando conhecida, e o contrato antigo segue igual sem ela', () => {
+    expect(montarCorpoLead(valores, 'faq')).toMatchObject({ secaoOrigem: 'faq' })
+    expect(montarCorpoLead(valores)).not.toHaveProperty('secaoOrigem')
+    expect(montarCorpoLead(valores, undefined)).not.toHaveProperty('secaoOrigem')
+  })
+
+  it('trata SECAO_ORIGEM_INVALIDA como dado a conferir, sem mostrar o texto do servidor', () => {
+    const resposta = { status: 400, statusText: '', data: { code: 'SECAO_ORIGEM_INVALIDA' }, headers: {}, config: {} } as unknown as AxiosResponse
+    const erro = new AxiosError('falhou', '400', undefined, undefined, resposta)
+    expect(descreverErroLead(erro)).toEqual({ mensagem: 'Confira os dados informados.' })
+  })
+})
+
 describe('cliente HTTP público dos leads', () => {
   it('é criado sem cookies, com timeout de 15 s e sem Authorization', () => {
     expect(create).toHaveBeenCalledTimes(1)
