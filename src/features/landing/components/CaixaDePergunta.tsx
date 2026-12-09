@@ -109,7 +109,7 @@ export function CaixaDePergunta({ pergunta, interesseAtivo, onEscolherPainel, on
   }
 
   return (
-    <div className="landing-hin mx-auto mt-11 w-full max-w-[640px]" style={{ animationDelay: '300ms' }}>
+    <div className="landing-hin relative z-30 mx-auto mt-11 w-full max-w-[640px]" style={{ animationDelay: '300ms' }}>
       <form
         role="search"
         onSubmit={enviar}
