@@ -17,6 +17,7 @@ import "@fontsource/jetbrains-mono/latin-400.css";
 import "@fontsource/jetbrains-mono/latin-500.css";
 import "../landing.css";
 import { BrandMark } from "@/components/brand/BrandMark";
+import { Instagram } from "lucide-react";
 
 const sectionLinks = [
   { href: "#recursos", label: "Recursos" },
@@ -149,12 +150,21 @@ export function LandingLayout({
 
       <footer className="border-t border-border bg-surface/40 text-sm text-text-muted">
         <div className="mx-auto w-[min(1120px,100%-32px)]">
-          <div className="grid gap-10 border-b border-border py-10 sm:grid-cols-2 sm:py-12 lg:grid-cols-[1.35fr_1fr_1fr_1fr] lg:gap-8">
-            <div className="max-w-xs sm:col-span-2 lg:col-span-1">
+          <div className="grid grid-cols-2 gap-x-6 gap-y-8 border-b border-border py-8 sm:gap-x-8 sm:gap-y-10 sm:py-12 lg:grid-cols-[1.35fr_1fr_1fr_1fr] lg:gap-8">
+            <div className="col-span-2 max-w-xs lg:col-span-1">
               <BrandMark height={56} alt="" />
               <p className="mt-4 text-sm leading-6 text-text-secondary">
                 {TAGLINE}
               </p>
+              <a
+                href="https://www.instagram.com/veron.system/"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Instagram da Veron, @veron.system (abre em nova aba)"
+                className={`mt-3 inline-flex size-9 items-center justify-center rounded-md text-text-secondary transition-colors hover:bg-surface-hi hover:text-text-primary ${focusRing}`}
+              >
+                <Instagram aria-hidden="true" size={18} />
+              </a>
             </div>
 
             <nav aria-label="Navegação do produto">
@@ -180,7 +190,7 @@ export function LandingLayout({
               </ul>
             </nav>
 
-            <div>
+            <div className="col-span-2 lg:col-span-1">
               <h2 className="mb-4 text-xs font-semibold uppercase tracking-[0.12em] text-text-primary">
                 Acesso
               </h2>
