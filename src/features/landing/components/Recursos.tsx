@@ -42,7 +42,8 @@ function CarrosselRecursos() {
   }, [])
 
   useEffect(() => {
-    if (reduzido) return
+    // Movimento reduzido: sem rolagem automática, mas o arraste continua funcionando.
+    const automatica = reduzido ? 0 : VELOCIDADE_AUTO
     let quadro = 0
     let atraso: ReturnType<typeof setTimeout> | undefined
     let dentro = false
@@ -61,7 +62,7 @@ function CarrosselRecursos() {
         s.x += s.velocidade * dt
         s.velocidade -= s.velocidade * Math.min(1, ATRITO * dt)
         if (Math.abs(s.velocidade) < 1) s.velocidade = 0
-        if (!s.pausado && s.velocidade === 0) s.x += VELOCIDADE_AUTO * dt
+        if (!s.pausado && s.velocidade === 0) s.x += automatica * dt
         aplicar()
       }
       agendar()
@@ -76,7 +77,7 @@ function CarrosselRecursos() {
 
   useEffect(() => {
     const el = janela.current
-    if (!el || reduzido) return
+    if (!el) return
     const aoRolar = (e: WheelEvent) => {
       if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return
       e.preventDefault()
@@ -85,21 +86,7 @@ function CarrosselRecursos() {
     }
     el.addEventListener('wheel', aoRolar, { passive: false })
     return () => el.removeEventListener('wheel', aoRolar)
-  }, [reduzido, aplicar])
-
-  if (reduzido) {
-    return (
-      <div className="mt-16 overflow-x-auto pb-4" tabIndex={0} role="group" aria-label="Recursos do Veron">
-        <ul className="flex w-max gap-5 text-left">
-          {recursos.map((recurso) => (
-            <li key={recurso.titulo} className="flex">
-              <CartaoRecurso recurso={recurso} />
-            </li>
-          ))}
-        </ul>
-      </div>
-    )
-  }
+  }, [aplicar])
 
   const aoPressionar = (e: ReactPointerEvent<HTMLDivElement>) => {
     if (e.pointerType === 'mouse' && e.button !== 0) return

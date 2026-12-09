@@ -17,7 +17,7 @@ import "@fontsource/jetbrains-mono/latin-400.css";
 import "@fontsource/jetbrains-mono/latin-500.css";
 import "../landing.css";
 import { BrandMark } from "@/components/brand/BrandMark";
-import { Instagram } from "lucide-react";
+import { Instagram, Linkedin } from "lucide-react";
 
 const sectionLinks = [
   { href: "#recursos", label: "Recursos" },
@@ -156,15 +156,26 @@ export function LandingLayout({
               <p className="mt-4 text-sm leading-6 text-text-secondary">
                 {TAGLINE}
               </p>
+              <div className="mt-3 flex items-center gap-1">
               <a
                 href="https://www.instagram.com/veron.system/"
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Instagram da Veron, @veron.system (abre em nova aba)"
-                className={`mt-3 inline-flex size-9 items-center justify-center rounded-md text-text-secondary transition-colors hover:bg-surface-hi hover:text-text-primary ${focusRing}`}
+                className={`inline-flex size-9 items-center justify-center rounded-md text-text-secondary transition-colors hover:bg-surface-hi hover:text-text-primary ${focusRing}`}
               >
                 <Instagram aria-hidden="true" size={18} />
               </a>
+              <a
+                href="https://br.linkedin.com/company/veron-system"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="LinkedIn da Veron (abre em nova aba)"
+                className={`inline-flex size-9 items-center justify-center rounded-md text-text-secondary transition-colors hover:bg-surface-hi hover:text-text-primary ${focusRing}`}
+              >
+                <Linkedin aria-hidden="true" size={18} />
+              </a>
+              </div>
             </div>
 
             <nav aria-label="Navegação do produto">
