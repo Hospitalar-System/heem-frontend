@@ -14,6 +14,7 @@ function CartaoRecurso({ recurso }: { recurso: Recurso }) {
       <div aria-hidden="true" className="mb-[22px] grid size-[52px] place-items-center rounded-2xl bg-[var(--primary-soft)] text-[var(--primary-text)]">
         <recurso.icone className="size-[26px]" strokeWidth={1.8} />
       </div>
+      <span className="text-xs font-semibold uppercase tracking-[0.08em] text-text-muted">{recurso.tema}</span>
       <h3 className="text-[22px] font-semibold leading-tight tracking-tight">{recurso.titulo}</h3>
       <p className="text-base text-text-secondary">{recurso.texto}</p>
     </article>
@@ -167,9 +168,7 @@ export function Recursos() {
       <Reveal>
         <span className="mb-4 block text-sm font-semibold text-[var(--primary-text)]">Recursos</span>
         <h2 id="recursos-titulo" className="text-[clamp(30px,4.6vw,52px)] font-semibold leading-[1.08] tracking-[-0.03em] [text-wrap:balance]">
-          Tudo o que a rotina precisa.{' '}
-          <br className="max-sm:hidden" />
-          Nada além disso.
+          Tudo o que a rotina precisa, em um só lugar.
         </h2>
       </Reveal>
       <CarrosselRecursos />

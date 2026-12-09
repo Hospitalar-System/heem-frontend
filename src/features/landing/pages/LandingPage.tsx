@@ -28,9 +28,9 @@ export function LandingPage({ onAgendar }: LandingPageProps) {
       <HeroProduto onAgendar={agendar} />
       <DoChamadoAoCusto />
       <NaPratica />
+      <ParaQuem />
       <Recursos />
       <Normas />
-      <ParaQuem />
       <ChamadaFinal onAgendar={agendar} />
       {dialogo && <DialogoAgendar interesse={dialogo.interesse} onFechar={() => setDialogo(null)} />}
     </LandingLayout>

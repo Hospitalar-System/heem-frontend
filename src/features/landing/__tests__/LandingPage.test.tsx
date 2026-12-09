@@ -38,7 +38,7 @@ describe('LandingPage', () => {
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('A engenharia clínica, em ordem.')
     for (const [id, titulo] of [
       ['produto', 'O produto'],
-      ['recursos', 'Tudo o que a rotina precisa. Nada além disso.'],
+      ['recursos', 'Tudo o que a rotina precisa, em um só lugar.'],
       ['conformidade', 'As normas viram parte do trabalho, não uma etapa à parte.'],
       ['para-quem', 'Cada pessoa vê só o que precisa.'],
       ['contato', `Veja o ${NOME_PRODUTO} com os equipamentos do seu hospital.`],
