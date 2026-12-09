@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { ChamadaFinal } from '../components/ChamadaFinal'
 import { DialogoAgendar } from '../components/DialogoAgendar'
+import { DoChamadoAoCusto } from '../components/DoChamadoAoCusto'
 import { HeroProduto } from '../components/HeroProduto'
 import { LandingLayout } from '../components/LandingLayout'
 import { Normas } from '../components/Normas'
@@ -24,6 +25,7 @@ export function LandingPage({ onAgendar }: LandingPageProps) {
     <LandingLayout onAgendar={agendar}>
       <div id="topo" />
       <HeroProduto onAgendar={agendar} />
+      <DoChamadoAoCusto />
       <Recursos />
       <Normas />
       <ParaQuem />
