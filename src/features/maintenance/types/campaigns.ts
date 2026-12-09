@@ -51,6 +51,8 @@ export interface Campaign {
   ativa: boolean
   janelaAtual: string | null
   execucao: { totalEquipamentos: number; processadas: number; geradas: number; puladas: number; pendencias: number }
+  /** Story 40.1: conclusão por equipamento (revisados + em uso sobre o total válido). Ausente enquanto o backend não entrega. */
+  conclusao?: CampaignCompletion
   ots: { total: number; agendadas: number; emExecucao: number; concluidas: number; canceladas: number; atrasadas: number; /** Story 23.7: encerradas sem execução (equipamento em uso). */ naoRealizadas?: number }
   /** Só no detalhe (até 1000 itens); vazio na lista. */
   pendenciasDetalhe: CampaignPendingItem[]
@@ -63,3 +65,20 @@ export interface Campaign {
 export interface CampaignCreated { id: string; status: CampaignStatus }
 /** Filtros da lista; `pagina` (0-based) e `tamanho` pedem uma página do servidor (sem eles a lista vem completa). */
 export interface CampaignFilters { hospitalId?: string; status?: CampaignStatus; pagina?: number; tamanho?: number }
+
+/** Story 40.1: contagem por equipamento, não por OT. `percentual` é inteiro truncado (99,6% aparece 99%). */
+export interface CampaignCompletion {
+  total: number
+  revisados: number
+  aguardandoAssinatura: number
+  emUso: number
+  emExecucao: number
+  agendados: number
+  /** Subconjunto de emExecucao + agendados. */
+  atrasados: number
+  cancelados: number
+  foraDoTotal: number
+  percentual: number
+  percentualRevisados: number
+  percentualEmUso: number
+}

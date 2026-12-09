@@ -31,6 +31,7 @@ const baseCampaign = {
   recorrencia: 'meses', intervalo: 6, proximaData: '2027-05-10', modoAtribuicao: 'equilibrado', tecnicoId: null, status: 'concluida', ativa: true,
   janelaAtual: '2026-11-10', execucao: { totalEquipamentos: 10, processadas: 10, geradas: 7, puladas: 1, pendencias: 2 },
   ots: { total: 7, agendadas: 5, emExecucao: 1, concluidas: 1, canceladas: 0, atrasadas: 1 },
+  conclusao: { total: 10, revisados: 6, aguardandoAssinatura: 1, emUso: 2, emExecucao: 1, agendados: 1, atrasados: 1, cancelados: 1, foraDoTotal: 2, percentual: 80, percentualRevisados: 60, percentualEmUso: 20 },
   pendenciasDetalhe: [
     { equipamentoId: 'eq-1', codigo: 'EQ-77', motivo: 'SEM_CATEGORIA' },
     { equipamentoId: 'eq-2', codigo: 'EQ-88', motivo: 'CATEGORIA_SEM_CHECKLIST' },
@@ -119,7 +120,7 @@ describe('Campanha de preventiva', () => {
       expect(within(row).getByText('Geração concluída')).toBeInTheDocument()
       expect(within(row).getByText('A cada 6 meses')).toBeInTheDocument()
       expect(within(row).getByText('10/05/2027')).toBeInTheDocument()
-      expect(within(row).getByText(/7 geradas · 1 puladas · 2 pendências/)).toBeInTheDocument()
+      for (const text of ['7 geradas', '1 pulada', '2 pendências']) expect(within(row).getByText(text)).toBeInTheDocument()
       const other = rowOf('Avulsa UTI')
       expect(within(other).getByText('Falhou')).toBeInTheDocument()
       expect(within(other).getByText('Avulsa')).toBeInTheDocument()
@@ -272,7 +273,7 @@ describe('Campanha de preventiva', () => {
       const confirm = within(dialog).getByRole('button', { name: 'Confirmar e gerar OTs' })
       await user.dblClick(confirm)
       expect(await screen.findByRole('link', { name: 'Voltar às campanhas' })).toBeInTheDocument()
-      await screen.findByRole('progressbar', { name: 'Progresso da geração de OTs' })
+      await screen.findByRole('progressbar', { name: 'Conclusão da campanha' })
       expect(postCalls('/campanhas-preventivas')).toHaveLength(1)
       expect(postCalls('/campanhas-preventivas')[0][1]).toEqual(expectedBody)
       expect(toast.success).toHaveBeenCalledWith('Campanha criada. As OTs estão sendo geradas.')
@@ -328,8 +329,9 @@ describe('Campanha de preventiva', () => {
       const ots = screen.getByRole('region', { name: 'Situação das OTs' })
       expect(within(ots).getAllByRole('term').map((term) => term.textContent)).toEqual(['Total', 'Agendadas', 'Em execução', 'Concluídas', 'Canceladas', 'Não realizadas (em uso)', 'Atrasadas'])
       expect(within(ots).getAllByRole('definition').map((value) => value.textContent)).toEqual(['7', '5', '1', '1', '0', '0', '1'])
-      expect(screen.getByRole('status')).toHaveTextContent('10 de 10 equipamentos processados · 7 OTs geradas · 1 puladas · 2 pendências')
-      expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '100')
+      expect(screen.getByRole('status')).toHaveTextContent('10 de 10 equipamentos processados · 7 OTs geradas · 1 pulada · 2 pendências')
+      expect(screen.getByRole('progressbar', { name: 'Conclusão da campanha' })).toHaveAttribute('aria-valuenow', '80')
+      expect(screen.queryByRole('progressbar', { name: 'Progresso da geração de OTs' })).not.toBeInTheDocument()
       expect(screen.getByText(/próxima execução 10\/05\/2027/)).toBeInTheDocument()
       expect(within(screen.getByRole('region', { name: 'Pendências: Sem categoria' })).getByText('EQ-77')).toBeInTheDocument()
       expect(getCalls('/campanhas-preventivas/camp-1')).toHaveLength(1)
@@ -346,7 +348,7 @@ describe('Campanha de preventiva', () => {
       mockApi({ '/campanhas-preventivas/camp-1': () => ({ data: steps[Math.min(call++, steps.length - 1)] }) })
       renderFlow('/work-orders/campanhas/camp-1')
       await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent(/Gerando OTs… 3 de 10/))
-      expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '30')
+      expect(screen.getByRole('progressbar', { name: 'Progresso da geração de OTs' })).toHaveAttribute('aria-valuenow', '30')
       await act(async () => { await vi.advanceTimersByTimeAsync(2100) })
       await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent(/7 de 10/))
       await act(async () => { await vi.advanceTimersByTimeAsync(2100) })
@@ -361,7 +363,7 @@ describe('Campanha de preventiva', () => {
       vi.useFakeTimers({ shouldAdvanceTime: true })
       mockApi({ '/campanhas-preventivas/camp-1': () => ({ data: { ...baseCampaign, status: 'processando' } }) })
       const view = renderFlow('/work-orders/campanhas/camp-1')
-      await screen.findByRole('progressbar')
+      await screen.findByRole('progressbar', { name: 'Progresso da geração de OTs' })
       view.unmount()
       const calls = getCalls('/campanhas-preventivas/camp-1').length
       await act(async () => { await vi.advanceTimersByTimeAsync(10_000) })
@@ -460,5 +462,45 @@ describe('Campanha de preventiva', () => {
       render(<MemoryRouter><DashboardSidebar /></MemoryRouter>)
       expect(screen.queryByRole('link', { name: 'Campanhas' })).not.toBeInTheDocument()
     })
+  })
+})
+
+describe('conclusão da campanha (Story 40.1)', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    clearAuthSession()
+    setAuthSession('token', { id: 'admin-1', name: 'Clara', roles: ['admin_cliente'], tenantId: 'tenant-1' })
+    mockApi()
+  })
+  afterEach(() => { clearAuthSession() })
+
+  it('mostra percentual, legenda em texto e itens à parte no painel', async () => {
+    mockApi({ '/campanhas-preventivas/camp-1': () => ({ data: baseCampaign }) })
+    renderFlow('/work-orders/campanhas/camp-1')
+    const region = await screen.findByRole('region', { name: 'Conclusão da campanha' })
+    expect(within(region).getByRole('progressbar')).toHaveAttribute('aria-valuetext', '80%: 60% revisados e 20% em uso, não revisados')
+    expect(within(region).getByText('6 de 10 equipamentos revisados · 2 em uso')).toBeInTheDocument()
+    expect(within(region).getByTestId('campaign-completion-apart')).toHaveTextContent('1 aguardando assinatura · 1 cancelado (fora do total) · 2 descartados ou obsoletos (fora do total)')
+    expect(within(region).getByText('A revisar: 1')).toBeInTheDocument()
+  })
+
+  it('sem conclusao do backend mostra estado vazio, sem quebrar', async () => {
+    const semConclusao: Record<string, unknown> = { ...baseCampaign }
+    delete semConclusao.conclusao
+    mockApi({ '/campanhas-preventivas/camp-1': () => ({ data: semConclusao }) })
+    renderFlow('/work-orders/campanhas/camp-1')
+    const region = await screen.findByRole('region', { name: 'Conclusão da campanha' })
+    expect(within(region).getByTestId('campaign-completion-empty')).toBeInTheDocument()
+    expect(within(region).queryByRole('progressbar')).not.toBeInTheDocument()
+  })
+
+  it('mostra a barra compacta na lista', async () => {
+    const semConclusao: Record<string, unknown> = { ...baseCampaign }
+    delete semConclusao.conclusao
+    mockApi({ '/campanhas-preventivas': () => ({ data: [baseCampaign, { ...semConclusao, id: 'camp-3', nome: 'Sem conclusão' }] }) })
+    renderFlow('/work-orders/campanhas')
+    expect(await screen.findByText('Preventiva semestral')).toBeInTheDocument()
+    expect(await screen.findAllByRole('progressbar', { name: 'Conclusão da campanha' })).toHaveLength(1)
+    expect(screen.getAllByText('Conclusão ainda não calculada')).toHaveLength(1)
   })
 })
