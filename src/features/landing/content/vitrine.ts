@@ -59,7 +59,7 @@ export const paineis: PainelVitrine[] = [
     pergunta: 'Como está a disponibilidade do parque este mês?',
     titulo: 'Os números que a gestão pede, prontos.',
     paragrafos: [
-      'MTBF, disponibilidade, tempo de atendimento e de resolução por hospital e setor, além da proporção entre manutenção preventiva e corretiva.',
+      'MTBF, disponibilidade, tempo de atendimento e de resolução por hospital e setor, a proporção entre manutenção preventiva e corretiva, a produtividade da equipe e os custos.',
       'Exporte em PDF ou Excel para reuniões e auditorias.',
     ],
     nota: 'Valores de exemplo.',
