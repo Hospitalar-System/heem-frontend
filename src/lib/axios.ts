@@ -1,8 +1,10 @@
-import axios, { type InternalAxiosRequestConfig } from 'axios'
+import axios, { type AxiosAdapter, type InternalAxiosRequestConfig } from 'axios'
 import { refreshAccessToken } from '@/features/auth/api/token-refresh'
 import { clearAuthSession, getAuthState, getRefreshToken } from '@/features/auth/session'
-import { demoApiAdapter } from '@/lib/demo-api'
 import { isDemoMode } from '@/lib/demo-mode'
+
+// O modo demonstração carrega os dados de exemplo só quando é usado; em produção esse código nem baixa (Story 48.11).
+const demoApiAdapter: AxiosAdapter = async (config) => (await import('@/lib/demo-api')).demoApiAdapter(config)
 
 export const apiClient = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8080/api/v1',
