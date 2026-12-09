@@ -181,7 +181,7 @@ describe('conformidade', () => {
 
   it('mostra a trilha de 3 blocos e a nota de limitação com o nome do produto', () => {
     renderLanding()
-    const secao = screen.getByRole('region', { name: /As normas viram parte do trabalho/ })
+    const secao = screen.getByRole('region', { name: /Apoia o seu processo, sem prometer certificação/ })
     for (const etapa of ['No cadastro', 'Na medição', 'Na gestão']) expect(within(secao).getByText(etapa)).toBeInTheDocument()
     expect(within(secao).getByText(`${NOME_PRODUTO} apoia o cumprimento das normas, mas não substitui o responsável técnico nem a avaliação regulatória da instituição.`)).toBeInTheDocument()
   })

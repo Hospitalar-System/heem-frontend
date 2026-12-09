@@ -1,6 +1,6 @@
 import { Check } from 'lucide-react'
 import { NOME_PRODUTO } from '../brand'
-import { normas, notaConformidade, trilhaNormativa } from '../content/normas'
+import { avisoSemCertificacao, normas, notaConformidade, trilhaNormativa } from '../content/normas'
 import { useTabs } from '../hooks/useTabs'
 import { focusRing } from './button-classes'
 import { Reveal } from './Reveal'
@@ -13,9 +13,10 @@ export function Normas() {
       <div className="rounded-[36px] bg-[var(--bg-deep)] px-[22px] py-16 text-center md:px-10 md:py-24">
         <Reveal>
           <span className="mb-4 block text-sm font-semibold text-[var(--primary-text)]">Conformidade</span>
-          <h2 id="conformidade-titulo" className="mx-auto max-w-[20ch] text-[clamp(30px,4.6vw,52px)] font-semibold leading-[1.08] tracking-[-0.03em] [text-wrap:balance]">
-            As normas viram parte do trabalho, não uma etapa à parte.
+          <h2 id="conformidade-titulo" className="mx-auto max-w-[24ch] text-[clamp(30px,4.6vw,52px)] font-semibold leading-[1.08] tracking-[-0.03em] [text-wrap:balance]">
+            Apoia o seu processo, sem prometer certificação.
           </h2>
+          <p className="mx-auto mt-5 max-w-[62ch] text-base text-text-secondary">{avisoSemCertificacao(NOME_PRODUTO)}</p>
         </Reveal>
 
         <Reveal delay={120}>

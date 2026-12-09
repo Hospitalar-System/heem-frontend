@@ -32,3 +32,12 @@ describe('ordem das seções e rótulos (Story 48.6)', () => {
     }
   })
 })
+
+describe('conformidade sem prometer certificação (Story 48.7)', () => {
+  it('mostra o aviso fixo e não afirma certificação nem adequação', () => {
+    montar()
+    expect(screen.getByText(/não é certificado por nenhuma norma/)).toBeInTheDocument()
+    const painel = screen.getByRole('region', { name: /sem prometer certificação/, hidden: true }).textContent ?? ''
+    expect(painel).not.toMatch(/matriz de risco|certificad[oa] (?:em|pela)|100% conforme|garante conformidade/i)
+  })
+})
