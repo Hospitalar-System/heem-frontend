@@ -65,6 +65,36 @@ html:has(.landing) {
   box-shadow: 0 1px 0 var(--border), 0 8px 24px -16px color-mix(in srgb, black 35%, transparent);
 }
 
+/* Story 48.1: painéis da navegação. Descem do cabeçalho com fade, 8 px e escala .985 -> 1 em 200 ms. */
+.nav-painel {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(-8px) scale(0.985);
+  transform-origin: top left;
+  transition:
+    opacity 0.2s cubic-bezier(0.2, 0.8, 0.2, 1),
+    transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1),
+    visibility 0s linear 0.2s;
+}
+
+.nav-painel[data-aberto='true'] {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: none;
+  transition-delay: 0s;
+}
+
+.nav-chevron {
+  transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.nav-grupo:hover .nav-chevron,
+.nav-chevron[data-aberto='true'] {
+  transform: rotate(180deg);
+}
+
 .landing-progress {
   transform: scaleX(0);
   transform-origin: 0 50%;
@@ -323,6 +353,16 @@ html:has(.landing) {
     scroll-behavior: auto;
   }
   .landing-nav {
+    transition: none;
+  }
+  .nav-painel {
+    transform: none;
+    transition: opacity 0.1s linear, visibility 0s linear 0.1s;
+  }
+  .nav-painel[data-aberto='true'] {
+    transition-delay: 0s;
+  }
+  .nav-chevron {
     transition: none;
   }
   .landing-hin,

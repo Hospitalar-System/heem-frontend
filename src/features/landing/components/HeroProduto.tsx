@@ -19,7 +19,7 @@ export function HeroProduto({ onAgendar }: HeroProdutoProps) {
 
   return (
     <>
-      <section aria-labelledby="hero-titulo" className="landing-hero relative pb-10 pt-20 text-center">
+      <section id="hero" aria-labelledby="hero-titulo" className="landing-hero relative pb-10 pt-20 text-center">
         <div className="relative mx-auto w-[min(1120px,100%-32px)]">
           <h1 id="hero-titulo" className="landing-hin mx-auto max-w-[15ch] text-[clamp(40px,7vw,84px)] font-bold leading-[1.02] tracking-[-0.045em]">
             A engenharia clínica, <em className="not-italic text-[var(--primary-text)]">em ordem</em>.

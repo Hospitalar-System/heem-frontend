@@ -88,8 +88,11 @@ describe('LandingPage', () => {
   it('links de navegação e rodapé existem', () => {
     renderLanding()
     const nav = screen.getByRole('navigation', { name: 'Seções da página' })
-    for (const label of ['Recursos', 'Conformidade', 'Para quem', 'Contato']) {
-      expect(within(nav).getByRole('link', { name: label })).toBeInTheDocument()
+    expect(within(nav).getByRole('link', { name: 'Para quem' })).toHaveAttribute('href', '#para-quem')
+    // Os demais destinos ficam nos painéis dos grupos (fechados, fora do alcance até abrir).
+    expect(within(nav).queryByRole('link', { name: 'Recursos' })).not.toBeInTheDocument()
+    for (const label of ['Recursos', 'Conformidade', 'Contato']) {
+      expect(within(nav).getByRole('link', { name: new RegExp(label), hidden: true })).toBeInTheDocument()
     }
     // O ícone do Instagram fica junto da marca e abre o perfil em nova aba.
     const footer = within(screen.getByRole('contentinfo'))
