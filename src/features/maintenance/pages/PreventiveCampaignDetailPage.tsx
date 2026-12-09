@@ -12,7 +12,7 @@ import { CampaignFinalizationSection } from '../components/CampaignFinalization'
 import { useQuery } from '@tanstack/react-query'
 import { apiClient } from '@/lib/axios'
 import type { TenantUser } from '@/features/tenants-users/types'
-import { CampaignStatusBadge, CampaignSummary, Metric, PendingBreakdown, SkippedBreakdown } from '../components/CampaignParts'
+import { CampaignCompletionBar, CampaignStatusBadge, CampaignSummary, Metric, PendingBreakdown, SkippedBreakdown } from '../components/CampaignParts'
 import type { CampaignPendingReason } from '../types/campaigns'
 import { formatPlanDate } from '../utils/preventive-plans'
 import { assignmentModeLabels, campaignApiError, recurrenceLabel } from '../utils/preventive-campaigns'
@@ -85,9 +85,14 @@ export function PreventiveCampaignDetailPage() {
           </div>
         </section>
 
+        <section aria-label="Conclusão da campanha" className="rounded-lg border border-border bg-surface p-4 md:p-5">
+          <h2 className="text-sm font-semibold text-text-primary">Conclusão da campanha</h2>
+          <div className="mt-3"><CampaignCompletionBar conclusao={data.conclusao} /></div>
+        </section>
+
         <section aria-label="Progresso da geração" className="rounded-lg border border-border bg-surface p-4 md:p-5">
           <h2 className="text-sm font-semibold text-text-primary">Última execução</h2>
-          <div className="mt-3 h-2 overflow-hidden rounded-full bg-bg" role="progressbar" aria-label="Progresso da geração de OTs" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent}><div className="h-full bg-primary transition-[width]" style={{ width: `${percent}%` }} /></div>
+          {running && <div className="mt-3 h-2 overflow-hidden rounded-full bg-bg" role="progressbar" aria-label="Progresso da geração de OTs" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent}><div className="h-full bg-primary transition-[width]" style={{ width: `${percent}%` }} /></div>}
           <p role="status" aria-live="polite" className="mt-2 text-xs text-text-secondary">
             {data.status === 'falhou' ? 'A geração falhou. Entre em contato com o suporte.' : data.status === 'cancelada' ? 'A campanha foi cancelada.' : running ? 'Gerando OTs… ' : 'Geração concluída. '}
             {processed} de {totalEquipment} equipamentos processados · {data.execucao.geradas} OTs geradas · {data.execucao.puladas} puladas · {data.execucao.pendencias} pendências

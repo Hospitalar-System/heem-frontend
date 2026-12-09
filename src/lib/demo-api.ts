@@ -966,6 +966,17 @@ function previewCampaign(body: RecordValue) {
   }
 }
 
+/** Story 40.1: conclusão de exemplo por equipamento (revisados + em uso sobre o total). */
+function demoCompletion(total: number, done: boolean) {
+  if (!done || total <= 0) return { total, revisados: 0, aguardandoAssinatura: 0, emUso: 0, emExecucao: 0, agendados: total, atrasados: 0, cancelados: 0, foraDoTotal: 0, percentual: 0, percentualRevisados: 0, percentualEmUso: 0 }
+  const revisados = Math.round(total * 0.6)
+  const emUso = Math.round(total * 0.1)
+  const emExecucao = Math.round(total * 0.1)
+  const agendados = Math.max(0, total - revisados - emUso - emExecucao)
+  const pct = (n: number) => Math.floor((n * 100) / total)
+  return { total, revisados, aguardandoAssinatura: Math.min(1, revisados), emUso, emExecucao, agendados, atrasados: Math.min(1, agendados), cancelados: 0, foraDoTotal: 0, percentual: pct(revisados + emUso), percentualRevisados: pct(revisados), percentualEmUso: pct(emUso) }
+}
+
 function campaignView(campaign: RecordValue, detail: boolean): RecordValue {
   const plan = campaignPlans.get(campaign.id as string)
   if (!plan) return { ...campaign, pendenciasDetalhe: [], puladasDetalhe: [] }
@@ -977,7 +988,7 @@ function campaignView(campaign: RecordValue, detail: boolean): RecordValue {
   else if (status !== 'cancelada') status = polls === 0 ? 'pendente' : 'processando'
   const done = status === 'concluida'
   const generated = done ? plan.geradas : Math.floor(plan.geradas * (processadas / Math.max(1, plan.total)))
-  Object.assign(campaign, { status, execucao: { totalEquipamentos: plan.total, processadas, geradas: generated, puladas: plan.puladas, pendencias: done ? plan.pendencias.length : 0 }, ots: { total: generated, agendadas: generated, emExecucao: 0, concluidas: 0, canceladas: 0, atrasadas: 0, naoRealizadas: 0 } })
+  Object.assign(campaign, { status, execucao: { totalEquipamentos: plan.total, processadas, geradas: generated, puladas: plan.puladas, pendencias: done ? plan.pendencias.length : 0 }, ots: { total: generated, agendadas: generated, emExecucao: 0, concluidas: 0, canceladas: 0, atrasadas: 0, naoRealizadas: 0 }, conclusao: demoCompletion(plan.total, done) })
   return { ...campaign, pendenciasDetalhe: detail && done ? plan.pendencias : [], puladasDetalhe: detail && done ? plan.puladasDetalhe : [] }
 }
 

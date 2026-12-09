@@ -1,7 +1,7 @@
 import { AlertTriangle } from 'lucide-react'
 import { StatusBadge, type StatusTone } from '@/components/ui/StatusBadge'
 import { DataTable, type DataColumn } from '@/components/ui/DataTable'
-import type { Campaign, CampaignPendingItem, CampaignPendingReason, CampaignSkippedItem, CampaignStatus } from '../types/campaigns'
+import type { Campaign, CampaignCompletion, CampaignPendingItem, CampaignPendingReason, CampaignSkippedItem, CampaignStatus } from '../types/campaigns'
 import { campaignStatusLabels, pendingReasonInfo, pendingReasons, skippedReasonLabel } from '../utils/preventive-campaigns'
 
 const skippedColumns: DataColumn<CampaignSkippedItem>[] = [
@@ -79,5 +79,53 @@ export function Metric({ label, value, tone }: { label: string; value: number | 
   return <div className="rounded-md border border-border bg-bg p-3">
     <dt className="text-[11px] text-text-secondary">{label}</dt>
     <dd className={`mt-1 text-lg font-semibold ${tone === 'danger' ? 'text-danger' : 'text-text-primary'}`}>{value}</dd>
+  </div>
+}
+
+function plural(n: number, one: string, many: string) { return `${n} ${n === 1 ? one : many}` }
+
+/** Texto da legenda: nunca só cor. Ex.: "92%: 86% revisados e 6% em uso, não revisados". */
+function completionLegend(c: CampaignCompletion): string {
+  const parts: string[] = []
+  if (c.percentualRevisados > 0) parts.push(`${c.percentualRevisados}% revisados`)
+  if (c.percentualEmUso > 0) parts.push(`${c.percentualEmUso}% em uso, não revisados`)
+  return parts.length ? `${c.percentual}%: ${parts.join(' e ')}` : `${c.percentual}%`
+}
+
+/**
+ * Story 40.1: conclusão da campanha por equipamento, em barra dividida (revisados, em uso, em execução, pendentes).
+ * Cancelados e fora do total (descartados/obsoletos) aparecem à parte, fora do total. Sem `conclusao` = estado vazio.
+ */
+export function CampaignCompletionBar({ conclusao, compact = false }: { conclusao?: CampaignCompletion; compact?: boolean }) {
+  if (!conclusao || conclusao.total <= 0) return <span data-testid="campaign-completion-empty" className="text-xs text-text-muted">Conclusão ainda não calculada</span>
+  const c = conclusao
+  const pendentes = Math.max(0, c.total - c.revisados - c.emUso - c.emExecucao)
+  const segments = [
+    { key: 'revisados', value: c.revisados, className: 'bg-primary' },
+    { key: 'em-uso', value: c.emUso, className: 'bg-info' },
+    { key: 'em-execucao', value: c.emExecucao, className: 'bg-warning' },
+    { key: 'pendentes', value: pendentes, className: 'bg-text-muted' },
+  ].filter((segment) => segment.value > 0)
+  const legend = completionLegend(c)
+  const apart: string[] = []
+  if (c.aguardandoAssinatura > 0) apart.push(`${plural(c.aguardandoAssinatura, 'aguardando assinatura', 'aguardando assinatura')}`)
+  if (c.cancelados > 0) apart.push(`${plural(c.cancelados, 'cancelado', 'cancelados')} (fora do total)`)
+  if (c.foraDoTotal > 0) apart.push(`${plural(c.foraDoTotal, 'descartado ou obsoleto', 'descartados ou obsoletos')} (fora do total)`)
+  return <div data-testid="campaign-completion" className={compact ? 'min-w-[11rem]' : ''}>
+    <div className="flex items-baseline gap-2">
+      <span className={`font-semibold tabular-nums text-text-primary ${compact ? 'text-base' : 'text-2xl'}`}>{c.percentual}%</span>
+      <span className="text-xs text-text-secondary">{c.revisados + c.emUso} de {c.total} equipamentos</span>
+    </div>
+    <div className={`mt-1 flex overflow-hidden rounded-full bg-bg ${compact ? 'h-1.5' : 'h-2.5'}`} role="progressbar" aria-label="Conclusão da campanha" aria-valuemin={0} aria-valuemax={100} aria-valuenow={c.percentual} aria-valuetext={legend}>
+      {segments.map((segment) => <div key={segment.key} data-testid={`completion-${segment.key}`} className={segment.className} style={{ width: `${(segment.value / c.total) * 100}%` }} />)}
+    </div>
+    <p className="mt-1 text-xs text-text-secondary">{legend}</p>
+    {!compact && <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-text-secondary" aria-label="Legenda da barra">
+      <li><span aria-hidden className="mr-1 inline-block size-2 rounded-full bg-primary" />Revisados: {c.revisados}</li>
+      <li><span aria-hidden className="mr-1 inline-block size-2 rounded-full bg-info" />Em uso: {c.emUso}</li>
+      <li><span aria-hidden className="mr-1 inline-block size-2 rounded-full bg-warning" />Em execução: {c.emExecucao}</li>
+      <li><span aria-hidden className="mr-1 inline-block size-2 rounded-full bg-text-muted" />Pendentes: {pendentes}{c.atrasados > 0 ? ` (${c.atrasados} atrasados)` : ''}</li>
+    </ul>}
+    {apart.length > 0 && <p data-testid="campaign-completion-apart" className="mt-1 text-xs text-text-muted">{apart.join(' · ')}</p>}
   </div>
 }

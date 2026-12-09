@@ -9,7 +9,7 @@ import { PageAction } from '@/components/ui/PageAction'
 import { FilterBar } from '@/components/ui/FilterBar'
 import { useHospitals } from '@/features/assets/api/assets'
 import { useCampaigns } from '../api/preventive-campaigns'
-import { CampaignStatusBadge } from '../components/CampaignParts'
+import { CampaignCompletionBar, CampaignStatusBadge } from '../components/CampaignParts'
 import type { Campaign, CampaignStatus } from '../types/campaigns'
 import { formatPlanDate } from '../utils/preventive-plans'
 import { DataTable, type DataColumn } from '@/components/ui/DataTable'
@@ -39,6 +39,7 @@ export function PreventiveCampaignsPage() {
     { key: 'status', header: 'Status', cell: (campaign) => <CampaignStatusBadge status={campaign.status} /> },
     { key: 'recorrencia', header: 'Recorrência', cell: (campaign) => <span className="text-text-secondary">{recurrenceLabel(campaign.recorrencia, campaign.intervalo)}{recurringNextLabel(campaign) ? <span className="block text-[11px] text-text-muted">{recurringNextLabel(campaign)}</span> : null}</span> },
     { key: 'proxima', header: 'Próxima data', cell: (campaign) => <span className="text-text-secondary">{campaign.ativa ? formatPlanDate(campaign.proximaData) : '—'}</span> },
+    { key: 'conclusao', header: 'Conclusão', cell: (campaign) => <CampaignCompletionBar conclusao={campaign.conclusao} compact /> },
     { key: 'execucao', header: 'Última execução', cell: (campaign) => <span className="text-text-secondary">{campaign.execucao.geradas} geradas · {campaign.execucao.puladas} puladas · {campaign.execucao.pendencias} pendências<span className="block text-[11px] text-text-muted">{campaign.execucao.processadas} de {campaign.execucao.totalEquipamentos} equipamentos</span></span> },
   ]
   return <AdminPageShell tabs={<WorkOrdersTabs />} title="Campanha de preventiva" subtitle="Gere as OTs preventivas do parque de um hospital de uma só vez" action={<PageAction to="/work-orders/campanhas/new" collapseLabelOnMobile>Nova campanha</PageAction>}>
