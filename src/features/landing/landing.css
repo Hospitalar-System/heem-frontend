@@ -414,3 +414,70 @@ html:has(.landing) {
   outline: 2px solid var(--primary);
   outline-offset: 4px;
 }
+
+/* "Na prática": pilha de cards com position: sticky (rolagem nativa). Card N: topo = nav (72) + respiro (16) + 44 por faixa. */
+.pilha { position: relative; }
+.pilha-card {
+  --faixa: 44px;
+  position: sticky;
+  top: calc(88px + var(--faixa) * var(--n));
+  height: max(440px, calc(100svh - 88px - var(--faixa) * var(--n)));
+  scroll-margin-top: calc(88px + var(--faixa) * var(--n));
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 36px;
+  background: var(--surface);
+  box-shadow: 0 -14px 40px var(--shadow);
+}
+.pilha-faixa {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: var(--faixa);
+  padding: 0 36px;
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  font-size: 12.5px;
+  color: var(--text-secondary);
+}
+.pilha-faixa span:first-child { color: var(--primary-text); }
+.pilha-corpo {
+  display: grid;
+  flex: 1;
+  min-height: 0;
+  align-items: center;
+  gap: 32px;
+  padding: 0 clamp(20px, 4vw, 48px) 24px;
+}
+.pilha-tela { display: flex; justify-content: center; align-items: center; gap: 20px; min-height: 0; }
+/* Depois do último card, 24svh em que as cinco faixas ficam paradas antes de a pilha subir. */
+.pilha-pausa { height: 24svh; }
+
+@media (min-width: 820px) {
+  .pilha-corpo { grid-template-columns: 1fr 1fr; gap: 56px; }
+}
+/* Celular: tela em cima, título e uma frase embaixo; sem lista de itens nem legenda. */
+@media (max-width: 819px) {
+  .pilha-corpo { grid-template-rows: minmax(0, 1fr) auto; }
+  .pilha-tela { order: -1; }
+  .pilha-itens, .pilha-nota { display: none; }
+  .pilha-texto h3 { font-size: 24px; margin-bottom: 8px; }
+  .pilha-texto p { font-size: 15px; }
+  .pilha-tela-app > :nth-child(n + 2) { display: none; }
+  .pilha-tela-app > * { zoom: 0.7; }
+  .pilha-tela-web { max-width: 100%; }
+}
+/* Janelas baixas: telas reduzidas para o último card (o menor) ainda caber. */
+@media (max-height: 819px) {
+  .pilha-tela-app > * { zoom: 0.75; }
+  .pilha-tela-web { zoom: 0.85; }
+}
+/* Abaixo de ~704 px de altura, ou com movimento reduzido: lista simples, sem sticky. */
+@media (max-height: 703px), (prefers-reduced-motion: reduce) {
+  .pilha-card { position: static; height: auto; margin-bottom: 20px; scroll-margin-top: 88px; box-shadow: none; }
+  .pilha-corpo { padding-bottom: 32px; }
+  .pilha-pausa { display: none; }
+}

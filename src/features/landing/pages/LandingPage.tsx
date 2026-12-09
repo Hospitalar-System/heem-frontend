@@ -4,6 +4,7 @@ import { DialogoAgendar } from '../components/DialogoAgendar'
 import { DoChamadoAoCusto } from '../components/DoChamadoAoCusto'
 import { HeroProduto } from '../components/HeroProduto'
 import { LandingLayout } from '../components/LandingLayout'
+import { NaPratica } from '../components/NaPratica'
 import { Normas } from '../components/Normas'
 import { ParaQuem } from '../components/ParaQuem'
 import { Recursos } from '../components/Recursos'
@@ -26,6 +27,7 @@ export function LandingPage({ onAgendar }: LandingPageProps) {
       <div id="topo" />
       <HeroProduto onAgendar={agendar} />
       <DoChamadoAoCusto />
+      <NaPratica />
       <Recursos />
       <Normas />
       <ParaQuem />
