@@ -29,6 +29,13 @@ export function recurringNextLabel(campaign: { recorrencia: CampaignRecurrence; 
   return next === '—' ? null : `Recorrente, próxima execução ${next.slice(0, 5)}`
 }
 
+/** "próxima em dd/mm/aaaa" da campanha recorrente ativa; null para avulsa, inativa ou sem data. */
+export function nextRunLabel(campaign: { recorrencia: CampaignRecurrence; ativa: boolean; proximaData: string | null }) {
+  if (campaign.recorrencia === 'avulsa' || !campaign.ativa || !campaign.proximaData) return null
+  const next = formatPlanDate(campaign.proximaData)
+  return next === '—' ? null : `próxima em ${next}`
+}
+
 export const pendingReasons: CampaignPendingReason[] = ['SEM_CATEGORIA', 'CATEGORIA_SEM_CHECKLIST', 'CHECKLIST_INDISPONIVEL', 'SEM_TECNICO_DISPONIVEL']
 
 /** Motivo da pendência e como resolvê-la (textos estáveis; o backend só devolve o código). */

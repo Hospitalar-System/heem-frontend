@@ -5,7 +5,7 @@ import { Pagination, type PaginationProps } from './Pagination'
 import { ColumnsMenu } from './DataTableColumns'
 import { useColumnVisibility, type ToggleableColumn } from './useColumnVisibility'
 import { RowActionsMenu, type RowAction } from './RowActionsMenu'
-import { useIsMobile } from './useIsMobile'
+import { useIsMobile, useMediaQuery } from './useIsMobile'
 
 export type SortDirection = 'asc' | 'desc'
 export type DataTableSort = { key: string; direction: SortDirection }
@@ -86,6 +86,15 @@ export type DataTableProps<T> = {
    * ações da linha ao lado. Sem ele, a tabela rola na horizontal.
    */
   mobileCard?: (row: T) => ReactNode
+  /** Largura (px) abaixo da qual a lista vira cards; padrão 640 (`sm`). Só vale com `mobileCard`. */
+  cardsBelow?: number
+}
+
+/** Cards abaixo de `cardsBelow` px; sem ele, abaixo de `sm`. Os dois hooks rodam sempre (regra dos hooks). */
+function useCards(cardsBelow?: number) {
+  const small = useIsMobile()
+  const custom = useMediaQuery(`(max-width: ${(cardsBelow ?? 640) - 1}px)`)
+  return cardsBelow ? custom : small
 }
 
 const hideClass = { sm: 'hidden sm:table-cell', md: 'hidden md:table-cell', lg: 'hidden lg:table-cell', xl: 'hidden xl:table-cell' } as const
@@ -99,9 +108,9 @@ function cellClass<T>(column: DataColumn<T>) {
 /** Tabela padrão das listas (formato da lista de Categorias): colunas, selos e ações configuráveis. */
 export function DataTable<T>({
   rows, getRowId, label, caption, onRowClick, rowActions, rowLabel, rowActionsHeader = 'Ações', selection, rowClassName, rowProps,
-  sort, onSortChange, isLoading = false, loadingLabel, loadingRows = 6, empty, error, pagination, minWidth = '720px', rowHeightClass = 'h-12', className = '', storageKey, columnsMenuContainerId, columns: allColumns, mobileCard,
+  sort, onSortChange, isLoading = false, loadingLabel, loadingRows = 6, empty, error, pagination, minWidth = '720px', rowHeightClass = 'h-12', className = '', storageKey, columnsMenuContainerId, columns: allColumns, mobileCard, cardsBelow,
 }: DataTableProps<T>) {
-  const isMobile = useIsMobile()
+  const isMobile = useCards(cardsBelow)
   const toggleable = allColumns.map<ToggleableColumn>((column) => ({
     key: column.key,
     label: column.menuLabel ?? (typeof column.header === 'string' && column.header ? column.header : column.srHeader ?? column.key),

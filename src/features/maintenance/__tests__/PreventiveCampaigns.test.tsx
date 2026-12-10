@@ -112,18 +112,20 @@ describe('Campanha de preventiva', () => {
   afterEach(() => { clearAuthSession(); vi.useRealTimers() })
 
   describe('lista', () => {
-    it('mostra hospital, status, recorrência, próxima data e contadores da última execução', async () => {
+    it('mostra hospital no subtítulo, status, recorrência com próxima data e contadores da última execução', async () => {
       renderList()
       await screen.findByRole('link', { name: 'Preventiva semestral' })
       const row = rowOf('Preventiva semestral')
-      expect(within(row).getByText('Santa Casa')).toBeInTheDocument()
+      expect(within(row).getByText('Santa Casa · Início 10/11/2026')).toBeInTheDocument()
       expect(within(row).getByText('Geração concluída')).toBeInTheDocument()
       expect(within(row).getByText('A cada 6 meses')).toBeInTheDocument()
-      expect(within(row).getByText('10/05/2027')).toBeInTheDocument()
-      for (const text of ['7 geradas', '1 pulada', '2 pendências']) expect(within(row).getByText(text)).toBeInTheDocument()
+      expect(within(row).getByText('próxima em 10/05/2027')).toBeInTheDocument()
+      expect(within(row).getByText('7 geradas')).toBeInTheDocument()
+      expect(within(row).getByText('1 pulada · 2 pendências')).toBeInTheDocument()
       const other = rowOf('Avulsa UTI')
       expect(within(other).getByText('Falhou')).toBeInTheDocument()
       expect(within(other).getByText('Avulsa')).toBeInTheDocument()
+      expect(within(other).queryByText(/próxima em/)).not.toBeInTheDocument()
       expect(getCalls('/campanhas-preventivas')[0][1]).toEqual({ params: { pagina: 0, tamanho: 25 } })
     })
 
@@ -492,6 +494,15 @@ describe('conclusão da campanha (Story 40.1)', () => {
     const region = await screen.findByRole('region', { name: 'Conclusão da campanha' })
     expect(within(region).getByTestId('campaign-completion-empty')).toBeInTheDocument()
     expect(within(region).queryByRole('progressbar')).not.toBeInTheDocument()
+  })
+
+  it('campanha cancelada mostra traço em conclusão e execução, sem barra', async () => {
+    mockApi({ '/campanhas-preventivas': () => ({ data: [{ ...baseCampaign, status: 'cancelada', ativa: false }] }) })
+    renderFlow('/work-orders/campanhas')
+    await screen.findByRole('link', { name: 'Preventiva semestral' })
+    const row = rowOf('Preventiva semestral')
+    expect(within(row).queryByRole('progressbar')).not.toBeInTheDocument()
+    expect(within(row).getAllByText('—')).toHaveLength(2)
   })
 
   it('mostra a barra compacta na lista', async () => {
