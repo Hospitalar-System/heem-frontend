@@ -1004,6 +1004,9 @@ function seedDemoCampaign() {
 }
 seedDemoCampaign()
 
+/** Avulsa cancelada de exemplo (a lista mostra "—" em conclusão e execução). */
+campaigns.push({ id: 'campaign-demo-2', hospitalId: hospitals[0].id, nome: 'Preventiva avulsa Centro Cirúrgico', setorIds: [], categoriaIds: [], dataInicio: dayIso(-20), dataFim: null, recorrencia: 'avulsa', intervalo: null, modoAtribuicao: 'equilibrado', tecnicoId: null, proximaData: null, status: 'cancelada', ativa: false, janelaAtual: dayIso(-20), criadaEm: now, canceladaEm: now, execucao: { totalEquipamentos: 0, processadas: 0, geradas: 0, puladas: 0, pendencias: 0 }, ots: { total: 0, agendadas: 0, emExecucao: 0, concluidas: 0, canceladas: 0, atrasadas: 0, naoRealizadas: 0 } })
+
 function handleCampaigns(method: string, path: string, body: RecordValue, params?: Record<string, unknown>): unknown {
   if (path === '/campanhas-preventivas/previa' && method === 'post') return previewCampaign(body)
   if (path === '/campanhas-preventivas' && method === 'post') {

@@ -109,10 +109,10 @@ export function CampaignCompletionBar({ conclusao, compact = false }: { conclusa
   if (c.aguardandoAssinatura > 0) apart.push(`${`${c.aguardandoAssinatura} aguardando assinatura`}`)
   if (c.cancelados > 0) apart.push(`${plural(c.cancelados, 'cancelado', 'cancelados')} (fora do total)`)
   if (c.foraDoTotal > 0) apart.push(`${plural(c.foraDoTotal, 'descartado ou obsoleto', 'descartados ou obsoletos')} (fora do total)`)
-  return <div data-testid="campaign-completion" className={compact ? 'min-w-[11rem]' : ''}>
+  return <div data-testid="campaign-completion" className={compact ? 'min-w-0' : ''}>
     <div className="flex items-baseline gap-2">
       <span className={`font-semibold tabular-nums text-text-primary ${compact ? 'text-base' : 'text-2xl'}`}>{c.percentual}%</span>
-      <span className="text-xs text-text-secondary">{c.revisados} de {c.total} equipamentos revisados{c.emUso > 0 ? ` · ${c.emUso} em uso` : ''}</span>
+      <span className="text-xs text-text-secondary">{c.revisados} de {c.total} {compact ? '' : 'equipamentos '}revisados{c.emUso > 0 ? ` · ${c.emUso} em uso` : ''}</span>
     </div>
     <div className={`mt-1 flex overflow-hidden rounded-full bg-bg ${compact ? 'h-1.5' : 'h-2.5'}`} role="progressbar" aria-label="Conclusão da campanha" aria-valuemin={0} aria-valuemax={100} aria-valuenow={c.percentual} aria-valuetext={legend}>
       {segments.map((segment) => <div key={segment.key} data-testid={`completion-${segment.key}`} className={segment.className} style={{ width: `${(segment.value / c.total) * 100}%` }} />)}
@@ -123,6 +123,6 @@ export function CampaignCompletionBar({ conclusao, compact = false }: { conclusa
       <li><span aria-hidden className="mr-1 inline-block size-2 rounded-full bg-warning" />Em execução: {c.emExecucao}</li>
       <li><span aria-hidden className="mr-1 inline-block size-2 rounded-full bg-text-muted" />A revisar: {pendentes}</li>
     </ul>}
-    {apart.length > 0 && <p data-testid="campaign-completion-apart" className="mt-1 text-xs text-text-muted">{apart.join(' · ')}</p>}
+    {apart.length > 0 && <p data-testid="campaign-completion-apart" className={`mt-1 text-text-muted ${compact ? 'text-[11px]' : 'text-xs'}`}>{apart.join(' · ')}</p>}
   </div>
 }

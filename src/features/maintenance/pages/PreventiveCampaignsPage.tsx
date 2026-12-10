@@ -13,7 +13,7 @@ import { CampaignCompletionBar, CampaignStatusBadge } from '../components/Campai
 import type { Campaign, CampaignStatus } from '../types/campaigns'
 import { formatPlanDate } from '../utils/preventive-plans'
 import { DataTable, type DataColumn } from '@/components/ui/DataTable'
-import { campaignApiError, campaignStatusLabels, plural, recurrenceLabel, recurringNextLabel } from '../utils/preventive-campaigns'
+import { campaignApiError, campaignStatusLabels, plural, nextRunLabel, recurrenceLabel } from '../utils/preventive-campaigns'
 
 const statusOptions = [{ value: '', label: 'Todos os status' }, ...(Object.keys(campaignStatusLabels) as CampaignStatus[]).map((value) => ({ value, label: campaignStatusLabels[value] }))]
 const linkClass = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary'
@@ -33,15 +33,25 @@ export function PreventiveCampaignsPage() {
   const filtersActive = Boolean(hospitalId || status)
   const forbidden = campaigns.isError && campaignApiError(campaigns.error, '').status === 403
 
+  const dash = <span className="text-text-muted">—</span>
+  const hospitalName = (campaign: Campaign) => hospitalById.get(campaign.hospitalId) ?? '—'
+  const subtitle = (campaign: Campaign) => `${hospitalName(campaign)} · Início ${formatPlanDate(campaign.dataInicio)}`
+  const completion = (campaign: Campaign) => campaign.status === 'cancelada' ? dash : <CampaignCompletionBar conclusao={campaign.conclusao} compact />
   const campaignColumns: DataColumn<Campaign>[] = [
-    { key: 'nome', header: 'Campanha', headerClassName: 'whitespace-nowrap', className: 'whitespace-nowrap', cell: (campaign) => <><Link to={`/work-orders/campanhas/${campaign.id}`} className={`font-medium text-primary hover:underline ${linkClass}`}>{campaign.nome}</Link><span className="block text-[11px] text-text-muted">Início {formatPlanDate(campaign.dataInicio)}</span></> },
-    { key: 'hospital', header: 'Hospital', headerClassName: 'whitespace-nowrap', className: 'whitespace-nowrap', cell: (campaign) => <span className="text-text-secondary">{hospitalById.get(campaign.hospitalId) ?? '—'}</span> },
+    { key: 'nome', header: 'Campanha', className: 'min-w-[13rem]', headerClassName: 'whitespace-nowrap', cell: (campaign) => <><Link to={`/work-orders/campanhas/${campaign.id}`} className={`font-medium text-primary hover:underline ${linkClass}`}>{campaign.nome}</Link><span className="block text-[11px] text-text-muted">{subtitle(campaign)}</span></> },
     { key: 'status', header: 'Status', headerClassName: 'whitespace-nowrap', className: 'whitespace-nowrap', cell: (campaign) => <CampaignStatusBadge status={campaign.status} /> },
-    { key: 'recorrencia', header: 'Recorrência', headerClassName: 'whitespace-nowrap', className: 'whitespace-nowrap', cell: (campaign) => <span className="text-text-secondary">{recurrenceLabel(campaign.recorrencia, campaign.intervalo)}{recurringNextLabel(campaign) ? <span className="block text-[11px] text-text-muted">{recurringNextLabel(campaign)}</span> : null}</span> },
-    { key: 'proxima', header: 'Próxima data', headerClassName: 'whitespace-nowrap', className: 'whitespace-nowrap', cell: (campaign) => <span className="text-text-secondary">{campaign.ativa ? formatPlanDate(campaign.proximaData) : '—'}</span> },
-    { key: 'conclusao', header: 'Conclusão', width: '13rem', headerClassName: 'whitespace-nowrap', className: 'whitespace-nowrap', cell: (campaign) => <CampaignCompletionBar conclusao={campaign.conclusao} compact /> },
-    { key: 'execucao', header: 'Última execução', headerClassName: 'whitespace-nowrap', className: 'whitespace-nowrap', cell: (campaign) => <span className="text-text-secondary"><span className="block">{plural(campaign.execucao.geradas, 'gerada', 'geradas')}</span><span className="block">{plural(campaign.execucao.puladas, 'pulada', 'puladas')}</span><span className="block">{plural(campaign.execucao.pendencias, 'pendência', 'pendências')}</span><span className="block text-[11px] text-text-muted">{campaign.execucao.processadas} de {campaign.execucao.totalEquipamentos} equipamentos</span></span> },
+    { key: 'recorrencia', header: 'Recorrência', headerClassName: 'whitespace-nowrap', className: 'whitespace-nowrap', cell: (campaign) => <span className="text-text-secondary">{recurrenceLabel(campaign.recorrencia, campaign.intervalo)}{nextRunLabel(campaign) ? <span className="block text-[11px] text-text-muted">{nextRunLabel(campaign)}</span> : null}</span> },
+    { key: 'conclusao', header: 'Conclusão', width: '13rem', headerClassName: 'whitespace-nowrap', cell: completion },
+    { key: 'execucao', header: 'Última execução', headerClassName: 'whitespace-nowrap', className: 'whitespace-nowrap', cell: (campaign) => campaign.status === 'cancelada' ? dash : <span className="text-text-secondary"><span className="block">{plural(campaign.execucao.geradas, 'gerada', 'geradas')}</span><span className="block text-[11px] text-text-muted">{plural(campaign.execucao.puladas, 'pulada', 'puladas')} · {plural(campaign.execucao.pendencias, 'pendência', 'pendências')}</span></span> },
   ]
+  const campaignCard = (campaign: Campaign) => <div className="space-y-2">
+    <div className="flex items-start justify-between gap-2">
+      <div className="min-w-0"><Link to={`/work-orders/campanhas/${campaign.id}`} className={`font-medium text-primary hover:underline ${linkClass}`}>{campaign.nome}</Link><span className="block text-[11px] text-text-muted">{subtitle(campaign)}</span></div>
+      <CampaignStatusBadge status={campaign.status} />
+    </div>
+    {campaign.status !== 'cancelada' && <CampaignCompletionBar conclusao={campaign.conclusao} compact />}
+    <p className="text-[11px] text-text-muted">{[recurrenceLabel(campaign.recorrencia, campaign.intervalo), nextRunLabel(campaign), campaign.status === 'cancelada' ? 'sem conclusão' : null].filter(Boolean).join(' · ')}</p>
+  </div>
   return <AdminPageShell tabs={<WorkOrdersTabs />} title="Campanha de preventiva" subtitle="Gere as OTs preventivas do parque de um hospital de uma só vez" action={<PageAction to="/work-orders/campanhas/new" collapseLabelOnMobile>Nova campanha</PageAction>}>
     <div className="space-y-4">
       <section className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-surface p-4 md:p-5">
@@ -62,8 +72,10 @@ export function PreventiveCampaignsPage() {
         rows={campaigns.data?.items ?? []}
         pagination={{ page: pagination.page, size: pagination.size, total, onPageChange: pagination.setPage, onSizeChange: pagination.setSize }}
         getRowId={(campaign) => campaign.id}
-        minWidth="1000px"
-        rowHeightClass="h-24"
+        minWidth="780px"
+        rowHeightClass="h-20"
+        mobileCard={campaignCard}
+        cardsBelow={900}
         isLoading={campaigns.isLoading}
         loadingLabel="Carregando campanhas"
         error={campaigns.isError ? { message: forbidden ? 'Acesso não permitido. Apenas o administrador do cliente gerencia campanhas de preventiva.' : campaignApiError(campaigns.error, 'Não foi possível carregar as campanhas.').message, onRetry: forbidden ? undefined : () => void campaigns.refetch() } : null}
