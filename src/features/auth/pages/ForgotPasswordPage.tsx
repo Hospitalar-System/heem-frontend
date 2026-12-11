@@ -3,9 +3,11 @@ import { LoaderCircle, Mail } from 'lucide-react'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { Link } from 'react-router-dom'
+import { authConfig } from '@/lib/auth-config'
 import { isDemoMode } from '@/lib/demo-mode'
 import { getAuthProvider } from '../api/auth-provider'
 import { AuthShell } from '../components/AuthShell'
+import { TurnstileWidget } from '../components/TurnstileWidget'
 import { buttonClass, FormField, inputClass } from '../components/AuthFormParts'
 import { forgotPasswordSchema, type ForgotPasswordValues } from '../schemas/password.schema'
 
@@ -19,17 +21,24 @@ export function ForgotPasswordPage() {
   const provider = getAuthProvider()
   const [sent, setSent] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const captchaOn = Boolean(authConfig.turnstileSiteKey)
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null)
+  const [captchaReset, setCaptchaReset] = useState(0)
   const form = useForm<ForgotPasswordValues>({ resolver: zodResolver(forgotPasswordSchema), defaultValues: { email: '' } })
   const { errors, isSubmitting } = form.formState
 
   const onSubmit = form.handleSubmit(async ({ email }) => {
+    if (captchaOn && !captchaToken) return
     setError(null)
     try {
-      await provider.requestPasswordReset(email)
+      await (captchaOn ? provider.requestPasswordReset(email, { captchaToken: captchaToken ?? undefined }) : provider.requestPasswordReset(email))
       // Resposta sempre genérica: nunca revela se o e-mail está cadastrado.
       setSent(true)
     } catch (caught) {
       setError(errorText(caught))
+    } finally {
+      // Token de uso único: um desafio novo para a próxima tentativa.
+      if (captchaOn) { setCaptchaToken(null); setCaptchaReset((count) => count + 1) }
     }
   })
 
@@ -64,10 +73,11 @@ export function ForgotPasswordPage() {
               {...form.register('email')}
             />
           </FormField>
+          {captchaOn && <TurnstileWidget onToken={setCaptchaToken} resetSignal={captchaReset} />}
           <div role="alert">
             {error && <p className="rounded-md border border-danger/40 bg-danger/10 px-3 py-2 text-sm text-danger">{error}</p>}
           </div>
-          <button type="submit" disabled={isSubmitting} className={buttonClass}>
+          <button type="submit" disabled={isSubmitting || (captchaOn && !captchaToken)} className={buttonClass}>
             {isSubmitting ? <LoaderCircle aria-hidden="true" className="size-4 animate-spin" /> : <Mail aria-hidden="true" className="size-4" />}
             {isSubmitting ? 'Enviando…' : 'Enviar link'}
           </button>

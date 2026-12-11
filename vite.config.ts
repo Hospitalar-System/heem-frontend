@@ -1,4 +1,5 @@
 import react from '@vitejs/plugin-react'
+import fs from 'node:fs'
 import path from 'node:path'
 import { defineConfig, loadEnv, type Plugin, type UserConfig } from 'vite'
 
@@ -11,10 +12,14 @@ const rotasPublicas = ['/', '/sobre', '/privacidade', '/termos']
  */
 function siteUrlPlugin(): Plugin {
   let siteUrl = ''
+  let outDir = 'dist'
   return {
     name: 'heem-site-url',
     config(_, { mode }) {
       siteUrl = (loadEnv(mode, process.cwd(), 'VITE_').VITE_SITE_URL ?? '').trim().replace(/\/+$/, '')
+    },
+    configResolved(config) {
+      outDir = path.resolve(config.root, config.build.outDir)
     },
     transformIndexHtml: (html) => html.replaceAll('__SITE_URL__', siteUrl),
     generateBundle() {
@@ -25,6 +30,15 @@ function siteUrlPlugin(): Plugin {
         fileName: 'sitemap.xml',
         source: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`,
       })
+    },
+    // robots.txt vem de public/ (copiado pelo Vite); com VITE_SITE_URL acrescenta a linha Sitemap (URL absoluta).
+    closeBundle() {
+      if (!siteUrl) return
+      const file = path.join(outDir, 'robots.txt')
+      if (!fs.existsSync(file)) return
+      const current = fs.readFileSync(file, 'utf8')
+      if (/^Sitemap:/im.test(current)) return
+      fs.writeFileSync(file, `${current.replace(/\s*$/, '\n')}\nSitemap: ${siteUrl}/sitemap.xml\n`)
     },
   }
 }

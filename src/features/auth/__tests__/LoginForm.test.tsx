@@ -60,6 +60,27 @@ async function fill(user: ReturnType<typeof userEvent.setup>, { remember = false
 }
 
 describe('LoginForm', () => {
+  it('bloqueia o botão por tempo crescente depois de 3 falhas seguidas e avisa', async () => {
+    vi.mocked(loginWithPassword).mockRejectedValue(new KeycloakAuthError('invalid_credentials'))
+    const user = userEvent.setup()
+    renderLogin()
+    await user.type(screen.getByLabelText('E-mail'), 'ana@hospital.com.br')
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      await user.type(screen.getByLabelText('Senha'), 'errada-123')
+      await user.click(screen.getByRole('button', { name: 'Entrar' }))
+      if (attempt < 2) await screen.findByRole('button', { name: 'Entrar' })
+    }
+    expect(await screen.findByTestId('login-backoff')).toHaveTextContent(/Aguarde \d+ s/)
+    expect(screen.getByRole('button', { name: /Aguarde \d+ s/ })).toBeDisabled()
+    expect(loginWithPassword).toHaveBeenCalledTimes(3)
+  })
+
+  it('sem VITE_TURNSTILE_SITE_KEY não mostra CAPTCHA', () => {
+    renderLogin()
+    expect(screen.queryByTestId('turnstile')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Entrar' })).toBeEnabled()
+  })
+
   beforeEach(() => {
     vi.clearAllMocks()
     clearAuthSession()

@@ -66,7 +66,12 @@ async function readError(response: Response, context: Context): Promise<AuthErro
   return new AuthError('unknown')
 }
 
-async function requestTokens(path: string, body: Record<string, string>, signal?: AbortSignal): Promise<AuthTokens> {
+/** Token do CAPTCHA no formato do GoTrue; sem token, o corpo segue como sempre. */
+function withCaptcha<T extends Record<string, unknown>>(body: T, captchaToken?: string) {
+  return captchaToken ? { ...body, gotrue_meta_security: { captcha_token: captchaToken } } : body
+}
+
+async function requestTokens(path: string, body: Record<string, unknown>, signal?: AbortSignal): Promise<AuthTokens> {
   const response = await send(`${base()}${path}`, { method: 'POST', body, signal })
   if (!response.ok) throw await readError(response, 'session')
 
@@ -88,7 +93,7 @@ export const supabaseProvider: AuthProvider = {
   name: 'supabase',
   supportsPasswordReset: true,
 
-  signIn: ({ email, password }, options) => requestTokens('/token?grant_type=password', { email, password }, options?.signal),
+  signIn: ({ email, password }, options) => requestTokens('/token?grant_type=password', withCaptcha({ email, password }, options?.captchaToken), options?.signal),
 
   refresh: (refreshToken) => requestTokens('/token?grant_type=refresh_token', { refresh_token: refreshToken }),
 
@@ -102,9 +107,9 @@ export const supabaseProvider: AuthProvider = {
     throw await readError(response, 'session')
   },
 
-  async requestPasswordReset(email) {
+  async requestPasswordReset(email, options) {
     const redirectTo = encodeURIComponent(`${window.location.origin}/redefinir-senha`)
-    const response = await send(`${base()}/recover?redirect_to=${redirectTo}`, { method: 'POST', body: { email } })
+    const response = await send(`${base()}/recover?redirect_to=${redirectTo}`, { method: 'POST', body: withCaptcha({ email }, options?.captchaToken) })
     if (response.ok) return
     throw await readError(response, 'session')
   },

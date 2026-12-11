@@ -75,6 +75,22 @@ describe('supabaseProvider', () => {
     await expect(supabaseProvider.signOut({ refreshToken: 'r1', accessToken: 'a1' })).rejects.toMatchObject({ kind: 'network' })
   })
 
+  it('envia o token do CAPTCHA no formato do GoTrue, em signIn e recover; sem token o corpo não muda', async () => {
+    fetchMock.mockResolvedValue(jsonResponse(200, { access_token: 'a1', refresh_token: 'r1', expires_in: 3600 }))
+    await supabaseProvider.signIn({ email: 'ana@x.com', password: 'Segredo#123' }, { captchaToken: 'tok-1' })
+    expect(lastCall().body).toEqual({ email: 'ana@x.com', password: 'Segredo#123', gotrue_meta_security: { captcha_token: 'tok-1' } })
+
+    fetchMock.mockReset()
+    fetchMock.mockResolvedValue(jsonResponse(200, {}))
+    await supabaseProvider.requestPasswordReset('ana@x.com', { captchaToken: 'tok-2' })
+    expect(lastCall().body).toEqual({ email: 'ana@x.com', gotrue_meta_security: { captcha_token: 'tok-2' } })
+
+    fetchMock.mockReset()
+    fetchMock.mockResolvedValue(jsonResponse(200, {}))
+    await supabaseProvider.requestPasswordReset('ana@x.com')
+    expect(lastCall().body).toEqual({ email: 'ana@x.com' })
+  })
+
   it('requestPasswordReset: recover com redirect_to e e-mail no corpo', async () => {
     fetchMock.mockResolvedValue(jsonResponse(200, {}))
     await supabaseProvider.requestPasswordReset('ana@x.com')

@@ -1,12 +1,16 @@
 import { zodResolver } from '@hookform/resolvers/zod'
+import { useState } from 'react'
 import { LoaderCircle, LogIn } from 'lucide-react'
 import { useForm } from 'react-hook-form'
 import { Link } from 'react-router-dom'
+import { authConfig } from '@/lib/auth-config'
 import { isDemoMode } from '@/lib/demo-mode'
 import { AuthError, getAuthProvider } from '../api/auth-provider'
 import { AccessBlockedError, getLoginErrorMessage, useLogin } from '../hooks/useLogin'
+import { useLoginBackoff } from '../hooks/useLoginBackoff'
 import { loginSchema, type LoginFormInput, type LoginFormValues } from '../schemas/login.schema'
 import { AccessBlockedScreen } from './AccessBlockedScreen'
+import { TurnstileWidget } from './TurnstileWidget'
 import { buttonClass, FormField, inputClass } from './AuthFormParts'
 import { Checkbox } from '@/components/ui/Checkbox'
 import { PasswordInput } from '@/components/ui/PasswordInput'
@@ -19,6 +23,11 @@ export function LoginForm() {
   })
   const { errors } = form.formState
   const pending = mutation.isPending
+  const backoff = useLoginBackoff()
+  // CAPTCHA só com a chave configurada e fora do modo demonstração; sem ela o login segue como sempre.
+  const captchaOn = Boolean(authConfig.turnstileSiteKey) && !isDemoMode
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null)
+  const [captchaReset, setCaptchaReset] = useState(0)
   const { isWaking, cancel } = mutation
   const canResetPassword = getAuthProvider().supportsPasswordReset
 
@@ -62,9 +71,16 @@ export function LoginForm() {
   }
 
   const onSubmit = form.handleSubmit((values) => {
-    mutation.mutate(values, {
+    if (backoff.blocked || (captchaOn && !captchaToken)) return
+    mutation.mutate({ ...values, captchaToken: captchaToken ?? undefined }, {
+      onSuccess: () => backoff.reset(),
+      onError: (error) => { if (error instanceof AuthError && error.kind === 'invalid_credentials') backoff.registerFailure() },
       // A senha nunca fica no formulário depois do envio, com sucesso ou erro.
-      onSettled: () => form.resetField('password', { defaultValue: '' }),
+      onSettled: () => {
+        form.resetField('password', { defaultValue: '' })
+        // O token do CAPTCHA é de uso único: pede um desafio novo a cada tentativa.
+        if (captchaOn) { setCaptchaToken(null); setCaptchaReset((count) => count + 1) }
+      },
     })
     // Já limpa agora: o valor foi capturado pelo envio e não precisa ficar no formulário durante a espera.
     form.resetField('password', { defaultValue: '' })
@@ -98,7 +114,13 @@ export function LoginForm() {
       </FormField>
       <Checkbox label="Lembrar de mim" disabled={pending} containerClassName="text-sm text-text-secondary" {...form.register('rememberMe')} />
       {errorRegion}
+      {captchaOn && <TurnstileWidget onToken={setCaptchaToken} resetSignal={captchaReset} />}
       <div role="status" aria-live="polite">
+        {backoff.blocked && (
+          <p data-testid="login-backoff" className="rounded-md border border-warning bg-surface px-3 py-2 text-sm text-text-primary">
+            Muitas tentativas incorretas. Aguarde {backoff.remainingSeconds} s para tentar de novo.
+          </p>
+        )}
         {pending && isWaking && (
           <div className="space-y-2 rounded-md border border-border bg-surface px-3 py-2 text-sm text-text-secondary">
             <div aria-hidden="true" className="h-1 overflow-hidden rounded-full bg-border"><div className="h-full w-1/3 animate-pulse rounded-full bg-primary" /></div>
@@ -108,9 +130,9 @@ export function LoginForm() {
           </div>
         )}
       </div>
-      <button type="submit" disabled={pending} className={buttonClass}>
+      <button type="submit" disabled={pending || backoff.blocked || (captchaOn && !captchaToken)} className={buttonClass}>
         {submitIcon}
-        {submitLabel}
+        {backoff.blocked && !pending ? `Aguarde ${backoff.remainingSeconds} s` : submitLabel}
       </button>
       {pending && isWaking && (
         <button type="button" onClick={handleCancel} className="w-full rounded-md px-3 py-2 text-sm font-medium text-primary outline-none hover:underline focus-visible:ring-2 focus-visible:ring-primary">

@@ -1,3 +1,4 @@
+import '@/lib/zod-config' // primeiro: precisa rodar antes de qualquer schema ser criado
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
