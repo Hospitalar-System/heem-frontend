@@ -30,6 +30,13 @@ export const batchImportTypes = [
     requiredNote: 'Obrigatórias: codigo, nome, email e papel (admin_cliente, tecnico ou interno_hospital). A coluna hospital (CNPJ ou nome) é opcional e só vale para tecnico e interno_hospital. Cada usuário criado recebe um convite por e-mail.',
     headers: ['codigo', 'nome', 'email', 'papel', 'hospital'],
   },
+  {
+    id: 'historico',
+    label: 'Histórico',
+    description: 'Chamados e manutenções já encerrados. Importe depois dos equipamentos.',
+    requiredNote: 'Obrigatórias: registro (chamado, corretiva ou preventiva), equipamento (código ou etiqueta), data_abertura e descricao. As demais são opcionais. Os registros entram marcados com código IMP- e não contam para SLA nem produtividade.',
+    headers: ['registro', 'equipamento', 'data_abertura', 'data_conclusao', 'descricao', 'solucao', 'tipo', 'causa', 'referencia'],
+  },
 ] as const
 
 /** Mensagens pt-BR para os `code`s do retorno da importação (cabeçalho e erro de linha) — Story 11.1 do backend. */

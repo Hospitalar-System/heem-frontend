@@ -94,7 +94,7 @@ export function BatchImportPage() {
           <span className="grid size-9 shrink-0 place-items-center rounded-md bg-primary/10 text-primary"><FileSpreadsheet aria-hidden="true" size={17} /></span>
           <div><h2 className="text-sm font-semibold text-text-primary">O que deseja importar?</h2><p className="mt-1 text-xs text-text-secondary">Selecione o tipo de registro para baixar o modelo e preparar seu arquivo.</p></div>
         </div>
-        <fieldset className="grid gap-2 md:grid-cols-4">
+        <fieldset className="grid gap-2 md:grid-cols-3">
           <legend className="sr-only">Tipo de importação</legend>
           {batchImportTypes.map((item) => <label key={item.id} className={choiceClass}>
             <input type="radio" name="import-type" value={item.id} checked={type === item.id} onChange={() => { setType(item.id); setTemplateError(''); removeFile() }} disabled={inProgress} className="mt-0.5 accent-primary focus-visible:ring-2 focus-visible:ring-primary" />
