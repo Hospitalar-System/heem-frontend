@@ -11,6 +11,7 @@ import { EquipmentDocumentsSection } from '../components/EquipmentDocumentsSecti
 import { EquipmentPhotoSection } from '../components/EquipmentPhotoSection'
 import { EquipmentChecklistSection } from '../components/EquipmentChecklistSection'
 import { EquipmentMeasurementsSection } from '../components/EquipmentMeasurementsSection'
+import { EquipmentIndicatorsCard } from '../components/EquipmentIndicatorsCard'
 import { EquipmentLabelRow } from '../components/EquipmentLabelRow'
 import { EquipmentPartsSection } from '../components/EquipmentPartsSection'
 import { EquipmentMovementsSection } from '../components/EquipmentMovementsSection'
@@ -87,7 +88,7 @@ export function EquipmentDetailPage() {
       </ScrollableTabs>
 
       <section id="equipment-tab-panel" role="tabpanel" aria-labelledby={`equipment-tab-${activeTab}`} className="mt-4 outline-none focus-visible:ring-2 focus-visible:ring-primary">
-        {activeTab === 'dados' ? <EquipmentData equipment={equipment.data} canWritePhoto={canReadDocuments} order={nextPreventive} ordersLoading={orders.isLoading} isAdmin={isAdmin} /> : null}
+        {activeTab === 'dados' ? <EquipmentData canSeeIndicators={isAdmin || roles.includes('tecnico') || roles.includes('interno_hospital')} equipment={equipment.data} canWritePhoto={canReadDocuments} order={nextPreventive} ordersLoading={orders.isLoading} isAdmin={isAdmin} /> : null}
         {activeTab === 'medicoes' ? <EquipmentMeasurementsSection equipmentId={id} isAdmin={isAdmin} /> : null}
         {activeTab === 'estados' ? <EquipmentStateHistorySection equipmentId={id} isAdmin={isAdmin} /> : null}
         {activeTab === 'checklists' ? <EquipmentChecklistSection equipment={equipment.data} isAdmin={isAdmin} /> : null}
@@ -101,7 +102,7 @@ export function EquipmentDetailPage() {
   </AdminPageShell>
 }
 
-function EquipmentData({ equipment, canWritePhoto, order, ordersLoading, isAdmin }: { equipment: Equipment; canWritePhoto: boolean; order?: { codigo: string; dataAgendada: string | null; checklistId: string | null }; ordersLoading: boolean; isAdmin: boolean }) {
+function EquipmentData({ equipment, canWritePhoto, canSeeIndicators, order, ordersLoading, isAdmin }: { equipment: Equipment; canWritePhoto: boolean; canSeeIndicators: boolean; order?: { codigo: string; dataAgendada: string | null; checklistId: string | null }; ordersLoading: boolean; isAdmin: boolean }) {
   return <div className="grid gap-4 xl:grid-cols-[1.05fr_1fr]">
     <section className="rounded-lg border border-border bg-surface p-5">
       <h3 className="text-sm font-semibold">Identificação</h3>
@@ -113,10 +114,7 @@ function EquipmentData({ equipment, canWritePhoto, order, ordersLoading, isAdmin
     </section>
     <div className="space-y-4">
       <EquipmentPhotoSection equipmentId={equipment.id} nome={equipment.nome} fotoVersao={equipment.fotoVersao} hasLegacyPhoto={Boolean(equipment.fotoUrl)} canWrite={canWritePhoto} canDelete={isAdmin} />
-      <section className="rounded-lg border border-border bg-surface p-5">
-        <div className="flex items-center gap-2"><span className="grid size-8 place-items-center rounded-md bg-bg text-text-secondary"><Gauge size={16} /></span><h3 className="text-sm font-semibold">Indicadores</h3></div>
-        <p className="mt-4 text-[11px] text-text-muted">Os indicadores deste equipamento ainda não estão disponíveis. Acompanhe MTBF e disponibilidade em Relatórios.</p>
-      </section>
+      <EquipmentIndicatorsCard equipmentId={equipment.id} enabled={canSeeIndicators} />
       <section className="rounded-lg border border-border bg-surface p-5">
         <div className="flex items-center gap-2"><CalendarClock size={16} className="text-text-secondary" /><h3 className="text-sm font-semibold">Próxima manutenção preventiva</h3></div>
         {ordersLoading ? <div aria-busy="true" className="mt-4 h-14 animate-pulse rounded-md bg-bg" /> : order ? <div className="mt-3 flex flex-wrap items-center justify-between gap-3"><div><p className="text-xs font-medium">{order.codigo}</p><p className="mt-1 text-xs text-text-secondary">Agendada para {formatDate(order.dataAgendada)}{order.checklistId ? ' · Checklist vinculado' : ''}</p></div><Badge variant="neutral">Agendada</Badge></div> : <p className="mt-3 text-xs text-text-secondary">Nenhuma OT preventiva agendada.</p>}

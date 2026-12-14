@@ -162,11 +162,10 @@ describe('ficha: estado atual', () => {
     expect(screen.getByRole('button', { name: 'Gerar dossiê do equipamento' })).toBeInTheDocument()
   })
 
-  it('cartão Indicadores mostra só o texto compreensível, sem cartões vazios com traço', async () => {
+  it('cartão Indicadores busca os indicadores do equipamento (Story F3.4)', async () => {
     setup()
-    expect(await screen.findByText(/Os indicadores deste equipamento ainda não estão disponíveis/)).toBeInTheDocument()
-    expect(screen.queryByText('Disponibilidade')).not.toBeInTheDocument()
-    expect(screen.queryByText('OTs no ano')).not.toBeInTheDocument()
+    expect(await screen.findByRole('region', { name: 'Indicadores' })).toBeInTheDocument()
+    await waitFor(() => expect(apiClient.get).toHaveBeenCalledWith(expect.stringMatching(/^\/relatorios\/equipamentos\/[^/]+\/indicadores$/)))
   })
 
   it('tolera estado desconhecido no cabeçalho', async () => {

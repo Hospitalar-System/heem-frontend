@@ -270,3 +270,14 @@ export interface ChecklistExecution {
   parecerTecnico: string | null
   itens: ChecklistExecutionItem[]
 }
+
+/** GET /relatorios/equipamentos/{id}/indicadores. `null` = sem dado suficiente (nunca é zero). */
+export interface EquipmentIndicators {
+  desde: string
+  ate: string
+  mtbfHoras: number | null
+  mttrHoras: number | null
+  disponibilidadePercentual: number
+  chamados: number
+  otsConcluidas: number
+}
