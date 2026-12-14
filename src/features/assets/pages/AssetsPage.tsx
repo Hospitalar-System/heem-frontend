@@ -15,7 +15,7 @@ import { addDays, isoOf, todayCivil } from '@/components/ui/civil-date'
 import { usePageClamp, usePaginationParams } from '@/hooks/usePaginationParams'
 import { useSortParams } from '@/hooks/useSortParams'
 import { useServerSearch } from '@/hooks/useServerSearch'
-import { lembrarLista } from '../ultima-lista'
+import { lembrarLista } from '@/lib/ultima-lista'
 
 const inputClass = 'h-9 w-full rounded-md border border-border bg-bg px-3 text-xs text-text-primary outline-none focus:border-primary focus:ring-2 focus:ring-primary/20'
 /** Valores de `status` de GET /equipamentos: texto do banco em minúsculas (contrato #208). */
@@ -65,7 +65,7 @@ export function AssetsPage() {
   const hospitalId = searchParams.get('hospital') ?? ''
   const sectorId = searchParams.get('setor') ?? ''
   const categoryFilter = searchParams.get('categoria') ?? ''
-  useEffect(() => lembrarLista(searchParams.toString()), [searchParams])
+  useEffect(() => lembrarLista('equipamentos', '/assets', searchParams.toString()), [searchParams])
   const search = useServerSearch(pagination)
   const [documentsFilter, setDocumentsFilter] = useState<DocumentsFilter>(() => parseDocumentsFilter(searchParams.get('documentos')))
   const changeDocumentsFilter = (next: DocumentsFilter) => {

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
-import { enderecoDaLista } from '../ultima-lista'
+import { enderecoDaLista } from '@/lib/ultima-lista'
 import { ArrowLeft, CalendarClock, ClipboardList, Edit3, FileText, Gauge, History, ListChecks, MoveRight, ChevronLeft, ChevronRight, Wallet, Wrench } from 'lucide-react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { AdminPageShell } from '@/components/layout/AdminPageShell'
@@ -65,7 +65,7 @@ export function EquipmentDetailPage() {
   return <AdminPageShell help="equipamento" title={equipment.data.nome} subtitle="Detalhe do equipamento">
     <div className="mx-auto max-w-6xl">
       <div className="mb-4">
-        <Link to={enderecoDaLista()} className="inline-flex items-center gap-2 text-xs font-medium text-text-secondary hover:text-text-primary"><ArrowLeft size={14} />Equipamentos</Link>
+        <Link to={enderecoDaLista('equipamentos')} className="inline-flex items-center gap-2 text-xs font-medium text-text-secondary hover:text-text-primary"><ArrowLeft size={14} />Equipamentos</Link>
       </div>
       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
         <div className="min-w-0">
