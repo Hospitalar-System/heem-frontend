@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { apiClient } from '@/lib/axios'
 import { usePagedQuery } from '@/lib/pagination'
-import type { CreateEquipmentInput, Equipment, EquipmentFilters, EquipmentPageFilters, Hospital, HospitalInput, Setor, SetorFilters, SetorInput, UpdateEquipmentInput, WorkOrderSummary } from '../types'
+import type { EquipmentIndicators, CreateEquipmentInput, Equipment, EquipmentFilters, EquipmentPageFilters, Hospital, HospitalInput, Setor, SetorFilters, SetorInput, UpdateEquipmentInput, WorkOrderSummary } from '../types'
 
 const hospitalKey = ['hospitals'] as const
 export function useHospitals() { return useQuery({ queryKey: hospitalKey, queryFn: async () => (await apiClient.get<Hospital[]>('/hospitais')).data }) }
@@ -70,6 +70,15 @@ export function useEquipmentPhoto(id: string, enabled: boolean) {
     queryFn: async () => (await apiClient.get<{ url: string }>(`/equipamentos/${id}/foto-url`)).data.url,
     enabled: Boolean(id) && enabled,
     retry: false,
+  })
+}
+
+/** Story F3.4: indicadores de um equipamento. Sem `desde`/`ate` o backend usa os últimos 12 meses. */
+export function useEquipmentIndicators(id: string, enabled = true) {
+  return useQuery({
+    queryKey: ['equipment-indicators', id],
+    queryFn: async () => (await apiClient.get<EquipmentIndicators>(`/relatorios/equipamentos/${id}/indicadores`)).data,
+    enabled: enabled && Boolean(id),
   })
 }
 
