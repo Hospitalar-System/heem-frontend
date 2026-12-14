@@ -110,7 +110,7 @@ describe('BatchImportPage conectada ao backend (Story 11.1)', () => {
       await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Processando: 6 de 10 linhas.'))
       expect(screen.getByRole('progressbar', { name: 'Progresso do processamento' })).toHaveAttribute('aria-valuenow', '6')
       await act(async () => { await vi.advanceTimersByTimeAsync(3000) })
-      await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Importação concluída com erros: 7 criadas, 1 ignoradas e 2 com erro.'))
+      await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Importação concluída com erros: 7 criadas, 1 ignorada e 2 com erro.'))
 
       const calls = get.mock.calls.length
       expect(get).toHaveBeenCalledWith('/importacoes/imp-1')
@@ -161,7 +161,7 @@ describe('BatchImportPage conectada ao backend (Story 11.1)', () => {
     await chooseAndSend(user)
 
     expect(await screen.findByText('Nenhum erro por linha')).toBeInTheDocument()
-    expect(screen.getByRole('status')).toHaveTextContent('Importação concluída com sucesso: 9 criadas e 1 ignoradas')
+    expect(screen.getByRole('status')).toHaveTextContent('Importação concluída com sucesso: 9 criadas e 1 ignorada')
     await user.click(screen.getByRole('button', { name: 'Enviar outro arquivo' }))
     expect(screen.queryByText('Nenhum erro por linha')).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Enviar para processamento' })).toBeDisabled()
@@ -255,6 +255,7 @@ describe('BatchImportPage conectada ao backend (Story 11.1)', () => {
     const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) { names.push(this.download) })
     try {
       renderPage()
+      await user.click(screen.getByRole('radio', { name: /^Equipamentos/ }))
       await user.click(screen.getByRole('button', { name: 'Baixar modelo Excel' }))
       await waitFor(() => expect(names).toEqual(['modelo-equipamentos.xlsx']))
       expect(get).toHaveBeenCalledWith('/importacoes/modelos/equipamentos', { responseType: 'blob' })

@@ -5,6 +5,9 @@ import { createImportErrorsCsv, describeRowError, extractRowErrorField } from '.
 
 const PAGE_SIZE = 20
 
+/** Abaixo de 640 px cada erro vira um cartão: rótulo (data-label) e valor inteiro, sem rolagem lateral. */
+const cardCell = 'px-3 py-2 max-sm:flex max-sm:gap-2 max-sm:py-0.5 max-sm:before:w-14 max-sm:before:shrink-0 max-sm:before:font-sans max-sm:before:text-text-secondary max-sm:before:content-[attr(data-label)]'
+
 interface Props {
   errors: ImportRowError[]
   inProgress: boolean
@@ -49,14 +52,14 @@ export function ImportErrorsTable({ errors, inProgress, truncated, totalWithErro
     </div>
     {truncated && <p className="rounded-md border aviso-alerta px-3 py-2 text-[11px] leading-4 text-text-secondary">O relatório guarda apenas parte dos erros ({errors.length.toLocaleString('pt-BR')} de {totalWithError.toLocaleString('pt-BR')}). Corrija esses e envie o arquivo de novo para ver os demais.</p>}
     <div className="overflow-x-auto rounded-md border border-border">
-      <table className="tabular-nums w-full min-w-[560px] text-left text-xs">
+      <table className="tabular-nums w-full text-left text-xs max-sm:block sm:min-w-[560px]">
         <caption className="sr-only">Erros por linha da importação</caption>
-        <thead className="bg-bg text-[11px] text-text-secondary"><tr><th scope="col" className="px-3 py-2 font-medium">Linha</th><th scope="col" className="px-3 py-2 font-medium">Código</th><th scope="col" className="px-3 py-2 font-medium">Campo</th><th scope="col" className="px-3 py-2 font-medium">Motivo</th></tr></thead>
-        <tbody>{visible.map((error, index) => <tr key={`${error.linha}-${error.code}-${index}`} className="row-idle row-divider">
-          <td className="px-3 py-2 tabular-nums text-text-primary">{error.linha}</td>
-          <td className="px-3 py-2 text-text-primary">{error.codigo || '—'}</td>
-          <td className="px-3 py-2 font-mono text-text-secondary">{extractRowErrorField(error.code, error.mensagem, error.coluna) || '—'}</td>
-          <td className="px-3 py-2 text-text-primary">{describeRowError(error.code, error.mensagem)}</td>
+        <thead className="bg-bg text-[11px] text-text-secondary max-sm:sr-only"><tr><th scope="col" className="px-3 py-2 font-medium">Linha</th><th scope="col" className="px-3 py-2 font-medium">Código</th><th scope="col" className="px-3 py-2 font-medium">Campo</th><th scope="col" className="px-3 py-2 font-medium">Motivo</th></tr></thead>
+        <tbody className="max-sm:block">{visible.map((error, index) => <tr key={`${error.linha}-${error.code}-${index}`} className="row-idle row-divider max-sm:block max-sm:py-2">
+          <td data-label="Linha" className={`${cardCell} tabular-nums text-text-primary`}>{error.linha}</td>
+          <td data-label="Código" className={`${cardCell} text-text-primary`}>{error.codigo || '—'}</td>
+          <td data-label="Campo" className={`${cardCell} font-mono text-text-secondary max-sm:break-all`}>{extractRowErrorField(error.code, error.mensagem, error.coluna) || '—'}</td>
+          <td data-label="Motivo" className={`${cardCell} text-text-primary`}>{describeRowError(error.code, error.mensagem)}</td>
         </tr>)}</tbody>
       </table>
     </div>

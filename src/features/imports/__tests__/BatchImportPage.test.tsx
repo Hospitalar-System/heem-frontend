@@ -45,6 +45,7 @@ describe('BatchImportPage', () => {
     vi.stubGlobal('URL', Object.assign(class extends NativeURL {}, { createObjectURL: (blob: Blob) => { blobs.push(blob); return 'blob:modelo' }, revokeObjectURL: vi.fn() }))
     const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined)
     renderPage()
+    fireEvent.click(screen.getByRole('radio', { name: /^Equipamentos/ }))
     await userEvent.setup().click(screen.getByRole('button', { name: 'Modelo CSV' }))
     expect(await blobs[0].text()).toContain(';categoria;')
     click.mockRestore()
@@ -53,6 +54,7 @@ describe('BatchImportPage', () => {
 
   it('explains the mandatory categoria column and the row errors for the equipment import', () => {
     renderPage()
+    fireEvent.click(screen.getByRole('radio', { name: /^Equipamentos/ }))
     expect(screen.getByText(/A coluna categoria é obrigatória/)).toBeInTheDocument()
     expect(screen.getByText('CABECALHO_INVALIDO')).toBeInTheDocument()
     expect(screen.getByText('CATEGORIA_NAO_ENCONTRADA')).toBeInTheDocument()

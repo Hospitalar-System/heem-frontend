@@ -3,11 +3,11 @@ export const MAX_IMPORT_FILE_BYTES = 5 * 1024 * 1024
 
 export const batchImportTypes = [
   {
-    id: 'equipamentos',
-    label: 'Equipamentos',
-    description: 'Cadastros do parque de equipamentos do tenant.',
-    requiredNote: 'Obrigatórias: codigo, nome, setor (código do setor já cadastrado), categoria, classe_risco_anvisa, criticidade, tipo_protecao, parte_aplicada e modo_operacao. A coluna categoria é obrigatória e deve trazer o nome de uma categoria ativa já cadastrada em Categorias (a importação não cria categorias). Datas em aaaa-mm-dd ou dd/mm/aaaa; etiqueta, etiqueta_tipo e os dados de aquisição (valor_aquisicao, data_aquisicao, fornecedor_aquisicao e vida_util_anos) são opcionais.',
-    headers: ['setor', 'codigo', 'nome', 'categoria', 'modelo', 'numero_serie', 'marca', 'classe_risco_anvisa', 'status_ciclo_vida', 'criticidade', 'tipo_protecao', 'parte_aplicada', 'modo_operacao', 'data_instalacao', 'data_garantia_fim', 'etiqueta', 'etiqueta_tipo', 'valor_aquisicao', 'data_aquisicao', 'fornecedor_aquisicao', 'vida_util_anos'],
+    id: 'hospitais',
+    label: 'Hospitais',
+    description: 'Hospitais da rede. Importe antes dos setores.',
+    requiredNote: 'Obrigatória: nome. As colunas cnpj e contrato_numero são opcionais. Um hospital já cadastrado (mesmo CNPJ, ou mesmo nome) é ignorado.',
+    headers: ['nome', 'cnpj', 'contrato_numero'],
   },
   {
     id: 'setores',
@@ -15,6 +15,13 @@ export const batchImportTypes = [
     description: 'Estrutura hospitalar associada a um hospital existente.',
     requiredNote: 'Obrigatórias: hospital (CNPJ ou nome do hospital), codigo, nome, classificacao_risco e grupo_instalacao. A coluna andar é opcional.',
     headers: ['hospital', 'codigo', 'nome', 'andar', 'classificacao_risco', 'grupo_instalacao'],
+  },
+  {
+    id: 'equipamentos',
+    label: 'Equipamentos',
+    description: 'Cadastros do parque de equipamentos do tenant.',
+    requiredNote: 'Obrigatórias: codigo, nome, setor (código do setor já cadastrado), categoria, classe_risco_anvisa, criticidade, tipo_protecao, parte_aplicada e modo_operacao. A coluna categoria é obrigatória e deve trazer o nome de uma categoria ativa já cadastrada em Categorias (a importação não cria categorias). Datas em aaaa-mm-dd ou dd/mm/aaaa; etiqueta, etiqueta_tipo e os dados de aquisição (valor_aquisicao, data_aquisicao, fornecedor_aquisicao e vida_util_anos) são opcionais.',
+    headers: ['setor', 'codigo', 'nome', 'categoria', 'modelo', 'numero_serie', 'marca', 'classe_risco_anvisa', 'status_ciclo_vida', 'criticidade', 'tipo_protecao', 'parte_aplicada', 'modo_operacao', 'data_instalacao', 'data_garantia_fim', 'etiqueta', 'etiqueta_tipo', 'valor_aquisicao', 'data_aquisicao', 'fornecedor_aquisicao', 'vida_util_anos'],
   },
   {
     id: 'usuarios',
