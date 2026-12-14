@@ -1,4 +1,6 @@
 import { plural } from '@/lib/plural'
+import { useParametroNaUrl } from '@/hooks/useParametroNaUrl'
+import { lembrarLista } from '@/lib/ultima-lista'
 import { Badge } from '@/components/ui/Badge'
 import { finalidadeLabel, finalidadeOptions, type Finalidade } from '../utils/finalidade'
 import { workOrderStatusTone } from '@/lib/status-tones'
@@ -97,10 +99,13 @@ export function WorkOrdersPage() {
   const [tecnicoId, setTecnicoId] = useState('')
   const [dataAgendada, setDataAgendada] = useState('')
   const [finalidade, setFinalidade] = useState('')
-  const [search, setSearch] = useState('')
-  const [technicianFilter, setTechnicianFilter] = useState('')
-  const [dateFrom, setDateFrom] = useState('')
-  const [dateTo, setDateTo] = useState('')
+  const [search, setSearch] = useParametroNaUrl('busca')
+  const [technicianFilter, setTechnicianFilter] = useParametroNaUrl('tecnico')
+  const [dateFrom, setDateFrom] = useParametroNaUrl('de')
+  const [dateTo, setDateTo] = useParametroNaUrl('ate')
+  useEffect(() => {
+    if (location.pathname === '/work-orders') lembrarLista('ots', '/work-orders', searchParams.toString())
+  }, [location.pathname, searchParams])
 
   useEffect(() => {
     if (location.pathname !== '/work-orders/new') return
@@ -228,7 +233,7 @@ export function WorkOrdersPage() {
         empty={{
           title: total > 0 || filtersActive ? 'Nenhuma OT encontrada' : 'Nenhuma ordem de trabalho registrada',
           description: total > 0 || filtersActive ? 'Ajuste os filtros para consultar outras ordens.' : 'As ordens criadas para este tenant aparecerão aqui.',
-          action: filtersActive ? <button type="button" onClick={() => { setSearch(''); setTechnicianFilter(''); setDateFrom(''); setDateTo(''); pagination.setFilters({ status: undefined, tipo: undefined, atrasadas: undefined, hospitalId: undefined, setorId: undefined, planoPreventivoId: undefined, campanhaPreventivaId: undefined }) }} className="rounded-md px-3 py-2 text-xs font-medium text-primary hover:bg-bg">Limpar filtros</button> : undefined,
+          action: filtersActive ? <button type="button" onClick={() => { pagination.setFilters({ busca: undefined, tecnico: undefined, de: undefined, ate: undefined, status: undefined, tipo: undefined, atrasadas: undefined, hospitalId: undefined, setorId: undefined, planoPreventivoId: undefined, campanhaPreventivaId: undefined }) }} className="rounded-md px-3 py-2 text-xs font-medium text-primary hover:bg-bg">Limpar filtros</button> : undefined,
         }}
       />
       {!orders.isLoading && !orders.isError && <>

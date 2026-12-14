@@ -1,5 +1,6 @@
 import { ArrowLeft, Building2, FileClock, Package, Pencil, Power, PowerOff, Rows3, type LucideIcon } from 'lucide-react'
-import { useMemo, useState, useSyncExternalStore, type KeyboardEvent } from 'react'
+import { lembrarLista } from '@/lib/ultima-lista'
+import { useEffect, useMemo, useState, useSyncExternalStore, type KeyboardEvent } from 'react'
 import { toast } from 'sonner'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { AdminPageShell } from '@/components/layout/AdminPageShell'
@@ -68,7 +69,10 @@ export function HospitalDetailPage() {
   const [editingHospital, setEditingHospital] = useState(false)
   const [creatingSector, setCreatingSector] = useState(false)
   const [editingSector, setEditingSector] = useState<Setor | null>(null)
-  const [sectorFilter, setSectorFilter] = useState('')
+  const sectorFilter = params.get('setor') ?? ''
+  useEffect(() => {
+    if (activeTab === 'equipamentos') lembrarLista('equipamentos', `/hospitals/${id}`, params.toString())
+  }, [activeTab, id, params])
   const search = useServerSearch(pagination)
   // Aba Equipamentos: paginação, ordenação, filtro de setor e busca por texto no servidor.
   const equipment = useEquipmentsPage({ hospitalId: id, setorId: sectorFilter || undefined, q: search.term, ...pagination.apiParams, ...sortParams }, activeTab === 'equipamentos')
@@ -148,7 +152,7 @@ export function HospitalDetailPage() {
 
         {activeTab === 'equipamentos' ? <>
           <div className="mb-4 grid gap-2 sm:grid-cols-[minmax(0,14rem)_minmax(0,1fr)]">
-            <Select size="sm" aria-label="Filtrar por setor" value={sectorFilter} onChange={(next) => { setSectorFilter(next); pagination.resetPage() }} options={[{ value: '', label: 'Todos os setores' }, ...selectableSectors.map((sector) => ({ value: sector.id, label: sector.nome }))]} />
+            <Select size="sm" aria-label="Filtrar por setor" value={sectorFilter} onChange={(next) => pagination.setFilters({ setor: next })} options={[{ value: '', label: 'Todos os setores' }, ...selectableSectors.map((sector) => ({ value: sector.id, label: sector.nome }))]} />
             <input aria-label="Buscar equipamento" type="search" value={search.input} onChange={(event) => search.setInput(event.target.value)} placeholder="Código, nome, modelo, série…" title="Busca por código, nome, modelo, série ou categoria" className={inputClass} />
           </div>
           <EquipmentListTable

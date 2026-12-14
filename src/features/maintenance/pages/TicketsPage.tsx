@@ -1,6 +1,8 @@
 import { pauseReasonLabel, pausedFor } from '../utils/pausa'
+import { useParametroNaUrl } from '@/hooks/useParametroNaUrl'
+import { lembrarLista } from '@/lib/ultima-lista'
 import { AlertTriangle, ArrowUpRight, ClipboardPlus, Search, X } from 'lucide-react'
-import { useMemo, useState, useSyncExternalStore } from 'react'
+import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import { AdminPageShell } from '@/components/layout/AdminPageShell'
@@ -90,7 +92,8 @@ export function TicketsPage() {
   const hospitalLinks = useUserHospitalLinks(users.data ?? [])
   const sectors = useSectorsForHospitals(hospitals.data?.map(({ id }) => id) ?? [])
   const createWorkOrder = useCreateCorrectiveWorkOrder()
-  const [search, setSearch] = useState('')
+  const [search, setSearch] = useParametroNaUrl('busca')
+  useEffect(() => lembrarLista('chamados', '/tickets', searchParams.toString()), [searchParams])
   const [selectedTicket, setSelectedTicket] = useState<Ticket | null>(null)
   const [codigo, setCodigo] = useState('')
   const [tecnicoId, setTecnicoId] = useState('')
@@ -133,7 +136,7 @@ export function TicketsPage() {
     typeFilter && { key: 'tipo', label: `Tipo: ${typeFilter === TICKET_TYPE_NOT_INFORMED ? 'Não informado' : ticketTypeLabel(typeFilter)}` },
   ].filter((item): item is { key: string; label: string } => Boolean(item))
   const filtersActive = Boolean(search || serverFilters.length || sinceFilter || untilFilter)
-  const clearAll = () => { setSearch(''); pagination.setFilters({ status: undefined, severidade: undefined, hospitalId: undefined, setorId: undefined, equipamentoId: undefined, abertoDe: undefined, abertoAte: undefined, situacao: undefined, idade: undefined, tipo: undefined }) }
+  const clearAll = () => { pagination.setFilters({ busca: undefined, status: undefined, severidade: undefined, hospitalId: undefined, setorId: undefined, equipamentoId: undefined, abertoDe: undefined, abertoAte: undefined, situacao: undefined, idade: undefined, tipo: undefined }) }
   const eligibleTechnicians = selectedTicket
     ? technicians.filter((technician) => technician.hospitalId === selectedTicket.hospitalId)
     : []

@@ -1,4 +1,5 @@
 import { workOrderStatusTone } from '@/lib/status-tones'
+import { enderecoDaLista } from '@/lib/ultima-lista'
 import { finalidadeLabel } from '../utils/finalidade'
 import { AlertCircle, ArrowLeft, CalendarClock, ClipboardCheck, Gauge, MapPin, UserRound, Wrench } from 'lucide-react'
 import { useMemo, useState, type ReactNode } from 'react'
@@ -84,7 +85,7 @@ export function WorkOrderDetailPage() {
 
   return <AdminPageShell help="ots" title="Ordens de Trabalho" subtitle="Detalhe e execução">
     <div className="space-y-4">
-      <Link to="/work-orders" className="inline-flex items-center gap-2 text-xs font-medium text-text-secondary outline-none hover:text-primary focus-visible:ring-2 focus-visible:ring-primary"><ArrowLeft aria-hidden="true" size={15} />Voltar às ordens</Link>
+      <Link to={enderecoDaLista('ots')} className="inline-flex items-center gap-2 text-xs font-medium text-text-secondary outline-none hover:text-primary focus-visible:ring-2 focus-visible:ring-primary"><ArrowLeft aria-hidden="true" size={15} />Voltar às ordens</Link>
 
       <section className="rounded-lg border border-border bg-surface p-5 xl:p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">

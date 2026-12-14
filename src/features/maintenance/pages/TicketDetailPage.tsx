@@ -1,4 +1,5 @@
 import { pauseReasonLabel, pausedFor, PAUSE_REASONS_STOP_SLA, timelineLabel } from '../utils/pausa'
+import { enderecoDaLista } from '@/lib/ultima-lista'
 import { AlertTriangle, ArrowLeft, CalendarClock, ClipboardPlus, MapPin, UserRound } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type FormEvent, type ReactNode, type RefObject } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
@@ -267,7 +268,7 @@ export function TicketDetailPage() {
 
   return <AdminPageShell help="chamados" title="Chamados de Emergência" subtitle="Detalhe e histórico do chamado">
     <div className="space-y-4">
-      <Link to="/tickets" className="inline-flex items-center gap-2 rounded text-xs font-medium text-text-secondary outline-none hover:text-primary focus-visible:ring-2 focus-visible:ring-primary"><ArrowLeft aria-hidden="true" size={15} />Voltar aos chamados</Link>
+      <Link to={enderecoDaLista('chamados')} className="inline-flex items-center gap-2 rounded text-xs font-medium text-text-secondary outline-none hover:text-primary focus-visible:ring-2 focus-visible:ring-primary"><ArrowLeft aria-hidden="true" size={15} />Voltar aos chamados</Link>
 
       <section className="rounded-lg border border-border bg-surface p-5 xl:p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
