@@ -1,5 +1,5 @@
 import { plural } from '@/lib/plural'
-import { useParametroNaUrl } from '@/hooks/useParametroNaUrl'
+import { useServerSearch } from '@/hooks/useServerSearch'
 import { lembrarLista } from '@/lib/ultima-lista'
 import { Badge } from '@/components/ui/Badge'
 import { finalidadeLabel, finalidadeOptions, type Finalidade } from '../utils/finalidade'
@@ -62,7 +62,11 @@ export function WorkOrdersPage() {
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   const pagination = usePaginationParams()
-  // Status, tipo e atrasadas vão para o servidor (e para a URL); busca, técnico e datas valem para a página carregada.
+  // Busca, filtros e ordem vão para o servidor (e para a URL) e valem para a lista inteira.
+  const search = useServerSearch(pagination)
+  const technicianFilter = searchParams.get('tecnico') ?? ''
+  const dateFrom = searchParams.get('de') ?? ''
+  const dateTo = searchParams.get('ate') ?? ''
   const statusFilter = searchParams.get('status') ?? ''
   const typeFilter = searchParams.get('tipo') ?? ''
   const onlyOverdue = searchParams.get('atrasadas') === '1'
@@ -78,6 +82,7 @@ export function WorkOrdersPage() {
     ...pagination.apiParams, ordenar: sortField || undefined, direcao: sortField ? sortDirection : undefined, status: statusFilter || undefined, tipo: typeFilter || undefined, atrasadas: onlyOverdue,
     hospitalId: hospitalFilter || undefined, setorId: sectorFilter || undefined,
     planoPreventivoId: planFilter || undefined, campanhaPreventivaId: campaignFilter || undefined,
+    q: search.term, tecnicoId: technicianFilter || undefined, agendadaDe: dateFrom || undefined, agendadaAte: dateTo || undefined,
   })
   const orderingFallback = useOrderingFallback(
     orders.error, Boolean(sortField), () => pagination.setFilters({ ordenar: undefined, direcao: undefined }), `${sortField}:${sortDirection}`,
@@ -99,10 +104,6 @@ export function WorkOrdersPage() {
   const [tecnicoId, setTecnicoId] = useState('')
   const [dataAgendada, setDataAgendada] = useState('')
   const [finalidade, setFinalidade] = useState('')
-  const [search, setSearch] = useParametroNaUrl('busca')
-  const [technicianFilter, setTechnicianFilter] = useParametroNaUrl('tecnico')
-  const [dateFrom, setDateFrom] = useParametroNaUrl('de')
-  const [dateTo, setDateTo] = useParametroNaUrl('ate')
   useEffect(() => {
     if (location.pathname === '/work-orders') lembrarLista('ots', '/work-orders', searchParams.toString())
   }, [location.pathname, searchParams])
@@ -128,19 +129,7 @@ export function WorkOrdersPage() {
     ? technicianLinks.filter((technician) => technician.hospitalId === selectedSector.hospitalId)
     : []
 
-  const visibleOrders = useMemo(() => {
-    const term = search.trim().toLocaleLowerCase('pt-BR')
-    return (orders.data?.items ?? []).filter((order) => {
-      const equip = equipmentById.get(order.equipamentoId)
-      const sector = equip ? sectorById.get(equip.setorId) : undefined
-      const fields = [order.codigo, equip?.codigo, equip?.nome, sector?.nome, order.hospitalNome, order.setorNome]
-      const when = order.dataAgendada ? Date.parse(order.dataAgendada) : NaN
-      return (!term || fields.some((value) => value?.toLocaleLowerCase('pt-BR').includes(term)))
-        && (!technicianFilter || order.tecnicoId === technicianFilter)
-        && (!dateFrom || (Number.isFinite(when) && when >= Date.parse(`${dateFrom}T00:00:00`)))
-        && (!dateTo || (Number.isFinite(when) && when <= Date.parse(`${dateTo}T23:59:59`)))
-    })
-  }, [dateFrom, dateTo, equipmentById, orders.data, search, sectorById, technicianFilter])
+  const visibleOrders = orders.data?.items ?? []
 
   const total = orders.data?.total ?? 0
   usePageClamp(pagination, orders.data?.total, !orders.isPlaceholderData)
@@ -169,7 +158,7 @@ export function WorkOrdersPage() {
     }
   }
 
-  const filtersActive = Boolean(search || statusFilter || typeFilter || technicianFilter || dateFrom || dateTo || onlyOverdue || hospitalFilter || sectorFilter || planFilter || campaignFilter)
+  const filtersActive = Boolean(search.term || statusFilter || typeFilter || technicianFilter || dateFrom || dateTo || onlyOverdue || hospitalFilter || sectorFilter || planFilter || campaignFilter)
   const routineEquipment = routinePlan.data ? equipmentById.get(routinePlan.data.equipamentoId) : undefined
   const routineLabel = campaignFilter
     ? (routineCampaign.data?.nome ?? 'campanha')
@@ -197,16 +186,16 @@ export function WorkOrdersPage() {
       </div>
 
       <FilterBar label="Filtros de ordens de trabalho">
-        <label className="relative min-w-0 sm:col-span-2"><span className="sr-only">Buscar ordens</span><Search aria-hidden="true" size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted" /><input type="search" aria-label="Buscar ordens" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Código, equipamento ou setor" className={`${inputClass} w-full pl-8`} /></label>
+        <label className="relative min-w-0 sm:col-span-2"><span className="sr-only">Buscar ordens</span><Search aria-hidden="true" size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted" /><input type="search" aria-label="Buscar ordens" value={search.input} onChange={(event) => search.setInput(event.target.value)} placeholder="Código, equipamento ou setor" className={`${inputClass} w-full pl-8`} /></label>
         <Select size="sm" aria-label="Filtrar por status" value={statusFilter} onChange={(next) => pagination.setFilters({ status: next })} options={[{ value: '', label: 'Todos os status' }, { value: 'AGENDADA', label: 'Agendada' }, { value: 'EM_EXECUCAO', label: 'Em execução' }, { value: 'CONCLUIDA', label: 'Concluída' }, { value: 'CANCELADA', label: 'Cancelada' }, { value: 'NAO_REALIZADA', label: 'Não realizada' }]} />
         <Checkbox label="Atrasadas" checked={onlyOverdue} onCheckedChange={(next) => pagination.setFilters({ atrasadas: next ? '1' : undefined })} containerClassName="h-9 justify-center rounded-md border border-border bg-bg px-3 text-xs text-text-secondary" />
         <Select size="sm" aria-label="Filtrar por tipo" value={typeFilter} onChange={(next) => pagination.setFilters({ tipo: next })} options={[{ value: '', label: 'Todos os tipos' }, { value: 'PREVENTIVA', label: 'Preventiva' }, { value: 'CORRETIVA', label: 'Corretiva' }]} />
-        <Select size="sm" aria-label="Filtrar por técnico" value={technicianFilter} onChange={setTechnicianFilter} options={[{ value: '', label: 'Todos os técnicos' }, ...(users.data ?? []).filter((user) => user.role === 'tecnico').map((user) => ({ value: user.id, label: user.nome }))]} />
+        <Select size="sm" aria-label="Filtrar por técnico" value={technicianFilter} onChange={(next) => pagination.setFilters({ tecnico: next })} options={[{ value: '', label: 'Todos os técnicos' }, ...(users.data ?? []).filter((user) => user.role === 'tecnico').map((user) => ({ value: user.id, label: user.nome }))]} />
         <Select size="sm" aria-label="Filtrar por hospital" value={hospitalFilter} onChange={(next) => pagination.setFilters({ hospitalId: next, setorId: undefined })} options={[{ value: '', label: 'Todos os hospitais' }, ...(hospitals.data ?? []).map((item) => ({ value: item.id, label: item.nome }))]} />
         <Select size="sm" aria-label="Filtrar por setor" disabled={!hospitalFilter} value={sectorFilter} onChange={(next) => pagination.setFilters({ setorId: next })} options={[{ value: '', label: hospitalFilter ? 'Todos os setores' : 'Escolha um hospital' }, ...(filterSectors.data ?? []).map((item) => ({ value: item.id, label: item.nome }))]} />
         <Select size="sm" aria-label="Ordenar por" value={sortField} onChange={(next) => { orderingFallback.dismiss(); pagination.setFilters({ ordenar: next || undefined, direcao: next ? searchParams.get('direcao') ?? undefined : undefined }) }} options={[{ value: '', label: 'Ordem padrão' }, ...workOrderSortFields]} />
         <Select size="sm" aria-label="Direção da ordenação" disabled={!sortField} value={sortDirection} onChange={(next) => { orderingFallback.dismiss(); pagination.setFilters({ direcao: next === 'asc' ? undefined : next }) }} options={sortDirectionOptions} />
-        <FilterRange from={<DatePicker size="sm" aria-label="Data inicial" value={dateFrom} max={dateTo || undefined} onChange={setDateFrom} />} to={<DatePicker size="sm" aria-label="Data final" value={dateTo} min={dateFrom || undefined} onChange={setDateTo} />} />
+        <FilterRange from={<DatePicker size="sm" aria-label="Data inicial" value={dateFrom} max={dateTo || undefined} onChange={(next) => pagination.setFilters({ de: next })} />} to={<DatePicker size="sm" aria-label="Data final" value={dateTo} min={dateFrom || undefined} onChange={(next) => pagination.setFilters({ ate: next })} />} />
       </FilterBar>
 
       {(planFilter || campaignFilter) && <div className="flex flex-wrap items-center gap-2">
@@ -233,11 +222,10 @@ export function WorkOrdersPage() {
         empty={{
           title: total > 0 || filtersActive ? 'Nenhuma OT encontrada' : 'Nenhuma ordem de trabalho registrada',
           description: total > 0 || filtersActive ? 'Ajuste os filtros para consultar outras ordens.' : 'As ordens criadas para este tenant aparecerão aqui.',
-          action: filtersActive ? <button type="button" onClick={() => { pagination.setFilters({ busca: undefined, tecnico: undefined, de: undefined, ate: undefined, status: undefined, tipo: undefined, atrasadas: undefined, hospitalId: undefined, setorId: undefined, planoPreventivoId: undefined, campanhaPreventivaId: undefined }) }} className="rounded-md px-3 py-2 text-xs font-medium text-primary hover:bg-bg">Limpar filtros</button> : undefined,
+          action: filtersActive ? <button type="button" onClick={() => { search.clear(); pagination.setFilters({ q: undefined, tecnico: undefined, de: undefined, ate: undefined, status: undefined, tipo: undefined, atrasadas: undefined, hospitalId: undefined, setorId: undefined, planoPreventivoId: undefined, campanhaPreventivaId: undefined }) }} className="rounded-md px-3 py-2 text-xs font-medium text-primary hover:bg-bg">Limpar filtros</button> : undefined,
         }}
       />
       {!orders.isLoading && !orders.isError && <>
-        {(search || technicianFilter || dateFrom || dateTo) && total > 0 && <p className="text-[11px] text-text-muted">Busca, técnico e datas filtram apenas as OTs desta página.</p>}
         <Pagination className="rounded-lg border border-border bg-surface" page={pagination.page} size={pagination.size} total={total} onPageChange={pagination.setPage} onSizeChange={pagination.setSize} />
       </>}
     </div>

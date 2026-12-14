@@ -8,6 +8,8 @@ import type { ChangeTicketStatusInput, CreateTicketInput, CorrectiveWorkOrder, C
 export const ticketsKey = ['tickets'] as const
 
 export interface TicketListFilters {
+  /** Busca no servidor, em todas as páginas. */
+  q?: string
   status?: string
   /** Filtros do backlog (servidor): severidade, local, datas de abertura, pendentes e faixa de idade. */
   severidade?: string
