@@ -7,6 +7,11 @@ export const workOrdersKey = ['work-orders'] as const
 const workOrderDetailKey = (id: string) => [...workOrdersKey, 'detail', id] as const
 
 export interface WorkOrderListFilters {
+  /** Busca, técnico e período agendado (yyyy-MM-dd), filtrados no servidor. */
+  q?: string
+  tecnicoId?: string
+  agendadaDe?: string
+  agendadaAte?: string
   status?: string
   tipo?: string
   atrasadas?: boolean
