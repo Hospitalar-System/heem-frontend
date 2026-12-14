@@ -6,8 +6,8 @@ export const batchImportTypes = [
     id: 'equipamentos',
     label: 'Equipamentos',
     description: 'Cadastros do parque de equipamentos do tenant.',
-    requiredNote: 'Obrigatórias: codigo, nome, setor (código do setor já cadastrado), categoria, classe_risco_anvisa, criticidade, tipo_protecao, parte_aplicada e modo_operacao. A coluna categoria é obrigatória e deve trazer o nome de uma categoria ativa já cadastrada em Categorias (a importação não cria categorias). Datas em aaaa-mm-dd ou dd/mm/aaaa; etiqueta e etiqueta_tipo são opcionais.',
-    headers: ['setor', 'codigo', 'nome', 'categoria', 'modelo', 'numero_serie', 'marca', 'classe_risco_anvisa', 'status_ciclo_vida', 'criticidade', 'tipo_protecao', 'parte_aplicada', 'modo_operacao', 'data_instalacao', 'data_garantia_fim', 'etiqueta', 'etiqueta_tipo'],
+    requiredNote: 'Obrigatórias: codigo, nome, setor (código do setor já cadastrado), categoria, classe_risco_anvisa, criticidade, tipo_protecao, parte_aplicada e modo_operacao. A coluna categoria é obrigatória e deve trazer o nome de uma categoria ativa já cadastrada em Categorias (a importação não cria categorias). Datas em aaaa-mm-dd ou dd/mm/aaaa; etiqueta, etiqueta_tipo e os dados de aquisição (valor_aquisicao, data_aquisicao, fornecedor_aquisicao e vida_util_anos) são opcionais.',
+    headers: ['setor', 'codigo', 'nome', 'categoria', 'modelo', 'numero_serie', 'marca', 'classe_risco_anvisa', 'status_ciclo_vida', 'criticidade', 'tipo_protecao', 'parte_aplicada', 'modo_operacao', 'data_instalacao', 'data_garantia_fim', 'etiqueta', 'etiqueta_tipo', 'valor_aquisicao', 'data_aquisicao', 'fornecedor_aquisicao', 'vida_util_anos'],
   },
   {
     id: 'setores',
@@ -54,13 +54,14 @@ export function describeBatchImportError(code: string) {
   return batchImportErrorMessages[code] ?? code
 }
 
-/** Motivo pt-BR de um erro de linha; sem `code` conhecido usa a mensagem fixa do backend (nunca ecoa células). */
-export function describeRowError(code: string, fallback?: string | null) {
-  return rowErrorMessages[code] ?? fallback ?? code
+/** Motivo de um erro de linha: a mensagem do backend (diz a coluna e os valores aceitos, nunca ecoa células); sem ela, o texto por `code`. */
+export function describeRowError(code: string, message?: string | null) {
+  return message || rowErrorMessages[code] || code
 }
 
-/** O backend informa a coluna dentro da mensagem ("Coluna 'categoria' obrigatoria."); extrai quando existir. */
-export function extractRowErrorField(code: string, message?: string | null) {
+/** Coluna do erro: a que o backend informa; em lotes antigos, a citada na mensagem ou deduzida do `code`. */
+export function extractRowErrorField(code: string, message?: string | null, column?: string | null) {
+  if (column) return column
   if (code === 'CATEGORIA_NAO_ENCONTRADA') return 'categoria'
   if (code === 'SETOR_NAO_ENCONTRADO') return 'setor'
   if (code.startsWith('HOSPITAL_')) return 'hospital'
@@ -71,7 +72,7 @@ export function extractRowErrorField(code: string, message?: string | null) {
 
 /** Valida o arquivo antes de enviar; devolve a mensagem de erro ou string vazia. */
 export function validateImportFile(file: File) {
-  if (!file.name.toLocaleLowerCase('pt-BR').endsWith('.csv')) return 'Selecione um arquivo com extensão .csv.'
+  if (!/\.(csv|xlsx)$/i.test(file.name)) return 'Selecione um arquivo com extensão .xlsx ou .csv.'
   if (file.size === 0) return 'O arquivo está vazio. Preencha o modelo e selecione-o novamente.'
   if (file.size > MAX_IMPORT_FILE_BYTES) return `O arquivo tem ${formatFileSize(file.size)} e excede o limite de ${formatFileSize(MAX_IMPORT_FILE_BYTES)}. Divida-o em arquivos menores.`
   return ''
@@ -87,8 +88,8 @@ function csvCell(value: string | number | null | undefined) {
 }
 
 /** Relatório de erros por linha: UTF-8 com BOM, separador ponto e vírgula. */
-export function createImportErrorsCsv(errors: ReadonlyArray<{ linha: number; codigo?: string | null; code: string; mensagem?: string | null }>) {
-  const rows = errors.map((error) => [error.linha, error.codigo ?? '', extractRowErrorField(error.code, error.mensagem), error.code, describeRowError(error.code, error.mensagem)].map(csvCell).join(';'))
+export function createImportErrorsCsv(errors: ReadonlyArray<{ linha: number; codigo?: string | null; code: string; mensagem?: string | null; coluna?: string | null }>) {
+  const rows = errors.map((error) => [error.linha, error.codigo ?? '', extractRowErrorField(error.code, error.mensagem, error.coluna), error.code, describeRowError(error.code, error.mensagem)].map(csvCell).join(';'))
   return `${CSV_BOM}${['linha', 'codigo', 'campo', 'erro', 'motivo'].join(';')}\r\n${rows.map((row) => `${row}\r\n`).join('')}`
 }
 

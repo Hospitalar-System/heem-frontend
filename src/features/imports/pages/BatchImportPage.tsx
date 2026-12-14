@@ -2,7 +2,7 @@ import { AlertTriangle, CheckCircle2, Download, FileSpreadsheet, Loader2, Refres
 import { useRef, useState } from 'react'
 import { AdminPageShell } from '@/components/layout/AdminPageShell'
 import { SettingsNav } from '@/features/settings/components/SettingsNav'
-import { getImportRequestErrorMessage, isImportInProgress, useImportStatus, useSubmitImport, type ImportResult } from '../api/imports'
+import { fetchImportTemplate, getImportRequestErrorMessage, isImportInProgress, useImportStatus, useSubmitImport, type ImportResult } from '../api/imports'
 import { ImportErrorsTable } from '../components/ImportErrorsTable'
 import { batchImportErrorMessages, batchImportTypes, createBatchImportTemplate, formatFileSize, validateImportFile, type BatchImportType } from '../types'
 
@@ -13,6 +13,8 @@ export function BatchImportPage() {
   const [file, setFile] = useState<File | null>(null)
   const [fileError, setFileError] = useState('')
   const [uploadPercent, setUploadPercent] = useState(0)
+  const [templateError, setTemplateError] = useState('')
+  const [downloading, setDownloading] = useState(false)
   const [started, setStarted] = useState<ImportResult | null>(null)
   const inputRef = useRef<HTMLInputElement>(null)
   const sending = useRef(false)
@@ -23,14 +25,29 @@ export function BatchImportPage() {
   const finished = result !== null && !isImportInProgress(result.status)
   const selectedType = batchImportTypes.find((item) => item.id === type)!
 
-  function downloadTemplate() {
-    const blob = new Blob([createBatchImportTemplate(type)], { type: 'text/csv;charset=utf-8' })
+  function saveFile(blob: Blob, name: string) {
     const url = URL.createObjectURL(blob)
     const link = document.createElement('a')
     link.href = url
-    link.download = `modelo-${type}.csv`
+    link.download = name
     link.click()
     URL.revokeObjectURL(url)
+  }
+
+  async function downloadExcelTemplate() {
+    setTemplateError('')
+    setDownloading(true)
+    try {
+      saveFile(await fetchImportTemplate(type), `modelo-${type}.xlsx`)
+    } catch (error) {
+      setTemplateError(getImportRequestErrorMessage(error))
+    } finally {
+      setDownloading(false)
+    }
+  }
+
+  function downloadCsvTemplate() {
+    saveFile(new Blob([createBatchImportTemplate(type)], { type: 'text/csv;charset=utf-8' }), `modelo-${type}.csv`)
   }
 
   function selectFile(nextFile?: File) {
@@ -70,7 +87,7 @@ export function BatchImportPage() {
     if (inputRef.current) inputRef.current.value = ''
   }
 
-  return <AdminPageShell sideNav={<SettingsNav />} title="Importação em lote" subtitle="Prepare arquivos CSV para cadastro de dados">
+  return <AdminPageShell sideNav={<SettingsNav />} title="Importação em lote" subtitle="Prepare planilhas Excel ou CSV para cadastro de dados">
     <div className="mx-auto max-w-4xl space-y-4">
       <section className="rounded-lg border border-border bg-surface p-4 md:p-5">
         <div className="mb-4 flex items-start gap-3">
@@ -80,7 +97,7 @@ export function BatchImportPage() {
         <fieldset className="grid gap-2 md:grid-cols-3">
           <legend className="sr-only">Tipo de importação</legend>
           {batchImportTypes.map((item) => <label key={item.id} className={choiceClass}>
-            <input type="radio" name="import-type" value={item.id} checked={type === item.id} onChange={() => { setType(item.id); removeFile() }} disabled={inProgress} className="mt-0.5 accent-primary focus-visible:ring-2 focus-visible:ring-primary" />
+            <input type="radio" name="import-type" value={item.id} checked={type === item.id} onChange={() => { setType(item.id); setTemplateError(''); removeFile() }} disabled={inProgress} className="mt-0.5 accent-primary focus-visible:ring-2 focus-visible:ring-primary" />
             <span className="min-w-0"><span className="block text-xs font-semibold text-text-primary">{item.label}</span><span className="mt-1 block text-[11px] leading-4 text-text-secondary">{item.description}</span></span>
           </label>)}
         </fieldset>
@@ -88,9 +105,13 @@ export function BatchImportPage() {
 
       <section className="rounded-lg border border-border bg-surface p-4 md:p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div><h2 className="text-sm font-semibold text-text-primary">Modelo de {selectedType.label.toLocaleLowerCase('pt-BR')}</h2><p className="mt-1 text-xs text-text-secondary">Arquivo CSV separado por ponto e vírgula.</p></div>
-          <button type="button" onClick={downloadTemplate} className="inline-flex h-9 items-center gap-2 rounded-md border border-border bg-bg px-3 text-xs font-medium text-text-primary outline-none hover:bg-surface focus-visible:ring-2 focus-visible:ring-primary"><Download aria-hidden="true" size={14} />Baixar modelo</button>
+          <div><h2 className="text-sm font-semibold text-text-primary">Modelo de {selectedType.label.toLocaleLowerCase('pt-BR')}</h2><p className="mt-1 text-xs text-text-secondary">Planilha Excel com as colunas, um exemplo e as instruções.</p></div>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" onClick={() => void downloadExcelTemplate()} disabled={downloading} className="inline-flex h-9 items-center gap-2 rounded-md border border-border bg-bg px-3 text-xs font-medium text-text-primary outline-none hover:bg-surface focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50"><Download aria-hidden="true" size={14} />Baixar modelo Excel</button>
+            <button type="button" onClick={downloadCsvTemplate} className="inline-flex h-9 items-center gap-2 rounded-md border border-border bg-bg px-3 text-xs font-medium text-text-primary outline-none hover:bg-surface focus-visible:ring-2 focus-visible:ring-primary"><Download aria-hidden="true" size={14} />Modelo CSV</button>
+          </div>
         </div>
+        {templateError && <p role="alert" className="mt-2 text-xs text-danger">{templateError}</p>}
         <details className="mt-3 rounded-md border border-border bg-bg px-3 py-2">
           <summary className="cursor-pointer text-[11px] font-medium text-text-secondary">Colunas do modelo</summary>
           <p className="mt-2 break-words font-mono text-[11px] leading-5 text-text-muted">{selectedType.headers.join(';')}</p>
@@ -100,14 +121,14 @@ export function BatchImportPage() {
       </section>
 
       <section className="rounded-lg border border-border bg-surface p-4 md:p-5">
-        <div className="mb-3"><h2 className="text-sm font-semibold text-text-primary">Arquivo CSV</h2><p className="mt-1 text-xs text-text-secondary">Escolha o arquivo correspondente ao modelo de {selectedType.label.toLocaleLowerCase('pt-BR')}.</p></div>
-        <input ref={inputRef} type="file" accept=".csv,text/csv" aria-label="Selecionar arquivo CSV" onChange={(event) => selectFile(event.target.files?.[0])} className="sr-only" />
+        <div className="mb-3"><h2 className="text-sm font-semibold text-text-primary">Arquivo Excel ou CSV</h2><p className="mt-1 text-xs text-text-secondary">Escolha o arquivo correspondente ao modelo de {selectedType.label.toLocaleLowerCase('pt-BR')}.</p></div>
+        <input ref={inputRef} type="file" accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" aria-label="Selecionar arquivo" onChange={(event) => selectFile(event.target.files?.[0])} className="sr-only" />
         {file ? <div className="flex flex-wrap items-center gap-3 rounded-md border border-border bg-bg p-3">
           <FileSpreadsheet aria-hidden="true" size={18} className="shrink-0 text-primary" />
           <span className="min-w-0 flex-1"><span className="block truncate text-xs font-medium text-text-primary">{file.name}</span><span className="mt-0.5 block text-[11px] text-text-muted">{formatFileSize(file.size)}</span></span>
           <button type="button" onClick={removeFile} disabled={inProgress} aria-label="Remover arquivo" title="Remover arquivo" className="grid size-8 place-items-center rounded-md text-text-secondary hover:bg-surface hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"><X aria-hidden="true" size={15} /></button>
         </div> : <button type="button" onClick={() => inputRef.current?.click()} disabled={inProgress} className="flex min-h-28 w-full flex-col items-center justify-center gap-2 rounded-md border border-dashed border-border bg-bg px-4 py-5 text-center outline-none hover:border-primary focus-visible:ring-2 focus-visible:ring-primary">
-          <Upload aria-hidden="true" size={18} className="text-text-secondary" /><span className="text-xs font-medium text-text-primary">Selecionar arquivo CSV</span><span className="text-[11px] text-text-muted">Extensão aceita: .csv</span>
+          <Upload aria-hidden="true" size={18} className="text-text-secondary" /><span className="text-xs font-medium text-text-primary">Selecionar arquivo</span><span className="text-[11px] text-text-muted">Extensões aceitas: .xlsx e .csv</span>
         </button>}
         {fileError && <p role="alert" className="mt-2 text-xs text-danger">{fileError}</p>}
       </section>

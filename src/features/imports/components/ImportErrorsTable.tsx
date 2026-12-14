@@ -18,7 +18,7 @@ function downloadErrorsReport(errors: ImportRowError[], fileName: string) {
   const url = URL.createObjectURL(blob)
   const link = document.createElement('a')
   link.href = url
-  link.download = `erros-${fileName.replace(/\.csv$/i, '')}.csv`
+  link.download = `erros-${fileName.replace(/\.(csv|xlsx)$/i, '')}.csv`
   link.click()
   URL.revokeObjectURL(url)
 }
@@ -55,7 +55,7 @@ export function ImportErrorsTable({ errors, inProgress, truncated, totalWithErro
         <tbody>{visible.map((error, index) => <tr key={`${error.linha}-${error.code}-${index}`} className="row-idle row-divider">
           <td className="px-3 py-2 tabular-nums text-text-primary">{error.linha}</td>
           <td className="px-3 py-2 text-text-primary">{error.codigo || '—'}</td>
-          <td className="px-3 py-2 font-mono text-text-secondary">{extractRowErrorField(error.code, error.mensagem) || '—'}</td>
+          <td className="px-3 py-2 font-mono text-text-secondary">{extractRowErrorField(error.code, error.mensagem, error.coluna) || '—'}</td>
           <td className="px-3 py-2 text-text-primary">{describeRowError(error.code, error.mensagem)}</td>
         </tr>)}</tbody>
       </table>

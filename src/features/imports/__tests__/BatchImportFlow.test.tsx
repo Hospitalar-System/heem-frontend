@@ -39,7 +39,7 @@ function csvFile(name = 'ativos.csv', content = 'codigo;nome\nEQ-1;Monitor') {
 }
 
 async function chooseAndSend(user: ReturnType<typeof userEvent.setup>, file = csvFile()) {
-  await user.upload(screen.getByLabelText('Selecionar arquivo CSV'), file)
+  await user.upload(screen.getByLabelText('Selecionar arquivo'), file)
   await user.click(screen.getByRole('button', { name: 'Enviar para processamento' }))
 }
 
@@ -54,7 +54,7 @@ describe('BatchImportPage conectada ao backend (Story 11.1)', () => {
 
   it('rejects empty and oversized files before any request', () => {
     renderPage()
-    const input = screen.getByLabelText('Selecionar arquivo CSV')
+    const input = screen.getByLabelText('Selecionar arquivo')
     fireEvent.change(input, { target: { files: [csvFile('vazio.csv', '')] } })
     expect(screen.getByRole('alert')).toHaveTextContent('O arquivo está vazio')
 
@@ -134,7 +134,7 @@ describe('BatchImportPage conectada ao backend (Story 11.1)', () => {
       await chooseAndSend(user)
 
       const table = await screen.findByRole('table', { name: 'Erros por linha da importação' })
-      expect(within(table).getByText(/Categoria não encontrada ou desativada/)).toBeInTheDocument()
+      expect(within(table).getByText('Categoria nao encontrada ou desativada.')).toBeInTheDocument()
       expect(within(table).getAllByText('categoria')).toHaveLength(2)
       expect(within(table).getByText('EQ-7')).toBeInTheDocument()
       expect(screen.getByRole('heading', { name: 'Erros por linha (2)' })).toBeInTheDocument()
@@ -145,7 +145,7 @@ describe('BatchImportPage conectada ao backend (Story 11.1)', () => {
       const text = new TextDecoder('utf-8', { ignoreBOM: true }).decode(bytes)
       expect(text).toBe(createImportErrorsCsv(rowErrors))
       expect(text.split('\r\n')[0]).toBe('﻿linha;codigo;campo;erro;motivo')
-      expect(text).toContain("9;'=EQ-9;categoria;CAMPO_OBRIGATORIO;Campo obrigatório não preenchido.")
+      expect(text).toContain("9;'=EQ-9;categoria;CAMPO_OBRIGATORIO;Coluna 'categoria' obrigatoria.")
     } finally {
       click.mockRestore()
       vi.unstubAllGlobals()
@@ -243,6 +243,28 @@ describe('BatchImportPage conectada ao backend (Story 11.1)', () => {
     expect(JSON.stringify({ ...localStorage, ...sessionStorage })).not.toContain('SEGREDO-123')
     expect(window.location.href).not.toContain('SEGREDO')
     spies.forEach((spy) => spy.mockRestore())
+  })
+
+  it('accepts an xlsx file and downloads the Excel template from the backend', async () => {
+    const user = userEvent.setup()
+    post.mockResolvedValue({ data: baseResult } as never)
+    get.mockImplementation(((url: string) => Promise.resolve({ data: url.startsWith('/importacoes/modelos/') ? new Blob(['PK']) : baseResult })) as never)
+    const NativeURL = globalThis.URL
+    vi.stubGlobal('URL', Object.assign(class extends NativeURL {}, { createObjectURL: () => 'blob:modelo', revokeObjectURL: vi.fn() }))
+    const names: string[] = []
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) { names.push(this.download) })
+    try {
+      renderPage()
+      await user.click(screen.getByRole('button', { name: 'Baixar modelo Excel' }))
+      await waitFor(() => expect(names).toEqual(['modelo-equipamentos.xlsx']))
+      expect(get).toHaveBeenCalledWith('/importacoes/modelos/equipamentos', { responseType: 'blob' })
+
+      await chooseAndSend(user, new File(['PK'], 'ativos.xlsx'))
+      expect(post).toHaveBeenCalledTimes(1)
+    } finally {
+      click.mockRestore()
+      vi.unstubAllGlobals()
+    }
   })
 
   it('grows the polling interval slowly up to a ceiling', () => {

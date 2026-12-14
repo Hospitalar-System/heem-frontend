@@ -13,6 +13,7 @@ const importRowErrorSchema = z.object({
   codigo: z.string().nullish(),
   code: z.string(),
   mensagem: z.string().nullish(),
+  coluna: z.string().nullish(),
 })
 
 export const importResultSchema = z.object({
@@ -88,7 +89,16 @@ export function useImportStatus(id: string | null, initial?: ImportResult) {
   })
 }
 
+/** GET /importacoes/modelos/{tipo}: modelo XLSX gerado pelo backend (Story 51.2). */
+export async function fetchImportTemplate(tipo: BatchImportType) {
+  const { data } = await apiClient.get<Blob>(`/importacoes/modelos/${tipo}`, { responseType: 'blob' })
+  return data
+}
+
 const requestCodeMessages: Record<string, string> = {
+  XLSX_INVALIDO: 'Não foi possível ler o arquivo Excel. Salve como .xlsx ou .csv e envie novamente.',
+  XLS_ANTIGO: 'O formato .xls antigo não é aceito. Salve como .xlsx ou .csv.',
+  ARQUIVO_EXPANDE_DEMAIS: 'A planilha é grande demais depois de aberta. Apague abas e formatações que não usa.',
   ARQUIVO_VAZIO: 'O arquivo está vazio. Preencha o modelo e selecione-o novamente.',
   CSV_INVALIDO: 'O arquivo CSV está malformado (aspas sem fechamento). Corrija e envie novamente.',
   IMPORTACAO_LINHAS_EXCEDIDAS: 'O arquivo excede o limite de linhas por importação. Divida-o em arquivos menores.',
