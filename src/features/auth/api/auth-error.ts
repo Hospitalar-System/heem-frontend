@@ -13,7 +13,7 @@ export type AuthErrorKind =
   | 'unknown'
 
 const messages: Record<AuthErrorKind, string> = {
-  invalid_credentials: 'E-mail ou senha incorretos. Confira os dados e, se o problema continuar, tente novamente em alguns minutos.',
+  invalid_credentials: 'E-mail ou senha incorretos. Confira os dados e tente novamente.',
   email_not_confirmed: 'Confirme seu e-mail pelo link que enviamos antes de entrar.',
   account_locked: 'Muitas tentativas sem sucesso. Aguarde alguns minutos (até 15) e tente novamente.',
   rate_limited: 'Muitas tentativas. Aguarde alguns minutos e tente de novo.',

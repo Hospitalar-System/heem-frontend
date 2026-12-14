@@ -93,7 +93,7 @@ describe('cliente do Keycloak', () => {
     expect(error).toBeInstanceOf(KeycloakAuthError)
     expect(error.kind).toBe('invalid_credentials')
     expect(error.message).toContain('E-mail ou senha incorretos')
-    expect(error.message).toContain('alguns minutos')
+    expect(error.message).toContain('tente novamente')
   })
 
   it('traduz invalid_grant de conta temporariamente desabilitada como bloqueio', async () => {

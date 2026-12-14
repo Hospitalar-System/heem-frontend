@@ -88,7 +88,7 @@ export function useLogin() {
 
   const mutation = useMutation({
     gcTime: 0, // não retém as credenciais (variables) no cache de mutações
-    mutationFn: async (values?: LoginFormValues) => {
+    mutationFn: async (values?: LoginFormValues & { captchaToken?: string }) => {
       if (isDemoMode) {
         const accessToken = await getDevelopmentToken()
         const user = await getCurrentUser(accessToken)
@@ -137,10 +137,10 @@ export function useLogin() {
   return { ...mutation, isWaking, cancel }
 }
 
-async function signInAndLoadUser(values: LoginFormValues, signal: AbortSignal): Promise<string> {
+async function signInAndLoadUser(values: LoginFormValues & { captchaToken?: string }, signal: AbortSignal): Promise<string> {
   const { accessToken, refreshToken, expiresAt } = await getAuthProvider().signIn(
     { email: values.email, password: values.password },
-    { signal },
+    { signal, captchaToken: values.captchaToken },
   )
   try {
     const user = await getCurrentUser(accessToken, signal)

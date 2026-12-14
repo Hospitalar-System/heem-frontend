@@ -21,4 +21,10 @@ Disallow: /preventive-plans
 Disallow: /field
 Disallow: /hospital
 Disallow: /access-denied
+Disallow: /estoque
+Disallow: /custos
+Disallow: /notifications
+Disallow: /esqueci-senha
+Disallow: /redefinir-senha
+# robots.txt é só orientação para buscadores, NÃO é controle de acesso: as rotas acima exigem login de qualquer forma.
 # /assets/ (JS e CSS do build) fica liberado de propósito: os buscadores precisam dele para renderizar a página.
