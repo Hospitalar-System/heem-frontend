@@ -52,6 +52,7 @@ export function TurnstileWidget({ onToken, resetSignal = 0 }: { onToken: (token:
         'expired-callback': () => callback.current(null),
         'error-callback': () => callback.current(null),
         theme: 'auto',
+        size: 'flexible',
       })
     }).catch(() => { if (!cancelled) setFailed(true) })
     return () => {
