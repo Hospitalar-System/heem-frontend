@@ -551,6 +551,12 @@ function handleRequest(method: string, path: string, body: RecordValue, params?:
   }
   if (path === '/hospitais' && method === 'post') return createRecord(hospitals, body)
 
+  const equipmentIndicators = path.match(/^\/relatorios\/equipamentos\/([^/]+)\/indicadores$/)
+  if (equipmentIndicators && method === 'get') {
+    // O primeiro equipamento tem histórico; os demais mostram o caso sem dado suficiente.
+    const comHistorico = equipmentIndicators[1] === 'equipment-demo-1'
+    return { desde: dayIso(-365), ate: dayIso(0), mtbfHoras: comHistorico ? 312.4 : null, mttrHoras: comHistorico ? 6.5 : null, disponibilidadePercentual: comHistorico ? 98.6 : 100, chamados: comHistorico ? 4 : 1, otsConcluidas: comHistorico ? 3 : 0 }
+  }
   const checklistExecutions = path.match(/^\/equipamentos\/([^/]+)\/execucoes-checklist$/)
   if (checklistExecutions && method === 'get') return checklistExecutionsFor(checklistExecutions[1])
   const equipmentDocuments = path.match(/^\/equipamentos\/([^/]+)\/documentos(?:\/([^/]+))?(?:\/(download-url|validade))?$/)

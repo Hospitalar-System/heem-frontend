@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { apiClient } from '@/lib/axios'
 import { prepareImage } from '@/lib/image-resize'
+import { fotoNaMemoria, obterFoto } from '@/lib/photo-cache'
 import { uploadPreparedPhoto, type PhotoUploadUrls } from '@/lib/photo-upload'
 
 export type EquipmentPhotoVariant = 'miniatura' | 'original'
@@ -14,12 +15,16 @@ const SIGNED_URL_STALE_MS = 4 * 60 * 1000
  * 404 (sem foto) não é repetido.
  */
 export function useEquipmentPhotoUrl(equipmentId: string, variant: EquipmentPhotoVariant, enabled: boolean, versao?: string | null) {
+  const chave = versao ? `${equipmentId}/${variant}/${versao}` : null
+  const urlAssinada = async () => (await apiClient.get<{ url: string }>(`/equipamentos/${equipmentId}/foto${variant === 'miniatura' ? '/miniatura' : ''}`)).data.url
   return useQuery({
     queryKey: [...photoKey(equipmentId), variant, versao ?? null],
-    queryFn: async () => (await apiClient.get<{ url: string }>(`/equipamentos/${equipmentId}/foto${variant === 'miniatura' ? '/miniatura' : ''}`)).data.url,
+    queryFn: () => (chave ? obterFoto(chave, urlAssinada) : urlAssinada()),
+    initialData: () => (chave ? fotoNaMemoria(chave) : undefined),
     enabled: Boolean(equipmentId) && enabled,
     retry: false,
-    staleTime: SIGNED_URL_STALE_MS,
+    // a foto guardada não expira (a chave muda com a versão); a URL assinada sim
+    staleTime: (query) => (query.state.data?.startsWith('blob:') ? Infinity : SIGNED_URL_STALE_MS),
     gcTime: SIGNED_URL_STALE_MS,
   })
 }

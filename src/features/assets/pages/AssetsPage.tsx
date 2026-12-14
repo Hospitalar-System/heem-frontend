@@ -1,4 +1,4 @@
-import { useMemo, useState, useSyncExternalStore } from 'react'
+import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { Search } from 'lucide-react'
 import { AdminPageShell } from '@/components/layout/AdminPageShell'
@@ -15,6 +15,7 @@ import { addDays, isoOf, todayCivil } from '@/components/ui/civil-date'
 import { usePageClamp, usePaginationParams } from '@/hooks/usePaginationParams'
 import { useSortParams } from '@/hooks/useSortParams'
 import { useServerSearch } from '@/hooks/useServerSearch'
+import { lembrarLista } from '@/lib/ultima-lista'
 
 const inputClass = 'h-9 w-full rounded-md border border-border bg-bg px-3 text-xs text-text-primary outline-none focus:border-primary focus:ring-2 focus:ring-primary/20'
 /** Valores de `status` de GET /equipamentos: texto do banco em minúsculas (contrato #208). */
@@ -57,12 +58,14 @@ export function AssetsPage() {
   const hospitals = useHospitals()
   const pagination = usePaginationParams()
   const { sort, apiParams: sortParams, onSortChange } = useSortParams(sortFields)
-  const [hospitalId, setHospitalId] = useState('')
-  const [sectorId, setSectorId] = useState('')
-  const [categoryFilter, setCategoryFilter] = useState('')
   const categories = useCategories()
   const [searchParams, setSearchParams] = useSearchParams()
   const status = parseStatus(searchParams.get('status'))
+  // hospital, setor e categoria também ficam na URL: a página e os filtros sobrevivem à ida à ficha
+  const hospitalId = searchParams.get('hospital') ?? ''
+  const sectorId = searchParams.get('setor') ?? ''
+  const categoryFilter = searchParams.get('categoria') ?? ''
+  useEffect(() => lembrarLista('equipamentos', '/assets', searchParams.toString()), [searchParams])
   const search = useServerSearch(pagination)
   const [documentsFilter, setDocumentsFilter] = useState<DocumentsFilter>(() => parseDocumentsFilter(searchParams.get('documentos')))
   const changeDocumentsFilter = (next: DocumentsFilter) => {
@@ -94,17 +97,17 @@ export function AssetsPage() {
   usePageClamp(pagination, equipment.data?.total, !equipment.isPlaceholderData)
   // Com filtro ativo, lista vazia significa "nada encontrado" (o filtro agora é do servidor), não "nada cadastrado".
   const hasEquipment = (equipment.data?.items.length ?? 0) > 0 || Boolean(status || search.term || hospitalId || sectorId || categoryFilter || documentsFilter || loanFilter)
-  const clearFilters = () => { setHospitalId(''); setSectorId(''); setCategoryFilter(''); search.clear(); setSearchParams((current) => { const params = new URLSearchParams(current); params.delete('documentos'); params.delete('emprestimo'); params.delete('contrato'); params.delete('status'); params.delete('q'); params.delete('pagina'); return params }, { replace: true }); setDocumentsFilter('') }
+  const clearFilters = () => { search.clear(); setSearchParams((current) => { const params = new URLSearchParams(current); params.delete('documentos'); params.delete('emprestimo'); params.delete('contrato'); params.delete('status'); params.delete('hospital'); params.delete('setor'); params.delete('categoria'); params.delete('q'); params.delete('pagina'); return params }, { replace: true }); setDocumentsFilter('') }
 
   return <AdminPageShell help="equipamento" title="Equipamentos" subtitle="Ativos dos hospitais do tenant" action={isAdmin ? <PageAction to="/assets/new" collapseLabelOnMobile>Novo equipamento</PageAction> : undefined}>
     <FilterBar label="Filtros de equipamentos" className="mb-4">
         <label className="min-w-0">
           <span className="sr-only">Filtrar por hospital</span>
-          <Select size="sm" aria-label="Filtrar por hospital" value={hospitalId} onChange={(next) => { setHospitalId(next); setSectorId(''); pagination.resetPage() }} options={[{ value: '', label: 'Todos os hospitais' }, ...(hospitals.data ?? []).map((hospital) => ({ value: hospital.id, label: hospital.nome }))]} />
+          <Select size="sm" aria-label="Filtrar por hospital" value={hospitalId} onChange={(next) => pagination.setFilters({ hospital: next, setor: undefined })} options={[{ value: '', label: 'Todos os hospitais' }, ...(hospitals.data ?? []).map((hospital) => ({ value: hospital.id, label: hospital.nome }))]} />
         </label>
         <label className="min-w-0">
           <span className="sr-only">Filtrar por setor</span>
-          <Select size="sm" aria-label="Filtrar por setor" value={sectorId} onChange={(next) => { setSectorId(next); pagination.resetPage() }} options={[{ value: '', label: 'Todos os setores' }, ...(sectors.data ?? []).filter((sector) => !hospitalId || sector.hospitalId === hospitalId).map((sector) => ({ value: sector.id, label: sector.nome }))]} />
+          <Select size="sm" aria-label="Filtrar por setor" value={sectorId} onChange={(next) => pagination.setFilters({ setor: next })} options={[{ value: '', label: 'Todos os setores' }, ...(sectors.data ?? []).filter((sector) => !hospitalId || sector.hospitalId === hospitalId).map((sector) => ({ value: sector.id, label: sector.nome }))]} />
         </label>
         <label className="min-w-0">
           <span className="sr-only">Filtrar por status</span>
@@ -112,7 +115,7 @@ export function AssetsPage() {
         </label>
         <label className="min-w-0">
           <span className="sr-only">Filtrar por categoria</span>
-          <Select size="sm" aria-label="Filtrar por categoria" value={categoryFilter} onChange={(next) => { setCategoryFilter(next); pagination.resetPage() }} options={[{ value: '', label: 'Todas as categorias' }, { value: NO_CATEGORY, label: 'Sem categoria' }, ...(categories.data ?? []).map((category) => ({ value: category.id, label: category.ativa ? category.nome : `${category.nome} (inativa)` }))]} />
+          <Select size="sm" aria-label="Filtrar por categoria" value={categoryFilter} onChange={(next) => pagination.setFilters({ categoria: next })} options={[{ value: '', label: 'Todas as categorias' }, { value: NO_CATEGORY, label: 'Sem categoria' }, ...(categories.data ?? []).map((category) => ({ value: category.id, label: category.ativa ? category.nome : `${category.nome} (inativa)` }))]} />
         </label>
         <label className="min-w-0">
           <span className="sr-only">Filtrar por documentos</span>

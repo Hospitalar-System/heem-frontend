@@ -1,6 +1,8 @@
 import { pauseReasonLabel, pausedFor } from '../utils/pausa'
+import { useServerSearch } from '@/hooks/useServerSearch'
+import { lembrarLista } from '@/lib/ultima-lista'
 import { AlertTriangle, ArrowUpRight, ClipboardPlus, Search, X } from 'lucide-react'
-import { useMemo, useState, useSyncExternalStore } from 'react'
+import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import { AdminPageShell } from '@/components/layout/AdminPageShell'
@@ -73,9 +75,10 @@ export function TicketsPage() {
   const sortChoices = useMemo(() => ticketSortChoicesFor(auth.user?.roles ?? []), [auth.user?.roles])
   const sortValue = ticketSortFromUrl(searchParams.get('ordenar'), searchParams.get('direcao'), sortChoices)
   const sortChoice = sortChoices.find((choice) => choice.value === sortValue) ?? sortChoices[0]
-  // Status, severidade, local, datas, pendentes, idade e ordem vão para o servidor; só a busca vale para a página carregada.
+  // Busca, filtros e ordem vão para o servidor e valem para a lista inteira.
+  const search = useServerSearch(pagination)
   const tickets = useTicketsPage({
-    ...pagination.apiParams, status: statusFilter || undefined, severidade: severityFilter || undefined,
+    ...pagination.apiParams, q: search.term, status: statusFilter || undefined, severidade: severityFilter || undefined,
     hospitalId: hospitalFilter || undefined, setorId: sectorFilter || undefined, equipamentoId: equipmentFilter || undefined,
     abertoDe: sinceFilter || undefined, abertoAte: invalidDates ? undefined : untilFilter || undefined,
     situacao: situationFilter, idade: ageFilter, tipo: typeFilter || undefined, ordenar: sortChoice.field, direcao: sortChoice.direction,
@@ -90,7 +93,7 @@ export function TicketsPage() {
   const hospitalLinks = useUserHospitalLinks(users.data ?? [])
   const sectors = useSectorsForHospitals(hospitals.data?.map(({ id }) => id) ?? [])
   const createWorkOrder = useCreateCorrectiveWorkOrder()
-  const [search, setSearch] = useState('')
+  useEffect(() => lembrarLista('chamados', '/tickets', searchParams.toString()), [searchParams])
   const [selectedTicket, setSelectedTicket] = useState<Ticket | null>(null)
   const [codigo, setCodigo] = useState('')
   const [tecnicoId, setTecnicoId] = useState('')
@@ -106,18 +109,7 @@ export function TicketsPage() {
       : []
   }), [hospitalLinks, users.data])
 
-  const visibleTickets = useMemo(() => {
-    const term = search.trim().toLocaleLowerCase('pt-BR')
-    return (tickets.data?.items ?? [])
-      .filter((ticket) => {
-        if (!term) return true
-        const equip = equipmentById.get(ticket.equipamentoId)
-        const hospital = hospitalById.get(ticket.hospitalId)
-        const sector = sectorById.get(ticket.setorId)
-        return [ticket.codigo, ticket.id, ticket.descricao, equip?.codigo, equip?.nome, hospital?.nome, sector?.nome]
-          .some((value) => value?.toLocaleLowerCase('pt-BR').includes(term))
-      })
-  }, [equipmentById, hospitalById, search, sectorById, tickets.data])
+  const visibleTickets = tickets.data?.items ?? []
 
   const total = tickets.data?.total ?? 0
   usePageClamp(pagination, tickets.data?.total, !tickets.isPlaceholderData)
@@ -132,8 +124,8 @@ export function TicketsPage() {
     ageFilter && { key: 'idade', label: `Idade: ${ageLabels[ageFilter]}` },
     typeFilter && { key: 'tipo', label: `Tipo: ${typeFilter === TICKET_TYPE_NOT_INFORMED ? 'Não informado' : ticketTypeLabel(typeFilter)}` },
   ].filter((item): item is { key: string; label: string } => Boolean(item))
-  const filtersActive = Boolean(search || serverFilters.length || sinceFilter || untilFilter)
-  const clearAll = () => { setSearch(''); pagination.setFilters({ status: undefined, severidade: undefined, hospitalId: undefined, setorId: undefined, equipamentoId: undefined, abertoDe: undefined, abertoAte: undefined, situacao: undefined, idade: undefined, tipo: undefined }) }
+  const filtersActive = Boolean(search.term || serverFilters.length || sinceFilter || untilFilter)
+  const clearAll = () => { search.clear(); pagination.setFilters({ q: undefined, status: undefined, severidade: undefined, hospitalId: undefined, setorId: undefined, equipamentoId: undefined, abertoDe: undefined, abertoAte: undefined, situacao: undefined, idade: undefined, tipo: undefined }) }
   const eligibleTechnicians = selectedTicket
     ? technicians.filter((technician) => technician.hospitalId === selectedTicket.hospitalId)
     : []
@@ -197,7 +189,7 @@ export function TicketsPage() {
       <FilterBar label="Filtros de chamados">
         <label className="relative min-w-0 sm:col-span-2">
           <span className="sr-only">Buscar chamados</span><Search aria-hidden="true" size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted" />
-          <input type="search" aria-label="Buscar chamados" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Chamado, equipamento ou hospital" className={`${inputClass} w-full pl-8`} />
+          <input type="search" aria-label="Buscar chamados" value={search.input} onChange={(event) => search.setInput(event.target.value)} placeholder="Chamado, equipamento ou hospital" className={`${inputClass} w-full pl-8`} />
         </label>
         <label className="min-w-0"><span className="sr-only">Filtrar por status</span><Select size="sm" aria-label="Filtrar por status" value={statusFilter} onChange={(next) => pagination.setFilters({ status: next })} options={[{ value: '', label: 'Todos os status' }, { value: 'ABERTO', label: 'Aberto' }, { value: 'EM_ANDAMENTO', label: 'Em andamento' }, { value: 'AGUARDANDO_PECA', label: 'Aguardando peça' }, { value: 'PAUSADO', label: 'Pausado' }, { value: 'RESOLVIDO', label: 'Resolvido' }, { value: 'CANCELADO', label: 'Cancelado' }]} /></label>
         <label className="min-w-0"><span className="sr-only">Ordenar chamados</span><Select size="sm" aria-label="Ordenar chamados" value={sortValue} onChange={(next) => { orderingFallback.dismiss(); const [ordenar, direcao] = next.split(':'); pagination.setFilters(next === DEFAULT_TICKET_SORT ? { ordenar: undefined, direcao: undefined } : { ordenar, direcao }) }} options={sortChoices.map(({ value, label }) => ({ value, label }))} /></label>
@@ -241,7 +233,6 @@ export function TicketsPage() {
         }}
       />
       {!tickets.isLoading && !tickets.isError && <>
-        {search && total > 0 && <p className="text-[11px] text-text-muted">A busca filtra apenas os chamados desta página.</p>}
         <Pagination className="rounded-lg border border-border bg-surface" page={pagination.page} size={pagination.size} total={total} onPageChange={pagination.setPage} onSizeChange={pagination.setSize} />
       </>}
     </div>
