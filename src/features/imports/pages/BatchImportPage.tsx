@@ -1,8 +1,8 @@
-import { AlertTriangle, CheckCircle2, Download, FileSpreadsheet, Loader2, RefreshCw, Upload, X } from 'lucide-react'
+import { AlertTriangle, CheckCircle2, Download, FileSpreadsheet, Loader2, RefreshCw, Undo2, Upload, X } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { AdminPageShell } from '@/components/layout/AdminPageShell'
 import { SettingsNav } from '@/features/settings/components/SettingsNav'
-import { fetchImportTemplate, getImportRequestErrorMessage, isImportInProgress, useImportStatus, useSubmitImport, type ImportResult } from '../api/imports'
+import { fetchImportTemplate, getImportRequestErrorMessage, isImportInProgress, useConfirmImport, useImportStatus, useSubmitImport, useUndoImport, type ImportResult } from '../api/imports'
 import { ImportErrorsTable } from '../components/ImportErrorsTable'
 import { batchImportErrorMessages, batchImportTypes, createBatchImportTemplate, formatFileSize, validateImportFile, type BatchImportType } from '../types'
 
@@ -16,13 +16,19 @@ export function BatchImportPage() {
   const [templateError, setTemplateError] = useState('')
   const [downloading, setDownloading] = useState(false)
   const [started, setStarted] = useState<ImportResult | null>(null)
+  const [conferir, setConferir] = useState(true)
+  const [askUndo, setAskUndo] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
   const sending = useRef(false)
   const submit = useSubmitImport()
+  const confirm = useConfirmImport()
+  const undo = useUndoImport()
   const statusQuery = useImportStatus(started?.id ?? null, started ?? undefined)
   const result = statusQuery.data ?? started
-  const inProgress = submit.isPending || (started !== null && isImportInProgress(result?.status))
+  const inProgress = submit.isPending || confirm.isPending || (started !== null && isImportInProgress(result?.status))
   const finished = result !== null && !isImportInProgress(result.status)
+  const awaiting = result?.status === 'aguardando_confirmacao'
+  const canUndo = result?.status === 'concluido' && result.modo === 'gravar' && result.criados > 0 && result.tipo !== 'usuarios'
   const selectedType = batchImportTypes.find((item) => item.id === type)!
 
   function saveFile(blob: Blob, name: string) {
@@ -66,6 +72,9 @@ export function BatchImportPage() {
 
   function startOver() {
     submit.reset()
+    confirm.reset()
+    undo.reset()
+    setAskUndo(false)
     setStarted(null)
     setUploadPercent(0)
     removeFile()
@@ -75,7 +84,7 @@ export function BatchImportPage() {
     if (!file || sending.current) return
     sending.current = true
     setUploadPercent(0)
-    submit.mutate({ tipo: type, arquivo: file, onUploadProgress: setUploadPercent }, {
+    submit.mutate({ tipo: type, arquivo: file, conferir, onUploadProgress: setUploadPercent }, {
       onSuccess: (created) => setStarted(created),
       onSettled: () => { sending.current = false },
     })
@@ -134,6 +143,7 @@ export function BatchImportPage() {
       </section>
 
       <div className="flex flex-wrap items-center justify-end gap-3">
+        <label className="mr-auto inline-flex items-center gap-2 text-xs text-text-primary"><input type="checkbox" checked={conferir} onChange={(event) => setConferir(event.target.checked)} disabled={inProgress || finished} className="accent-primary focus-visible:ring-2 focus-visible:ring-primary" />Conferir antes de gravar<span className="text-text-muted">(nada é gravado até você confirmar)</span></label>
         {submit.isPending && <span className="text-xs text-text-secondary">Enviando arquivo… {uploadPercent}%</span>}
         <button type="button" onClick={sendFile} disabled={!file || inProgress || finished} aria-busy={submit.isPending} className="inline-flex h-9 items-center gap-2 rounded-md bg-primary px-4 text-xs font-semibold text-bg-brand outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50">{submit.isPending ? <Loader2 aria-hidden="true" size={14} className="animate-spin" /> : <Upload aria-hidden="true" size={14} />}Enviar para processamento</button>
       </div>
@@ -154,11 +164,29 @@ export function BatchImportPage() {
         </div>
         <div role="progressbar" aria-label="Progresso do processamento" aria-valuemin={0} aria-valuemax={Math.max(result.total, 1)} aria-valuenow={Math.min(result.processadas, Math.max(result.total, 1))} className="h-1.5 overflow-hidden rounded-full bg-border"><div className={`h-full transition-[width] ${hasRowErrors(result) ? 'bg-[var(--warning)]' : 'bg-primary'}`} style={{ width: `${percent(result)}%` }} /></div>
         <dl className="grid grid-cols-2 gap-2 md:grid-cols-4">
-          {[['Processadas', `${result.processadas.toLocaleString('pt-BR')} de ${result.total.toLocaleString('pt-BR')}`], ['Criadas', result.criados], ['Ignoradas (já existentes)', result.ignorados], ['Com erro', result.comErro]].map(([label, value]) => <div key={label} className="rounded-md border border-border bg-bg p-3"><dt className="text-[11px] text-text-secondary">{label}</dt><dd className="mt-1 text-sm font-semibold tabular-nums text-text-primary">{typeof value === 'number' ? value.toLocaleString('pt-BR') : value}</dd></div>)}
+          {[['Processadas', `${result.processadas.toLocaleString('pt-BR')} de ${result.total.toLocaleString('pt-BR')}`], [result.status === 'aguardando_confirmacao' ? 'Entram' : 'Criadas', result.criados], ['Ignoradas (já existentes)', result.ignorados], ['Com erro', result.comErro]].map(([label, value]) => <div key={label} className="rounded-md border border-border bg-bg p-3"><dt className="text-[11px] text-text-secondary">{label}</dt><dd className="mt-1 text-sm font-semibold tabular-nums text-text-primary">{typeof value === 'number' ? value.toLocaleString('pt-BR') : value}</dd></div>)}
         </dl>
         {statusQuery.isError && <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-danger/30 bg-danger/5 p-3 text-xs text-danger">
           <span className="min-w-0 flex-1">Não foi possível atualizar o status. {getImportRequestErrorMessage(statusQuery.error)}</span>
           <button type="button" onClick={() => void statusQuery.refetch()} className="inline-flex h-8 items-center gap-2 rounded-md border border-danger/40 px-3 font-medium outline-none hover:bg-danger/10 focus-visible:ring-2 focus-visible:ring-primary"><RefreshCw aria-hidden="true" size={13} />Atualizar status</button>
+        </div>}
+        {awaiting && <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-border bg-bg p-3">
+          <p className="min-w-0 flex-1 text-xs text-text-secondary">Nada foi gravado ainda. Confira os números e as linhas com erro; confirme para gravar o que entra.</p>
+          <button type="button" onClick={() => confirm.mutate(result.id, { onSuccess: () => void statusQuery.refetch() })} disabled={confirm.isPending || result.criados === 0} className="inline-flex h-9 items-center gap-2 rounded-md bg-primary px-4 text-xs font-semibold text-bg-brand outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50">{confirm.isPending ? <Loader2 aria-hidden="true" size={14} className="animate-spin" /> : <CheckCircle2 aria-hidden="true" size={14} />}Confirmar e gravar</button>
+        </div>}
+        {confirm.isError && <p role="alert" className="text-xs text-danger">{getImportRequestErrorMessage(confirm.error)}</p>}
+        {canUndo && !askUndo && <button type="button" onClick={() => setAskUndo(true)} className="inline-flex h-8 items-center gap-2 rounded-md border border-border bg-bg px-3 text-xs font-medium text-text-primary outline-none hover:bg-surface focus-visible:ring-2 focus-visible:ring-primary"><Undo2 aria-hidden="true" size={14} />Desfazer esta importação</button>}
+        {canUndo && askUndo && <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-danger/30 bg-danger/5 p-3 text-xs text-text-primary">
+          <span className="min-w-0 flex-1">Isto apaga os registros criados por esta importação que ainda não foram usados. O que já foi usado (chamados, ordens, setores ou equipamentos ligados a eles) permanece e será listado. Deseja continuar?</span>
+          <span className="flex gap-2">
+            <button type="button" onClick={() => setAskUndo(false)} disabled={undo.isPending} className="inline-flex h-8 items-center rounded-md border border-border bg-bg px-3 font-medium outline-none hover:bg-surface focus-visible:ring-2 focus-visible:ring-primary">Cancelar</button>
+            <button type="button" onClick={() => undo.mutate(result.id, { onSuccess: () => setAskUndo(false) })} disabled={undo.isPending} className="inline-flex h-8 items-center gap-2 rounded-md bg-danger px-3 font-semibold text-bg-brand outline-none focus-visible:ring-2 focus-visible:ring-primary">{undo.isPending && <Loader2 aria-hidden="true" size={13} className="animate-spin" />}Desfazer importação</button>
+          </span>
+        </div>}
+        {undo.isError && <p role="alert" className="text-xs text-danger">{getImportRequestErrorMessage(undo.error)}</p>}
+        {undo.data && <div role="status" className="rounded-md border border-border bg-bg p-3 text-xs text-text-primary">
+          <p>{counted(undo.data.removidos, 'registro removido', 'registros removidos')}{undo.data.permanecem.length > 0 ? `; ${counted(undo.data.permanecem.length, 'permanece', 'permanecem')}:` : '.'}</p>
+          {undo.data.permanecem.length > 0 && <ul className="mt-2 list-disc space-y-1 pl-4 text-text-secondary">{undo.data.permanecem.map((item, index) => <li key={`${item.entidade}-${item.codigo ?? index}`}><span className="text-text-primary">{item.codigo ?? 'sem código'}</span> ({entityLabel(item.entidade)}): {undoReason(item.motivo)}</li>)}</ul>}
         </div>}
         {result.status === 'falhou' && <button type="button" onClick={() => void statusQuery.refetch()} className="inline-flex h-8 items-center gap-2 rounded-md border border-border bg-bg px-3 text-xs font-medium text-text-primary outline-none hover:bg-surface focus-visible:ring-2 focus-visible:ring-primary"><RefreshCw aria-hidden="true" size={13} />Atualizar status</button>}
         <ImportErrorsTable errors={result.erros} inProgress={isImportInProgress(result.status)} truncated={result.errosTruncados} totalWithError={result.comErro} fileName={file?.name ?? 'importacao.csv'} />
@@ -168,7 +196,18 @@ export function BatchImportPage() {
 }
 
 function hasRowErrors(result: ImportResult) {
-  return result.status === 'concluido' && result.comErro > 0
+  return (result.status === 'concluido' || result.status === 'aguardando_confirmacao') && result.comErro > 0
+}
+
+function entityLabel(entity: string) {
+  const labels: Record<string, string> = { hospital: 'hospital', setor: 'setor', equipamento: 'equipamento', chamado: 'chamado', ordem_trabalho: 'ordem de trabalho' }
+  return labels[entity] ?? entity
+}
+
+function undoReason(reason: string) {
+  if (reason === 'JA_UTILIZADO') return 'já foi usado depois da importação.'
+  if (reason === 'FORA_DO_ESCOPO') return 'pertence a um hospital fora do seu escopo.'
+  return 'não pôde ser removido.'
 }
 
 function counted(value: number, singular: string, plural: string) {
@@ -176,7 +215,7 @@ function counted(value: number, singular: string, plural: string) {
 }
 
 function percent(result: ImportResult) {
-  if (result.status === 'concluido') return 100
+  if (result.status === 'concluido' || result.status === 'aguardando_confirmacao' || result.status === 'desfeito') return 100
   return result.total > 0 ? Math.min(100, Math.round((result.processadas / result.total) * 100)) : 0
 }
 
@@ -185,6 +224,8 @@ function statusText(result: ImportResult) {
   switch (result.status) {
     case 'pendente': return 'Importação recebida e aguardando processamento.'
     case 'processando': return `Processando: ${count}.`
+    case 'aguardando_confirmacao': return `Conferência pronta, nada foi gravado: ${counted(result.criados, 'linha entra', 'linhas entram')}, ${counted(result.ignorados, 'ignorada', 'ignoradas')} (já existentes) e ${result.comErro.toLocaleString('pt-BR')} com erro.`
+    case 'desfeito': return `Importação desfeita: ${counted(result.desfeitos, 'registro removido', 'registros removidos')}. O que já foi usado permanece.`
     case 'concluido': return result.comErro > 0
       ? `Importação concluída com erros: ${counted(result.criados, 'criada', 'criadas')}, ${counted(result.ignorados, 'ignorada', 'ignoradas')} e ${result.comErro.toLocaleString('pt-BR')} com erro. Corrija as linhas com erro e envie o arquivo de novo; linhas já criadas serão ignoradas.`
       : `Importação concluída com sucesso: ${counted(result.criados, 'criada', 'criadas')} e ${counted(result.ignorados, 'ignorada', 'ignoradas')} (já existentes).`

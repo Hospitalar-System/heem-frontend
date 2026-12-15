@@ -66,7 +66,7 @@ describe('BatchImportPage conectada ao backend (Story 11.1)', () => {
     expect(post).not.toHaveBeenCalled()
   })
 
-  it('posts multipart with exactly tipo and arquivo, shows upload progress and blocks double submit', async () => {
+  it('posts multipart with exactly tipo, arquivo and conferir, shows upload progress and blocks double submit', async () => {
     const user = userEvent.setup()
     let resolvePost: (value: unknown) => void = () => undefined
     post.mockReturnValue(new Promise((resolve) => { resolvePost = resolve }) as never)
@@ -78,7 +78,7 @@ describe('BatchImportPage conectada ao backend (Story 11.1)', () => {
     expect(post).toHaveBeenCalledTimes(1)
     const [url, form, config] = post.mock.calls[0] as unknown as [string, FormData, { headers: Record<string, string>; onUploadProgress: (e: { loaded: number; total: number }) => void }]
     expect(url).toBe('/importacoes')
-    expect(Array.from(form as unknown as Iterable<[string, unknown]>, ([key]) => key).sort()).toEqual(['arquivo', 'tipo'])
+    expect(Array.from(form as unknown as Iterable<[string, unknown]>, ([key]) => key).sort()).toEqual(['arquivo', 'conferir', 'tipo'])
     expect(form.get('tipo')).toBe('setores')
     expect((form.get('arquivo') as File).name).toBe('setores.csv')
     expect(config.headers['Content-Type']).toBe('multipart/form-data')
@@ -272,5 +272,68 @@ describe('BatchImportPage conectada ao backend (Story 11.1)', () => {
     expect(pollInterval(0)).toBe(2000)
     expect(pollInterval(2)).toBe(3000)
     expect(pollInterval(100)).toBe(5000)
+  })
+
+  it('conferência: envia conferir, mostra o que entra sem gravar e só grava depois de confirmar', async () => {
+    const user = userEvent.setup()
+    const waiting = { ...baseResult, status: 'aguardando_confirmacao', modo: 'conferir', total: 10, processadas: 10, criados: 1, ignorados: 7, comErro: 2, erros: rowErrors }
+    post.mockResolvedValueOnce({ data: waiting } as never)
+    get.mockResolvedValue({ data: waiting } as never)
+    renderPage()
+    await chooseAndSend(user)
+    const form = post.mock.calls[0][1] as FormData
+    expect(form.get('conferir')).toBe('true')
+
+    const status = await screen.findByText(/Conferência pronta, nada foi gravado/)
+    expect(status).toHaveTextContent('1 linha entra, 7 ignoradas (já existentes) e 2 com erro.')
+    expect(screen.getByText('Entram')).toBeInTheDocument()
+
+    post.mockResolvedValueOnce({ data: { ...baseResult, status: 'pendente', modo: 'gravar' } } as never)
+    get.mockResolvedValue({ data: { ...doneWithErrors, criados: 1, ignorados: 7 } } as never)
+    await user.click(screen.getByRole('button', { name: 'Confirmar e gravar' }))
+    expect(post).toHaveBeenLastCalledWith('/importacoes/imp-1/confirmar')
+    expect(await screen.findByText(/Importação concluída com erros: 1 criada, 7 ignoradas/)).toBeInTheDocument()
+  })
+
+  it('conferência desmarcada envia direto, sem o campo conferir', async () => {
+    const user = userEvent.setup()
+    post.mockResolvedValue({ data: baseResult } as never)
+    get.mockResolvedValue({ data: baseResult } as never)
+    renderPage()
+    await user.click(screen.getByRole('checkbox', { name: /Conferir antes de gravar/ }))
+    await chooseAndSend(user)
+    expect((post.mock.calls[0][1] as FormData).has('conferir')).toBe(false)
+  })
+
+  it('desfazer pede confirmação, lista o que permanece', async () => {
+    const user = userEvent.setup()
+    post.mockResolvedValueOnce({ data: doneWithErrors } as never)
+    get.mockResolvedValue({ data: doneWithErrors } as never)
+    renderPage()
+    await chooseAndSend(user)
+    await user.click(await screen.findByRole('button', { name: 'Desfazer esta importação' }))
+    expect(screen.getByText(/ainda não foram usados/)).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Cancelar' }))
+    expect(screen.queryByText(/ainda não foram usados/)).not.toBeInTheDocument()
+
+    post.mockResolvedValueOnce({ data: { removidos: 1, permanecem: [{ entidade: 'equipamento', codigo: 'EQ-2', motivo: 'JA_UTILIZADO' }] } } as never)
+    get.mockResolvedValue({ data: { ...doneWithErrors, status: 'desfeito', desfeitos: 1 } } as never)
+    await user.click(screen.getByRole('button', { name: 'Desfazer esta importação' }))
+    await user.click(screen.getByRole('button', { name: 'Desfazer importação' }))
+    expect(post).toHaveBeenLastCalledWith('/importacoes/imp-1/desfazer')
+    expect(await screen.findByText(/1 registro removido; 1 permanece:/)).toBeInTheDocument()
+    expect(screen.getByText(/já foi usado depois da importação/)).toBeInTheDocument()
+    expect(await screen.findByText(/Importação desfeita: 1 registro removido/)).toBeInTheDocument()
+  })
+
+  it('lote de usuários não oferece desfazer', async () => {
+    const user = userEvent.setup()
+    const users = { ...doneWithErrors, tipo: 'usuarios' }
+    post.mockResolvedValue({ data: users } as never)
+    get.mockResolvedValue({ data: users } as never)
+    renderPage()
+    await chooseAndSend(user)
+    await screen.findByText(/Importação concluída com erros/)
+    expect(screen.queryByRole('button', { name: 'Desfazer esta importação' })).not.toBeInTheDocument()
   })
 })

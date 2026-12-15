@@ -1,11 +1,11 @@
-import { useMutation, useQuery } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import axios from 'axios'
 import { z } from 'zod'
 import { apiClient } from '@/lib/axios'
 import type { BatchImportType } from '../types'
 
 /** Estados devolvidos pelo backend (Story 11.1). `pendente` e `processando` ainda estão em andamento. */
-export const importStatusValues = ['pendente', 'processando', 'concluido', 'falhou'] as const
+export const importStatusValues = ['pendente', 'processando', 'aguardando_confirmacao', 'concluido', 'falhou', 'desfeito'] as const
 export type ImportStatus = (typeof importStatusValues)[number]
 
 const importRowErrorSchema = z.object({
@@ -29,6 +29,8 @@ export const importResultSchema = z.object({
   errosTruncados: z.boolean().default(false),
   criadoEm: z.string().nullish(),
   concluidoEm: z.string().nullish(),
+  modo: z.string().default('gravar'),
+  desfeitos: z.number().default(0),
 })
 
 export type ImportResult = z.infer<typeof importResultSchema>
@@ -41,15 +43,17 @@ export function isImportInProgress(status: ImportStatus | undefined) {
 interface SubmitImportInput {
   tipo: BatchImportType
   arquivo: File
+  conferir?: boolean
   onUploadProgress?: (percent: number) => void
 }
 
 /** POST /importacoes: multipart com os campos `tipo` e `arquivo` (o navegador define o boundary). */
 export function useSubmitImport() {
   return useMutation({
-    mutationFn: async ({ tipo, arquivo, onUploadProgress }: SubmitImportInput) => {
+    mutationFn: async ({ tipo, arquivo, conferir, onUploadProgress }: SubmitImportInput) => {
       const form = new FormData()
       form.append('tipo', tipo)
+      if (conferir) form.append('conferir', 'true')
       form.append('arquivo', arquivo, arquivo.name)
       const { data } = await apiClient.post<unknown>('/importacoes', form, {
         headers: { 'Content-Type': 'multipart/form-data' },
@@ -59,6 +63,31 @@ export function useSubmitImport() {
       })
       return importResultSchema.parse(data)
     },
+  })
+}
+
+const undoResultSchema = z.object({
+  removidos: z.number(),
+  permanecem: z.array(z.object({ entidade: z.string(), codigo: z.string().nullish(), motivo: z.string() })).default([]),
+})
+
+export type UndoResult = z.infer<typeof undoResultSchema>
+
+/** POST /importacoes/{id}/confirmar: grava o que a conferência mostrou (Story 51.5). */
+export function useConfirmImport() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async (id: string) => importResultSchema.parse((await apiClient.post<unknown>(`/importacoes/${id}/confirmar`)).data),
+    onSuccess: (data) => queryClient.setQueryData(['import-status', data.id], data),
+  })
+}
+
+/** POST /importacoes/{id}/desfazer: apaga o que o lote criou e ainda não foi usado (Story 51.5). */
+export function useUndoImport() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async (id: string) => ({ id, ...undoResultSchema.parse((await apiClient.post<unknown>(`/importacoes/${id}/desfazer`)).data) }),
+    onSuccess: ({ id }) => queryClient.invalidateQueries({ queryKey: ['import-status', id] }),
   })
 }
 
@@ -102,7 +131,9 @@ const requestCodeMessages: Record<string, string> = {
   ARQUIVO_VAZIO: 'O arquivo está vazio. Preencha o modelo e selecione-o novamente.',
   CSV_INVALIDO: 'O arquivo CSV está malformado (aspas sem fechamento). Corrija e envie novamente.',
   IMPORTACAO_LINHAS_EXCEDIDAS: 'O arquivo excede o limite de linhas por importação. Divida-o em arquivos menores.',
-  TIPO_IMPORTACAO_INVALIDO: 'Tipo de importação inválido. Escolha equipamentos, setores ou usuários.',
+  TIPO_IMPORTACAO_INVALIDO: 'Tipo de importação inválido. Escolha hospitais, setores, equipamentos, usuários ou histórico.',
+  IMPORTACAO_NAO_CONFERIDA: 'Esta importação já foi confirmada ou não está aguardando confirmação.',
+  IMPORTACAO_NAO_DESFAZIVEL: 'Esta importação não pode ser desfeita. Importações de usuários já enviaram convites por e-mail; desative os usuários pela tela de usuários.',
   ARQUIVO_MUITO_GRANDE: 'O arquivo excede o tamanho máximo permitido. Divida-o em arquivos menores.',
 }
 
@@ -113,6 +144,7 @@ export function getImportRequestErrorMessage(error: unknown): string {
   if (!error.response) return 'Sem conexão com o servidor. Verifique sua rede e tente novamente; o arquivo continua selecionado.'
   const { status, data } = error.response
   const body = (data ?? {}) as { code?: string; detail?: string }
+  if (status === 409 && body.code && requestCodeMessages[body.code]) return requestCodeMessages[body.code]
   if (status === 400 && body.code === 'CABECALHO_INVALIDO') {
     return `${batchImportHeaderMessage} ${body.detail ?? ''}`.trim()
   }
