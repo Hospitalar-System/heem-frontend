@@ -45,7 +45,8 @@ describe('BatchImportPage', () => {
     vi.stubGlobal('URL', Object.assign(class extends NativeURL {}, { createObjectURL: (blob: Blob) => { blobs.push(blob); return 'blob:modelo' }, revokeObjectURL: vi.fn() }))
     const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined)
     renderPage()
-    await userEvent.setup().click(screen.getByRole('button', { name: 'Baixar modelo' }))
+    fireEvent.click(screen.getByRole('radio', { name: /^Equipamentos/ }))
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Modelo CSV' }))
     expect(await blobs[0].text()).toContain(';categoria;')
     click.mockRestore()
     vi.unstubAllGlobals()
@@ -53,6 +54,7 @@ describe('BatchImportPage', () => {
 
   it('explains the mandatory categoria column and the row errors for the equipment import', () => {
     renderPage()
+    fireEvent.click(screen.getByRole('radio', { name: /^Equipamentos/ }))
     expect(screen.getByText(/A coluna categoria é obrigatória/)).toBeInTheDocument()
     expect(screen.getByText('CABECALHO_INVALIDO')).toBeInTheDocument()
     expect(screen.getByText('CATEGORIA_NAO_ENCONTRADA')).toBeInTheDocument()
@@ -66,20 +68,20 @@ describe('BatchImportPage', () => {
     renderPage()
     expect(screen.getByRole('button', { name: 'Enviar para processamento' })).toBeDisabled()
     const file = new File(['codigo;nome\nEQ-1;Monitor'], 'ativos.csv', { type: 'text/csv' })
-    await user.upload(screen.getByLabelText('Selecionar arquivo CSV'), file)
+    await user.upload(screen.getByLabelText('Selecionar arquivo'), file)
 
     expect(await screen.findByText('ativos.csv')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Enviar para processamento' })).toBeEnabled()
     expect(screen.queryByText(/Nenhum arquivo será enviado/)).not.toBeInTheDocument()
   })
 
-  it('rejects non-CSV files and explains the accepted extension', () => {
+  it('rejects other file types and explains the accepted extension', () => {
     renderPage()
-    const file = new File(['not csv'], 'ativos.xlsx', { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })
-    fireEvent.change(screen.getByLabelText('Selecionar arquivo CSV'), { target: { files: [file] } })
+    const file = new File(['nada'], 'ativos.pdf', { type: 'application/pdf' })
+    fireEvent.change(screen.getByLabelText('Selecionar arquivo'), { target: { files: [file] } })
 
-    expect(screen.getByRole('alert')).toHaveTextContent('Selecione um arquivo com extensão .csv.')
-    expect(screen.queryByText('ativos.xlsx')).not.toBeInTheDocument()
+    expect(screen.getByRole('alert')).toHaveTextContent('Selecione um arquivo com extensão .xlsx ou .csv.')
+    expect(screen.queryByText('ativos.pdf')).not.toBeInTheDocument()
   })
 
   it('denies other roles before rendering the import screen', () => {
@@ -99,7 +101,7 @@ describe('BatchImportPage', () => {
     const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined)
     renderPage()
 
-    await user.click(screen.getByRole('button', { name: 'Baixar modelo' }))
+    await user.click(screen.getByRole('button', { name: 'Modelo CSV' }))
     expect(createObjectURL).toHaveBeenCalledOnce()
     expect(click).toHaveBeenCalledOnce()
     expect(revokeObjectURL).toHaveBeenCalledWith('blob:template')
