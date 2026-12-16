@@ -14,6 +14,8 @@ interface Props {
   truncated: boolean
   totalWithError: number
   fileName: string
+  /** Conferência: nada foi gravado ainda. */
+  preview?: boolean
 }
 
 function downloadErrorsReport(errors: ImportRowError[], fileName: string) {
@@ -26,7 +28,7 @@ function downloadErrorsReport(errors: ImportRowError[], fileName: string) {
   URL.revokeObjectURL(url)
 }
 
-export function ImportErrorsTable({ errors, inProgress, truncated, totalWithError, fileName }: Props) {
+export function ImportErrorsTable({ errors, inProgress, truncated, totalWithError, fileName, preview }: Props) {
   const [page, setPage] = useState(0)
   const pages = Math.max(1, Math.ceil(errors.length / PAGE_SIZE))
   const current = Math.min(page, pages - 1)
@@ -41,7 +43,7 @@ export function ImportErrorsTable({ errors, inProgress, truncated, totalWithErro
     return <div className="flex flex-col items-center gap-2 rounded-md border border-dashed border-border bg-bg px-4 py-6 text-center">
       <CheckCircle2 aria-hidden="true" size={20} className="text-primary" />
       <p className="text-xs font-medium text-text-primary">Nenhum erro por linha</p>
-      <p className="text-[11px] text-text-secondary">Todas as linhas processadas foram criadas ou já existiam.</p>
+      <p className="text-[11px] text-text-secondary">{preview ? 'Todas as linhas conferidas podem ser gravadas ou já existem.' : 'Todas as linhas processadas foram criadas ou já existiam.'}</p>
     </div>
   }
 
