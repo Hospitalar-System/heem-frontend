@@ -177,6 +177,20 @@ describe('UsersPage F2.2', () => {
     expect(success).toHaveBeenCalledWith('Usuário desativado.')
   })
 
+  it('warns about open work orders before unlinking a technician from a hospital', async () => {
+    const user = userEvent.setup()
+    users = [activeUser]
+    hospitalLinks.set('user-1', ['hospital-1'])
+    const base = vi.mocked(apiClient.get).getMockImplementation()!
+    vi.mocked(apiClient.get).mockImplementation(async (url, config) => url === '/ordens-trabalho' ? { data: [], headers: { 'x-total-count': '1' } } as never : base(url, config))
+    renderPage()
+    await screen.findByText('Clara Mendes')
+    await chooseRowAction(user, 'Ações de Clara Mendes', 'Editar')
+    await user.click(await screen.findByRole('button', { name: 'Remover vínculo Hospital Central' }))
+    expect(await screen.findByText(/2 OTs abertas deste técnico em Hospital Central/)).toBeInTheDocument()
+    expect(apiClient.get).toHaveBeenCalledWith('/ordens-trabalho', { params: { tecnicoId: 'user-1', hospitalId: 'hospital-1', status: 'em_execucao', tamanho: 1 } })
+  })
+
   it('opens the edit form from the row actions menu', async () => {
     const user = userEvent.setup()
     users = [activeUser]

@@ -10,7 +10,7 @@ import { SettingsNav } from '@/features/settings/components/SettingsNav'
 import { PageAction } from '@/components/ui/PageAction'
 import { Field, Modal } from '@/components/ui/Modal'
 import { getAuthState, subscribeAuthState } from '@/features/auth/session'
-import { useAnonymizeUserCpf, useDeactivateUser, useHospitalChoices, useSaveTenantUser, useSetUserHospitals, useTenantUser, useTenantUsersPage, useUserHospitalLinks, useUserHospitals } from '../api/users'
+import { useAnonymizeUserCpf, useDeactivateUser, useHospitalChoices, useOpenWorkOrderCounts, useSaveTenantUser, useSetUserHospitals, useTenantUser, useTenantUsersPage, useUserHospitalLinks, useUserHospitals } from '../api/users'
 import { userSchema } from '../schemas/user.schema'
 import type { TenantRole, TenantUser, TenantUserInput } from '../types'
 import { FormSelect } from '@/components/ui/FormSelect'
@@ -146,6 +146,9 @@ function UserForm({ user, hospitals, hospitalsLoading, onClose, onSaved }: { use
   const isTecnico = form.watch('role') === 'tecnico'
   useEffect(() => { if (user && existingLinks.data) setSelected(existingLinks.data) }, [user, existingLinks.data])
 
+  const removed = (existingLinks.data ?? []).filter((id) => !selected.includes(id))
+  const openOrders = useOpenWorkOrderCounts(activeUser?.id ?? '', user?.role === 'tecnico' ? removed : [])
+
   function toggle(hospitalId: string) { setSelected((current) => current.includes(hospitalId) ? current.filter((id) => id !== hospitalId) : [...current, hospitalId]) }
   const submit = form.handleSubmit(async (data) => {
     setServerError(null)
@@ -186,6 +189,7 @@ function UserForm({ user, hospitals, hospitalsLoading, onClose, onSaved }: { use
       {isTecnico && <Field label="CREA (opcional)" error={form.formState.errors.crea?.message}><input className={inputClass} autoComplete="off" disabled={Boolean(createdUser)} {...form.register('crea')} /></Field>}
       <div className="space-y-2"><span className="block text-xs font-medium text-text-secondary">Hospitais vinculados</span>{selected.length > 0 ? <ul className="flex flex-wrap gap-2">{selected.map((id) => { const hospital = hospitals.find((item) => item.id === id); return <li key={id} className="inline-flex items-center gap-1 rounded-md border border-border bg-bg px-2 py-1 text-xs">{hospital?.nome ?? 'Hospital'}<button type="button" aria-label={`Remover vínculo ${hospital?.nome ?? 'hospital'}`} onClick={() => toggle(id)} className="text-text-muted hover:text-danger"><X size={13} /></button></li> })}</ul> : <p className="text-xs text-text-muted">Nenhum hospital selecionado.</p>}
         <details className="group relative"><summary className="inline-flex h-9 cursor-pointer list-none items-center gap-2 rounded-md border border-border px-3 text-xs text-text-secondary hover:bg-bg"><Plus size={14} /> Adicionar hospital <ChevronDown size={13} /></summary><div className="absolute z-10 mt-1 max-h-48 w-full overflow-y-auto rounded-md border border-border bg-surface p-1 shadow-xl">{hospitalsLoading ? <p className="p-2 text-xs text-text-muted">Carregando hospitais…</p> : hospitals.length ? hospitals.map((hospital) => <button key={hospital.id} type="button" disabled={selected.includes(hospital.id)} onClick={() => toggle(hospital.id)} className="flex w-full items-center justify-between rounded px-2 py-2 text-left text-xs hover:bg-bg disabled:opacity-50">{hospital.nome}{selected.includes(hospital.id) && <Check size={14} className="text-primary" />}</button>) : <p className="p-2 text-xs text-text-muted">Nenhum hospital disponível.</p>}</div></details></div>
+      {openOrders.map((query, index) => query.data ? <p key={removed[index]} role="status" className="rounded-md border border-border bg-bg px-3 py-2 text-xs text-text-secondary">{query.data === 1 ? '1 OT aberta deste técnico' : `${query.data} OTs abertas deste técnico`} em {hospitals.find((item) => item.id === removed[index])?.nome ?? 'hospital removido'}. Ao desvincular, reatribua para outro técnico.</p> : null)}
       {detail.isError && <p role="alert" className="text-xs text-danger">Não foi possível obter os dados atualizados do usuário.</p>}{existingLinks.isError && <p role="alert" className="text-xs text-danger">Não foi possível obter os hospitais vinculados. Não altere os vínculos antes de tentar novamente.</p>}
       <div className="flex justify-end gap-2 border-t border-border pt-4"><button type="button" disabled={busy} onClick={onClose} className="h-9 rounded-md border border-border px-3 text-xs">Cancelar</button><button type="submit" disabled={busy || detail.isLoading || detail.isError || (isExistingUser && (existingLinks.isLoading || existingLinks.isError)) || hospitalsLoading} className="h-9 rounded-md bg-primary px-3 text-xs font-semibold text-bg-brand disabled:opacity-50">{busy ? 'Salvando…' : user ? 'Salvar alterações' : createdUser ? 'Tentar vínculos novamente' : 'Criar usuário'}</button></div>
     </form>
