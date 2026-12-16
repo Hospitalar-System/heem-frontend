@@ -27,6 +27,10 @@ export function useSaveTenantUser() {
   const client = useQueryClient()
   return useMutation({ mutationFn: async ({ id, data }: { id?: string; data: TenantUserInput }) => id ? (await apiClient.put<TenantUser>(`/users/${id}`, { nome: data.nome, email: data.email, role: data.role, ...creaField(data, true) })).data : (await apiClient.post<TenantUser>('/users', { ...withoutCrea(data), ...creaField(data, false) })).data, onSuccess: () => client.invalidateQueries({ queryKey: key }) })
 }
+/** OTs ainda abertas do técnico em cada hospital (o total vem no X-Total-Count). */
+export function useOpenWorkOrderCounts(tecnicoId: string, hospitalIds: string[]) {
+  return useQueries({ queries: hospitalIds.map((hospitalId) => ({ queryKey: [...key, tecnicoId, 'open-work-orders', hospitalId], staleTime: 0, queryFn: async () => (await Promise.all(['agendada', 'em_execucao'].map(async (status) => Number((await apiClient.get('/ordens-trabalho', { params: { tecnicoId, hospitalId, status, tamanho: 1 } })).headers['x-total-count'] ?? 0)))).reduce((total, count) => total + count, 0) })) })
+}
 export function useSetUserHospitals() {
   const client = useQueryClient()
   return useMutation({ mutationFn: async ({ userId, hospitalId, attach }: { userId: string; hospitalId: string; attach: boolean }) => attach ? apiClient.post(`/users/${userId}/hospitais/${hospitalId}`) : apiClient.delete(`/users/${userId}/hospitais/${hospitalId}`), onSuccess: (_data, vars) => { client.invalidateQueries({ queryKey: [...key, vars.userId, 'hospitals'] }); client.invalidateQueries({ queryKey: key }) } })
