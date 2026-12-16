@@ -143,7 +143,7 @@ export function BatchImportPage() {
       </section>
 
       <div className="flex flex-wrap items-center justify-end gap-3">
-        <label className="mr-auto inline-flex items-center gap-2 text-xs text-text-primary"><input type="checkbox" checked={conferir} onChange={(event) => setConferir(event.target.checked)} disabled={inProgress || finished} className="accent-primary focus-visible:ring-2 focus-visible:ring-primary" />Conferir antes de gravar<span className="text-text-muted">(nada é gravado até você confirmar)</span></label>
+        <label className="mr-auto inline-flex items-center gap-2 text-xs text-text-primary"><input type="checkbox" checked={conferir} onChange={(event) => setConferir(event.target.checked)} disabled={inProgress || finished} className="accent-primary focus-visible:ring-2 focus-visible:ring-primary" /><span className="flex flex-col sm:flex-row sm:gap-2">Conferir antes de gravar<span className="text-text-muted">(nada é gravado até você confirmar)</span></span></label>
         {submit.isPending && <span className="text-xs text-text-secondary">Enviando arquivo… {uploadPercent}%</span>}
         <button type="button" onClick={sendFile} disabled={!file || inProgress || finished} aria-busy={submit.isPending} className="inline-flex h-9 items-center gap-2 rounded-md bg-primary px-4 text-xs font-semibold text-bg-brand outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50">{submit.isPending ? <Loader2 aria-hidden="true" size={14} className="animate-spin" /> : <Upload aria-hidden="true" size={14} />}Enviar para processamento</button>
       </div>
@@ -224,11 +224,11 @@ function statusText(result: ImportResult) {
   switch (result.status) {
     case 'pendente': return 'Importação recebida e aguardando processamento.'
     case 'processando': return `Processando: ${count}.`
-    case 'aguardando_confirmacao': return `Conferência pronta, nada foi gravado: ${counted(result.criados, 'linha entra', 'linhas entram')}, ${counted(result.ignorados, 'ignorada', 'ignoradas')} (já existentes) e ${result.comErro.toLocaleString('pt-BR')} com erro.`
+    case 'aguardando_confirmacao': return `Conferência pronta, nada foi gravado: ${counted(result.criados, 'linha entra', 'linhas entram')}, ${counted(result.ignorados, 'ignorada (já existente)', 'ignoradas (já existentes)')} e ${result.comErro.toLocaleString('pt-BR')} com erro.`
     case 'desfeito': return `Importação desfeita: ${counted(result.desfeitos, 'registro removido', 'registros removidos')}. O que já foi usado permanece.`
     case 'concluido': return result.comErro > 0
       ? `Importação concluída com erros: ${counted(result.criados, 'criada', 'criadas')}, ${counted(result.ignorados, 'ignorada', 'ignoradas')} e ${result.comErro.toLocaleString('pt-BR')} com erro. Corrija as linhas com erro e envie o arquivo de novo; linhas já criadas serão ignoradas.`
-      : `Importação concluída com sucesso: ${counted(result.criados, 'criada', 'criadas')} e ${counted(result.ignorados, 'ignorada', 'ignoradas')} (já existentes).`
+      : `Importação concluída com sucesso: ${counted(result.criados, 'criada', 'criadas')} e ${counted(result.ignorados, 'ignorada (já existente)', 'ignoradas (já existentes)')}.`
     case 'falhou': return `A importação falhou após ${count}. O que já foi processado foi mantido; o sistema pode tentar novamente. Atualize o status ou envie o arquivo de novo (linhas já criadas serão ignoradas).`
   }
 }
