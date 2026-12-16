@@ -7,6 +7,7 @@ import { AppRouter } from '@/app/router'
 import { startRefreshScheduler } from '@/features/auth/api/refresh-scheduler'
 import { restoreSession } from '@/features/auth/api/restore-session'
 import { reloadOnceOnPreloadError } from '@/lib/preload-recovery'
+import { reportRenderError } from '@/lib/monitoring'
 
 // Chunk antigo depois de redeploy: recarrega uma única vez (guarda em sessionStorage).
 window.addEventListener('vite:preloadError', (event) => { reloadOnceOnPreloadError(event) })
@@ -15,7 +16,10 @@ window.addEventListener('vite:preloadError', (event) => { reloadOnceOnPreloadErr
 void restoreSession()
 startRefreshScheduler()
 
-createRoot(document.getElementById('root')!).render(
+createRoot(document.getElementById('root')!, {
+  onCaughtError: reportRenderError,
+  onUncaughtError: reportRenderError,
+}).render(
   <StrictMode>
     <AppProviders>
       <AppRouter />
