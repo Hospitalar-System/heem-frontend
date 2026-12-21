@@ -82,7 +82,7 @@ describe('LandingPage', () => {
     renderLanding()
     expect(screen.queryByRole('link', { name: 'Agendar demonstração' })).not.toBeInTheDocument()
     await user.click(screen.getAllByRole('button', { name: 'Agendar demonstração' })[0])
-    expect(screen.getByRole('dialog', { name: /Quero conhecer o/ })).toBeInTheDocument()
+    expect(await screen.findByRole('dialog', { name: /Quero conhecer o/ })).toBeInTheDocument()
   })
 
   it('links de navegação e rodapé existem', () => {
