@@ -46,6 +46,30 @@ function siteUrlPlugin(): Plugin {
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react(), siteUrlPlugin()],
+  build: {
+    rollupOptions: {
+      output: {
+        // Vendors em chunks estáveis (cache entre deploys do app). O recharts e suas dependências ficam num chunk à
+        // parte, carregado só pelas páginas com gráfico (todas lazy); o resto cai no chunk de cada rota.
+        manualChunks(id) {
+          if (!id.includes('node_modules')) return undefined
+          const pacote = /node_modules[\\/](?:\.pnpm[\\/][^\\/]+[\\/]node_modules[\\/])?((?:@[^\\/]+[\\/])?[^\\/]+)/.exec(id)?.[1]
+          if (!pacote) return undefined
+          if (['react', 'react-dom', 'scheduler', 'react-router', 'react-router-dom', '@remix-run/router'].includes(pacote)) {
+            return 'vendor-react'
+          }
+          if (['recharts', 'recharts-scale', 'react-smooth', 'lodash', 'decimal.js-light', 'fast-equals', 'eventemitter3',
+            'react-transition-group', 'prop-types', 'react-is', 'victory-vendor', 'tiny-invariant', 'clsx', 'internmap'].includes(pacote)
+            || pacote.startsWith('d3-')) {
+            return 'vendor-charts'
+          }
+          if (pacote.startsWith('@tanstack/') || pacote === 'axios') return 'vendor-data'
+          if (pacote === 'react-hook-form' || pacote.startsWith('@hookform/') || pacote === 'zod') return 'vendor-forms'
+          return undefined
+        },
+      },
+    },
+  },
   resolve: {
     alias: {
       '@': path.resolve(import.meta.dirname, 'src'),

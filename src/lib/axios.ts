@@ -1,14 +1,17 @@
-import axios, { type InternalAxiosRequestConfig } from 'axios'
+import axios, { type AxiosAdapter, type InternalAxiosRequestConfig } from 'axios'
 import { refreshAccessToken } from '@/features/auth/api/token-refresh'
 import { clearAuthSession, getAuthState, getRefreshToken } from '@/features/auth/session'
-import { demoApiAdapter } from '@/lib/demo-api'
 import { isDemoMode } from '@/lib/demo-mode'
+
+// O adaptador de demonstração (dados de exemplo de todos os módulos, centenas de KB) só é baixado no modo demo:
+// import dinâmico, para não entrar no chunk principal do painel de produção.
+const adaptadorDemo: AxiosAdapter = (config) => import('@/lib/demo-api').then((modulo) => modulo.demoApiAdapter(config))
 
 export const apiClient = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8080/api/v1',
   withCredentials: true,
   headers: { Accept: 'application/json' },
-  ...(isDemoMode ? { adapter: demoApiAdapter } : {}),
+  ...(isDemoMode ? { adapter: adaptadorDemo } : {}),
 })
 
 apiClient.interceptors.request.use((config) => {
