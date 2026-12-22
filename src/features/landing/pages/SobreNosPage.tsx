@@ -62,7 +62,10 @@ function PessoasCard() {
             <img
               src={pessoa.foto}
               alt={pessoa.descricaoFoto}
+              width={pessoa.fotoLargura}
+              height={pessoa.fotoAltura}
               loading="lazy"
+              decoding="async"
               style={{ objectPosition: pessoa.fotoPosicao ?? 'center' }}
               className="size-full object-cover transition-transform duration-500 group-hover:scale-[1.025]"
             />

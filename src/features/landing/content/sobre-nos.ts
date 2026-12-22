@@ -1,6 +1,6 @@
 import { Activity, ClipboardCheck, QrCode, TriangleAlert, type LucideIcon } from 'lucide-react'
-import fotoLeonardo from '../assets/leonardo-schmidt-borges.jpeg'
-import fotoPedro from '../assets/pedro-costa-widholzer.jpeg'
+import fotoLeonardo from '../assets/leonardo-schmidt-borges.webp'
+import fotoPedro from '../assets/pedro-costa-widholzer.webp'
 
 export interface EtapaFluxo {
   icone: LucideIcon
@@ -11,6 +11,8 @@ export interface EtapaFluxo {
 export interface PessoaProjeto {
   nome: string
   foto: string
+  fotoLargura: number
+  fotoAltura: number
   descricaoFoto: string
   fotoPosicao?: string
   atuacao: string
@@ -30,6 +32,8 @@ export const pessoasProjeto: PessoaProjeto[] = [
   {
     nome: 'Pedro Costa Widholzer',
     foto: fotoPedro,
+    fotoLargura: 1000,
+    fotoAltura: 1261,
     descricaoFoto: 'Pedro Costa Widholzer, cofundador do HEEM',
     fotoPosicao: 'center 58%',
     atuacao: 'Founder & CEO',
@@ -40,6 +44,8 @@ export const pessoasProjeto: PessoaProjeto[] = [
   {
     nome: 'Leonardo Schmidt Borges',
     foto: fotoLeonardo,
+    fotoLargura: 1000,
+    fotoAltura: 1092,
     descricaoFoto: 'Leonardo Schmidt Borges, cofundador do HEEM',
     atuacao: 'Founder & CEO',
     resumo: 'Transforma necessidades do produto em interfaces web claras, consistentes e fáceis de usar.',
