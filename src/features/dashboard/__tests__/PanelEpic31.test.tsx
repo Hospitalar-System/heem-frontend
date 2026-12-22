@@ -1,6 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen, within } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ThemeProvider } from '@/app/theme-provider'
@@ -77,20 +76,13 @@ describe('Painel do Epic 31', () => {
     }
   })
 
-  it('botão Tela cheia só aparece com suporte e alterna para Sair da tela cheia, sem mudar o layout', async () => {
-    const requestFullscreen = vi.fn(async () => { Object.defineProperty(document, 'fullscreenElement', { configurable: true, get: () => document.documentElement }); document.dispatchEvent(new Event('fullscreenchange')) })
-    Object.defineProperty(HTMLElement.prototype, 'requestFullscreen', { configurable: true, value: requestFullscreen })
-    const exitFullscreen = vi.fn(async () => { Object.defineProperty(document, 'fullscreenElement', { configurable: true, get: () => null }); document.dispatchEvent(new Event('fullscreenchange')) })
-    Object.defineProperty(document, 'exitFullscreen', { configurable: true, value: exitFullscreen })
+  it('cabeçalho sem busca, subtítulo nem botão Tela cheia', async () => {
     setAuthSession('t', user(['admin_cliente']))
     renderPage()
-    const enter = await screen.findByRole('button', { name: 'Tela cheia' })
-    await userEvent.setup().click(enter)
-    const exit = await screen.findByRole('button', { name: 'Sair da tela cheia' })
-    expect(screen.queryByText(/Atualizado às/)).not.toBeInTheDocument()
-    await userEvent.setup().click(exit)
-    expect(await screen.findByRole('button', { name: 'Tela cheia' })).toBeInTheDocument()
-    Reflect.deleteProperty(document, 'fullscreenElement')
+    expect(await screen.findByRole('link', { name: 'CH-1' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Tela cheia/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('searchbox')).not.toBeInTheDocument()
+    expect(screen.queryByText('Resumo operacional')).not.toBeInTheDocument()
   })
 
   it('concordância no singular nos avisos', async () => {
