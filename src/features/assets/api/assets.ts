@@ -3,7 +3,7 @@ import { apiClient } from '@/lib/axios'
 import { usePagedQuery } from '@/lib/pagination'
 import type { EquipmentIndicators, CreateEquipmentInput, Equipment, EquipmentFilters, EquipmentPageFilters, Hospital, HospitalInput, Setor, SetorFilters, SetorInput, UpdateEquipmentInput, WorkOrderSummary } from '../types'
 
-const hospitalKey = ['hospitals'] as const
+export const hospitalKey = ['hospitals'] as const
 export function useHospitals() { return useQuery({ queryKey: hospitalKey, queryFn: async () => (await apiClient.get<Hospital[]>('/hospitais')).data }) }
 export function useHospital(id: string) { return useQuery({ queryKey: [...hospitalKey, id], queryFn: async () => (await apiClient.get<Hospital>(`/hospitais/${id}`)).data, enabled: Boolean(id) }) }
 export function useSaveHospital() {
