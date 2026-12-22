@@ -145,6 +145,11 @@ export function TicketsPage() {
     }
   }
 
+  const pausaTexto = (ticket: Ticket) => canonicalStatus(ticket.status) === 'PAUSADO'
+    ? `${pauseReasonLabel(ticket.pausaMotivo)}${ticket.pausadoEm ? ` · parado ${pausedFor(ticket.pausadoEm)}` : ''}${ticket.pausadoPorNome ? ` · por ${ticket.pausadoPorNome}` : ''}`
+    : null
+  const abrirGerarOt = (ticket: Ticket) => { setSelectedTicket(ticket); setCodigo(''); setTecnicoId(''); setFinalidade('') }
+
   const ticketColumns: DataColumn<Ticket>[] = [
     { key: 'chamado', header: 'Chamado', essential: true, className: 'min-w-[260px] max-w-[400px]', cell: (ticket) => <>
       <Link to={`/tickets/${ticket.id}`} aria-label={`Abrir chamado ${ticketCode(ticket)}`} className="whitespace-nowrap text-sm font-semibold text-text-primary outline-none hover:text-primary focus-visible:ring-2 focus-visible:ring-primary">Chamado {ticketCode(ticket)}</Link>
@@ -153,7 +158,7 @@ export function TicketsPage() {
     { key: 'severidade', header: 'Severidade', cell: (ticket) => <StatusBadge tone={severityTone(ticket.severidade)}>{severityText[ticket.severidade] ?? 'Severidade não informada'}</StatusBadge> },
     { key: 'status', header: 'Status', className: 'max-w-[240px]', cell: (ticket) => {
       const status = canonicalStatus(ticket.status)
-      const pausa = status === 'PAUSADO' ? `${pauseReasonLabel(ticket.pausaMotivo)}${ticket.pausadoEm ? ` · parado ${pausedFor(ticket.pausadoEm)}` : ''}${ticket.pausadoPorNome ? ` · por ${ticket.pausadoPorNome}` : ''}` : null
+      const pausa = pausaTexto(ticket)
       // Os avisos que moravam na coluna Chamado ficam sob o selo, em uma linha só (texto completo no title), para as linhas terem a mesma altura.
       return <span className="flex min-w-0 flex-col items-start gap-0.5">
         <StatusBadge tone={ticketStatusTone(ticket.status)}>{statusText[status] ?? ticket.status}</StatusBadge>
@@ -180,7 +185,7 @@ export function TicketsPage() {
       // Duas posições fixas e compactas: "Gerar OT" e o ícone de detalhes ficam alinhados em todas as linhas.
       return <div className="flex items-center justify-end gap-1.5">
         {canGenerate
-          ? <button type="button" onClick={() => { setSelectedTicket(ticket); setCodigo(''); setTecnicoId(''); setFinalidade(''); setFinalidade('') }} aria-label="Gerar OT corretiva" title="Gerar OT corretiva" className="inline-flex h-8 w-24 items-center justify-center gap-1.5 whitespace-nowrap rounded-md border border-primary bg-transparent px-2 text-xs font-semibold text-primary hover:bg-primary-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"><ClipboardPlus aria-hidden="true" size={14} />Gerar OT</button>
+          ? <button type="button" onClick={() => abrirGerarOt(ticket)} aria-label="Gerar OT corretiva" title="Gerar OT corretiva" className="inline-flex h-8 w-24 items-center justify-center gap-1.5 whitespace-nowrap rounded-md border border-primary bg-transparent px-2 text-xs font-semibold text-primary hover:bg-primary-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"><ClipboardPlus aria-hidden="true" size={14} />Gerar OT</button>
           : <span aria-hidden="true" className="inline-block h-8 w-24" />}
         <Link to={`/tickets/${ticket.id}`} aria-label={`Detalhes do chamado ${ticketCode(ticket)}`} title="Detalhes" className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-border text-text-secondary hover:bg-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"><ArrowUpRight aria-hidden="true" size={14} /></Link>
       </div>
@@ -226,6 +231,33 @@ export function TicketsPage() {
         rows={visibleTickets}
         getRowId={(ticket) => ticket.id}
         rowHeightClass="h-16"
+        // Celular: cartão com tudo à vista (chamado, severidade, status e avisos, SLA, equipamento, local e ação), sem rolar.
+        mobileCard={(ticket) => {
+          const status = canonicalStatus(ticket.status)
+          const pausa = pausaTexto(ticket)
+          const equip = equipmentById.get(ticket.equipamentoId)
+          const hospital = hospitalById.get(ticket.hospitalId)
+          const sector = sectorById.get(ticket.setorId)
+          const canGenerate = status === 'ABERTO' || status === 'AGUARDANDO_PECA'
+          return <div className="space-y-1.5">
+            <p className="flex items-baseline justify-between gap-3">
+              <Link to={`/tickets/${ticket.id}`} aria-label={`Abrir chamado ${ticketCode(ticket)}`} className="text-sm font-semibold text-text-primary outline-none hover:text-primary focus-visible:ring-2 focus-visible:ring-primary">Chamado {ticketCode(ticket)}</Link>
+              <StatusBadge tone={severityTone(ticket.severidade)}>{severityText[ticket.severidade] ?? 'Severidade não informada'}</StatusBadge>
+            </p>
+            <p title={ticket.descricao || undefined} className="line-clamp-2 text-text-secondary">{ticket.descricao || 'Sem descrição'}</p>
+            <p className="flex flex-wrap items-center gap-1.5">
+              <StatusBadge tone={ticketStatusTone(ticket.status)}>{statusText[status] ?? ticket.status}</StatusBadge>
+              {ticket.slaStatus ? <TicketSlaBadge status={ticket.slaStatus} /> : null}
+            </p>
+            {pausa ? <p className="text-[11px] leading-4 text-text-muted">{pausa}</p> : null}
+            {ticket.aguardandoOrcamento ? <p className="text-[11px] font-medium leading-4 text-warning">Aguardando aprovação de orçamento</p> : null}
+            <p className="text-text-muted"><span className="block truncate font-medium text-text-primary">{equip ? `${equip.codigo} · ${equip.nome}` : 'Equipamento —'}</span><span className="block truncate text-[11px]">{`${hospital?.nome ?? 'Hospital —'}${sector?.nome ? ` · ${sector.nome}` : ''}`}</span></p>
+            <p className="flex items-center justify-between gap-3 text-[11px] text-text-muted">
+              <time dateTime={ticket.abertoEm} title={new Date(ticket.abertoEm).toLocaleString('pt-BR')}>Aberto {relativeTime(ticket.abertoEm)}</time>
+              {canGenerate ? <button type="button" onClick={() => abrirGerarOt(ticket)} aria-label="Gerar OT corretiva" className="inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-md border border-primary px-2.5 text-xs font-semibold text-primary hover:bg-primary-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"><ClipboardPlus aria-hidden="true" size={14} />Gerar OT</button> : null}
+            </p>
+          </div>
+        }}
         minWidth="820px"
         storageKey="chamados"
         columnsMenuContainerId="chamados-colunas"

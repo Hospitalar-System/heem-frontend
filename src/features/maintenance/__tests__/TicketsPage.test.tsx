@@ -119,4 +119,25 @@ describe('TicketsPage', () => {
     await chooseOption(user, 'Filtrar por tipo', 'Não informado')
     await waitFor(() => expect(apiClient.get).toHaveBeenCalledWith('/chamados', expect.objectContaining({ params: expect.objectContaining({ tipo: 'nao_informado' }) })))
   })
+
+  it('no celular a lista vira cartão com avisos, SLA, equipamento e a ação Gerar OT à vista', async () => {
+    Object.defineProperty(window, 'matchMedia', { configurable: true, writable: true, value: (q: string) => ({ matches: q.includes('max-width'), addEventListener: () => {}, removeEventListener: () => {} }) })
+    try {
+      currentTickets.push({ ...pausedTicket, aguardandoOrcamento: true } as never)
+      const user = userEvent.setup()
+      render(<TicketsPage />, { wrapper: TestProviders })
+      const lista = await screen.findByRole('list', { name: 'Lista de chamados' })
+      expect(screen.queryByRole('table')).not.toBeInTheDocument()
+      const pausado = within(lista).getAllByRole('listitem').find((item) => within(item).queryByText('Falha pausada')) as HTMLElement
+      expect(within(pausado).getByText(/Aguardando orçamento · parado há \d+ d · por Rafael/)).toBeInTheDocument()
+      expect(within(pausado).getByText('Aguardando aprovação de orçamento')).toBeInTheDocument()
+      expect(within(pausado).getByText('EQ-01 · Bomba de infusão')).toBeInTheDocument()
+      expect(within(pausado).queryByRole('button', { name: 'Gerar OT corretiva' })).not.toBeInTheDocument()
+      // o chamado aberto oferece Gerar OT no próprio cartão
+      await user.click(within(lista).getAllByRole('button', { name: 'Gerar OT corretiva' })[0])
+      expect(await screen.findByRole('dialog')).toBeInTheDocument()
+    } finally {
+      Reflect.deleteProperty(window, 'matchMedia')
+    }
+  })
 })
