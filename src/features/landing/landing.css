@@ -19,7 +19,7 @@
   /* Contraste AA (L4): texto muted/primário/perigo com tons próprios da landing; os tokens globais não mudam.
      Padrão = tema escuro; os blocos abaixo cobrem claro e automático. Verificado em __tests__/Contraste.test.ts. */
   --text-muted: #b2b2ba;
-  --primary-text: #33cca3;
+  --primary-text: #3ed597;
   --danger-text: #ff8080;
 }
 
@@ -35,7 +35,7 @@
 @media (prefers-color-scheme: dark) {
   .auto .landing {
     --text-muted: #b2b2ba;
-    --primary-text: #33cca3;
+    --primary-text: #3ed597;
     --danger-text: #ff8080;
     --ink: color-mix(in srgb, var(--primary) 15%, black);
   }

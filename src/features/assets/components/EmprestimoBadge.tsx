@@ -1,4 +1,6 @@
+import { HandHelping } from 'lucide-react'
 import { Badge } from '@/components/ui/Badge'
+import { IconTooltip } from '@/components/ui/IconTooltip'
 import type { EquipmentLoan } from '../types'
 
 const dataCurta = (iso: string) => {
@@ -25,4 +27,13 @@ export function EmprestimoBadge({ emprestimo, compact = false }: { emprestimo?: 
   if (!emprestimo) return null
   const completo = emprestimoTexto(emprestimo)
   return <Badge variant={emprestimo.atrasado ? 'danger' : 'info'} title={compact ? completo : undefined} aria-label={compact ? completo : undefined}>{compact ? emprestimoTextoCurto(emprestimo) : completo}</Badge>
+}
+
+/**
+ * Na lista de equipamentos: só um ícone ao lado do estado (azul; vermelho se atrasado), no mesmo padrão do selo de
+ * reincidência, com o texto completo no tooltip (hover, foco e toque) e no nome acessível. Nada sem empréstimo.
+ */
+export function EmprestimoIcon({ emprestimo }: { emprestimo?: EquipmentLoan | null }) {
+  if (!emprestimo) return null
+  return <IconTooltip label={emprestimoTexto(emprestimo)}><HandHelping aria-hidden data-testid="emprestimo-icone" size={15} strokeWidth={2.25} className={emprestimo.atrasado ? 'text-danger' : 'text-info'} /></IconTooltip>
 }
