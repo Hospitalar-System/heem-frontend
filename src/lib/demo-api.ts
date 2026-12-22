@@ -699,7 +699,7 @@ function handleRequest(method: string, path: string, body: RecordValue, params?:
 }
 
 // Fotos (Stories 13.1/13.2): sem storage real no demo; o PUT para demo:// é pulado e as imagens são SVGs locais.
-const demoPhotoColors = ['#17B88E', '#F5A623', '#5B8DEF', '#B66DFF', '#FF7A59']
+const demoPhotoColors = ['#3ED597', '#F5A623', '#5B8DEF', '#B66DFF', '#FF7A59']
 function demoPhotoUrl(seed: string, size: number) {
   const hash = [...seed].reduce((total, char) => total + char.charCodeAt(0), 0)
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 100 100"><rect width="100" height="100" fill="${demoPhotoColors[hash % demoPhotoColors.length]}"/><circle cx="50" cy="45" r="18" fill="#ffffff" fill-opacity="0.8"/><rect x="25" y="68" width="50" height="10" rx="5" fill="#ffffff" fill-opacity="0.8"/></svg>`
@@ -1197,7 +1197,7 @@ function nextPlanDate(anchor: string, intervalDays: number) {
 // Perfil da empresa prestadora (heem-backend#209): em memória; o PUT para demo:// é pulado e o logo vira data URL local.
 const DEMO_BRAND_DEFAULT = '#3ED597'
 const demoCompany: RecordValue = { razaoSocial: null, cnpj: null, endereco: { logradouro: null, numero: null, complemento: null, bairro: null, cidade: null, uf: null, cep: null }, contatoTelefone: null, contatoEmail: null, responsavelTecnicoNome: null, responsavelTecnicoCrea: null, contratoNumero: null, corMarca: DEMO_BRAND_DEFAULT, logoChave: null, atualizadoEm: null }
-const demoLogoSvg = `data:image/svg+xml;utf8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="160" height="60" viewBox="0 0 160 60"><rect width="160" height="60" rx="8" fill="#17B88E"/><text x="80" y="36" text-anchor="middle" font-family="sans-serif" font-size="18" fill="#ffffff">LOGO DEMO</text></svg>')}`
+const demoLogoSvg = `data:image/svg+xml;utf8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="160" height="60" viewBox="0 0 160 60"><rect width="160" height="60" rx="8" fill="#3ED597"/><text x="80" y="36" text-anchor="middle" font-family="sans-serif" font-size="18" fill="#ffffff">LOGO DEMO</text></svg>')}`
 function companyView(): RecordValue {
   const { logoChave, ...rest } = demoCompany
   return { cadastrada: Boolean(rest.razaoSocial && rest.cnpj), ...rest, logoUrl: logoChave ? demoLogoSvg : null }
