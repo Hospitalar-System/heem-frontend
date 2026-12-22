@@ -183,7 +183,7 @@ describe('Epic 36 web: visão geral do estoque (Story 36.2)', () => {
     view.unmount()
     renderAt('/estoque/retiradas?localId=local-demo-central')
     expect(await screen.findByRole('link', { name: 'Ver todos os locais' })).toHaveAttribute('href', '/estoque/retiradas')
-    await waitFor(() => expect(apiClient.get).toHaveBeenCalledWith('/estoque/retiradas', { params: { localId: 'local-demo-central', pendentes: true } }))
+    await waitFor(() => expect(apiClient.get).toHaveBeenCalledWith('/estoque/retiradas', { params: { localId: 'local-demo-central', pendentes: true, pagina: 0, tamanho: 25 } }))
   })
 
   it('demonstração: alertas, retiradas, itens abaixo do mínimo e saldos negativos seguem o local; o item da carga abre', () => {
