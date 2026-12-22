@@ -36,7 +36,8 @@ export function RequisicaoFormModal({ requisicao, inicial = [], onClose, onSaved
   const [hospitalId, setHospitalId] = useState(requisicao?.hospitalId ?? '')
   const [justificativa, setJustificativa] = useState(requisicao?.justificativa ?? '')
   const [erro, setErro] = useState('')
-  const disponiveis = useMemo(() => (catalogo.data ?? []).filter((i) => !linhas.some((l) => l.itemId === i.id)), [catalogo.data, linhas])
+  const idsNasLinhas = useMemo(() => new Set(linhas.map((l) => l.itemId)), [linhas])
+  const disponiveis = useMemo(() => (catalogo.data ?? []).filter((i) => !idsNasLinhas.has(i.id)), [catalogo.data, idsNasLinhas])
   const mudar = (itemId: string, campo: 'quantidade' | 'observacao', valor: string) => setLinhas((atual) => atual.map((l) => (l.itemId === itemId ? { ...l, [campo]: valor } : l)))
 
   function adicionar(itemId: string) {

@@ -53,7 +53,8 @@ export function RetiradaModal({ item, onClose }: { item?: ItemEstoque; onClose: 
   const saldoOrigem = comSaldo.find((s) => s.localId === origem)?.quantidade
   const unidadesItem = useUnidadesEstoque(escolhido?.id ?? '', identificado)
   const localizacao = useLocalizacaoUnidades(escolhido?.id ?? '', identificado)
-  const naOrigem = (unidadesItem.data ?? []).filter((u) => u.ativo && (localizacao.data ?? []).some((l) => l.unidadeId === u.id && l.localId === origem))
+  const idsNaOrigem = useMemo(() => new Set((localizacao.data ?? []).filter((l) => l.localId === origem).map((l) => l.unidadeId)), [localizacao.data, origem])
+  const naOrigem = (unidadesItem.data ?? []).filter((u) => u.ativo && idsNaOrigem.has(u.id))
 
   async function salvar() {
     setErro('')

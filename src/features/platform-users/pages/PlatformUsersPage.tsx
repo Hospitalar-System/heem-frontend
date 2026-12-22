@@ -1,5 +1,5 @@
 import { Pencil, PowerOff, Search, UserRoundCog } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { toast } from 'sonner'
@@ -12,6 +12,7 @@ import type { PlatformUser, PlatformUserInput } from '../types'
 import { type RowAction } from '@/components/ui/RowActionsMenu'
 import { DataTable, type DataColumn } from '@/components/ui/DataTable'
 import { StatusBadge } from '@/components/ui/StatusBadge'
+import { LISTA_VAZIA, soMinusculo, useFiltroLocal } from '@/hooks/useFiltroLocal'
 
 const inputClass = 'h-10 w-full rounded-md border border-border bg-bg px-3 text-sm text-text-primary outline-none focus:border-primary focus:ring-2 focus:ring-primary/20'
 
@@ -34,7 +35,7 @@ export function PlatformUsersPage() {
   const deactivate = useDeactivatePlatformUser()
   const [query, setQuery] = useState('')
   const [selected, setSelected] = useState<'create' | PlatformUser | null>(null)
-  const filtered = useMemo(() => (users.data ?? []).filter((user) => `${user.nome} ${user.email} ${user.codigo} ${user.role}`.toLocaleLowerCase().includes(query.toLocaleLowerCase())), [users.data, query])
+  const filtered = useFiltroLocal(users.data ?? LISTA_VAZIA, (user) => `${user.nome} ${user.email} ${user.codigo} ${user.role}`, query, soMinusculo)
 
   function userActions(user: PlatformUser): RowAction[] {
     const actions: RowAction[] = [{ label: 'Editar', icon: <Pencil size={14} />, onSelect: () => setSelected(user) }]

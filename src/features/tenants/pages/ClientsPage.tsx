@@ -1,5 +1,5 @@
 import { BriefcaseBusiness, Search } from 'lucide-react'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { toast } from 'sonner'
@@ -13,6 +13,7 @@ import { getTenantErrorMessage } from '../utils/tenant-error'
 import { FormSelect } from '@/components/ui/FormSelect'
 import { DataTable, type DataColumn } from '@/components/ui/DataTable'
 import { StatusBadge } from '@/components/ui/StatusBadge'
+import { LISTA_VAZIA, soMinusculo, useFiltroLocal } from '@/hooks/useFiltroLocal'
 
 const inputClass = 'h-10 w-full rounded-md border border-border bg-bg px-3 text-sm text-text-primary outline-none focus:border-primary focus:ring-2 focus:ring-primary/20'
 
@@ -26,7 +27,7 @@ export function ClientsPage() {
     if (wasCreateOpen.current && !createOpen) createButtonRef.current?.focus()
     wasCreateOpen.current = createOpen
   }, [createOpen])
-  const filtered = useMemo(() => (tenants.data ?? []).filter((tenant) => `${tenant.nome} ${tenant.cnpj}`.toLocaleLowerCase().includes(search.toLocaleLowerCase())), [tenants.data, search])
+  const filtered = useFiltroLocal(tenants.data ?? LISTA_VAZIA, (tenant) => `${tenant.nome} ${tenant.cnpj}`, search, soMinusculo)
 
   return <AdminPageShell title="Clientes" subtitle="Super Admin · gestão de tenants" action={<PageAction buttonRef={createButtonRef} onClick={() => setCreateOpen(true)} collapseLabelOnMobile>Novo cliente</PageAction>}>
     <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
