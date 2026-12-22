@@ -83,7 +83,7 @@ describe('Epic 30 web: estoque', () => {
     renderAt('/estoque')
     await screen.findByRole('table', { name: 'Itens do estoque' })
     await user.click(screen.getByRole('checkbox', { name: 'Abaixo do mínimo' }))
-    await waitFor(() => expect(apiClient.get).toHaveBeenCalledWith('/estoque/itens', { params: { ativo: true, abaixoDoMinimo: true } }))
+    await waitFor(() => expect(apiClient.get).toHaveBeenCalledWith('/estoque/itens', { params: { ativo: true, abaixoDoMinimo: true, pagina: 0, tamanho: 25 } }))
     await waitFor(() => expect(screen.queryByRole('row', { name: /Sensor de SpO2/ })).not.toBeInTheDocument())
     expect(screen.getByRole('row', { name: /Bateria do monitor/ })).toBeInTheDocument()
   })

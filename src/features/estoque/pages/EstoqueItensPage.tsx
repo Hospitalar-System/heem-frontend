@@ -8,7 +8,7 @@ import { Select } from '@/components/ui/Select'
 import { Checkbox } from '@/components/ui/Checkbox'
 import { DataTable, type DataColumn } from '@/components/ui/DataTable'
 import { StatusBadge } from '@/components/ui/StatusBadge'
-import { abaixoDoMinimo, caminhoDoLocal, CATEGORIA_LABEL, formatQtd, MODO_LABEL, saldoTotalPorItem, textosAlertaItem, useAlertasEstoque, useItensEstoque, useLocaisEstoque, useSaldosEstoque } from '../api/estoque'
+import { abaixoDoMinimo, caminhoDoLocal, CATEGORIA_LABEL, estoqueKey, formatQtd, MODO_LABEL, saldoTotalPorItem, textosAlertaItem, useAlertasEstoque, useLocaisEstoque, useSaldosEstoque } from '../api/estoque'
 import { AlertaItemIcon } from '../components/AlertaItemIcon'
 import { EstoqueNav } from '../components/EstoqueNav'
 import { useEhAdminEstoque } from '../components/estoque-ui'
@@ -17,8 +17,11 @@ import { PedirCompraModal } from '@/features/compras/components/RequisicaoFormMo
 import { EntradaModal, TransferenciaModal } from '../components/MovimentoModals'
 import { RetiradaModal } from '../components/RetiradaModals'
 import type { CategoriaItem, ItemEstoque } from '../types'
-import { LISTA_VAZIA, useFiltroLocal } from '@/hooks/useFiltroLocal'
+import { Pagination } from '@/components/ui/Pagination'
+import { usePageClamp, usePaginationParams } from '@/hooks/usePaginationParams'
+import { useListaServidor } from '@/hooks/useListaServidor'
 
+const textoDoItem = (i: ItemEstoque) => `${i.nome} ${i.codigoInterno ?? ''} ${i.fabricante ?? ''} ${i.modelo ?? ''}`
 const situacoes = [{ value: 'ativos', label: 'Ativos' }, { value: 'inativos', label: 'Inativos' }, { value: '', label: 'Todos' }]
 
 export function EstoqueItensPage() {
@@ -37,7 +40,18 @@ export function EstoqueItensPage() {
   const [transferindo, setTransferindo] = useState<ItemEstoque | 'nova' | null>(null)
   const [retirando, setRetirando] = useState(false)
   const [pedindo, setPedindo] = useState<string | null>(null)
-  const itens = useItensEstoque({ categoria: categoria || undefined, localId: localId || undefined, abaixoDoMinimo: soAbaixo, ativo: situacao === 'ativos' ? true : situacao === 'inativos' ? false : undefined })
+  const pagination = usePaginationParams()
+  // Busca e página no servidor (q, pagina, tamanho); com backend antigo a tela filtra e pagina aqui, como antes.
+  const itens = useListaServidor<ItemEstoque>({
+    queryKey: [...estoqueKey, 'itens-pagina'],
+    path: '/estoque/itens',
+    params: { categoria: categoria || undefined, localId: localId || undefined, abaixoDoMinimo: soAbaixo ? true : undefined, ativo: situacao === 'ativos' ? true : situacao === 'inativos' ? false : undefined },
+    busca,
+    page: pagination.page,
+    size: pagination.size,
+    textoDe: textoDoItem,
+  })
+  usePageClamp(pagination, itens.total, itens.pronto)
   const locais = useLocaisEstoque()
   const saldos = useSaldosEstoque(localId ? { localId } : {})
   // Detalhe dos lotes no tooltip (os alertas são só do Admin; o técnico vê o sinal do servidor).
@@ -49,9 +63,10 @@ export function EstoqueItensPage() {
   }
   const mapaLocais = useMemo(() => new Map((locais.data ?? []).map((l) => [l.id, l])), [locais.data])
   const totais = useMemo(() => saldoTotalPorItem(saldos.data ?? []), [saldos.data])
-  const linhas = useFiltroLocal(itens.data ?? LISTA_VAZIA, (i) => `${i.nome} ${i.codigoInterno ?? ''} ${i.fabricante ?? ''} ${i.modelo ?? ''}`, busca)
+  const linhas = itens.itens
   const filtrando = Boolean(categoria || localId || soAbaixo || busca || situacao !== 'ativos')
-  const limpar = () => { setCategoria(''); setLocalId(''); setSoAbaixo(false); setBusca(''); setSituacao('ativos') }
+  const voltaAPrimeira = <V,>(definir: (valor: V) => void) => (valor: V) => { definir(valor); pagination.resetPage() }
+  const limpar = () => { setCategoria(''); setLocalId(''); setSoAbaixo(false); setBusca(''); setSituacao('ativos'); pagination.resetPage() }
 
   const columns: DataColumn<ItemEstoque>[] = [
     { key: 'nome', header: 'Item', essential: true, cell: (i) => <span className="block min-w-0"><span className="block truncate text-sm font-medium text-text-primary">{i.nome}</span><span className="block truncate text-[11px] text-text-muted">{[i.codigoInterno, i.fabricante, i.modelo].filter(Boolean).join(' · ') || 'Sem código'}</span></span> },
@@ -72,11 +87,11 @@ export function EstoqueItensPage() {
       <button type="button" onClick={() => setTransferindo('nova')} className="inline-flex h-9 items-center gap-2 rounded-md border border-border px-3 text-xs font-medium text-text-primary hover:bg-surface"><ArrowLeftRight size={14} aria-hidden="true" />Transferir</button>
     </div>
     <FilterBar label="Filtros de itens" className="mb-4">
-      <label className="min-w-0"><span className="sr-only">Filtrar por categoria</span><Select size="sm" aria-label="Filtrar por categoria" value={categoria} onChange={setCategoria} options={[{ value: '', label: 'Todas as categorias' }, ...(Object.keys(CATEGORIA_LABEL) as CategoriaItem[]).map((value) => ({ value, label: CATEGORIA_LABEL[value] }))]} /></label>
-      <label className="min-w-0"><span className="sr-only">Filtrar por local</span><Select size="sm" aria-label="Filtrar por local" value={localId} onChange={setLocalId} options={[{ value: '', label: 'Todos os locais' }, ...(locais.data ?? []).map((l) => ({ value: l.id, label: caminhoDoLocal(l.id, mapaLocais) }))]} /></label>
-      <label className="min-w-0"><span className="sr-only">Filtrar por situação</span><Select size="sm" aria-label="Filtrar por situação" value={situacao} onChange={setSituacao} options={situacoes} /></label>
-      <Checkbox label="Abaixo do mínimo" checked={soAbaixo} onCheckedChange={setSoAbaixo} containerClassName="h-9 justify-center rounded-md border border-border bg-bg px-3 text-xs text-text-primary" />
-      <label className="relative min-w-0 sm:col-span-2"><span className="sr-only">Buscar item</span><Search aria-hidden="true" size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted" /><input aria-label="Buscar item" type="search" value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Nome, código, fabricante ou modelo" className={`${filterInputClass} pl-8`} /></label>
+      <label className="min-w-0"><span className="sr-only">Filtrar por categoria</span><Select size="sm" aria-label="Filtrar por categoria" value={categoria} onChange={voltaAPrimeira(setCategoria)} options={[{ value: '', label: 'Todas as categorias' }, ...(Object.keys(CATEGORIA_LABEL) as CategoriaItem[]).map((value) => ({ value, label: CATEGORIA_LABEL[value] }))]} /></label>
+      <label className="min-w-0"><span className="sr-only">Filtrar por local</span><Select size="sm" aria-label="Filtrar por local" value={localId} onChange={voltaAPrimeira(setLocalId)} options={[{ value: '', label: 'Todos os locais' }, ...(locais.data ?? []).map((l) => ({ value: l.id, label: caminhoDoLocal(l.id, mapaLocais) }))]} /></label>
+      <label className="min-w-0"><span className="sr-only">Filtrar por situação</span><Select size="sm" aria-label="Filtrar por situação" value={situacao} onChange={voltaAPrimeira(setSituacao)} options={situacoes} /></label>
+      <Checkbox label="Abaixo do mínimo" checked={soAbaixo} onCheckedChange={voltaAPrimeira(setSoAbaixo)} containerClassName="h-9 justify-center rounded-md border border-border bg-bg px-3 text-xs text-text-primary" />
+      <label className="relative min-w-0 sm:col-span-2"><span className="sr-only">Buscar item</span><Search aria-hidden="true" size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted" /><input aria-label="Buscar item" type="search" value={busca} onChange={(e) => { setBusca(e.target.value); pagination.resetPage() }} placeholder="Nome, código, fabricante ou modelo" className={`${filterInputClass} pl-8`} /></label>
     </FilterBar>
 
     <DataTable
@@ -111,6 +126,7 @@ export function EstoqueItensPage() {
         action: filtrando ? <button type="button" onClick={limpar} className="text-xs font-semibold text-primary underline">Limpar filtros</button> : isAdmin ? <PageAction onClick={() => setCriando(true)} fullWidthMobile>Cadastrar item</PageAction> : undefined,
       }}
     />
+    <Pagination className="border-t border-border" page={pagination.page} size={pagination.size} total={itens.total} onPageChange={pagination.setPage} onSizeChange={pagination.setSize} />
     {saldos.isError ? <p role="alert" className="mt-3 text-xs text-text-muted">Não foi possível carregar os saldos.</p> : null}
 
     {criando && <ItemForm onClose={() => setCriando(false)} />}
