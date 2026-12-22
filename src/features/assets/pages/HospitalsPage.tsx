@@ -7,6 +7,7 @@ import { FilterBar, filterInputClass } from '@/components/ui/FilterBar'
 import { Pagination } from '@/components/ui/Pagination'
 import { usePageClamp, usePaginationParams } from '@/hooks/usePaginationParams'
 import { useListaServidor } from '@/hooks/useListaServidor'
+import { termoDeBuscaComCnpj } from '@/lib/busca-cnpj'
 import { DataTable, type DataColumn } from '@/components/ui/DataTable'
 import type { Hospital } from '../types'
 import { hospitalKey } from '../api/assets'
@@ -19,8 +20,8 @@ export function HospitalsPage() {
   const navigate = useNavigate()
   const [busca, setBusca] = useState('')
   const pagination = usePaginationParams()
-  // Busca (q) e página no servidor; com backend antigo a tela filtra e pagina aqui, como a lista já vinha inteira.
-  const { itens: data, total, pronto, isLoading, isError, refetch } = useListaServidor<Hospital>({ queryKey: [...hospitalKey, 'pagina'], path: '/hospitais', busca, page: pagination.page, size: pagination.size, textoDe: textoDoHospital })
+  // Busca (q) e página no servidor (CNPJ com máscara vai só com os dígitos, como fica guardado); com backend antigo a tela filtra e pagina aqui, como a lista já vinha inteira.
+  const { itens: data, total, pronto, isLoading, isError, refetch } = useListaServidor<Hospital>({ queryKey: [...hospitalKey, 'pagina'], path: '/hospitais', busca: termoDeBuscaComCnpj(busca), page: pagination.page, size: pagination.size, textoDe: textoDoHospital })
   usePageClamp(pagination, total, pronto)
   const metrics = useHospitalMetrics(data)
   const [editing, setEditing] = useState<Hospital | null>(null)

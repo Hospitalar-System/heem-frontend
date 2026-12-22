@@ -71,4 +71,25 @@ describe('Hospitais: busca e paginação no servidor', () => {
     expect(await screen.findByText('Nenhum hospital encontrado')).toBeInTheDocument()
     expect(screen.queryByText('Nenhum hospital cadastrado')).not.toBeInTheDocument()
   })
+
+  it('CNPJ digitado com máscara vai ao servidor só com os dígitos, e o campo mantém o que foi digitado', async () => {
+    vi.mocked(apiClient.get).mockImplementation((async (url: string) => ({ data: url === '/hospitais' ? [hospital(1)] : [], headers: { 'x-total-count': '1' } })) as never)
+    const user = userEvent.setup()
+    abrir()
+    await screen.findAllByText('Hospital 1')
+    const campo = screen.getByRole('searchbox', { name: 'Buscar hospital' })
+    await user.type(campo, '00.000.000/0001-91')
+    await waitFor(() => expect(apiClient.get).toHaveBeenCalledWith('/hospitais', { params: { q: '00000000000191', pagina: 0, tamanho: 10 } }))
+    expect(campo).toHaveValue('00.000.000/0001-91')
+  })
+
+  it('backend antigo: CNPJ com máscara também acha o hospital pelo CNPJ guardado só com dígitos', async () => {
+    const todos = [{ id: 'h1', nome: 'Hospital Um', cnpj: '00000000000191', contratoNumero: null }, { id: 'h2', nome: 'Hospital Dois', cnpj: '11222333000155', contratoNumero: null }]
+    vi.mocked(apiClient.get).mockImplementation((async (url: string) => ({ data: url === '/hospitais' ? todos : [], headers: {} })) as never)
+    const user = userEvent.setup()
+    abrir()
+    expect(await screen.findByText('Mostrando 1–2 de 2')).toBeInTheDocument()
+    await user.type(screen.getByRole('searchbox', { name: 'Buscar hospital' }), '11.222.333/0001-55')
+    expect(await screen.findByText('Mostrando 1–1 de 1')).toBeInTheDocument()
+  })
 })
