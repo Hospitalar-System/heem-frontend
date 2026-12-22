@@ -10,13 +10,17 @@ import { DataTable, type DataColumn } from '@/components/ui/DataTable'
 import { StatusBadge } from '@/components/ui/StatusBadge'
 import { useTenantUsers } from '@/features/tenants-users/api/users'
 import { AvisoDeLocal } from '../components/AvisoDeLocal'
-import { caminhoDoLocal, formatQtd, useItensEstoque, useLocaisEstoque, useRetiradas } from '../api/estoque'
+import { Pagination } from '@/components/ui/Pagination'
+import { usePageClamp, usePaginationParams } from '@/hooks/usePaginationParams'
+import { useListaServidor } from '@/hooks/useListaServidor'
+import { caminhoDoLocal, estoqueKey, formatQtd, useItensEstoque, useLocaisEstoque } from '../api/estoque'
 import { EstoqueNav } from '../components/EstoqueNav'
 import { useEhAdminEstoque } from '../components/estoque-ui'
 import { DevolucaoModal, RetiradaModal } from '../components/RetiradaModals'
 import { FinalidadeLink } from '../components/MovimentacoesTabela'
 import type { Retirada } from '../types'
 
+const semTexto = () => ''
 const dataHora = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
 
 /** Story 30.4: retiradas e o que está com cada técnico até a devolução. Admin vê todas; o técnico, as dele e as do escopo. */
@@ -28,7 +32,10 @@ export function EstoqueRetiradasPage() {
   const [devolvendo, setDevolvendo] = useState<Retirada | null>(null)
   const [params] = useSearchParams()
   const localId = params.get('localId') ?? ''
-  const retiradas = useRetiradas({ pendentes: soPendentes, tecnicoId: tecnicoId || undefined, localId: localId || undefined })
+  const pagination = usePaginationParams()
+  // Página no servidor (pagina, tamanho); com backend antigo a tela pagina aqui mesmo, como a lista já vinha inteira.
+  const retiradas = useListaServidor<Retirada>({ queryKey: [...estoqueKey, 'retiradas-pagina'], path: '/estoque/retiradas', params: { pendentes: soPendentes ? true : undefined, tecnicoId: tecnicoId || undefined, localId: localId || undefined }, page: pagination.page, size: pagination.size, textoDe: semTexto })
+  usePageClamp(pagination, retiradas.total, retiradas.pronto)
   const itens = useItensEstoque()
   const locais = useLocaisEstoque()
   const usuarios = useTenantUsers()
@@ -48,13 +55,13 @@ export function EstoqueRetiradasPage() {
   return <AdminPageShell help="estoque" tabs={<EstoqueNav />} title="Retiradas" subtitle="O que saiu do estoque, com quem está e para quê" action={<PageAction onClick={() => setNova(true)} collapseLabelOnMobile>Nova retirada</PageAction>}>
     <AvisoDeLocal localId={localId} mapa={mapaLocais} />
     <FilterBar label="Filtros de retiradas" className="mb-4">
-      {isAdmin ? <label className="min-w-0"><span className="sr-only">Filtrar por técnico</span><Select size="sm" aria-label="Filtrar por técnico" value={tecnicoId} onChange={setTecnicoId} options={[{ value: '', label: 'Todos os técnicos' }, ...tecnicos.map((u) => ({ value: u.id, label: u.nome }))]} /></label> : null}
-      <Checkbox label="Só pendentes de devolução" checked={soPendentes} onCheckedChange={setSoPendentes} containerClassName="h-9 justify-center whitespace-nowrap rounded-md border border-border bg-bg px-3 text-xs text-text-primary sm:col-span-2" />
+      {isAdmin ? <label className="min-w-0"><span className="sr-only">Filtrar por técnico</span><Select size="sm" aria-label="Filtrar por técnico" value={tecnicoId} onChange={(valor) => { setTecnicoId(valor); pagination.resetPage() }} options={[{ value: '', label: 'Todos os técnicos' }, ...tecnicos.map((u) => ({ value: u.id, label: u.nome }))]} /></label> : null}
+      <Checkbox label="Só pendentes de devolução" checked={soPendentes} onCheckedChange={(valor) => { setSoPendentes(valor); pagination.resetPage() }} containerClassName="h-9 justify-center whitespace-nowrap rounded-md border border-border bg-bg px-3 text-xs text-text-primary sm:col-span-2" />
     </FilterBar>
     <DataTable
       label="Retiradas do estoque"
       columns={columns}
-      rows={retiradas.data ?? []}
+      rows={retiradas.itens}
       getRowId={(r) => r.id}
       rowLabel={(r) => itemPorId.get(r.itemId)?.nome ?? 'Retirada'}
       rowActions={(r) => r.voltaAoEstoque && Number(r.pendente) > 0 ? [{ label: 'Devolver', icon: <Undo2 size={14} />, onSelect: () => setDevolvendo(r) }] : []}
@@ -69,6 +76,7 @@ export function EstoqueRetiradasPage() {
       error={retiradas.isError ? { message: 'Não foi possível carregar as retiradas.', onRetry: () => void retiradas.refetch() } : null}
       empty={{ icon: <PackageMinus />, title: soPendentes ? 'Nada pendente de devolução' : 'Nenhuma retirada', description: soPendentes ? 'Peças provisórias e equipamentos reserva retirados aparecem aqui até voltarem ao estoque.' : 'As retiradas aparecem aqui com quem retirou e para quê.' }}
     />
+    <Pagination className="border-t border-border" page={pagination.page} size={pagination.size} total={retiradas.total} onPageChange={pagination.setPage} onSizeChange={pagination.setSize} />
     {nova && <RetiradaModal onClose={() => setNova(false)} />}
     {devolvendo && <DevolucaoModal retirada={devolvendo} item={itemPorId.get(devolvendo.itemId)} onClose={() => setDevolvendo(null)} />}
   </AdminPageShell>
