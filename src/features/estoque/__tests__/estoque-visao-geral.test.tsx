@@ -240,7 +240,7 @@ describe('Epic 36 web: visão geral do estoque (Story 36.2)', () => {
     comoAdmin()
     renderAt('/estoque/itens?localId=local-demo-sl&abaixoDoMinimo=true')
     await screen.findByRole('table', { name: 'Itens do estoque' })
-    await waitFor(() => expect(apiClient.get).toHaveBeenCalledWith('/estoque/itens', { params: { ativo: true, localId: 'local-demo-sl', abaixoDoMinimo: true } }))
+    await waitFor(() => expect(apiClient.get).toHaveBeenCalledWith('/estoque/itens', { params: { ativo: true, localId: 'local-demo-sl', abaixoDoMinimo: true, pagina: 0, tamanho: 25 } }))
     expect(screen.getByRole('checkbox', { name: 'Abaixo do mínimo' })).toBeChecked()
   })
 })
