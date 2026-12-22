@@ -15,6 +15,7 @@ import { usePageClamp, usePaginationParams } from '@/hooks/usePaginationParams'
 import { Select } from '@/components/ui/Select'
 import { Checkbox } from '@/components/ui/Checkbox'
 import { Badge } from '@/components/ui/Badge'
+import { LISTA_VAZIA, soMinusculo, useFiltroLocal } from '@/hooks/useFiltroLocal'
 
 const inputClass = 'h-9 w-full rounded-md border border-border bg-bg px-3 text-xs text-text-primary outline-none focus:border-primary focus:ring-2 focus:ring-primary/20'
 const initialItem = { descricao: '', tipo: '', unidade: '', obrigatorio: false }
@@ -53,10 +54,7 @@ export function ChecklistsPage() {
   const items = useMemo(() => [...(itemsQuery.data ?? [])].sort((a, b) => a.ordem - b.ordem), [itemsQuery.data])
   usePageClamp(pagination, checklists.data?.total, !checklists.isPlaceholderData)
   const selectedItem = items.find((item) => item.id === selectedItemId)
-  const visibleChecklists = useMemo(() => {
-    const term = search.trim().toLocaleLowerCase('pt-BR')
-    return (pageChecklists ?? []).filter((item) => item.nome.toLocaleLowerCase('pt-BR').includes(term))
-  }, [pageChecklists, search])
+  const visibleChecklists = useFiltroLocal(pageChecklists ?? LISTA_VAZIA, (item) => item.nome, search, soMinusculo)
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),

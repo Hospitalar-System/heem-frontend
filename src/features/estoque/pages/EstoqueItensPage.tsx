@@ -17,8 +17,8 @@ import { PedirCompraModal } from '@/features/compras/components/RequisicaoFormMo
 import { EntradaModal, TransferenciaModal } from '../components/MovimentoModals'
 import { RetiradaModal } from '../components/RetiradaModals'
 import type { CategoriaItem, ItemEstoque } from '../types'
+import { LISTA_VAZIA, useFiltroLocal } from '@/hooks/useFiltroLocal'
 
-const foldText = (value: string) => value.normalize('NFD').replace(/[̀-ͯ]/g, '').toLocaleLowerCase('pt-BR')
 const situacoes = [{ value: 'ativos', label: 'Ativos' }, { value: 'inativos', label: 'Inativos' }, { value: '', label: 'Todos' }]
 
 export function EstoqueItensPage() {
@@ -49,10 +49,7 @@ export function EstoqueItensPage() {
   }
   const mapaLocais = useMemo(() => new Map((locais.data ?? []).map((l) => [l.id, l])), [locais.data])
   const totais = useMemo(() => saldoTotalPorItem(saldos.data ?? []), [saldos.data])
-  const linhas = useMemo(() => {
-    const termo = foldText(busca.trim())
-    return (itens.data ?? []).filter((i) => !termo || foldText(`${i.nome} ${i.codigoInterno ?? ''} ${i.fabricante ?? ''} ${i.modelo ?? ''}`).includes(termo))
-  }, [itens.data, busca])
+  const linhas = useFiltroLocal(itens.data ?? LISTA_VAZIA, (i) => `${i.nome} ${i.codigoInterno ?? ''} ${i.fabricante ?? ''} ${i.modelo ?? ''}`, busca)
   const filtrando = Boolean(categoria || localId || soAbaixo || busca || situacao !== 'ativos')
   const limpar = () => { setCategoria(''); setLocalId(''); setSoAbaixo(false); setBusca(''); setSituacao('ativos') }
 
