@@ -3,9 +3,9 @@ import { parseDate, formatBr } from '@/components/ui/civil-date'
 import { DataTable, type DataColumn, type DataTableProps } from '@/components/ui/DataTable'
 import type { Equipment } from '../types'
 import { EquipmentStateBadge } from './EquipmentStateBadge'
-import { RecurrenceIcon } from './RecurrenceBadge'
+import { RecurrenceBadge, RecurrenceIcon } from './RecurrenceBadge'
 import { formatLastMaintenance } from '../utils/last-maintenance'
-import { EmprestimoIcon } from './EmprestimoBadge'
+import { EmprestimoBadge, EmprestimoIcon } from './EmprestimoBadge'
 import { EquipmentThumb } from './EquipmentPhotoSection'
 
 export function DocumentsIndicator({ vencidos, vencendo, proximaValidade }: { vencidos?: number | null; vencendo?: number | null; proximaValidade?: string | null }) {
@@ -50,6 +50,22 @@ export function EquipmentListTable({ items, sectorNameById, isLoading, error, em
     rows={items}
     getRowId={(item) => item.id}
     onRowClick={(item) => navigate(`/assets/${item.id}`)}
+    // Celular: cartão com tudo à vista (sem rolar). Selos de texto, não os ícones da tabela: o cartão inteiro é um botão.
+    mobileCard={(item) => <>
+      <span className="flex items-start gap-2.5">
+        <EquipmentThumb equipmentId={item.id} nome={item.nome} fotoVersao={item.fotoVersao} />
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-sm font-semibold text-text-primary">{item.nome}</span>
+          <span className="block truncate text-[11px] text-text-muted">{[item.codigo, item.categoriaNome, item.modelo].filter(Boolean).join(' · ')}</span>
+          <span className="block truncate text-[11px] text-text-muted">{sectorNameById.get(item.setorId) ?? '—'}</span>
+        </span>
+      </span>
+      <span className="mt-2 flex flex-wrap items-center gap-1.5">
+        <EquipmentStateBadge state={item.statusCicloVida} />
+        <RecurrenceBadge recurrence={item.reincidencia} />
+        {item.emprestimo ? <EmprestimoBadge compact emprestimo={item.emprestimo} /> : null}
+      </span>
+    </>}
     rowProps={(item) => ({ role: 'link', 'aria-label': `Abrir ${item.codigo}, ${item.nome}` })}
     isLoading={isLoading}
     loadingLabel="Carregando equipamentos"
