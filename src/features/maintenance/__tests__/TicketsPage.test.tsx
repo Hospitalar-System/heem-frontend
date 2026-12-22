@@ -89,6 +89,11 @@ describe('TicketsPage', () => {
     const row = screen.getAllByRole('row').find((candidate) => within(candidate).queryByText('Falha pausada')) as HTMLElement
     expect(within(row).getByText('Pausado')).toBeInTheDocument()
     expect(row).toHaveTextContent(/Aguardando orçamento · parado há \d+ d · por Rafael/)
+    // o aviso mora na coluna Status (sob o selo), não na do chamado; a descrição fica em uma linha (truncate) com o texto no title
+    const celulaStatus = within(row).getByRole('cell', { name: /^Pausado/ })
+    expect(within(celulaStatus).getByText(/Aguardando orçamento · parado há \d+ d · por Rafael/)).toBeInTheDocument()
+    expect(within(row).getByText('Falha pausada')).toHaveClass('truncate')
+    expect(within(row).getByText('Falha pausada')).toHaveAttribute('title', 'Falha pausada')
     expect(within(row).queryByRole('button', { name: 'Gerar OT corretiva' })).not.toBeInTheDocument()
     await chooseOption(userEvent.setup(), 'Filtrar por status', 'Pausado')
     expect(await screen.findByText('Falha pausada')).toBeInTheDocument()

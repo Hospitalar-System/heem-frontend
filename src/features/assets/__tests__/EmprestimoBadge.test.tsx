@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import { EmprestimoBadge } from '../components/EmprestimoBadge'
+import { EmprestimoBadge, EmprestimoIcon } from '../components/EmprestimoBadge'
 
 describe('EmprestimoBadge (Story 24.6)', () => {
   it('emprestado até a data prevista', () => {
@@ -27,5 +27,21 @@ describe('EmprestimoBadge (Story 24.6)', () => {
     expect(screen.getByText('Emprestado até 15/12')).toBeInTheDocument()
     rerender(<EmprestimoBadge compact emprestimo={{ movimentacaoId: 'm', devolucaoPrevista: null, atrasado: false, diasDeAtraso: 0 }} />)
     expect(screen.getByText('Emprestado')).toBeInTheDocument()
+  })
+})
+
+describe('EmprestimoIcon (lista de equipamentos)', () => {
+  it('ícone azul com o texto completo no nome acessível; vermelho quando atrasado', () => {
+    const { rerender } = render(<EmprestimoIcon emprestimo={{ movimentacaoId: 'm', devolucaoPrevista: '2026-12-15', atrasado: false, diasDeAtraso: 0 }} />)
+    expect(screen.getByRole('button', { name: 'Emprestado até 15/12' })).toBeInTheDocument()
+    expect(screen.getByTestId('emprestimo-icone')).toHaveClass('text-info')
+    rerender(<EmprestimoIcon emprestimo={{ movimentacaoId: 'm', devolucaoPrevista: '2026-11-28', atrasado: true, diasDeAtraso: 3 }} />)
+    expect(screen.getByRole('button', { name: 'Em atraso desde 28/11 (3 dias)' })).toBeInTheDocument()
+    expect(screen.getByTestId('emprestimo-icone')).toHaveClass('text-danger')
+  })
+
+  it('nada sem empréstimo', () => {
+    const { container } = render(<EmprestimoIcon emprestimo={null} />)
+    expect(container).toBeEmptyDOMElement()
   })
 })

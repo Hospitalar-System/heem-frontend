@@ -148,12 +148,19 @@ export function TicketsPage() {
   const ticketColumns: DataColumn<Ticket>[] = [
     { key: 'chamado', header: 'Chamado', essential: true, className: 'min-w-[260px] max-w-[400px]', cell: (ticket) => <>
       <Link to={`/tickets/${ticket.id}`} aria-label={`Abrir chamado ${ticketCode(ticket)}`} className="whitespace-nowrap text-sm font-semibold text-text-primary outline-none hover:text-primary focus-visible:ring-2 focus-visible:ring-primary">Chamado {ticketCode(ticket)}</Link>
-      <p title={ticket.descricao || undefined} className="mt-0.5 line-clamp-2 text-xs leading-5 text-text-secondary">{ticket.descricao || 'Sem descrição'}</p>
-      {canonicalStatus(ticket.status) === 'PAUSADO' ? <p className="mt-0.5 text-[11px] leading-4 text-text-muted">{pauseReasonLabel(ticket.pausaMotivo)}{ticket.pausadoEm ? ` · parado ${pausedFor(ticket.pausadoEm)}` : ''}{ticket.pausadoPorNome ? ` · por ${ticket.pausadoPorNome}` : ''}</p> : null}
-      {ticket.aguardandoOrcamento ? <p className="mt-1"><StatusBadge tone="warning">Aguardando aprovação de orçamento</StatusBadge></p> : null}
+      <p title={ticket.descricao || undefined} className="mt-0.5 truncate text-xs leading-5 text-text-secondary">{ticket.descricao || 'Sem descrição'}</p>
     </> },
     { key: 'severidade', header: 'Severidade', cell: (ticket) => <StatusBadge tone={severityTone(ticket.severidade)}>{severityText[ticket.severidade] ?? 'Severidade não informada'}</StatusBadge> },
-    { key: 'status', header: 'Status', cell: (ticket) => { const status = canonicalStatus(ticket.status); return <StatusBadge tone={ticketStatusTone(ticket.status)}>{statusText[status] ?? ticket.status}</StatusBadge> } },
+    { key: 'status', header: 'Status', className: 'max-w-[240px]', cell: (ticket) => {
+      const status = canonicalStatus(ticket.status)
+      const pausa = status === 'PAUSADO' ? `${pauseReasonLabel(ticket.pausaMotivo)}${ticket.pausadoEm ? ` · parado ${pausedFor(ticket.pausadoEm)}` : ''}${ticket.pausadoPorNome ? ` · por ${ticket.pausadoPorNome}` : ''}` : null
+      // Os avisos que moravam na coluna Chamado ficam sob o selo, em uma linha só (texto completo no title), para as linhas terem a mesma altura.
+      return <span className="flex min-w-0 flex-col items-start gap-0.5">
+        <StatusBadge tone={ticketStatusTone(ticket.status)}>{statusText[status] ?? ticket.status}</StatusBadge>
+        {pausa ? <span title={pausa} className="block max-w-full truncate text-[11px] leading-4 text-text-muted">{pausa}</span> : null}
+        {ticket.aguardandoOrcamento ? <span title="Aguardando aprovação de orçamento" className="block max-w-full truncate text-[11px] font-medium leading-4 text-warning">Aguardando aprovação de orçamento</span> : null}
+      </span>
+    } },
     { key: 'sla', header: 'SLA', cell: (ticket) => ticket.slaStatus ? <TicketSlaBadge status={ticket.slaStatus} /> : <span className="text-text-muted" aria-label="Sem SLA">—</span> },
     { key: 'equipamento', header: 'Equipamento', menuLabel: 'Equipamento e local', className: 'w-full min-w-[160px] max-w-0', cell: (ticket) => {
       const equip = equipmentById.get(ticket.equipamentoId)
