@@ -7,6 +7,7 @@ import { RecurrenceBadge, RecurrenceIcon } from './RecurrenceBadge'
 import { formatLastMaintenance } from '../utils/last-maintenance'
 import { EmprestimoBadge, EmprestimoIcon } from './EmprestimoBadge'
 import { EquipmentThumb } from './EquipmentPhotoSection'
+import { AlertaItemIcon } from '@/features/estoque/components/AlertaItemIcon'
 
 export function DocumentsIndicator({ vencidos, vencendo, proximaValidade }: { vencidos?: number | null; vencendo?: number | null; proximaValidade?: string | null }) {
   const expired = vencidos ?? 0
@@ -16,14 +17,8 @@ export function DocumentsIndicator({ vencidos, vencendo, proximaValidade }: { ve
   const expiredText = `${expired} ${expired === 1 ? 'vencido' : 'vencidos'}`
   const expiringText = `${expiring} vencendo`
   const nextText = next ? formatBr(next) : null
-  const label = [expired > 0 ? expiredText : null, expiring > 0 ? expiringText : null, nextText ? `próxima validade ${nextText}` : null].filter(Boolean).join(', ')
-  return <span className="flex flex-col gap-0.5" role="group" aria-label={`Documentos: ${label}`}>
-    <span className="flex flex-wrap gap-x-2 font-semibold">
-      {expired > 0 ? <span className="text-danger">{expiredText}</span> : null}
-      {expiring > 0 ? <span className="text-warning">{expiringText}</span> : null}
-    </span>
-    {nextText ? <span className="text-[11px] text-text-muted">Próx.: {nextText}</span> : null}
-  </span>
+  const linhas = [expired > 0 ? expiredText : null, expiring > 0 ? expiringText : null, nextText ? `Próxima validade ${nextText}` : null].filter((l): l is string => Boolean(l))
+  return <span data-testid="documentos-aviso" className="inline-flex"><AlertaItemIcon linhas={linhas} vermelho={expired > 0} contador={expired + expiring} /></span>
 }
 
 type EquipmentListTableProps = Pick<DataTableProps<Equipment>, 'isLoading' | 'error' | 'empty' | 'sort' | 'onSortChange' | 'pagination'> & { items: Equipment[]; sectorNameById: Map<string, string> }

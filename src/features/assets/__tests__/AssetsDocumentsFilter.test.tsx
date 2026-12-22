@@ -91,15 +91,14 @@ describe('AssetsPage documents filter and indicator', () => {
   it('shows expired, expiring and next validity per row; dash when none or fields are missing', async () => {
     render(<AssetsPage />, { wrapper: wrapperAt('/assets') })
     const withExpired = await screen.findByRole('link', { name: 'Abrir EQ-1, Com vencidos' })
-    expect(within(withExpired).getByText('2 vencidos')).toHaveClass('text-danger')
-    expect(within(withExpired).getByText('1 vencendo')).toHaveClass('text-warning')
-    expect(within(withExpired).getByText('Próx.: 01/10/2026')).toBeInTheDocument()
-    expect(within(withExpired).getByLabelText('Documentos: 2 vencidos, 1 vencendo, próxima validade 01/10/2026')).toBeInTheDocument()
+    const aviso = within(withExpired).getByRole('button', { name: '2 vencidos. 1 vencendo. Próxima validade 01/10/2026' })
+    // eslint-disable-next-line testing-library/no-node-access
+    expect(aviso.querySelector('svg')).toHaveClass('text-danger')
 
     const onlyExpiring = screen.getByRole('link', { name: 'Abrir EQ-2, Só vencendo' })
-    expect(within(onlyExpiring).queryByText(/vencidos?$/)).not.toBeInTheDocument()
-    expect(within(onlyExpiring).getByText('3 vencendo')).toBeInTheDocument()
-    expect(within(onlyExpiring).getByText('Próx.: 05/11/2026')).toBeInTheDocument()
+    const avisoVencendo = within(onlyExpiring).getByRole('button', { name: '3 vencendo. Próxima validade 05/11/2026' })
+    // eslint-disable-next-line testing-library/no-node-access
+    expect(avisoVencendo.querySelector('svg')).toHaveClass('text-warning')
 
     for (const name of ['Abrir EQ-3, Sem documentos', 'Abrir EQ-4, Campos ausentes']) {
       expect(within(screen.getByRole('link', { name })).getByLabelText('Sem documentos com atenção')).toHaveTextContent('—')
