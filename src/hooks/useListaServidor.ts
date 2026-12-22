@@ -61,5 +61,7 @@ export function useListaServidor<T>({ queryKey, path, params = {}, busca = '', p
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [resposta, legado, alvo, page, size])
 
-  return { ...query, itens: itens as T[], total, pronto: !query.isPlaceholderData }
+  // `pronto`: o total já é o da página pedida (não é o 0 do carregamento inicial nem o da página anterior);
+  // sem isso o clamp joga um link direto (?pagina=3) de volta para a página 1 enquanto a lista carrega.
+  return { ...query, itens: itens as T[], total, pronto: query.data !== undefined && !query.isPlaceholderData }
 }
