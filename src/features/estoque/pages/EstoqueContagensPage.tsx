@@ -9,11 +9,15 @@ import { Field, Modal } from '@/components/ui/Modal'
 import { Select } from '@/components/ui/Select'
 import { DataTable, type DataColumn } from '@/components/ui/DataTable'
 import { StatusBadge } from '@/components/ui/StatusBadge'
-import { caminhoDoLocal, getEstoqueErrorMessage, STATUS_CONTAGEM_LABEL, TOM_CONTAGEM, useAbrirContagem, useContagens, useLocaisEstoque } from '../api/estoque'
+import { Pagination } from '@/components/ui/Pagination'
+import { usePageClamp, usePaginationParams } from '@/hooks/usePaginationParams'
+import { useListaServidor } from '@/hooks/useListaServidor'
+import { caminhoDoLocal, estoqueKey, getEstoqueErrorMessage, STATUS_CONTAGEM_LABEL, TOM_CONTAGEM, useAbrirContagem, useLocaisEstoque } from '../api/estoque'
 import { EstoqueNav } from '../components/EstoqueNav'
 import { inputClass, primaryButton, secondaryButton, useEhAdminEstoque } from '../components/estoque-ui'
 import type { Contagem, StatusContagem } from '../types'
 
+const semTexto = () => ''
 const dataHora = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
 
 
@@ -25,7 +29,10 @@ export function EstoqueContagensPage() {
   // Story 36.2: a ação rápida da visão geral abre a janela de nova contagem (?nova=1).
   const [params] = useSearchParams()
   const [abrindo, setAbrindo] = useState(isAdmin && params.get('nova') === '1')
-  const contagens = useContagens({ status: status || undefined })
+  const pagination = usePaginationParams()
+  // Página no servidor (pagina, tamanho); com backend antigo a tela pagina aqui mesmo, como a lista já vinha inteira.
+  const contagens = useListaServidor<Contagem>({ queryKey: [...estoqueKey, 'contagens-pagina'], path: '/estoque/contagens', params: { status: status || undefined }, page: pagination.page, size: pagination.size, textoDe: semTexto })
+  usePageClamp(pagination, contagens.total, contagens.pronto)
   const locais = useLocaisEstoque()
   const mapa = useMemo(() => new Map((locais.data ?? []).map((l) => [l.id, l])), [locais.data])
 
@@ -38,12 +45,12 @@ export function EstoqueContagensPage() {
 
   return <AdminPageShell help="estoque" tabs={<EstoqueNav />} title="Contagens de inventário" subtitle="Contar o que está na prateleira e acertar as diferenças" action={isAdmin ? <PageAction onClick={() => setAbrindo(true)} collapseLabelOnMobile>Nova contagem</PageAction> : null}>
     <FilterBar label="Filtros de contagens" className="mb-4">
-      <label className="min-w-0"><span className="sr-only">Filtrar por situação</span><Select size="sm" aria-label="Filtrar por situação" value={status} onChange={setStatus} options={[{ value: '', label: 'Todas as situações' }, ...(Object.keys(STATUS_CONTAGEM_LABEL) as StatusContagem[]).map((s) => ({ value: s, label: STATUS_CONTAGEM_LABEL[s] }))]} /></label>
+      <label className="min-w-0"><span className="sr-only">Filtrar por situação</span><Select size="sm" aria-label="Filtrar por situação" value={status} onChange={(valor) => { setStatus(valor); pagination.resetPage() }} options={[{ value: '', label: 'Todas as situações' }, ...(Object.keys(STATUS_CONTAGEM_LABEL) as StatusContagem[]).map((s) => ({ value: s, label: STATUS_CONTAGEM_LABEL[s] }))]} /></label>
     </FilterBar>
     <DataTable
       label="Contagens de inventário"
       columns={columns}
-      rows={contagens.data ?? []}
+      rows={contagens.itens}
       getRowId={(c) => c.id}
       rowLabel={(c) => caminhoDoLocal(c.localId, mapa)}
       onRowClick={(c) => navigate(`/estoque/contagens/${c.id}`)}
@@ -58,6 +65,7 @@ export function EstoqueContagensPage() {
       error={contagens.isError ? { message: 'Não foi possível carregar as contagens.', onRetry: () => void contagens.refetch() } : null}
       empty={{ icon: <ClipboardList />, title: 'Nenhuma contagem', description: 'Abra a contagem de um local para conferir o saldo do sistema com o que está na prateleira.', action: isAdmin ? <PageAction onClick={() => setAbrindo(true)} fullWidthMobile>Abrir contagem</PageAction> : undefined }}
     />
+    <Pagination className="border-t border-border" page={pagination.page} size={pagination.size} total={contagens.total} onPageChange={pagination.setPage} onSizeChange={pagination.setSize} />
     {abrindo && <AbrirContagemModal onClose={() => setAbrindo(false)} onAberta={(c) => navigate(`/estoque/contagens/${c.id}`)} />}
   </AdminPageShell>
 }
