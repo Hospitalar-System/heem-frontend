@@ -1,4 +1,4 @@
-import { HandHelping } from 'lucide-react'
+import { ArrowLeft, ArrowRight } from 'lucide-react'
 import { Badge } from '@/components/ui/Badge'
 import { IconTooltip } from '@/components/ui/IconTooltip'
 import type { EquipmentLoan } from '../types'
@@ -30,10 +30,10 @@ export function EmprestimoBadge({ emprestimo, compact = false }: { emprestimo?: 
 }
 
 /**
- * Na lista de equipamentos: só um ícone ao lado do estado (azul; vermelho se atrasado), no mesmo padrão do selo de
+ * Na lista de equipamentos: só uma seta ao lado do estado (azul para a direita se emprestado; vermelha para a esquerda se atrasado), no mesmo padrão do selo de
  * reincidência, com o texto completo no tooltip (hover, foco e toque) e no nome acessível. Nada sem empréstimo.
  */
 export function EmprestimoIcon({ emprestimo }: { emprestimo?: EquipmentLoan | null }) {
   if (!emprestimo) return null
-  return <IconTooltip label={emprestimoTexto(emprestimo)}><HandHelping aria-hidden data-testid="emprestimo-icone" size={15} strokeWidth={2.25} className={emprestimo.atrasado ? 'text-danger' : 'text-info'} /></IconTooltip>
+  return <IconTooltip label={emprestimoTexto(emprestimo)}>{emprestimo.atrasado ? <ArrowLeft aria-hidden data-testid="emprestimo-icone" size={15} strokeWidth={2.25} className="text-danger" /> : <ArrowRight aria-hidden data-testid="emprestimo-icone" size={15} strokeWidth={2.25} className="text-info" />}</IconTooltip>
 }

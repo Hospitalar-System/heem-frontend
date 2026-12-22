@@ -1,5 +1,5 @@
-import { Maximize2, Menu, Minimize2, Plus, Search, X } from 'lucide-react'
-import { useRef, useState, useSyncExternalStore } from 'react'
+import { Menu, Plus, X } from 'lucide-react'
+import { useState, useSyncExternalStore } from 'react'
 import { Link } from 'react-router-dom'
 import { ThemeSwitcher } from '@/app/ThemeSwitcher'
 import { useBodyScrollLock } from '@/components/ui/useBodyScrollLock'
@@ -17,11 +17,9 @@ import { NotificationsPopover } from '../components/NotificationsPopover'
 import { RecentTicketsTable } from '../components/RecentTicketsTable'
 import { WorkOrdersChart } from '../components/WorkOrdersChart'
 import { AdminExtras } from '../panel/AdminExtras'
-import { useFullscreen } from '../panel/fullscreen'
 import { DashboardContractError, isDashboardSummaryEmpty } from '../types'
 
 export function DashboardPage() {
-  const [search, setSearch] = useState('')
   const [mobileNavOpen, setMobileNavOpen] = useState(false)
   const { collapsed, toggleCollapsed } = useSidebarPreference()
   useBodyScrollLock(mobileNavOpen)
@@ -30,14 +28,11 @@ export function DashboardPage() {
   const isAdmin = auth.user?.roles.includes('admin_cliente') ?? false
   const dashboard = useDashboardSummary()
   const indicators = useDashboardIndicators(isAdmin)
-  const pageRef = useRef<HTMLElement>(null)
-  const fullscreen = useFullscreen(pageRef)
-  const showFullscreen = isAdmin && fullscreen.supported
   const summary = dashboard.data
   const isEmpty = summary ? isDashboardSummaryEmpty(summary) : false
 
   return (
-    <main ref={pageRef} className="flex min-h-screen w-full bg-bg text-text-primary">
+    <main className="flex min-h-screen w-full bg-bg text-text-primary">
       <div className={`fixed inset-0 z-40 bg-bg/80 transition-opacity motion-reduce:transition-none lg:hidden ${mobileNavOpen ? 'opacity-100' : 'pointer-events-none opacity-0'}`} />
       <div className={`sticky top-0 hidden h-screen h-dvh shrink-0 self-start transition-[width] duration-200 motion-reduce:transition-none lg:flex ${collapsed ? 'w-[72px]' : 'w-[248px]'}`}>
         <DashboardSidebar collapsed={collapsed} onToggleCollapsed={toggleCollapsed} />
@@ -61,29 +56,10 @@ export function DashboardPage() {
             </button>
             <div className="min-w-0">
               <h1 className="truncate text-base font-semibold leading-5 text-text-primary">Dashboard</h1>
-              <p className="truncate text-[11px] leading-3 text-text-muted">
-                Resumo operacional
-              </p>
             </div>
           </div>
 
           <div className="flex shrink-0 items-center gap-2">
-            <label className="relative hidden h-[38px] w-[280px] xl:block">
-              <Search aria-hidden="true" className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted" size={14} />
-              <input
-                type="search"
-                aria-label="Buscar equipamento, OT ou chamado"
-                placeholder="Buscar equipamento, OT, chamado…"
-                value={search}
-                onChange={(event) => setSearch(event.target.value)}
-                className="h-full w-full rounded-md border border-border bg-surface pl-8 pr-3 text-[13px] text-text-primary outline-none placeholder:text-text-muted focus:border-primary focus:ring-2 focus:ring-primary/20"
-              />
-            </label>
-            {showFullscreen ? <>
-              <button type="button" onClick={() => void (fullscreen.active ? fullscreen.exit() : fullscreen.enter())} className="inline-flex h-[38px] items-center gap-1.5 whitespace-nowrap rounded-md border border-border bg-surface px-3 text-[11px] font-semibold text-text-primary outline-none transition hover:bg-bg focus-visible:ring-2 focus-visible:ring-primary">
-                {fullscreen.active ? <Minimize2 aria-hidden="true" size={13} /> : <Maximize2 aria-hidden="true" size={13} />} {fullscreen.active ? 'Sair da tela cheia' : 'Tela cheia'}
-              </button>
-            </> : null}
             <NotificationsPopover />
             <ThemeSwitcher />
             <Link to="/work-orders/new" className="inline-flex h-[38px] items-center gap-1.5 whitespace-nowrap rounded-md bg-primary px-3 text-[11px] font-semibold text-bg-brand outline-none transition hover:bg-primary-hover focus-visible:ring-2 focus-visible:ring-primary">
@@ -106,7 +82,7 @@ export function DashboardPage() {
                 <WorkOrdersChart data={summary.workOrdersByStatus} />
                 {isAdmin ? <MtbfBySectorChart query={indicators} windowDays={DASHBOARD_INDICATORS_WINDOW_DAYS} /> : null}
               </div>
-              <RecentTicketsTable tickets={summary.recentTickets} query={search} />
+              <RecentTicketsTable tickets={summary.recentTickets} query="" />
               {isAdmin ? <AdminExtras indicators={indicators} /> : null}
             </div>
           )}
