@@ -37,6 +37,14 @@ export function Topo({ onAgendar }: { onAgendar: Agendar }) {
     }
   }, [])
 
+  // As cores trocam com durações e atrasos diferentes (fundo da seção, cartões, abas); sem isso o fim da troca "pisca".
+  // Durante a troca as transições de cor ficam desligadas (a do ícone sol/lua continua) e voltam logo depois.
+  const trocarTema = (campo: HTMLInputElement, escuroAgora: boolean) => {
+    const raiz = campo.closest('.lpv5')
+    raiz?.classList.add('troca')
+    setMode(escuroAgora ? 'dark' : 'light')
+    window.setTimeout(() => raiz?.classList.remove('troca'), 150)
+  }
   const alternar = (id: Exclude<MenuAberto, null>) => (e: MouseEvent<HTMLButtonElement>) => {
     const rect = e.currentTarget.getBoundingClientRect()
     setEsquerda(rect.left - 26)
@@ -56,7 +64,7 @@ export function Topo({ onAgendar }: { onAgendar: Agendar }) {
         <button className="lk so" type="button" aria-expanded={aberto === 'm2'} aria-controls="m2" onClick={alternar('m2')}>Sobre o VERON<svg className="se" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></button>
         <div className="fim">
           <label className="tm">
-            <input className="sr" type="checkbox" id="tema" role="switch" aria-label="Modo escuro" checked={escuro} onChange={(e) => setMode(e.target.checked ? 'dark' : 'light')} />
+            <input className="sr" type="checkbox" id="tema" role="switch" aria-label="Modo escuro" checked={escuro} onChange={(e) => trocarTema(e.currentTarget, e.target.checked)} />
             <svg className="astro" width="26" height="26" viewBox="0 0 24 24" aria-hidden="true">
               <mask id="lua">
                 <rect width="24" height="24" fill="#fff" />

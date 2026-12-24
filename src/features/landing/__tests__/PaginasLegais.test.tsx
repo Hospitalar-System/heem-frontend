@@ -58,7 +58,8 @@ describe.each([
     const texto = container.textContent ?? ''
     expect(texto).toContain('09/11/2026')
     expect(texto).toContain('Pedro Widholzer')
-    expect(texto).toContain('pedrocostaw222@gmail.com')
+    expect(texto).toContain('contato@veronsystem.com.br')
+    expect(texto).not.toContain('gmail.com')
   })
 
   it('tem uma seção com âncora por item do índice e hierarquia h1 > h2', async () => {

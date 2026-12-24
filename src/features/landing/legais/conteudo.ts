@@ -1,4 +1,4 @@
-import { NOME_PRODUTO } from "../brand"
+import { EMAIL_CONTATO, NOME_PRODUTO } from "../brand"
 
 /** Mesma identificação gravada no servidor junto ao consentimento (`heem.leads.politica-versao`). */
 export const VERSAO_POLITICA = 'provisoria-1'
@@ -7,7 +7,7 @@ export const AVISO_PROVISORIO = `Texto provisório — aguardando revisão jurí
 
 export const DATA_ATUALIZACAO = '09/11/2026'
 const RESPONSAVEL = 'Pedro Widholzer'
-const CONTATO = 'pedrocostaw222@gmail.com'
+const CONTATO = EMAIL_CONTATO ?? 'contato@veronsystem.com.br'
 
 export interface SecaoLegal {
   id: string

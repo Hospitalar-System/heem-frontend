@@ -37,8 +37,9 @@ export function DialogoAgendar({ interesse, secao, onFechar }: DialogoAgendarPro
     else el.setAttribute('open', '')
     el.querySelector<HTMLElement>('input, select')?.focus()
     return () => {
-      if (el.open && typeof el.close === 'function') el.close()
-      origem?.focus()
+      // Só ao desmontar de verdade (o elemento já saiu do DOM): no ciclo duplo do modo estrito, fechar e devolver o foco
+      // tiraria o foco do primeiro campo e mostraria "Informe seu nome completo" logo ao abrir. Sair do DOM já fecha o modal.
+      if (!el.isConnected) origem?.focus()
     }
   }, [])
 
