@@ -1,10 +1,10 @@
 import { useEffect } from 'react'
+import { IMAGEM_OG, ROBOTS_INDEXAR, ROBOTS_NAO_INDEXAR } from './content/seo'
 
 /** URL pública do site (sem barra final). Vazia = URLs relativas. Definida por VITE_SITE_URL no build. */
 export const SITE_URL: string = String(import.meta.env.VITE_SITE_URL ?? '').trim().replace(/\/+$/, '')
 
-/** Imagem de compartilhamento PROVISÓRIA (ver assets/README.md). */
-export const IMAGEM_OG = '/og-landing.png'
+export { IMAGEM_OG }
 
 export interface DocumentHeadOptions {
   title: string
@@ -61,6 +61,7 @@ export function useDocumentHead({ title, description, path, image = IMAGEM_OG }:
     document.title = title
     const restores: Restore[] = [
       setMeta('name', 'description', description),
+      setMeta('name', 'robots', ROBOTS_INDEXAR),
       setMeta('property', 'og:type', 'website'),
       setMeta('property', 'og:locale', 'pt_BR'),
       setMeta('property', 'og:title', title),
@@ -78,4 +79,9 @@ export function useDocumentHead({ title, description, path, image = IMAGEM_OG }:
       for (const restore of restores.reverse()) restore()
     }
   }, [title, description, path, image])
+}
+
+/** Tela fora da busca (login e recuperação de senha): `noindex` além do Disallow do robots.txt; restaura ao sair. */
+export function useNoIndex() {
+  useEffect(() => setMeta('name', 'robots', ROBOTS_NAO_INDEXAR), [])
 }

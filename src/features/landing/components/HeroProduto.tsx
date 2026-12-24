@@ -18,7 +18,7 @@ export function HeroProduto({ onAgendar }: { onAgendar: Agendar }) {
           <span aria-hidden="true"><i style={{ '--d': '.23s' } as CSSProperties}>em ordem.</i></span>
         </h1>
         <div className="tx">
-          <p className="lead hin" style={{ '--d': '.35s' } as CSSProperties}>Chamados, ordens de serviço, medições e indicadores de todos os equipamentos do hospital, no computador e no celular, até sem internet.</p>
+          <p className="lead hin" style={{ '--d': '.35s' } as CSSProperties}>Engenharia clínica hospitalar: equipamentos, chamados e ordens de serviço, medições e indicadores, no computador e no celular, até sem internet.</p>
           <div className="ac hin" style={{ '--d': '.45s' } as CSSProperties}>
             <button className="bt" onClick={() => onAgendar(undefined, 'hero')}>Agendar demonstração</button>
             <Ancora className="bt b2" href="#na-pratica">Ver na prática</Ancora>
@@ -32,7 +32,7 @@ export function HeroProduto({ onAgendar }: { onAgendar: Agendar }) {
               <i></i>
               <i></i>
             </div>
-            <img alt="Dashboard do painel web, com equipamentos ativos, ordens e chamados em aberto, disponibilidade em 98,6% e tempos médios" width="1100" height="618" src={IMG.painel} />
+            <img fetchPriority="high" decoding="async" alt="Dashboard do painel web, com equipamentos ativos, ordens e chamados em aberto, disponibilidade em 98,6% e tempos médios" width="1100" height="618" src={IMG.painel} />
           </div>
         </div>
         <ul className="gar" aria-label="O que o VERON garante">

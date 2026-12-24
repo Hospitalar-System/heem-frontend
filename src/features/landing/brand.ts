@@ -4,5 +4,7 @@ export const SIGLA = 'H'
 export const TAGLINE = 'A engenharia clínica, em ordem.'
 /** E-mail público de contato (alias na Hostinger, cai na caixa do Leonardo). */
 export const EMAIL_CONTATO: string | null = 'contato@veronsystem.com.br'
-/** Descrição curta da landing para buscadores e cartões de compartilhamento (sem citar o nome do produto). */
-export const DESCRICAO_SEO = 'Equipamentos, chamados, ordens de serviço e conformidade da engenharia clínica hospitalar em um só lugar.'
+/** Como o produto se apresenta aos buscadores: o nome (palavra comum) sempre junto da categoria que queremos associar a ele. */
+export const NOME_COMPLETO = 'VERON, gestão de engenharia clínica hospitalar'
+/** Descrição da landing para buscadores e cartões de compartilhamento. */
+export const DESCRICAO_SEO = 'VERON, gestão de engenharia clínica hospitalar: equipamentos, chamados e ordens de serviço em um só lugar, no painel web e no aplicativo.'

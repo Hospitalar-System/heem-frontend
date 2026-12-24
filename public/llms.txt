@@ -1,19 +1,30 @@
-# Veron
+# VERON
 
-> Veron é uma plataforma de gestão de engenharia clínica hospitalar: equipamentos, chamados, ordens de serviço, estoque de peças, contratos e custos, com painel web e aplicativo para os técnicos em campo.
+> VERON é uma plataforma de gestão de engenharia clínica hospitalar: equipamentos, chamados, ordens de serviço, estoque de peças, contratos e custos, com painel web e aplicativo para os técnicos em campo (Android e iOS, com uso offline).
 
-O que a plataforma cobre, em linhas gerais:
+Site: https://veronsystem.com.br
+Contato: contato@veronsystem.com.br
 
-- Operação: chamados com severidade, pausa e prazo; ordens de serviço corretivas e preventivas; checklists e medições no aplicativo.
+## O que é
+
+O VERON organiza a rotina da engenharia clínica em um só lugar, do chamado ao custo:
+
+- Operação: chamados com severidade, pausa e prazo; ordens de serviço corretivas e preventivas; checklists e medições no aplicativo; etiqueta com QR code em cada equipamento.
 - Estoque e compras: estoque de peças com alerta de mínimo, requisição, cotações e nota fiscal.
-- Contratos e custos: contratos com aviso de vencimento, orçamento com decisão registrada e custo por equipamento.
-- Gestão: indicadores e relatórios para a engenharia clínica e para os hospitais atendidos.
+- Contratos e custos: contratos de manutenção com aviso de vencimento, orçamento com decisão registrada e custo por equipamento.
+- Gestão: indicadores (como disponibilidade e MTBF) e relatórios para a engenharia clínica e para os hospitais atendidos.
+
+O VERON apoia o processo de quem trabalha com normas como RDC 509/2021, NBR IEC 62353, NBR IEC 60601-1, ISO 14971, RDC 50/2002, NBR 13534 e LGPD, mas não é certificado por nenhuma delas: a conformidade continua sendo responsabilidade do estabelecimento.
+
+## Para quem
+
+Administradores, técnicos e equipes de hospitais e de prestadoras de manutenção de equipamentos médico-hospitalares. Cada pessoa vê apenas o que o seu perfil permite, e os dados de cada cliente ficam separados dos demais.
 
 ## Páginas públicas
 
-- [Início](/): apresentação do Veron e formulário para solicitar uma conversa.
-- [Sobre nós](/sobre): quem somos e o que buscamos com o produto.
-- [Política de Privacidade](/privacidade): como tratamos dados pessoais, conforme a LGPD.
-- [Termos de Uso](/termos): condições de uso do site e da plataforma.
+- [Início](https://veronsystem.com.br/): apresentação do VERON, telas, recursos, conformidade, perguntas frequentes e formulário para agendar uma demonstração.
+- [Sobre nós](https://veronsystem.com.br/sobre): quem faz o VERON e o que buscamos com o produto.
+- [Política de Privacidade](https://veronsystem.com.br/privacidade): como tratamos dados pessoais, conforme a LGPD.
+- [Termos de Uso](https://veronsystem.com.br/termos): condições de uso do site e da plataforma.
 
 As áreas do sistema (painel, chamados, ordens de serviço etc.) exigem login e não são públicas.

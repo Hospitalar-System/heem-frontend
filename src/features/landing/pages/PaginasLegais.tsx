@@ -1,9 +1,9 @@
 import { Fragment, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { NOME_PRODUTO } from '../brand'
 import { Ancora } from '../components/Ancora'
 import { LandingLayout } from '../components/LandingLayout'
 import { politicaPrivacidade, termosDeUso, type DocumentoLegal } from '../legais/conteudo'
+import { metaDaRota } from '../content/seo'
 import { useDocumentHead } from '../useDocumentHead'
 
 const PENDENTE = /(\[PENDENTE[^\]]*\])/
@@ -22,7 +22,7 @@ function comMarcas(texto: string): ReactNode {
 }
 
 function PaginaLegal({ documento, prefixo }: { documento: DocumentoLegal; prefixo: 'pv' | 'tu' }) {
-  useDocumentHead({ title: `${documento.titulo} | ${NOME_PRODUTO}`, description: documento.descricao, path: documento.path })
+  useDocumentHead(metaDaRota(documento.path))
   const id = (secao: string) => `${prefixo}-${secao}`
 
   return (

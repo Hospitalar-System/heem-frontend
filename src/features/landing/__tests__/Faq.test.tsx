@@ -48,14 +48,4 @@ describe('FAQ', () => {
     expect(within(painel).getByRole('link', { name: 'Política de Privacidade', hidden: true })).toHaveAttribute('href', '/privacidade')
     expect(painel.textContent).not.toMatch(/@|100\s*%/)
   })
-
-  it('publica a marcação estruturada só com as respostas finais', () => {
-    const { container } = montar()
-    const script = container.querySelector('script[type="application/ld+json"]')
-    const dados = JSON.parse(script?.textContent ?? '{}')
-    expect(dados['@type']).toBe('FAQPage')
-    expect(dados.mainEntity).toHaveLength(faq.length)
-    expect(dados.mainEntity[0].acceptedAnswer.text).toBe(respostaEmTexto(faq[0]))
-    expect(JSON.stringify(dados)).not.toMatch(/a definir|preço|SLA/i)
-  })
 })

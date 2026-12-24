@@ -1,7 +1,7 @@
 /* eslint-disable testing-library/no-node-access -- as metas ficam em document.head, fora da árvore acessível */
 import { render } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { useDocumentHead } from '../useDocumentHead'
+import { useDocumentHead, useNoIndex } from '../useDocumentHead'
 
 function Pagina({ titulo = 'Título da rota' }: { titulo?: string }) {
   useDocumentHead({ title: titulo, description: 'Descrição da rota', path: '/rota' })
@@ -58,5 +58,23 @@ describe('useDocumentHead', () => {
     expect(meta('og:title')).toHaveAttribute('content', 'B')
     unmount()
     expect(document.title).toBe('Sistema')
+  })
+})
+
+function Acesso() {
+  useNoIndex()
+  return null
+}
+
+describe('robots por rota', () => {
+  it('a página pública é "index, follow" e as telas de acesso "noindex, nofollow"; ao sair, volta ao que estava', () => {
+    const view = render(<Pagina />)
+    expect(meta('robots')).toHaveAttribute('content', 'index, follow')
+    view.unmount()
+    expect(meta('robots')).toBeNull()
+    const { unmount } = render(<Acesso />)
+    expect(meta('robots')).toHaveAttribute('content', 'noindex, nofollow')
+    unmount()
+    expect(meta('robots')).toBeNull()
   })
 })

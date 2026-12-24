@@ -1,20 +1,8 @@
 import { Link } from 'react-router-dom'
-import { faq, respostaEmTexto } from '../content/faq'
-
-const marcacao = JSON.stringify({
-  '@context': 'https://schema.org',
-  '@type': 'FAQPage',
-  mainEntity: faq.map((item) => ({
-    '@type': 'Question',
-    name: item.pergunta,
-    acceptedAnswer: { '@type': 'Answer', text: respostaEmTexto(item) },
-  })),
-})
 
 export function PerguntasFrequentes() {
   return (
     <section className="sec P" id="faq" aria-labelledby="faq-titulo">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: marcacao }} />
       <div className="in">
         <p className="rot">Perguntas frequentes</p>
         <h2 data-r id="faq-titulo">O que costumam perguntar antes de começar.</h2>

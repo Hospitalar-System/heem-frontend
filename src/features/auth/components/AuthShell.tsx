@@ -1,12 +1,14 @@
 import type { ReactNode } from 'react'
 import { LandingLayout } from '@/features/landing/components/LandingLayout'
 import { Simbolo } from '@/features/landing/components/Simbolo'
+import { useNoIndex } from '@/features/landing/useDocumentHead'
 
 /**
  * Layout das telas públicas de autenticação, no visual do protótipo v5: painel de marca à esquerda e o conteúdo à direita,
  * dentro da moldura da landing (topo e linha que se traça até o botão principal). `pagina` escolhe o percurso da linha.
  */
 export function AuthShell({ titleId, title, subtitle, pagina = 'entrar', children }: { titleId: string; title: string; subtitle?: string; pagina?: 'entrar' | 'senha'; children: ReactNode }) {
+  useNoIndex()
   return (
     <LandingLayout pagina={pagina} semRodape>
       <section className="sec G ace" id={pagina === 'entrar' ? 'en-sec' : 'es-sec'} aria-labelledby={titleId}>

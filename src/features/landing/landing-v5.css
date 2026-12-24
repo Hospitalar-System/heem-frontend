@@ -1,5 +1,5 @@
 /* Gerado a partir do protótipo VERON_novo_site_v5, com o CSS isolado em .lpv5 para não vazar para o app. */
-@font-face{font-family:Mona;src:url('./assets/v5/mona.woff2') format('woff2');font-weight:200 900;font-stretch:75% 125%}
+@font-face{font-family:Mona;src:url('./assets/v5/mona.woff2') format('woff2');font-weight:200 900;font-stretch:75% 125%;font-display:swap}
 :where(.lpv5) *,:where(.lpv5) ::before,:where(.lpv5) ::after{box-sizing:border-box}
 :where(.lpv5) *{margin:0;padding:0}
 .lpv5{--ink:#101012;--card:#232326;--edge:#3A3A3E;--g:#3ED597;--g2:#1FA97A;--g3:#14805C;--paper:#F4F5F7;--txt:#1A1D23;--amb:#F5A623;--red:#FF4E4E;--gut:clamp(44px,7.4vw,112px);--gutr:clamp(20px,7.4vw,112px);--w:min(1240px,100vw - var(--gut) - var(--gutr));--esp:cubic-bezier(.2,.7,.2,1);--nav:72px;--fio:7px}

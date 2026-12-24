@@ -8,7 +8,7 @@ import { ParaQuem } from '../components/ParaQuem'
 import { PerguntasFrequentes } from '../components/PerguntasFrequentes'
 import { Recursos } from '../components/Recursos'
 import { SituacoesDoDia } from '../components/SituacoesDoDia'
-import { DESCRICAO_SEO, NOME_PRODUTO, TAGLINE } from '../brand'
+import { metaDaRota } from '../content/seo'
 import type { Agendar } from '../content/origem'
 import { useLanding } from '../contexto'
 import { useDocumentHead } from '../useDocumentHead'
@@ -36,7 +36,7 @@ function Secoes() {
 }
 
 export function LandingPage({ onAgendar }: LandingPageProps) {
-  useDocumentHead({ title: `${NOME_PRODUTO} | ${TAGLINE}`, description: DESCRICAO_SEO, path: '/' })
+  useDocumentHead(metaDaRota('/'))
   return (
     <LandingLayout pagina="inicio" onAgendar={onAgendar}>
       <Secoes />
