@@ -31,9 +31,8 @@ describe.each(Object.entries(superficies))('contraste AA na superfície %s', (_n
   it('texto principal sobre o fundo >= 4.5', () => {
     expect(razaoContraste(resolve('--fg'), resolve('--bg'))).toBeGreaterThanOrEqual(4.5)
   })
-  it('texto secundário (mut) sobre o fundo >= 4.5 (D, verde escuro do protótipo aprovado: >= 4.0, pendente de decisão)', () => {
-    const minimo = _nome === 'D' ? 4.0 : 4.5
-    expect(razaoContraste(resolve('--mut'), resolve('--bg'))).toBeGreaterThanOrEqual(minimo)
+  it('texto secundário (mut) sobre o fundo >= 4.5', () => {
+    expect(razaoContraste(resolve('--mut'), resolve('--bg'))).toBeGreaterThanOrEqual(4.5)
   })
   it('destaque (cor) sobre o fundo >= 4.5', () => {
     expect(razaoContraste(resolve('--cor'), resolve('--bg'))).toBeGreaterThanOrEqual(4.5)

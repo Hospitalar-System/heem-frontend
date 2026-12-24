@@ -17,7 +17,7 @@ html:has(.lpv5){scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 .lpv5 .I{--bg:var(--ink);--fg:#fff;--mut:#BFC1C8;--ru:var(--edge);--cor:var(--g);--sup:var(--card);--supf:#fff}
 .lpv5 .P,.lpv5 .W{--bg:var(--paper);--fg:var(--txt);--mut:#4D525C;--ru:#C9CCD4;--cor:var(--ink);--sup:#fff;--supf:var(--txt)}
 .lpv5 .W{--bg:#fff}
-.lpv5 .D{--bg:var(--g3);--fg:#fff;--mut:#D9EEE5;--ru:#4BA385;--cor:#fff;--sup:#0F6B4C;--supf:#fff}
+.lpv5 .D{--bg:var(--g3);--fg:#fff;--mut:#F0F9F5;--ru:#4BA385;--cor:#fff;--sup:#0F6B4C;--supf:#fff}
 .lpv5 .sec,.lpv5 .nav,.lpv5 .carta,.lpv5 dialog{--bb:var(--fg);--bf:var(--bg)}
 .lpv5:has(#tema:checked){--e1:#101012;--e2:#18181B;--e3:#232326}
 .lpv5:has(#tema:checked) .G{--bg:var(--e1);--fg:#F4F5F7;--mut:#B9BBC2;--ru:#3A3A3E;--cor:var(--g);--sup:var(--e3);--supf:#fff}
@@ -485,3 +485,4 @@ html:has(.lpv5 dialog[open]){overflow:hidden}
 .lpv5:has(#tema:checked) :is(dialog,.ace) .ck svg{color:var(--ink)}
 .lpv5:has(#tema:checked) dialog .landing-sel::after{color:#fff}
 .lpv5 .pendente{padding:0 .3em;border-radius:4px;background:rgba(245,166,35,.3);color:inherit;font-weight:600;outline:1px dashed var(--amb);outline-offset:1px}
+.lpv5 .lei section a{text-decoration:underline;text-underline-offset:3px}
