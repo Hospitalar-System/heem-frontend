@@ -10,7 +10,10 @@ export interface ItemDeFaq {
   link?: { texto: string; to: string }
 }
 
-/** Só entram perguntas com resposta final; o que ainda não foi aprovado não aparece na página. */
+/**
+ * Perguntas e respostas finais. A página (PerguntasFrequentes.tsx) mostra o mesmo texto; este arquivo alimenta a marcação
+ * estruturada FAQPage, e um teste garante que os dois não se afastem. O que ainda não foi aprovado não entra.
+ */
 export const faq: ItemDeFaq[] = [
   {
     id: 'dados',
@@ -20,8 +23,8 @@ export const faq: ItemDeFaq[] = [
   },
   {
     id: 'lgpd',
-    pergunta: 'O Veron está de acordo com a LGPD?',
-    abertura: 'O Veron foi construído com os princípios da LGPD em mente:',
+    pergunta: 'O VERON está de acordo com a LGPD?',
+    abertura: 'O VERON foi construído com os princípios da LGPD em mente:',
     lista: [
       { titulo: 'Separação por cliente', texto: 'cada cliente tem seus dados isolados.' },
       { titulo: 'Registro das ações', texto: 'as ações no sistema ficam registradas e podem ser rastreadas.' },
@@ -34,7 +37,7 @@ export const faq: ItemDeFaq[] = [
     id: 'offline',
     pergunta: 'Funciona sem internet?',
     abertura:
-      'App do técnico: sim. O técnico registra o atendimento no próprio aparelho, e os dados sincronizam quando a conexão volta. Isso cobre porões, subsolos e áreas hospitalares com sinal fraco. Painel web: precisa de conexão com a internet.',
+      'App do técnico, para Android e iOS: sim. O técnico registra o atendimento no próprio aparelho, e os dados sincronizam quando a conexão volta. Isso cobre porões, subsolos e áreas hospitalares com sinal fraco. Painel web: precisa de conexão com a internet.',
   },
   {
     id: 'equipamentos',
@@ -49,7 +52,7 @@ export const faq: ItemDeFaq[] = [
   {
     id: 'implantacao',
     pergunta: 'Como é a implantação e quanto tempo leva?',
-    abertura: 'A implantação do Veron tem quatro etapas:',
+    abertura: 'A implantação do VERON tem quatro etapas:',
     lista: [
       { titulo: 'Levantamento', texto: 'entendemos o seu parque, seus perfis de usuário e seus fluxos atuais.' },
       { titulo: 'Carga inicial', texto: 'cadastramos ou importamos os equipamentos e usuários.' },

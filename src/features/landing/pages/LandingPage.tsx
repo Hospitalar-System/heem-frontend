@@ -1,6 +1,4 @@
-import { useState } from 'react'
 import { ChamadaFinal } from '../components/ChamadaFinal'
-import { DialogoAgendar } from '../components/DialogoAgendar'
 import { DoChamadoAoCusto } from '../components/DoChamadoAoCusto'
 import { HeroProduto } from '../components/HeroProduto'
 import { LandingLayout } from '../components/LandingLayout'
@@ -9,9 +7,10 @@ import { Normas } from '../components/Normas'
 import { ParaQuem } from '../components/ParaQuem'
 import { PerguntasFrequentes } from '../components/PerguntasFrequentes'
 import { Recursos } from '../components/Recursos'
+import { SituacoesDoDia } from '../components/SituacoesDoDia'
 import { DESCRICAO_SEO, NOME_PRODUTO, TAGLINE } from '../brand'
-import type { Agendar, SecaoOrigem } from '../content/origem'
-import type { Interesse } from '../content/vitrine'
+import type { Agendar } from '../content/origem'
+import { useLanding } from '../contexto'
 import { useDocumentHead } from '../useDocumentHead'
 
 interface LandingPageProps {
@@ -19,15 +18,12 @@ interface LandingPageProps {
   onAgendar?: Agendar
 }
 
-export function LandingPage({ onAgendar }: LandingPageProps) {
-  const [dialogo, setDialogo] = useState<{ interesse?: Interesse; secao?: SecaoOrigem } | null>(null)
-  useDocumentHead({ title: `${NOME_PRODUTO} | ${TAGLINE}`, description: DESCRICAO_SEO, path: '/' })
-  const agendar: Agendar = onAgendar ?? ((interesse, secao) => setDialogo({ interesse, secao }))
-
+function Secoes() {
+  const { agendar } = useLanding()
   return (
-    <LandingLayout onAgendar={agendar}>
-      <div id="topo" />
+    <>
       <HeroProduto onAgendar={agendar} />
+      <SituacoesDoDia onAgendar={agendar} />
       <DoChamadoAoCusto />
       <NaPratica />
       <ParaQuem />
@@ -35,7 +31,15 @@ export function LandingPage({ onAgendar }: LandingPageProps) {
       <Normas />
       <PerguntasFrequentes />
       <ChamadaFinal onAgendar={agendar} />
-      {dialogo && <DialogoAgendar interesse={dialogo.interesse} secao={dialogo.secao} onFechar={() => setDialogo(null)} />}
+    </>
+  )
+}
+
+export function LandingPage({ onAgendar }: LandingPageProps) {
+  useDocumentHead({ title: `${NOME_PRODUTO} | ${TAGLINE}`, description: DESCRICAO_SEO, path: '/' })
+  return (
+    <LandingLayout pagina="inicio" onAgendar={onAgendar}>
+      <Secoes />
     </LandingLayout>
   )
 }

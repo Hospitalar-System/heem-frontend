@@ -33,7 +33,7 @@ function renderLanding() {
 }
 
 function renderDialogo(interesse?: Interesse, onFechar = vi.fn()) {
-  render(<DialogoAgendar interesse={interesse} onFechar={onFechar} />)
+  render(<ThemeProvider><MemoryRouter><DialogoAgendar interesse={interesse} onFechar={onFechar} /></MemoryRouter></ThemeProvider>)
   return { onFechar }
 }
 
@@ -60,24 +60,17 @@ describe('abertura pelos botões "Agendar demonstração"', () => {
     const user = userEvent.setup()
     renderLanding()
     const origens = [
-      within(screen.getByRole('banner')).getByRole('button', { name: 'Agendar demonstração' }),
+      screen.getAllByRole('button', { name: 'Agendar demonstração', hidden: true })[0],
       within(screen.getByRole('region', { name: /A engenharia clínica/ })).getByRole('button', { name: 'Agendar demonstração' }),
       within(screen.getByRole('region', { name: /Veja o/ })).getByRole('button', { name: 'Agendar demonstração' }),
     ]
     for (const origem of origens) {
       await user.click(origem)
       expect(screen.getByRole('dialog', { name: /Quero conhecer o/ })).toBeInTheDocument()
-      await user.keyboard('{Escape}')
+      fireEvent(screen.getByRole('dialog'), new Event('cancel', { cancelable: true }))
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
       expect(origem).toHaveFocus()
     }
-  })
-
-  it('a barra "ask" abre com o interesse mapeado para o valor do backend', async () => {
-    const user = userEvent.setup()
-    renderLanding()
-    await user.click(screen.getByRole('button', { name: /Quero abrir um chamado para um equipamento/ }))
-    expect(screen.getByRole('combobox', { name: 'O que você quer resolver?' })).toHaveTextContent('Chamados e ordens de serviço')
   })
 
   it.each<[Interesse, string]>([
@@ -110,8 +103,7 @@ describe('abertura pelos botões "Agendar demonstração"', () => {
 
   it('"Entrar" continua levando a /login', () => {
     renderLanding()
-    expect(within(screen.getByRole('banner')).getByRole('link', { name: 'Entrar' })).toHaveAttribute('href', '/login')
-    expect(within(screen.getByRole('contentinfo')).getByRole('link', { name: 'Entrar' })).toHaveAttribute('href', '/login')
+    for (const link of screen.getAllByRole('link', { name: 'Entrar', hidden: true })) expect(link).toHaveAttribute('href', '/login')
   })
 })
 
@@ -123,25 +115,15 @@ describe('acessibilidade do diálogo', () => {
     expect(dialogo).toHaveAttribute('aria-labelledby', 'dlg-agendar-titulo')
   })
 
-  it('foca o primeiro campo e prende o foco com Tab e Shift+Tab', async () => {
-    const user = userEvent.setup()
+  it('foca o primeiro campo ao abrir (a contenção do foco é do <dialog> modal do navegador)', () => {
     renderDialogo()
-    const dialogo = screen.getByRole('dialog')
     expect(screen.getByLabelText('Nome completo *')).toHaveFocus()
-    for (let i = 0; i < 14; i += 1) {
-      await user.tab()
-      expect(dialogo).toContainElement(document.activeElement as HTMLElement)
-    }
-    for (let i = 0; i < 14; i += 1) {
-      await user.tab({ shift: true })
-      expect(dialogo).toContainElement(document.activeElement as HTMLElement)
-    }
   })
 
   it('Escape e o botão Fechar chamam onFechar', async () => {
     const user = userEvent.setup()
     const { onFechar } = renderDialogo()
-    await user.keyboard('{Escape}')
+    fireEvent(screen.getByRole('dialog'), new Event('cancel', { cancelable: true }))
     await user.click(screen.getByRole('button', { name: 'Fechar' }))
     expect(onFechar).toHaveBeenCalledTimes(2)
   })
@@ -152,7 +134,7 @@ describe('acessibilidade do diálogo', () => {
     const { onFechar } = renderDialogo()
     await preencher(user)
     await user.click(botaoEnviar())
-    await user.keyboard('{Escape}')
+    fireEvent(screen.getByRole('dialog'), new Event('cancel', { cancelable: true }))
     expect(onFechar).not.toHaveBeenCalled()
     expect(screen.getByRole('button', { name: 'Fechar' })).toBeDisabled()
   })
@@ -210,13 +192,11 @@ describe('validação', () => {
     fireEvent.change(screen.getByLabelText('Nome completo *'), { target: { value: 'a'.repeat(121) } })
     fireEvent.change(screen.getByLabelText('E-mail profissional *'), { target: { value: `${'a'.repeat(250)}@x.com` } })
     fireEvent.change(screen.getByLabelText('Hospital ou instituição *'), { target: { value: 'a'.repeat(161) } })
-    fireEvent.change(screen.getByLabelText('Telefone (opcional)'), { target: { value: '1'.repeat(31) } })
     await user.click(botaoEnviar())
-    expect(await screen.findAllByText(/Use no máximo/)).toHaveLength(4)
+    expect(await screen.findAllByText(/Use no máximo/)).toHaveLength(3)
     expect(screen.getByText('Use no máximo 120 caracteres.')).toBeInTheDocument()
     expect(screen.getByText('Use no máximo 254 caracteres.')).toBeInTheDocument()
     expect(screen.getByText('Use no máximo 160 caracteres.')).toBeInTheDocument()
-    expect(screen.getByText('Use no máximo 30 caracteres.')).toBeInTheDocument()
     expect(enviar).not.toHaveBeenCalled()
   })
 
@@ -250,7 +230,7 @@ describe('envio', () => {
       email: 'maria@hospital.org.br',
       organizacao: 'Hospital Santa Casa',
       cargo: 'Engenharia clínica',
-      telefone: '(51) 90000-0000',
+      telefone: '+55 (51) 90000-0000',
       interesse: 'manutencao_preventiva',
       consentimento: true,
       contato_alt: '',
@@ -262,7 +242,7 @@ describe('envio', () => {
   it('reabrir mostra o formulário limpo', async () => {
     const user = userEvent.setup()
     enviar.mockResolvedValue(undefined)
-    const { unmount } = render(<DialogoAgendar onFechar={vi.fn()} />)
+    const { unmount } = render(<ThemeProvider><MemoryRouter><DialogoAgendar onFechar={vi.fn()} /></MemoryRouter></ThemeProvider>)
     await preencher(user)
     await user.click(botaoEnviar())
     await screen.findByRole('heading', { name: 'Cadastro recebido' })

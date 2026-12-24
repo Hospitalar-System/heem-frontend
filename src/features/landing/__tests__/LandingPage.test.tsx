@@ -35,12 +35,15 @@ afterEach(() => clearAuthSession())
 describe('LandingPage', () => {
   it('renderiza hero, seções com âncoras e semântica', () => {
     renderLanding()
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('A engenharia clínica, em ordem.')
+    expect(screen.getByRole('heading', { level: 1 })).toHaveAccessibleName('A engenharia clínica, em ordem.')
     for (const [id, titulo] of [
-      ['produto', 'O produto'],
+      ['produto', 'Situações do dia a dia'],
+      ['do-chamado-ao-custo', 'Cada etapa alimenta a seguinte.'],
+      ['na-pratica', 'O que a equipe vê no dia a dia.'],
+      ['para-quem', 'Cada pessoa vê só o que precisa.'],
       ['recursos', 'Tudo o que a rotina precisa, em um só lugar.'],
       ['conformidade', 'Apoia o seu processo, sem prometer certificação.'],
-      ['para-quem', 'Cada pessoa vê só o que precisa.'],
+      ['faq', 'O que costumam perguntar antes de começar.'],
       ['contato', `Veja o ${NOME_PRODUTO} com os equipamentos do seu hospital.`],
     ]) {
       const section = screen.getByRole('region', { name: titulo })
@@ -62,7 +65,7 @@ describe('LandingPage', () => {
   it('"Entrar" aponta para /login sem sessão', () => {
     renderLanding()
     for (const regiao of [screen.getByRole('banner'), screen.getByRole('contentinfo')]) {
-      expect(within(regiao).getByRole('link', { name: 'Entrar' })).toHaveAttribute('href', '/login')
+      expect(within(regiao).getAllByRole('link', { name: 'Entrar' })[0]).toHaveAttribute('href', '/login')
     }
   })
 
@@ -72,76 +75,59 @@ describe('LandingPage', () => {
     })
     renderLanding()
     for (const regiao of [screen.getByRole('banner'), screen.getByRole('contentinfo')]) {
-      expect(within(regiao).getByRole('link', { name: 'Ir para o painel' })).toHaveAttribute('href', '/dashboard')
+      expect(within(regiao).getAllByRole('link', { name: 'Ir para o painel' })[0]).toHaveAttribute('href', '/dashboard')
     }
     expect(screen.queryByRole('link', { name: 'Entrar' })).not.toBeInTheDocument()
   })
 
-  it('"Agendar demonstração" é botão que abre o formulário (não mais link para #contato)', async () => {
+  it('"Agendar demonstração" é botão que abre o formulário (não link para #contato)', async () => {
     const user = userEvent.setup()
     renderLanding()
     expect(screen.queryByRole('link', { name: 'Agendar demonstração' })).not.toBeInTheDocument()
-    await user.click(screen.getAllByRole('button', { name: 'Agendar demonstração' })[0])
+    await user.click(within(screen.getByRole('region', { name: /A engenharia clínica/ })).getByRole('button', { name: 'Agendar demonstração' }))
     expect(screen.getByRole('dialog', { name: /Quero conhecer o/ })).toBeInTheDocument()
   })
 
   it('links de navegação e rodapé existem', () => {
     renderLanding()
-    const nav = screen.getByRole('navigation', { name: 'Seções da página' })
-    expect(within(nav).getByRole('link', { name: 'Para quem' })).toHaveAttribute('href', '#para-quem')
-    // Os demais destinos ficam nos painéis dos grupos (fechados, fora do alcance até abrir).
-    expect(within(nav).queryByRole('link', { name: 'Recursos' })).not.toBeInTheDocument()
-    for (const label of ['Recursos', 'Conformidade', 'Contato']) {
-      expect(within(nav).getByRole('link', { name: new RegExp(label), hidden: true })).toBeInTheDocument()
+    const banner = within(screen.getByRole('banner'))
+    expect(banner.getAllByRole('link', { name: 'Para quem', hidden: true })[0]).toHaveAttribute('href', '#para-quem')
+    for (const [nome, href] of [['Recursos', '#recursos'], ['Conformidade', '#conformidade'], ['Contato', '#contato'], ['Perguntas frequentes', '#faq']] as const) {
+      expect(banner.getAllByRole('link', { name: new RegExp(nome), hidden: true })[0]).toHaveAttribute('href', href)
     }
-    // O ícone do Instagram fica junto da marca e abre o perfil em nova aba.
     const footer = within(screen.getByRole('contentinfo'))
     expect(footer.getByRole('link', { name: 'Privacidade' })).toHaveAttribute('href', '/privacidade')
     expect(footer.getByRole('link', { name: 'Termos de uso' })).toHaveAttribute('href', '/termos')
-    const instagram = footer.getByRole('link', { name: 'Instagram da Veron, @veron.system (abre em nova aba)' })
+    expect(footer.getByRole('link', { name: 'Sobre nós' })).toHaveAttribute('href', '/sobre')
+    const instagram = footer.getByRole('link', { name: 'Instagram' })
     expect(instagram).toHaveAttribute('href', 'https://www.instagram.com/veron.system/')
-    expect(instagram).toHaveAttribute('target', '_blank')
-    expect(instagram).toHaveAttribute('rel', 'noopener noreferrer')
-    expect(footer.queryByText('@veron.system')).not.toBeInTheDocument()
+    expect(footer.getByRole('link', { name: 'LinkedIn' })).toHaveAttribute('href', 'https://br.linkedin.com/company/veron-system')
     expect(screen.getByText('Telas e números são exemplos ilustrativos.')).toBeInTheDocument()
   })
 
   it('usa o nome do produto vindo do módulo de marca', () => {
     renderLanding()
-    expect(screen.getAllByText(NOME_PRODUTO).length).toBeGreaterThanOrEqual(1)
+    expect(screen.getAllByText(new RegExp(NOME_PRODUTO)).length).toBeGreaterThanOrEqual(1)
   })
 
-  it('alterna o tema pelo seletor', async () => {
+  it('o interruptor do topo alterna o tema claro/escuro', async () => {
     const user = userEvent.setup()
     renderLanding()
-    await user.click(screen.getByRole('button', { name: 'Mudar para o tema claro' }))
+    const interruptor = screen.getByRole('switch', { name: 'Modo escuro' })
+    expect(interruptor).toBeChecked()
+    await user.click(interruptor)
     expect(document.documentElement).toHaveClass('light')
-    await user.click(screen.getByRole('button', { name: 'Mudar para o tema escuro' }))
+    expect(interruptor).not.toBeChecked()
+    await user.click(interruptor)
     expect(document.documentElement).toHaveClass('dark')
-  })
-
-  it('mostra a barra de progresso e a omite com prefers-reduced-motion', () => {
-    const { unmount } = renderLanding()
-    expect(screen.getByTestId('scroll-progress')).toBeInTheDocument()
-    unmount()
-    mockReducedMotion(true)
-    renderLanding()
-    expect(screen.queryByTestId('scroll-progress')).not.toBeInTheDocument()
+    expect(interruptor).toBeChecked()
   })
 })
 
 describe('landing sem terceiros', () => {
   it('fontes e estilos não referenciam domínios externos', () => {
     const dir = path.resolve(import.meta.dirname, '..')
-    const files = [
-      'landing.css',
-      'brand.ts',
-      'components/LandingLayout.tsx',
-      'components/Marca.tsx',
-      'components/button-classes.ts',
-      'components/ScrollProgress.tsx',
-      'pages/LandingPage.tsx',
-    ]
+    const files = ['landing-v5.css', 'brand.ts', 'components/LandingLayout.tsx', 'components/Simbolo.tsx', 'pages/LandingPage.tsx']
     const external = /googleapis|gstatic|@import\s+url\(\s*['"]?https?:/i
     const offenders = files.filter((file) => external.test(readFileSync(path.join(dir, file), 'utf8')))
     expect(offenders).toEqual([])

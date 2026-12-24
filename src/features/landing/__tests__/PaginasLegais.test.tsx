@@ -46,7 +46,7 @@ describe.each([
   it('destaca todo [PENDENTE] que existir e não deixa nenhum fora do realce', async () => {
     const { container } = await abrir(caminho)
     await screen.findByRole('heading', { level: 1, name: documento.titulo })
-    const destacados = Array.from(container.querySelectorAll('mark.landing-pendente'))
+    const destacados = Array.from(container.querySelectorAll('mark.pendente'))
     const esperados = JSON.stringify(documento).match(/\[PENDENTE[^\]]*\]/g) ?? []
     expect(destacados.map((el) => el.textContent)).toEqual(esperados)
     expect((container.textContent ?? '').match(/\[PENDENTE/g) ?? []).toHaveLength(esperados.length)
@@ -65,9 +65,10 @@ describe.each([
     await abrir(caminho)
     await screen.findByRole('heading', { level: 1, name: documento.titulo })
     const indice = screen.getByRole('navigation', { name: 'Nesta página' })
+    const prefixo = caminho === '/privacidade' ? 'pv' : 'tu'
     for (const secao of documento.secoes) {
-      expect(within(indice).getByRole('link', { name: secao.titulo })).toHaveAttribute('href', `#${secao.id}`)
-      expect(screen.getByRole('heading', { level: 2, name: secao.titulo }).closest('section')).toHaveAttribute('id', secao.id)
+      expect(within(indice).getByRole('link', { name: secao.titulo })).toHaveAttribute('href', `#${prefixo}-${secao.id}`)
+      expect(screen.getByRole('heading', { level: 2, name: secao.titulo }).closest('section')).toHaveAttribute('id', `${prefixo}-${secao.id}`)
     }
     expect(screen.queryAllByRole('heading', { level: 3 })).toHaveLength(0)
   })
@@ -78,7 +79,7 @@ describe.each([
     expect(document.title).toBe(`${documento.titulo} | ${NOME_PRODUTO}`)
     expect(document.head.querySelector('meta[name="description"]')).toHaveAttribute('content', documento.descricao)
     expect(document.head.querySelector('meta[property="og:url"]')).toHaveAttribute('content', caminho)
-    const breadcrumb = screen.getByRole('navigation', { name: 'Breadcrumb' })
+    const breadcrumb = screen.getByRole('navigation', { name: 'Você está em' })
     expect(within(breadcrumb).getByRole('link', { name: 'Página inicial' })).toHaveAttribute('href', '/')
     expect(within(breadcrumb).getByText(documento.titulo)).toHaveAttribute('aria-current', 'page')
     expect(screen.queryByText('Voltar à página inicial')).not.toBeInTheDocument()
@@ -87,9 +88,9 @@ describe.each([
   it('mantém nav e rodapé da landing, apontando as âncoras para a landing', async () => {
     await abrir(caminho)
     await screen.findByRole('heading', { level: 1, name: documento.titulo })
-    const nav = screen.getByRole('navigation', { name: 'Seções da página' })
-    expect(within(nav).getByRole('link', { name: /Recursos/, hidden: true })).toHaveAttribute('href', '/#recursos')
-    expect(within(nav).getByRole('link', { name: 'Para quem' })).toHaveAttribute('href', '/#para-quem')
+    const topo = screen.getByRole('banner')
+    expect(within(topo).getAllByRole('link', { name: /Recursos/, hidden: true })[0]).toHaveAttribute('href', '/#recursos')
+    expect(within(topo).getAllByRole('link', { name: 'Para quem', hidden: true })[0]).toHaveAttribute('href', '/#para-quem')
     const rodape = screen.getByRole('contentinfo')
     expect(within(rodape).getByRole('link', { name: 'Privacidade' })).toHaveAttribute('href', '/privacidade')
     expect(within(rodape).getByRole('link', { name: 'Termos de uso' })).toHaveAttribute('href', '/termos')

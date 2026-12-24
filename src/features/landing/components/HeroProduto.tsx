@@ -1,110 +1,106 @@
-import { resolverTela } from '../assets/telas'
-import { paineis } from '../content/vitrine'
+import type { CSSProperties } from 'react'
+import { Ancora } from './Ancora'
+import { Busca } from './Busca'
+import { IMG } from '../assets/v5'
+import { Simbolo } from './Simbolo'
 import type { Agendar } from '../content/origem'
-import { useTabs } from '../hooks/useTabs'
-import { focusRing, landingButtonClasses } from './button-classes'
-import { CaixaDePergunta } from './CaixaDePergunta'
-import { FaixaDeProvas } from './FaixaDeProvas'
-import { JanelaIndicadores } from './JanelaIndicadores'
-import { Reveal } from './Reveal'
-import { TelaApp } from './TelaApp'
 
-interface HeroProdutoProps {
-  onAgendar: Agendar
-}
-
-/** Hero (título, barra "ask" e chips) + vitrine #produto, que compartilham a aba selecionada. */
-export function HeroProduto({ onAgendar }: HeroProdutoProps) {
-  const tabs = useTabs(paineis.length)
-  const ativo = paineis[tabs.index]
-
+export function HeroProduto({ onAgendar }: { onAgendar: Agendar }) {
   return (
-    <>
-      <section id="hero" aria-labelledby="hero-titulo" className="landing-hero relative pb-10 pt-20 text-center">
-        <div className="relative mx-auto w-[min(1120px,100%-32px)]">
-          <h1 id="hero-titulo" className="landing-hin mx-auto max-w-[15ch] text-[clamp(40px,7vw,84px)] font-bold leading-[1.02] tracking-[-0.045em]">
-            A engenharia clínica, <em className="not-italic text-[var(--primary-text)]">em ordem</em>.
-          </h1>
-          <p className="landing-hin mx-auto mt-5 max-w-[56ch] text-lg text-text-secondary" style={{ animationDelay: '100ms' }}>
-            Chamados, ordens de serviço, medições e indicadores de todos os equipamentos do hospital, no computador e no celular, até sem internet.
-          </p>
-          <div className="landing-hin mt-9 flex flex-wrap justify-center gap-3" style={{ animationDelay: '200ms' }}>
-            <button type="button" onClick={() => onAgendar(undefined, 'hero')} className={`${landingButtonClasses.primary} h-12 px-7`}>Agendar demonstração</button>
-            <a href="#na-pratica" className={`${landingButtonClasses.ghost} h-12 px-7`}>Ver na prática</a>
+    <section className="sec G hero" id="hero" aria-labelledby="hero-titulo">
+      <div className="agua">
+        <Simbolo style={{ height: '900px', width: '749.7px', display: 'block' }} />
+      </div>
+      <div className="in">
+        <h1 aria-label="A engenharia clínica, em ordem." id="hero-titulo">
+          <span aria-hidden="true"><i style={{ '--d': '.05s' } as CSSProperties}>A engenharia</i></span>
+          <span aria-hidden="true"><i style={{ '--d': '.14s' } as CSSProperties}>clínica,</i></span>
+          <span aria-hidden="true"><i style={{ '--d': '.23s' } as CSSProperties}>em ordem.</i></span>
+        </h1>
+        <div className="tx">
+          <p className="lead hin" style={{ '--d': '.35s' } as CSSProperties}>Chamados, ordens de serviço, medições e indicadores de todos os equipamentos do hospital, no computador e no celular, até sem internet.</p>
+          <div className="ac hin" style={{ '--d': '.45s' } as CSSProperties}>
+            <button className="bt" onClick={() => onAgendar(undefined, 'hero')}>Agendar demonstração</button>
+            <Ancora className="bt b2" href="#na-pratica">Ver na prática</Ancora>
           </div>
-
-          <CaixaDePergunta pergunta={ativo.pergunta} interesseAtivo={ativo.id} onEscolherPainel={(id) => tabs.select(paineis.findIndex((p) => p.id === id))} onAgendar={onAgendar} />
-
-          <div role="tablist" aria-label="Situações do dia a dia" className="landing-hin mt-5 flex flex-wrap justify-center gap-2.5" style={{ animationDelay: '400ms' }}>
-            {paineis.map((painel, i) => {
-              const selecionado = i === tabs.index
-              return (
-                <button
-                  key={painel.id}
-                  ref={(el) => {
-                    tabs.refs.current[i] = el
-                  }}
-                  type="button"
-                  role="tab"
-                  id={`hero-aba-${painel.id}`}
-                  aria-selected={selecionado}
-                  aria-controls={`hero-painel-${painel.id}`}
-                  tabIndex={selecionado ? 0 : -1}
-                  onClick={() => tabs.select(i)}
-                  onKeyDown={(event) => tabs.onKeyDown(event, i)}
-                  className={`rounded-full border px-[18px] py-3 text-[14.5px] font-medium transition ${focusRing} ${
-                    selecionado
-                      ? 'border-primary bg-[var(--primary-soft)] text-[var(--primary-text)]'
-                      : 'border-border text-text-secondary hover:border-text-secondary hover:text-text-primary'
-                  }`}
-                >
-                  {painel.chip}
-                </button>
-              )
-            })}
-          </div>
-
-          <FaixaDeProvas />
+        <Busca />
         </div>
-      </section>
-
-      <section id="produto" aria-labelledby="produto-titulo" className="mx-auto w-[min(1120px,100%-32px)] pb-24">
-        <h2 id="produto-titulo" className="sr-only">O produto</h2>
-        <Reveal variant="scale">
-          <div className="min-h-[560px] overflow-hidden rounded-[36px] border border-border bg-gradient-to-b from-surface to-[var(--bg-deep)] px-5 py-8 text-left md:p-14">
-            {paineis.map((painel, i) => (
-              <div
-                key={painel.id}
-                id={`hero-painel-${painel.id}`}
-                role="tabpanel"
-                aria-labelledby={`hero-aba-${painel.id}`}
-                hidden={i !== tabs.index}
-                className="landing-painel grid items-center gap-8 md:grid-cols-2 md:gap-14"
-              >
-                <div>
-                  <h3 className="mb-[18px] text-[clamp(26px,3.2vw,38px)] font-semibold leading-[1.12] tracking-tight">{painel.titulo}</h3>
-                  {painel.paragrafos.map((texto) => (
-                    <p key={texto} className="mb-3 text-[17px] text-text-secondary">{texto}</p>
-                  ))}
-                  <span className="mt-3.5 block text-[13px] text-text-muted">{painel.nota}</span>
-                  <button type="button" onClick={() => onAgendar(painel.id, 'hero')} className={`${landingButtonClasses.ghost} mt-6`}>
-                    Quero ver isso na demonstração
-                  </button>
-                </div>
-                <div className="flex items-start justify-center gap-5">
-                  {painel.telas.length === 0 ? (
-                    <JanelaIndicadores />
-                  ) : (
-                    painel.telas.map((chave, j) => (
-                      <TelaApp key={chave} {...resolverTela(chave)} className={j > 0 ? 'max-[900px]:hidden' : ''} />
-                    ))
-                  )}
-                </div>
-              </div>
-            ))}
+        <div className="mostra hin" style={{ '--d': '.3s' } as CSSProperties}>
+          <div className="web">
+            <div className="bar" aria-hidden="true">
+              <i></i>
+              <i></i>
+              <i></i>
+            </div>
+            <img alt="Dashboard do painel web, com equipamentos ativos, ordens e chamados em aberto, disponibilidade em 98,6% e tempos médios" width="1100" height="618" src={IMG.painel} />
           </div>
-        </Reveal>
-      </section>
-    </>
+        </div>
+        <ul className="gar" aria-label="O que o VERON garante">
+          <li className="no">
+            <i className="pt">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M12 20h.01" />
+                <path d="M8.5 16.429a5 5 0 0 1 7 0" />
+                <path d="M5 12.859a10 10 0 0 1 5.17-2.69" />
+                <path d="M19 12.859a10 10 0 0 0-2.007-1.523" />
+                <path d="M2 8.82a15 15 0 0 1 4.177-2.643" />
+                <path d="M22 8.82a15 15 0 0 0-11.288-3.764" />
+                <path d="m2 2 20 20" />
+              </svg>
+            </i>
+            <div>
+              <b>Funciona offline</b>
+              <span>em campo, sem sinal</span>
+            </div>
+          </li>
+          <li className="no">
+            <i className="pt">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <rect width="5" height="5" x="3" y="3" rx="1" />
+                <rect width="5" height="5" x="16" y="3" rx="1" />
+                <rect width="5" height="5" x="3" y="16" rx="1" />
+                <path d="M21 16h-3a2 2 0 0 0-2 2v3" />
+                <path d="M21 21v.01" />
+                <path d="M12 7v3a2 2 0 0 1-2 2H7" />
+                <path d="M3 12h.01" />
+                <path d="M12 3h.01" />
+                <path d="M12 16v.01" />
+                <path d="M16 12h1" />
+                <path d="M21 12v.01" />
+                <path d="M12 21v-1" />
+              </svg>
+            </i>
+            <div>
+              <b>QR code</b>
+              <span>em cada equipamento</span>
+            </div>
+          </li>
+          <li className="no">
+            <i className="pt">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+              </svg>
+            </i>
+            <div>
+              <b>Dados separados</b>
+              <span>por cliente</span>
+            </div>
+          </li>
+          <li className="no">
+            <i className="pt">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />
+                <path d="m9 12 2 2 4-4" />
+              </svg>
+            </i>
+            <div>
+              <b>Pensado para a LGPD</b>
+              <span>desde o início</span>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </section>
   )
 }

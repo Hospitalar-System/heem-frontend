@@ -8,7 +8,7 @@ import { useState } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { SelectLanding } from '../components/SelectLanding'
 
-const css = readFileSync(path.resolve(__dirname, '../landing.css'), 'utf8')
+const css = readFileSync(path.resolve(__dirname, '../landing-v5.css'), 'utf8')
 
 const OPCOES = [
   { valor: 'a', rotulo: 'Engenharia clínica' },
@@ -67,13 +67,10 @@ describe('SelectLanding - aparência e ARIA', () => {
     expect(combo()).toHaveAccessibleName('Cargo')
     await user.click(screen.getByText('Cargo'))
     expect(combo()).toHaveAttribute('aria-expanded', 'true')
-    expect(css).toMatch(/\.landing-dd-list\s*\{[^}]*max-height: 236px;[^}]*overflow: auto/)
-    expect(css).toMatch(/\.landing-dd-list\s*\{[^}]*border-radius: 16px/)
-    expect(css).toMatch(/\.landing-dd-list::-webkit-scrollbar\s*\{\s*display: none/)
-    expect(css).toMatch(/\.landing-dd-list li\s*\{[^}]*font-size: 15px/)
-    expect(css).toMatch(/\.landing-sel\[data-open='true'\]::after\s*\{[^}]*rotate\(225deg\)/)
-    expect(css).toMatch(/\.landing-sel\[data-up='true'\] \.landing-dd-list\s*\{[^}]*bottom: calc/)
-    expect(css).toMatch(/li\[aria-selected='true'\]::after/)
+    expect(css).toMatch(/dialog \.landing-dd-list\{[^}]*overflow:auto/)
+    expect(css).toMatch(/dialog \.landing-dd-list\{[^}]*border-radius:14px/)
+    expect(css).toMatch(/\.landing-sel\[data-up=true\] \.landing-dd-list\{[^}]*bottom:calc/)
+    expect(css).toMatch(/li\[aria-selected=true\]::after/)
   })
 })
 
