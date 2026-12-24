@@ -9,18 +9,21 @@ import { DialogoAgendar } from './DialogoAgendar'
 import { Rodape } from './Rodape'
 import { Topo } from './Topo'
 import '../landing-v5.css'
+import '../landing-acesso.css'
 
 interface LandingLayoutProps {
   pagina: Pagina
   /** Substitui o comportamento padrão (abrir o formulário "Agendar demonstração"); usado em testes. */
   onAgendar?: Agendar
+  /** Telas de acesso não têm rodapé (como no protótipo). */
+  semRodape?: boolean
 }
 
 /**
  * Moldura de todas as páginas públicas (inicial, Sobre nós, Privacidade, Termos): topo, conteúdo com a linha que se
  * traça, rodapé e o diálogo de contato. O visual é o do protótipo VERON_novo_site_v5, isolado em `.lpv5`.
  */
-export function LandingLayout({ pagina, onAgendar, children }: PropsWithChildren<LandingLayoutProps>) {
+export function LandingLayout({ pagina, onAgendar, semRodape, children }: PropsWithChildren<LandingLayoutProps>) {
   const raiz = useRef<HTMLDivElement>(null)
   const motor = useMotor(raiz, pagina)
   const [dialogo, setDialogo] = useState<{ interesse?: Interesse; secao?: SecaoOrigem } | null>(null)
@@ -35,7 +38,7 @@ export function LandingLayout({ pagina, onAgendar, children }: PropsWithChildren
           <svg className="linha" aria-hidden="true" />
           {children}
         </main>
-        <Rodape />
+        {!semRodape && <Rodape />}
         {dialogo && <DialogoAgendar interesse={dialogo.interesse} secao={dialogo.secao} onFechar={() => setDialogo(null)} />}
       </div>
     </ContextoLandingCtx.Provider>

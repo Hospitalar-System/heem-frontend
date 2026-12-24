@@ -5,7 +5,7 @@
  * de vida dos componentes.
  */
 
-export type Pagina = 'inicio' | 'sobre' | 'privacidade' | 'termos'
+export type Pagina = 'inicio' | 'sobre' | 'privacidade' | 'termos' | 'entrar' | 'senha'
 
 type Ponto = [number, number]
 interface Segmento {
@@ -148,6 +148,13 @@ export function iniciarMotor({ raiz, pagina, calmo }: OpcoesMotor): Motor {
         volta('equipe', $('.eqp article')!),
         fim('sb-fim'),
       ]
+    } else if (pagina === 'entrar' || pagina === 'senha') {
+      const id = pagina === 'entrar' ? 'en-sec' : 'es-sec'
+      const h = S(id)
+      const sec = document.getElementById(id)!
+      const f = furo($('.alvo', sec) ?? $('h2', sec) ?? sec)
+      hb = h.b + 400
+      P = [[id, mob ? [[0, h.t + 20], [f[0] - 20, h.t + 20], [f[0] - 20, f[1]], [f[0] + 4, f[1]]] : [[0, h.b - 90], [f[0] - 60, h.b - 90], [f[0] - 60, f[1]], [f[0] + 4, f[1]]]]]
     } else {
       const p = pagina === 'termos' ? 'tu' : 'pv'
       const h = S(p + '-topo')

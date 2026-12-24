@@ -154,8 +154,8 @@ html:has(.lpv5){scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 .lpv5 dialog input:not([type=checkbox]),.lpv5 dialog select{display:block;width:100%;height:52px;margin-top:5px;border:2px solid #8D919B;border-radius:12px;background:#fff;padding:0 14px;font-size:17px;color:var(--txt)}
 .lpv5 dialog input:focus-visible,.lpv5 dialog select:focus-visible{outline:3px solid var(--g3);outline-offset:0;border-color:var(--g3)}
 .lpv5 dialog .dd{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
-.lpv5 dialog .ck{display:grid;grid-template-columns:22px 1fr;gap:12px;font-weight:450;line-height:1.4;font-size:14.5px;margin-top:20px}
-.lpv5 dialog .ck input{width:22px;height:22px;flex:none;accent-color:var(--g3)}
+.lpv5 :is(dialog,.ace) .ck{display:grid;grid-template-columns:22px 1fr;gap:12px;font-weight:450;line-height:1.4;font-size:14.5px;margin-top:20px}
+.lpv5 :is(dialog,.ace) .ck input{width:22px;height:22px;flex:none;accent-color:var(--g3)}
 .lpv5 dialog .bt{width:100%;margin-top:22px;background:var(--ink);color:var(--g)}
 .lpv5 dialog .fx{position:absolute;right:22px;top:22px;width:46px;height:46px;display:grid;place-items:center;border-radius:12px}
 .lpv5 .ck .er{grid-column:2}
@@ -469,19 +469,19 @@ html:has(.lpv5 dialog[open]){overflow:hidden}
 .lpv5:has(#tema:checked) dialog .landing-dd-list li:hover,.lpv5:has(#tema:checked) dialog .landing-dd-list li[data-active=true]{background:#123F2F}
 .lpv5:has(#tema:checked) dialog .landing-dd-list li[aria-selected=true]{color:var(--g)}
 /* caixa de consentimento do sistema (components/ui/Checkbox), maior e com o verde do diálogo nos dois temas */
-.lpv5 dialog .ck{display:block;font-weight:450;line-height:1.4;font-size:14.5px;margin-top:20px}
-.lpv5 dialog .ck label{display:inline-flex;margin-top:0;font-weight:450;font-size:14.5px;gap:12px;align-items:flex-start}
-.lpv5 dialog .ck label>span:first-child{width:22px;height:22px;margin-top:1px}
-.lpv5 dialog .ck input{width:22px;height:22px;border:2px solid #8D919B;border-radius:6px;background:#fff}
-.lpv5 dialog .ck input:checked{background:var(--g3);border-color:var(--g3)}
-.lpv5 dialog .ck input:focus-visible{outline:3px solid var(--g3);outline-offset:2px;box-shadow:none}
-.lpv5 dialog .ck input[aria-invalid=true]{border-color:#B42318}
-.lpv5 dialog .ck svg{width:16px;height:16px;color:#fff}
-.lpv5 dialog .ck .pp{text-decoration:underline;text-underline-offset:3px}
-.lpv5 dialog .ck>.er{display:block;margin:6px 0 0 34px}
-.lpv5:has(#tema:checked) dialog .ck input{background:var(--e1);border-color:#6A6C75}
-.lpv5:has(#tema:checked) dialog .ck input:checked{background:var(--g);border-color:var(--g)}
-.lpv5:has(#tema:checked) dialog .ck input:focus-visible{outline-color:var(--g)}
-.lpv5:has(#tema:checked) dialog .ck svg{color:var(--ink)}
+.lpv5 :is(dialog,.ace) .ck{display:block;font-weight:450;line-height:1.4;font-size:14.5px;margin-top:20px}
+.lpv5 :is(dialog,.ace) .ck label{display:inline-flex;margin-top:0;font-weight:450;font-size:14.5px;gap:12px;align-items:flex-start}
+.lpv5 :is(dialog,.ace) .ck label>span:first-child{width:22px;height:22px;margin-top:1px}
+.lpv5 :is(dialog,.ace) .ck input{width:22px;height:22px;border:2px solid #8D919B;border-radius:6px;background:#fff}
+.lpv5 :is(dialog,.ace) .ck input:checked{background:var(--g3);border-color:var(--g3)}
+.lpv5 :is(dialog,.ace) .ck input:focus-visible{outline:3px solid var(--g3);outline-offset:2px;box-shadow:none}
+.lpv5 :is(dialog,.ace) .ck input[aria-invalid=true]{border-color:#B42318}
+.lpv5 :is(dialog,.ace) .ck svg{width:16px;height:16px;color:#fff}
+.lpv5 :is(dialog,.ace) .ck .pp{text-decoration:underline;text-underline-offset:3px}
+.lpv5 :is(dialog,.ace) .ck>.er{display:block;margin:6px 0 0 34px}
+.lpv5:has(#tema:checked) :is(dialog,.ace) .ck input{background:var(--e1);border-color:#6A6C75}
+.lpv5:has(#tema:checked) :is(dialog,.ace) .ck input:checked{background:var(--g);border-color:var(--g)}
+.lpv5:has(#tema:checked) :is(dialog,.ace) .ck input:focus-visible{outline-color:var(--g)}
+.lpv5:has(#tema:checked) :is(dialog,.ace) .ck svg{color:var(--ink)}
 .lpv5:has(#tema:checked) dialog .landing-sel::after{color:#fff}
 .lpv5 .pendente{padding:0 .3em;border-radius:4px;background:rgba(245,166,35,.3);color:inherit;font-weight:600;outline:1px dashed var(--amb);outline-offset:1px}

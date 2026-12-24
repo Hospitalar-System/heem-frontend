@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useState } from 'react'
-import { LoaderCircle, LogIn } from 'lucide-react'
+import { LoaderCircle } from 'lucide-react'
 import { useForm } from 'react-hook-form'
 import { Link } from 'react-router-dom'
 import { authConfig } from '@/lib/auth-config'
@@ -11,7 +11,7 @@ import { useLoginBackoff } from '../hooks/useLoginBackoff'
 import { loginSchema, type LoginFormInput, type LoginFormValues } from '../schemas/login.schema'
 import { AccessBlockedScreen } from './AccessBlockedScreen'
 import { TurnstileWidget } from './TurnstileWidget'
-import { buttonClass, FormField, inputClass } from './AuthFormParts'
+import { buttonClass, FormField, inputClass, textButtonClass } from './AuthFormParts'
 import { Checkbox } from '@/components/ui/Checkbox'
 import { PasswordInput } from '@/components/ui/PasswordInput'
 
@@ -46,20 +46,18 @@ export function LoginForm() {
   const retryAfterTimeout = () => { mutation.reset(); setTimeout(() => form.setFocus('password'), 0) }
   const errorRegion = (
     <div role="alert">
-      {errorMessage && <p className="rounded-md border border-danger/40 bg-danger/10 px-3 py-2 text-sm text-danger">{errorMessage}</p>}
-      {isTimeout && !isDemoMode && <button type="button" onClick={retryAfterTimeout} className="mt-2 w-full rounded-md px-3 py-2 text-sm font-medium text-primary outline-none hover:underline focus-visible:ring-2 focus-visible:ring-primary">Tentar de novo (o e-mail foi mantido; digite a senha)</button>}
+      {errorMessage && <p className="er alerta">{errorMessage}</p>}
+      {isTimeout && !isDemoMode && <button type="button" onClick={retryAfterTimeout} className={textButtonClass}>Tentar de novo (o e-mail foi mantido; digite a senha)</button>}
     </div>
   )
   const submitLabel = pending ? 'Conectando…' : isDemoMode ? 'Entrar na demonstração' : 'Entrar'
-  const submitIcon = pending
-    ? <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />
-    : <LogIn aria-hidden="true" className="size-4" />
+  const submitIcon = pending ? <LoaderCircle aria-hidden="true" className="size-5 animate-spin" /> : null
 
   if (isDemoMode) {
     return (
-      <div className="w-full space-y-4">
-        <p className="text-sm leading-6 text-text-secondary">
-          Modo demonstração: entre como <span className="font-medium text-text-primary">Admin do Cliente</span>. Os dados são locais e não serão enviados ao servidor.
+      <div className="demo">
+        <p className="aviso">
+          Modo demonstração: entre como <b>Admin do Cliente</b>. Os dados são locais e não serão enviados ao servidor.
         </p>
         {errorRegion}
         <button type="button" onClick={() => mutation.mutate(undefined)} disabled={pending} className={buttonClass}>
@@ -87,7 +85,7 @@ export function LoginForm() {
   })
 
   return (
-    <form onSubmit={onSubmit} noValidate aria-busy={pending} className="w-full space-y-4">
+    <form onSubmit={onSubmit} noValidate aria-busy={pending}>
       <FormField id="login-email" label="E-mail" error={errors.email?.message}>
         <input
           id="login-email"
@@ -112,18 +110,18 @@ export function LoginForm() {
           {...form.register('password')}
         />
       </FormField>
-      <Checkbox label="Lembrar de mim" disabled={pending} containerClassName="text-sm text-text-secondary" {...form.register('rememberMe')} />
+      <Checkbox label="Lembrar de mim" disabled={pending} containerClassName="ck" {...form.register('rememberMe')} />
       {errorRegion}
       {captchaOn && <TurnstileWidget onToken={setCaptchaToken} resetSignal={captchaReset} />}
       <div role="status" aria-live="polite">
         {backoff.blocked && (
-          <p data-testid="login-backoff" className="rounded-md border border-warning bg-surface px-3 py-2 text-sm text-text-primary">
+          <p data-testid="login-backoff" className="aviso">
             Muitas tentativas incorretas. Aguarde {backoff.remainingSeconds} s para tentar de novo.
           </p>
         )}
         {pending && isWaking && (
-          <div className="space-y-2 rounded-md border border-border bg-surface px-3 py-2 text-sm text-text-secondary">
-            <div aria-hidden="true" className="h-1 overflow-hidden rounded-full bg-border"><div className="h-full w-1/3 animate-pulse rounded-full bg-primary" /></div>
+          <div className="aviso">
+            <div aria-hidden="true" className="barra"><div className="animate-pulse" /></div>
           <p>
             O servidor está acordando, isso pode levar até 2 ou 3 minutos na primeira entrada do dia. Aguarde…
           </p>
@@ -135,14 +133,12 @@ export function LoginForm() {
         {backoff.blocked && !pending ? `Aguarde ${backoff.remainingSeconds} s` : submitLabel}
       </button>
       {pending && isWaking && (
-        <button type="button" onClick={handleCancel} className="w-full rounded-md px-3 py-2 text-sm font-medium text-primary outline-none hover:underline focus-visible:ring-2 focus-visible:ring-primary">
+        <button type="button" onClick={handleCancel} className={textButtonClass}>
           Cancelar
         </button>
       )}
       {canResetPassword && (
-        <p className="text-center">
-          <Link to="/esqueci-senha" className="rounded-md text-sm font-medium text-primary outline-none hover:underline focus-visible:ring-2 focus-visible:ring-primary">Esqueci minha senha</Link>
-        </p>
+        <Link to="/esqueci-senha" className="vo">Esqueci minha senha</Link>
       )}
     </form>
   )
