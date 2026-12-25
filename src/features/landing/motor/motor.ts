@@ -291,6 +291,8 @@ export function iniciarMotor({ raiz, pagina, calmo }: OpcoesMotor): Motor {
     })
   }
 
+  let yTopo = -1
+  let tsTopo = 0
   function quadro(ts: number) {
     if (morto) return
     const dt = Math.min(40, ts - ult || 16)
@@ -311,7 +313,13 @@ export function iniciarMotor({ raiz, pagina, calmo }: OpcoesMotor): Motor {
       px = ((px % meio) + meio) % meio
       trilho.style.transform = `translate3d(${-px}px,0,0)`
     }
-    topo()
+    // A cor do topo só depende de onde cada seção está: recalcula quando a rolagem mudou (e, por segurança contra
+    // mudança de layout sem rolagem, a cada meio segundo), em vez de medir todas as seções a cada quadro.
+    if (y !== yTopo || ts - tsTopo > 500) {
+      yTopo = y
+      tsTopo = ts
+      topo()
+    }
     raf = requestAnimationFrame(quadro)
   }
 

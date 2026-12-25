@@ -1,10 +1,13 @@
 /* eslint-disable testing-library/no-node-access, testing-library/no-container -- as metas ficam em document.head, fora da árvore acessível */
-import { act, render, screen, within } from '@testing-library/react'
+import { act, configure, render, screen, within } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { NOME_PRODUTO } from '../brand'
 import { AVISO_PROVISORIO, VERSAO_POLITICA, politicaPrivacidade, termosDeUso } from '../legais/conteudo'
+
+// Cada teste importa o roteador e os trechos lazy do zero (vi.resetModules): em máquina lenta o padrão de 1 s não basta.
+configure({ asyncUtilTimeout: 5000 })
 
 /** Renderiza o roteador REAL do app em `caminho` (o router é criado na importação, então reiniciamos os módulos). */
 async function abrir(caminho: string) {

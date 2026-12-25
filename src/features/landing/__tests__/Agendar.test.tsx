@@ -66,7 +66,7 @@ describe('abertura pelos botões "Agendar demonstração"', () => {
     ]
     for (const origem of origens) {
       await user.click(origem)
-      expect(screen.getByRole('dialog', { name: /Quero conhecer o/ })).toBeInTheDocument()
+      expect(await screen.findByRole('dialog', { name: /Quero conhecer o/ }, { timeout: 5000 })).toBeInTheDocument()
       fireEvent(screen.getByRole('dialog'), new Event('cancel', { cancelable: true }))
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
       expect(origem).toHaveFocus()

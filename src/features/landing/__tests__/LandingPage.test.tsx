@@ -85,7 +85,7 @@ describe('LandingPage', () => {
     renderLanding()
     expect(screen.queryByRole('link', { name: 'Agendar demonstração' })).not.toBeInTheDocument()
     await user.click(within(screen.getByRole('region', { name: /A engenharia clínica/ })).getByRole('button', { name: 'Agendar demonstração' }))
-    expect(screen.getByRole('dialog', { name: /Quero conhecer o/ })).toBeInTheDocument()
+    expect(await screen.findByRole('dialog', { name: /Quero conhecer o/ }, { timeout: 5000 })).toBeInTheDocument()
   })
 
   it('links de navegação e rodapé existem', () => {

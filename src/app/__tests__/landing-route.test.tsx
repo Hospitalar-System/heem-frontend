@@ -1,7 +1,10 @@
-import { render, screen } from '@testing-library/react'
+import { configure, render, screen } from '@testing-library/react'
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+
+// Os trechos lazy são importados do zero a cada teste (vi.resetModules): em máquina lenta o padrão de 1 s não basta.
+configure({ asyncUtilTimeout: 5000 })
 
 vi.mock('sonner', () => ({ Toaster: () => null, toast: { error: vi.fn(), success: vi.fn() } }))
 
