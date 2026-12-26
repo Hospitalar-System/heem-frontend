@@ -1,17 +1,26 @@
 import { lazy, Suspense, useSyncExternalStore, type PropsWithChildren } from 'react'
 import { RedirectToLogin } from './RedirectToLogin'
 import { createBrowserRouter, generatePath, Link, Navigate, RouterProvider, useLocation, useParams } from 'react-router-dom'
-import { LoginPage } from '@/features/auth/pages/LoginPage'
 import { RequireRole } from './RequireRole'
-import { RouteContentFallback } from '@/components/layout/RouteContentFallback'
 import { getAuthState, subscribeAuthState } from '@/features/auth/session'
 import { SessionRestoring } from '@/features/auth/components/SessionRestoring'
 import { useAuthRestoring } from '@/features/auth/hooks/useAuthRestoring'
 import { SettingsIndexRedirect } from '@/features/settings/components/SettingsIndexRedirect'
 
+// A moldura do painel (barra lateral, notificações, ajuda) só serve às rotas autenticadas: fica fora do pacote inicial,
+// que a landing e o login baixam. Quem já tem sessão guardada a carrega logo na abertura (main.tsx).
+const RouteContentFallbackPainel = lazy(() => import('@/components/layout/RouteContentFallback').then((module) => ({ default: module.RouteContentFallback })))
+function RouteContentFallback() {
+  return <Suspense fallback={null}><RouteContentFallbackPainel /></Suspense>
+}
+const LoginPage = lazy(() => import('@/features/auth/pages/LoginPage').then((module) => ({ default: module.LoginPage })))
 const LandingPage = lazy(() => import('@/features/landing/pages/LandingPage').then((module) => ({ default: module.LandingPage })))
 const PoliticaPrivacidadePage = lazy(() => import('@/features/landing/pages/PaginasLegais').then((module) => ({ default: module.PoliticaPrivacidadePage })))
 const TermosDeUsoPage = lazy(() => import('@/features/landing/pages/PaginasLegais').then((module) => ({ default: module.TermosDeUsoPage })))
+// Caminhos repetidos aqui (e não importados do conteúdo) para o texto das páginas de assunto ficar fora do pacote
+// inicial; um teste garante que a lista não se afaste de content/assuntos.ts.
+const ROTAS_DE_ASSUNTO = ['/gestao-de-equipamentos-hospitalares', '/manutencao-preventiva-hospitalar', '/software-de-engenharia-clinica', '/rdc-509']
+const AssuntoPage = lazy(() => import('@/features/landing/pages/AssuntoPage').then((module) => ({ default: module.AssuntoPage })))
 const SobreNosPage = lazy(() => import('@/features/landing/pages/SobreNosPage').then((module) => ({ default: module.SobreNosPage })))
 const ForgotPasswordPage = lazy(() => import('@/features/auth/pages/ForgotPasswordPage').then((module) => ({ default: module.ForgotPasswordPage })))
 const ResetPasswordPage = lazy(() => import('@/features/auth/pages/ResetPasswordPage').then((module) => ({ default: module.ResetPasswordPage })))
@@ -75,7 +84,8 @@ export const routes = [
   { path: '/privacidade', element: <Suspense fallback={<DashboardRouteLoading />}><PoliticaPrivacidadePage /></Suspense> },
   { path: '/termos', element: <Suspense fallback={<DashboardRouteLoading />}><TermosDeUsoPage /></Suspense> },
   { path: '/sobre', element: <Suspense fallback={<DashboardRouteLoading />}><SobreNosPage /></Suspense> },
-  { path: '/login', element: <LoginPage /> },
+  ...ROTAS_DE_ASSUNTO.map((path) => ({ path, element: <Suspense fallback={<DashboardRouteLoading />}><AssuntoPage /></Suspense> })),
+  { path: '/login', element: <Suspense fallback={<DashboardRouteLoading />}><LoginPage /></Suspense> },
   { path: '/esqueci-senha', element: <Suspense fallback={<DashboardRouteLoading />}><ForgotPasswordPage /></Suspense> },
   { path: '/redefinir-senha', element: <Suspense fallback={<DashboardRouteLoading />}><ResetPasswordPage /></Suspense> },
   { path: '/platform/clients', element: <RequireRole role="super_admin"><Suspense fallback={<RouteContentFallback />}><ClientsPage /></Suspense></RequireRole> },

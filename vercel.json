@@ -1,6 +1,22 @@
 {
-  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }],
+  "rewrites": [{ "source": "/gestao-de-equipamentos-hospitalares", "destination": "/gestao-de-equipamentos-hospitalares/index.html" },
+    { "source": "/manutencao-preventiva-hospitalar", "destination": "/manutencao-preventiva-hospitalar/index.html" },
+    { "source": "/software-de-engenharia-clinica", "destination": "/software-de-engenharia-clinica/index.html" },
+    { "source": "/rdc-509", "destination": "/rdc-509/index.html" },
+    { "source": "/(.*)", "destination": "/app.html" }],
   "headers": [
+    {
+      "source": "/assets/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+      ]
+    },
+    {
+      "source": "/(favicon.*|apple-touch-icon.*|simbolo-.*|og-landing.png|icons.svg)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800" }
+      ]
+    },
     {
       "source": "/(.*)",
       "headers": [

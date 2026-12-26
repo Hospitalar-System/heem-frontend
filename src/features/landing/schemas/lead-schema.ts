@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import type { Interesse } from '../content/vitrine'
+import { telefoneCompleto } from './telefone'
 
 export const LIMITES_LEAD = { nome: 120, email: 254, organizacao: 160, cargo: 80, telefone: 30 } as const
 
@@ -14,7 +15,7 @@ export const opcoesInteresse = [
 
 export type ValorInteresse = (typeof opcoesInteresse)[number]['valor']
 
-export const opcoesCargo = ['Engenharia clínica', 'Gestão hospitalar', 'Manutenção', 'TI / Sistemas', 'Outro'] as const
+export const opcoesCargo = ['Engenharia clínica', 'Manutenção', 'Gestão hospitalar', 'Compras', 'Outro'] as const
 
 /** Interesse da vitrine do site -> valor do backend. */
 export const interesseParaBackend: Record<Interesse, ValorInteresse> = {
@@ -47,7 +48,7 @@ export const leadSchema = z.object({
     .email('Informe um e-mail válido.'),
   organizacao: obrigatorio(LIMITES_LEAD.organizacao, 'o hospital ou a instituição'),
   cargo: opcional(LIMITES_LEAD.cargo),
-  telefone: opcional(LIMITES_LEAD.telefone),
+  telefone: opcional(LIMITES_LEAD.telefone).refine((valor) => valor === '' || telefoneCompleto(valor), 'Informe o telefone com DDD, com 10 ou 11 dígitos.'),
   interesse: z.string(),
   consentimento: z.boolean().refine((valor) => valor === true, 'Para enviar, concorde com o contato e o uso dos dados.'),
   /** Isca anti-robô. Nome neutro no DOM (gerenciadores de senha preenchem "website"); vira `website` só no corpo. */

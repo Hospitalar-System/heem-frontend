@@ -1,107 +1,190 @@
-import { Check } from 'lucide-react'
-import { NOME_PRODUTO } from '../brand'
-import { avisoSemCertificacao, normas, notaConformidade, trilhaNormativa } from '../content/normas'
-import { useTabs } from '../hooks/useTabs'
-import { focusRing } from './button-classes'
-import { Reveal } from './Reveal'
+import type { CSSProperties } from 'react'
 
 export function Normas() {
-  const tabs = useTabs(normas.length)
-
   return (
-    <section id="conformidade" aria-labelledby="conformidade-titulo" className="mx-auto w-[min(1120px,100%-32px)]">
-      <div className="rounded-[36px] bg-[var(--bg-deep)] px-[22px] py-16 text-center md:px-10 md:py-24">
-        <Reveal>
-          <span className="mb-4 block text-sm font-semibold text-[var(--primary-text)]">Conformidade</span>
-          <h2 id="conformidade-titulo" className="mx-auto max-w-[24ch] text-[clamp(30px,4.6vw,52px)] font-semibold leading-[1.08] tracking-[-0.03em] [text-wrap:balance]">
-            Apoia o seu processo, sem prometer certificação.
-          </h2>
-          <p className="mx-auto mt-5 max-w-[62ch] text-base text-text-secondary">{avisoSemCertificacao(NOME_PRODUTO)}</p>
-        </Reveal>
-
-        <Reveal delay={120}>
-          <div role="tablist" aria-label="Normas" className="mx-auto mt-11 flex max-w-[760px] flex-wrap justify-center gap-2.5">
-            {normas.map((norma, i) => {
-              const selecionado = i === tabs.index
-              return (
-                <button
-                  key={norma.id}
-                  ref={(el) => {
-                    tabs.refs.current[i] = el
-                  }}
-                  type="button"
-                  role="tab"
-                  id={`norma-aba-${norma.id}`}
-                  aria-selected={selecionado}
-                  aria-controls={`norma-painel-${norma.id}`}
-                  tabIndex={selecionado ? 0 : -1}
-                  onClick={() => tabs.select(i)}
-                  onKeyDown={(event) => tabs.onKeyDown(event, i)}
-                  className={`landing-chip-norma font-mono rounded-full border px-4 py-2.5 text-[13px] ${focusRing} ${
-                    selecionado
-                      ? 'border-primary bg-[var(--primary-soft)] text-[var(--primary-text)]'
-                      : 'border-border bg-surface text-text-secondary hover:border-primary hover:text-[var(--primary-text)]'
-                  }`}
-                >
-                  {norma.sigla}
-                </button>
-              )
-            })}
+    <section className="sec I" id="conformidade" aria-labelledby="conformidade-titulo">
+      <div className="in">
+        <p className="rot">Conformidade</p>
+        <h2 data-r id="conformidade-titulo">Apoia o seu processo, sem prometer certificação.</h2>
+        <p className="lead" data-r style={{ marginTop: '22px', maxWidth: '62ch' }}>O VERON não é certificado por nenhuma norma. Ele registra informações que apoiam o seu processo; a conformidade continua sendo responsabilidade da instituição.</p>
+        <div className="abas" role="group" aria-label="Normas">
+          <input className="sr" type="radio" name="norma" id="n-rdc-509-2021" defaultChecked />
+          <input className="sr" type="radio" name="norma" id="n-nbr-iec-62353" />
+          <input className="sr" type="radio" name="norma" id="n-nbr-iec-60601-1" />
+          <input className="sr" type="radio" name="norma" id="n-iso-14971" />
+          <input className="sr" type="radio" name="norma" id="n-rdc-50-2002" />
+          <input className="sr" type="radio" name="norma" id="n-nbr-13534" />
+          <input className="sr" type="radio" name="norma" id="n-lgpd" />
+          <div className="fita chips">
+            <label htmlFor="n-rdc-509-2021">RDC 509/2021</label>
+            <label htmlFor="n-nbr-iec-62353">NBR IEC 62353</label>
+            <label htmlFor="n-nbr-iec-60601-1">NBR IEC 60601-1</label>
+            <label htmlFor="n-iso-14971">ISO 14971</label>
+            <label htmlFor="n-rdc-50-2002">RDC 50/2002</label>
+            <label htmlFor="n-nbr-13534">NBR 13534</label>
+            <label htmlFor="n-lgpd">LGPD</label>
           </div>
-        </Reveal>
-
-        <Reveal>
-          <div className="mx-auto mt-10 max-w-[1040px] rounded-[32px] border border-border bg-gradient-to-b from-surface to-bg px-5 py-7 text-left md:p-12">
-            {normas.map((norma, i) => (
-              <div
-                key={norma.id}
-                id={`norma-painel-${norma.id}`}
-                role="tabpanel"
-                aria-labelledby={`norma-aba-${norma.id}`}
-                hidden={i !== tabs.index}
-                className="landing-painel grid items-start gap-7 md:grid-cols-[1.1fr_.9fr] md:gap-12"
-              >
-                <div>
-                  <span className="font-mono mb-3.5 block text-xs font-medium uppercase tracking-[0.06em] text-[var(--primary-text)]">{norma.orgao}</span>
-                  <h3 className="mb-2.5 text-[clamp(26px,3.2vw,38px)] font-semibold leading-[1.12] tracking-tight">{norma.sigla}</h3>
-                  <p className="mb-[18px] text-lg">{norma.lead}</p>
-                  <p className="mb-3 text-[16.5px] text-text-secondary"><b className="font-semibold text-text-primary">O que é.</b> {norma.oQueE}</p>
-                  <p className="mb-3 text-[16.5px] text-text-secondary"><b className="font-semibold text-text-primary">Por que importa.</b> {norma.porQueImporta}</p>
-                </div>
-                <div className="rounded-3xl border border-primary bg-[var(--bg-deep)] p-7">
-                  <span className="font-mono mb-3 block text-[12.5px] text-[var(--primary-text)]">No {NOME_PRODUTO}</span>
-                  <p className="mb-[18px] text-lg leading-snug">{norma.noProduto}</p>
-                  <ul className="grid gap-3">
-                    {norma.itens.map((item) => (
-                      <li key={item} className="relative pl-7 text-[15.5px] text-text-secondary">
-                        <span aria-hidden="true" className="absolute left-0 top-[3px] grid size-4 place-items-center rounded-full bg-[var(--primary-soft)] text-[var(--primary-text)]">
-                          <Check className="size-3" strokeWidth={2.4} />
-                        </span>
-                        {item}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
+          <div className="pn">
+            <div className="doc">
+              <div>
+                <h3>RDC 509/2021</h3>
+                <p className="sub">Gerenciamento de tecnologias em saúde.</p>
+                <p><b>O que é.</b> Resolução da ANVISA que define como os estabelecimentos de saúde devem gerenciar suas tecnologias, do recebimento do equipamento ao descarte, com registro das atividades e rastreabilidade.</p>
+                <p><b>Por que importa.</b> É a base regulatória da engenharia clínica no Brasil e costuma ser o ponto de partida de auditorias e vistorias sanitárias.</p>
               </div>
-            ))}
+              <div className="nv">
+                <b>No VERON</b>
+                <p>Registra uma ficha por equipamento, com histórico, documentos e OTs, e apoia o acompanhamento do parque com indicadores como disponibilidade e MTBF.</p>
+                <ul>
+                  <li>Ficha do equipamento com histórico e documentos</li>
+                  <li>OTs registradas por equipamento, com quem fez e quando</li>
+                  <li>Disponibilidade e MTBF, com exportação em PDF, CSV e Excel</li>
+                </ul>
+              </div>
+            </div>
+            <div className="doc">
+              <div>
+                <h3>NBR IEC 62353</h3>
+                <p className="sub">Ensaios recorrentes e após reparo.</p>
+                <p><b>O que é.</b> Norma que trata dos ensaios de segurança elétrica em equipamentos eletromédicos, feitos periodicamente e depois de reparos, com limites a respeitar e registro dos valores medidos.</p>
+                <p><b>Por que importa.</b> Sem comparar o valor medido com o limite e guardar o resultado, o ensaio não vira evidência.</p>
+              </div>
+              <div className="nv">
+                <b>No VERON</b>
+                <p>Registra os valores medidos em checklists com limites de conformidade, compara cada valor ao limite e guarda o parecer técnico na OT. O ensaio em si continua sendo feito pela equipe.</p>
+                <ul>
+                  <li>Itens numéricos com limite de conformidade</li>
+                  <li>Resultado calculado a cada medição, sem conta manual</li>
+                  <li>Parecer técnico registrado na própria OT</li>
+                </ul>
+              </div>
+            </div>
+            <div className="doc">
+              <div>
+                <h3>NBR IEC 60601-1</h3>
+                <p className="sub">Segurança básica e desempenho essencial.</p>
+                <p><b>O que é.</b> Norma de requisitos gerais de segurança de equipamentos eletromédicos. Define, entre outros pontos, a classe e o tipo de proteção contra choque elétrico de cada equipamento.</p>
+                <p><b>Por que importa.</b> A classificação do equipamento orienta quais ensaios e limites se aplicam a ele.</p>
+              </div>
+              <div className="nv">
+                <b>No VERON</b>
+                <p>Registra, na ficha do equipamento, a classe de risco ANVISA e o tipo de proteção elétrica informados no cadastro.</p>
+                <ul>
+                  <li>Classe de risco ANVISA na ficha do equipamento</li>
+                  <li>Tipo de proteção elétrica cadastrado</li>
+                  <li>Informações à mão para montar checklists de cada equipamento</li>
+                </ul>
+              </div>
+            </div>
+            <div className="doc">
+              <div>
+                <h3>ISO 14971</h3>
+                <p className="sub">Gerenciamento de riscos de produtos para a saúde.</p>
+                <p><b>O que é.</b> Norma internacional de gestão de riscos de produtos para a saúde: identificar perigos, estimar a gravidade e a probabilidade, e controlar o que for inaceitável.</p>
+                <p><b>Por que importa.</b> Ajuda a decidir onde o esforço da manutenção rende mais segurança, em vez de tratar todos os equipamentos igual.</p>
+              </div>
+              <div className="nv">
+                <b>No VERON</b>
+                <p>Registra a criticidade e a classe de risco de cada equipamento e a severidade de cada chamado, dados que apoiam a equipe a decidir onde a manutenção precisa de mais atenção.</p>
+                <ul>
+                  <li>Criticidade e classe de risco na ficha do equipamento</li>
+                  <li>Histórico de chamados e OTs por equipamento</li>
+                  <li>Chamados em quatro níveis de severidade</li>
+                </ul>
+              </div>
+            </div>
+            <div className="doc">
+              <div>
+                <h3>RDC 50/2002</h3>
+                <p className="sub">Projeto físico de estabelecimentos de saúde.</p>
+                <p><b>O que é.</b> Regulamento técnico para planejar, programar, elaborar e avaliar projetos físicos de estabelecimentos assistenciais de saúde, com a classificação dos ambientes por tipo de atividade.</p>
+                <p><b>Por que importa.</b> A forma como o setor é classificado influencia as exigências sobre os equipamentos que funcionam nele.</p>
+              </div>
+              <div className="nv">
+                <b>No VERON</b>
+                <p>Organiza hospitais, setores e equipamentos em hierarquia e registra a criticidade de cada equipamento na ficha. Não avalia o projeto físico do estabelecimento.</p>
+                <ul>
+                  <li>Hospitais, setores e equipamentos organizados em hierarquia</li>
+                  <li>Criticidade registrada na ficha do equipamento</li>
+                  <li>Administrador estrutura o parque sem depender de planilhas</li>
+                </ul>
+              </div>
+            </div>
+            <div className="doc">
+              <div>
+                <h3>NBR 13534</h3>
+                <p className="sub">Instalações elétricas em estabelecimentos de saúde.</p>
+                <p><b>O que é.</b> Norma de requisitos para instalações elétricas em estabelecimentos assistenciais de saúde, que separa os locais por grupo de acordo com o risco que a falha elétrica representa para o paciente.</p>
+                <p><b>Por que importa.</b> O grupo do ambiente é uma referência para definir o rigor e a periodicidade dos ensaios.</p>
+              </div>
+              <div className="nv">
+                <b>No VERON</b>
+                <p>Registra o hospital e o setor de cada equipamento e guarda as medições feitas nas OTs, com histórico. A classificação do ambiente segundo a norma continua com a instituição.</p>
+                <ul>
+                  <li>Hospital e setor registrados em cada equipamento</li>
+                  <li>Checklists com limites numéricos para os ensaios que a instituição definir</li>
+                  <li>Medições registradas na OT, com histórico</li>
+                </ul>
+              </div>
+            </div>
+            <div className="doc">
+              <div>
+                <h3>LGPD</h3>
+                <p className="sub">Proteção de dados pessoais.</p>
+                <p><b>O que é.</b> Lei geral de proteção de dados pessoais, que define como dados de pessoas podem ser coletados, usados e guardados, e quais são as responsabilidades de quem os trata.</p>
+                <p><b>Por que importa.</b> Um sistema de manutenção não precisa de dados de paciente, e o ideal é que eles nunca entrem nele.</p>
+              </div>
+              <div className="nv">
+                <b>No VERON</b>
+                <p>Apoia a proteção de dados com dados separados por cliente, acesso por perfil, registro das ações e um lembrete no chamado para não informar dados de paciente.</p>
+                <ul>
+                  <li>Dados separados por cliente</li>
+                  <li>Acesso por perfil e registro das ações</li>
+                  <li>Lembrete no chamado para não informar dados de paciente</li>
+                </ul>
+              </div>
+            </div>
           </div>
-        </Reveal>
-
-        <ul className="mt-[72px] grid gap-8 text-left md:grid-cols-3 md:gap-12">
-          {trilhaNormativa.map((bloco, i) => (
-            <li key={bloco.etapa}>
-              <Reveal delay={i * 120}>
-                <span className="font-mono mb-3 block text-[12.5px] text-[var(--primary-text)]">{bloco.etapa}</span>
-                <h3 className="mb-2 text-xl font-semibold tracking-tight">{bloco.titulo}</h3>
-                <p className="text-base text-text-secondary">{bloco.texto}</p>
-              </Reveal>
-            </li>
-          ))}
-        </ul>
-
-        <Reveal>
-          <p className="mx-auto mt-14 max-w-[60ch] text-[13.5px] text-text-muted">{notaConformidade(NOME_PRODUTO)}</p>
-        </Reveal>
+        </div>
+        <div className="tres">
+          <div data-r style={{ '--d': '0.00s' } as CSSProperties}>
+            <i className="ico">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z" />
+                <circle cx="7.5" cy="7.5" r=".5" fill="currentColor" />
+              </svg>
+            </i>
+            <small>No cadastro</small>
+            <h3>Classificação registrada</h3>
+            <p>Classe de risco, tipo de proteção elétrica e criticidade entram na ficha do equipamento.</p>
+          </div>
+          <div data-r style={{ '--d': '0.08s' } as CSSProperties}>
+            <i className="ico">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="m12 14 4-4" />
+                <path d="M3.34 19a10 10 0 1 1 17.32 0" />
+              </svg>
+            </i>
+            <small>Na medição</small>
+            <h3>Resultado calculado</h3>
+            <p>O valor medido é comparado ao limite do checklist e o parecer técnico fica registrado na OT.</p>
+          </div>
+          <div data-r style={{ '--d': '0.16s' } as CSSProperties}>
+            <i className="ico">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M12 3v18" />
+                <path d="m19 8 3 8a5 5 0 0 1-6 0zV7" />
+                <path d="M3 7h1a17 17 0 0 0 8-2 17 17 0 0 0 8 2h1" />
+                <path d="m5 8 3 8a5 5 0 0 1-6 0zV7" />
+                <path d="M7 21h10" />
+              </svg>
+            </i>
+            <small>Na gestão</small>
+            <h3>Prioridade com dados à vista</h3>
+            <p>Criticidade, severidade dos chamados e histórico ficam juntos para apoiar a decisão de prioridade.</p>
+          </div>
+        </div>
+        <p className="obs" style={{ marginTop: '36px', maxWidth: '70ch' }}>O VERON apoia o cumprimento das normas, mas não substitui o responsável técnico nem a avaliação regulatória da instituição.</p>
       </div>
     </section>
   )

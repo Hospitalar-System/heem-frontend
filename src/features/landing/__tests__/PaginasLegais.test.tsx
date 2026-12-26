@@ -1,10 +1,13 @@
 /* eslint-disable testing-library/no-node-access, testing-library/no-container -- as metas ficam em document.head, fora da árvore acessível */
-import { act, render, screen, within } from '@testing-library/react'
+import { act, configure, render, screen, within } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { NOME_PRODUTO } from '../brand'
 import { AVISO_PROVISORIO, VERSAO_POLITICA, politicaPrivacidade, termosDeUso } from '../legais/conteudo'
+
+// Cada teste importa o roteador e os trechos lazy do zero (vi.resetModules): em máquina lenta o padrão de 1 s não basta.
+configure({ asyncUtilTimeout: 5000 })
 
 /** Renderiza o roteador REAL do app em `caminho` (o router é criado na importação, então reiniciamos os módulos). */
 async function abrir(caminho: string) {
@@ -46,7 +49,7 @@ describe.each([
   it('destaca todo [PENDENTE] que existir e não deixa nenhum fora do realce', async () => {
     const { container } = await abrir(caminho)
     await screen.findByRole('heading', { level: 1, name: documento.titulo })
-    const destacados = Array.from(container.querySelectorAll('mark.landing-pendente'))
+    const destacados = Array.from(container.querySelectorAll('mark.pendente'))
     const esperados = JSON.stringify(documento).match(/\[PENDENTE[^\]]*\]/g) ?? []
     expect(destacados.map((el) => el.textContent)).toEqual(esperados)
     expect((container.textContent ?? '').match(/\[PENDENTE/g) ?? []).toHaveLength(esperados.length)
@@ -58,16 +61,18 @@ describe.each([
     const texto = container.textContent ?? ''
     expect(texto).toContain('09/11/2026')
     expect(texto).toContain('Pedro Widholzer')
-    expect(texto).toContain('pedrocostaw222@gmail.com')
+    expect(texto).toContain('contato@veronsystem.com.br')
+    expect(texto).not.toContain('gmail.com')
   })
 
   it('tem uma seção com âncora por item do índice e hierarquia h1 > h2', async () => {
     await abrir(caminho)
     await screen.findByRole('heading', { level: 1, name: documento.titulo })
     const indice = screen.getByRole('navigation', { name: 'Nesta página' })
+    const prefixo = caminho === '/privacidade' ? 'pv' : 'tu'
     for (const secao of documento.secoes) {
-      expect(within(indice).getByRole('link', { name: secao.titulo })).toHaveAttribute('href', `#${secao.id}`)
-      expect(screen.getByRole('heading', { level: 2, name: secao.titulo }).closest('section')).toHaveAttribute('id', secao.id)
+      expect(within(indice).getByRole('link', { name: secao.titulo })).toHaveAttribute('href', `#${prefixo}-${secao.id}`)
+      expect(screen.getByRole('heading', { level: 2, name: secao.titulo }).closest('section')).toHaveAttribute('id', `${prefixo}-${secao.id}`)
     }
     expect(screen.queryAllByRole('heading', { level: 3 })).toHaveLength(0)
   })
@@ -78,7 +83,7 @@ describe.each([
     expect(document.title).toBe(`${documento.titulo} | ${NOME_PRODUTO}`)
     expect(document.head.querySelector('meta[name="description"]')).toHaveAttribute('content', documento.descricao)
     expect(document.head.querySelector('meta[property="og:url"]')).toHaveAttribute('content', caminho)
-    const breadcrumb = screen.getByRole('navigation', { name: 'Breadcrumb' })
+    const breadcrumb = screen.getByRole('navigation', { name: 'Você está em' })
     expect(within(breadcrumb).getByRole('link', { name: 'Página inicial' })).toHaveAttribute('href', '/')
     expect(within(breadcrumb).getByText(documento.titulo)).toHaveAttribute('aria-current', 'page')
     expect(screen.queryByText('Voltar à página inicial')).not.toBeInTheDocument()
@@ -87,9 +92,9 @@ describe.each([
   it('mantém nav e rodapé da landing, apontando as âncoras para a landing', async () => {
     await abrir(caminho)
     await screen.findByRole('heading', { level: 1, name: documento.titulo })
-    const nav = screen.getByRole('navigation', { name: 'Seções da página' })
-    expect(within(nav).getByRole('link', { name: /Recursos/, hidden: true })).toHaveAttribute('href', '/#recursos')
-    expect(within(nav).getByRole('link', { name: 'Para quem' })).toHaveAttribute('href', '/#para-quem')
+    const topo = screen.getByRole('banner')
+    expect(within(topo).getAllByRole('link', { name: /Recursos/, hidden: true })[0]).toHaveAttribute('href', '/#recursos')
+    expect(within(topo).getAllByRole('link', { name: 'Para quem', hidden: true })[0]).toHaveAttribute('href', '/#para-quem')
     const rodape = screen.getByRole('contentinfo')
     expect(within(rodape).getByRole('link', { name: 'Privacidade' })).toHaveAttribute('href', '/privacidade')
     expect(within(rodape).getByRole('link', { name: 'Termos de uso' })).toHaveAttribute('href', '/termos')
