@@ -2,7 +2,7 @@ import { useDestinoDeEntrar } from '../hooks/useDestinoDeEntrar'
 import { Link } from 'react-router-dom'
 import { Ancora } from './Ancora'
 import { Simbolo } from './Simbolo'
-import { assuntos } from '../content/assuntos'
+import { LINKS_DE_ASSUNTO } from '../content/assuntos-links'
 
 export function Rodape() {
   const entrar = useDestinoDeEntrar()
@@ -49,7 +49,7 @@ export function Rodape() {
           <nav aria-label="Assuntos">
             <p className="tit">Assuntos</p>
             <ul>
-              {assuntos.map((a) => <li key={a.path}><Link to={a.path}>{a.nome}</Link></li>)}
+              {LINKS_DE_ASSUNTO.map((a) => <li key={a.path}><Link to={a.path}>{a.nome}</Link></li>)}
             </ul>
           </nav>
           <div>
