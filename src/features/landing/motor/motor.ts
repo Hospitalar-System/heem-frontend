@@ -319,6 +319,7 @@ export function iniciarMotor({ raiz, pagina, calmo }: OpcoesMotor): Motor {
       yTopo = y
       tsTopo = ts
       topo()
+      toc()
     }
     raf = requestAnimationFrame(quadro)
   }
@@ -341,14 +342,58 @@ export function iniciarMotor({ raiz, pagina, calmo }: OpcoesMotor): Motor {
     })
   }
 
-  /* ---------- índice dos documentos legais acompanha a leitura ---------- */
+  /* ---------- o índice (documentos legais e páginas de assunto) acompanha a leitura ---------- */
+  const temIndice = pagina === 'termos' || pagina === 'privacidade' || pagina === 'assunto'
+  const lidas = temIndice ? $$('.lei section', main) : []
+  // Item clicado no índice: fica marcado até a pessoa rolar por conta própria, mesmo que a seção, curta ou no fim da
+  // página, não chegue à linha de leitura.
+  let escolhida: HTMLElement | null = null
+  let chegou = false
+  const escolhe = (hash: string) => {
+    escolhida = lidas.find((s) => '#' + s.id === hash) ?? null
+    chegou = false
+  }
+  // Posições no documento, medidas quando o layout muda: ao rolar, o índice só faz conta, sem ler a página.
+  let lugares: { topo: number; fim: number }[] = []
+  let maximo = 0
+  let topoFixo = 0
+  let fimDoIndice = 0
+  function medeIndice() {
+    if (!lidas.length) return
+    const y = window.scrollY
+    lugares = lidas.map((s) => {
+      const r = s.getBoundingClientRect()
+      return { topo: r.top + y, fim: r.bottom + y }
+    })
+    maximo = Math.max(0, doc.scrollHeight - window.innerHeight)
+    topoFixo = nav?.offsetHeight ?? 0
+    fimDoIndice = ($('.ind', main!)?.getBoundingClientRect().bottom ?? 0) + y
+  }
   function toc() {
-    if (pagina !== 'termos' && pagina !== 'privacidade' && pagina !== 'assunto') return
-    const hs = $$('.lei section', main!)
-    if (!hs.length) return
-    let at = hs[0]
-    for (const h of hs) if (h.getBoundingClientRect().top < window.innerHeight * 0.4) at = h
-    if (window.innerHeight + window.scrollY > doc.scrollHeight - 420) at = hs[hs.length - 1]
+    if (!lugares.length) return
+    const altura = window.innerHeight
+    const rolagem = window.scrollY
+    // No celular o índice fica no começo da página (não acompanha a tela): fora da vista não há o que marcar, e trocar o
+    // item só custaria ao processador.
+    if (window.innerWidth < 900 && rolagem > fimDoIndice) return
+    const sobra = Math.max(0, maximo - rolagem)
+    const topos = lugares.map((l) => l.topo - rolagem)
+    const base = altura * 0.4
+    // As últimas seções não sobem até a linha de leitura: no trecho final ela desce, e cada uma tem a sua vez.
+    const falta = Math.max(0, topos[topos.length - 1] - sobra - base + 1)
+    const trecho = Math.min(falta, maximo)
+    const linha = base + (trecho ? falta * Math.max(0, 1 - sobra / trecho) : falta)
+    let at = lidas[0]
+    lidas.forEach((s, i) => {
+      if (topos[i] < linha) at = s
+    })
+    if (escolhida) {
+      const l = lugares[lidas.indexOf(escolhida)]
+      const aVista = l.fim - rolagem > topoFixo && l.topo - rolagem < altura
+      if (aVista) chegou = true
+      if (aVista || !chegou) at = escolhida
+      else escolhida = null
+    }
     $$('.ind li', main!).forEach((l) => {
       const a = $('a', l)!
       const on = a.getAttribute('href') === '#' + at.id
@@ -358,7 +403,19 @@ export function iniciarMotor({ raiz, pagina, calmo }: OpcoesMotor): Motor {
       }
     })
   }
-  if (pagina === 'termos' || pagina === 'privacidade') escuta(window, 'scroll', toc, { passive: true })
+  if (lidas.length) {
+    escuta(main, 'click', ((e: Event) => {
+      const a = (e.target as HTMLElement).closest('.ind a')
+      if (!a) return
+      escolhe(a.getAttribute('href')!)
+      toc()
+    }) as never)
+    const solta = () => {
+      escolhida = null
+    }
+    for (const tipo of ['wheel', 'touchstart', 'pointerdown', 'keydown'] as const) escuta(window, tipo, solta, { passive: true })
+    escolhe(window.location.hash)
+  }
 
   /* ---------- revelar ao rolar ---------- */
   let io: IntersectionObserver | null = null
@@ -386,6 +443,7 @@ export function iniciarMotor({ raiz, pagina, calmo }: OpcoesMotor): Motor {
       empilha()
     }
     refaz()
+    medeIndice()
     toc()
   }
 
@@ -403,7 +461,11 @@ export function iniciarMotor({ raiz, pagina, calmo }: OpcoesMotor): Motor {
       if (window.innerWidth !== lw) {
         lw = window.innerWidth
         mede()
-      } else refaz()
+      } else {
+        refaz()
+        medeIndice()
+        toc()
+      }
     }, 120)
   }
   escuta(window, 'resize', aoRedimensionar)
@@ -421,6 +483,7 @@ export function iniciarMotor({ raiz, pagina, calmo }: OpcoesMotor): Motor {
       traca()
       topo()
       escuta(window, 'scroll', topo, { passive: true })
+      escuta(window, 'scroll', toc, { passive: true })
     } else raf = requestAnimationFrame(quadro)
   }
   if (document.fonts?.ready) void document.fonts.ready.then(iniciar)

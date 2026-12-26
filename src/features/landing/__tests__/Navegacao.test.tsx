@@ -1,3 +1,4 @@
+import { LINKS_DE_ASSUNTO } from '../content/assuntos-links'
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
@@ -56,6 +57,14 @@ describe('navegação do cabeçalho', () => {
     expect(href(/Sobre nós/)).toBe('/sobre')
     expect(href(/Privacidade e termos/)).toBe('/privacidade')
     expect(href(/Contato/)).toBe('#contato')
+  })
+
+  it('Sobre o VERON e o menu do celular levam às quatro páginas de assunto', () => {
+    montar()
+    for (const id of ['m2', 'gaveta']) {
+      const hrefs = within(painel(id)).getAllByRole('link', { hidden: true }).map((l) => l.getAttribute('href'))
+      expect(hrefs).toEqual(expect.arrayContaining(LINKS_DE_ASSUNTO.map((a) => a.path)))
+    }
   })
 })
 

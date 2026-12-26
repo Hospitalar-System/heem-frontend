@@ -317,6 +317,13 @@ html:has(.lpv5){scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 html:has(.lpv5 #menu:checked){overflow:hidden}
 .lpv5 .gaveta a{display:block;font-weight:800;font-stretch:82%;font-size:32px;line-height:1;padding:14px 0;border-top:3px solid var(--ru);text-decoration:none}
 .lpv5 .gaveta .bt{display:flex;font-size:19px;font-stretch:92%;font-weight:700;border:0;margin-top:14px;width:100%}
+.lpv5 .gv-as{display:grid;grid-template-columns:1fr 1fr;column-gap:14px}
+.lpv5 .gaveta .gv-as a{font-size:19px;line-height:1.15;padding:11px 0}
+@media(max-height:760px){.lpv5 .gaveta a{font-size:27px;padding:10px 0}
+.lpv5 .gaveta .bt{margin-top:10px}
+.lpv5 .gaveta .gv-as a{font-size:17px;padding:9px 0}}
+@media(max-height:680px){.lpv5 .gaveta a{font-size:23px;padding:8px 0}
+.lpv5 .gaveta .gv-as a{font-size:16px;padding:8px 0}}
 .lpv5 .hero .in{display:block;min-height:0;padding:26px 0 54px;--hf:clamp(48px,16.3vw,104px)}
 .lpv5 .hero .tx{max-width:none}
 .lpv5 .hero .ac{gap:10px}

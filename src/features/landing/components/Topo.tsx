@@ -4,6 +4,7 @@ import { useTheme } from '@/app/use-theme'
 import { useTemaEscuro } from '@/app/use-resolved-theme'
 import { useDestinoDeEntrar } from '../hooks/useDestinoDeEntrar'
 import { useHidratado } from '../hooks/useHidratado'
+import { LINKS_DE_ASSUNTO } from '../content/assuntos-links'
 import { Ancora } from './Ancora'
 import { Simbolo } from './Simbolo'
 import type { Agendar } from '../content/origem'
@@ -55,7 +56,9 @@ export function Topo({ onAgendar }: { onAgendar: Agendar }) {
   }
   const alternar = (id: Exclude<MenuAberto, null>) => (e: MouseEvent<HTMLButtonElement>) => {
     const rect = e.currentTarget.getBoundingClientRect()
-    setEsquerda(rect.left - 26)
+    // Abre sob o botão, sem passar da borda direita da janela.
+    const largura = document.getElementById(id)?.offsetWidth ?? 0
+    setEsquerda(Math.max(8, Math.min(rect.left - 26, document.documentElement.clientWidth - largura - 16)))
     setAberto((atual) => (atual === id ? null : id))
   }
   const agendar = (secao: 'menu') => () => {
@@ -126,7 +129,7 @@ export function Topo({ onAgendar }: { onAgendar: Agendar }) {
           <span>Indicadores e relatórios</span>
         </Ancora>
       </div>
-      <div className={`mega I${aberto === 'm2' ? ' on' : ''}`} id="m2" style={{ left: esquerda }}>
+      <div className={`mega I${aberto === 'm2' ? ' on' : ''}`} id="m2" style={{ left: esquerda, gridTemplateColumns: 'auto auto', gridAutoFlow: 'column', gridTemplateRows: 'repeat(4,auto)' }}>
         <Link to="/sobre">
           <b>Sobre nós</b>
           <span>Quem faz o VERON</span>
@@ -143,6 +146,12 @@ export function Topo({ onAgendar }: { onAgendar: Agendar }) {
           <b>Privacidade e termos</b>
           <span>Como tratamos os dados</span>
         </Link>
+        {LINKS_DE_ASSUNTO.map((a) => (
+          <Link key={a.path} to={a.path}>
+            <b>{a.nome}</b>
+            <span>{a.curto}</span>
+          </Link>
+        ))}
       </div>
       <div className="gaveta" id="gaveta" onClick={(e) => { if ((e.target as Element).closest('a')) setGaveta(false) }}>
         <Ancora href="#do-chamado-ao-custo">Visão geral</Ancora>
@@ -152,6 +161,9 @@ export function Topo({ onAgendar }: { onAgendar: Agendar }) {
         <Ancora href="#conformidade">Conformidade</Ancora>
         <Ancora href="#faq">Perguntas</Ancora>
         <Link to="/sobre">Sobre nós</Link>
+        <div className="gv-as">
+          {LINKS_DE_ASSUNTO.map((a) => <Link key={a.path} to={a.path}>{a.nome}</Link>)}
+        </div>
         <button className="bt" type="button" onClick={agendar('menu')}>Agendar demonstração</button>
         <Link className="bt b2" to={entrar.to}>{entrar.rotulo}</Link>
       </div>
