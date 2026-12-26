@@ -1,3 +1,5 @@
+import { metaDeAssunto } from './assuntos-links.ts'
+
 /**
  * Páginas de assunto para busca. Fonte única do texto: usada pela página (AssuntoPage), pelas metas e dados
  * estruturados (seo.ts) e pelo build (scripts/prerender.mjs), então não pode importar React.
@@ -29,10 +31,7 @@ export interface Assunto {
 
 export const assuntos: Assunto[] = [
   {
-    path: '/gestao-de-equipamentos-hospitalares',
-    nome: 'Gestão de equipamentos hospitalares',
-    title: 'Gestão de equipamentos hospitalares | VERON',
-    description: 'Como organizar o parque de equipamentos de um hospital: inventário, ficha, localização, criticidade, contratos e custos, e onde o VERON ajuda.',
+    ...metaDeAssunto('/gestao-de-equipamentos-hospitalares'),
     h1: 'Gestão de equipamentos hospitalares',
     resumo: 'Saber o que existe, onde está, em que estado e quanto custa. É disso que dependem a manutenção, o orçamento e a resposta a uma vistoria.',
     secoes: [
@@ -89,10 +88,7 @@ export const assuntos: Assunto[] = [
     ],
   },
   {
-    path: '/manutencao-preventiva-hospitalar',
-    nome: 'Manutenção preventiva hospitalar',
-    title: 'Manutenção preventiva hospitalar | VERON',
-    description: 'Como montar um plano de manutenção preventiva para equipamentos hospitalares: periodicidade, checklist, agenda, registro e indicadores.',
+    ...metaDeAssunto('/manutencao-preventiva-hospitalar'),
     h1: 'Manutenção preventiva hospitalar',
     resumo: 'Preventiva é o trabalho feito antes da falha. Funciona quando tem data, responsável, roteiro e registro do que foi medido.',
     secoes: [
@@ -156,10 +152,7 @@ export const assuntos: Assunto[] = [
     ],
   },
   {
-    path: '/software-de-engenharia-clinica',
-    nome: 'Software de engenharia clínica',
-    title: 'Software de engenharia clínica: o que avaliar | VERON',
-    description: 'O que perguntar antes de escolher um software de engenharia clínica, e como o VERON responde: inventário, chamados, preventivas, estoque, custos e dados.',
+    ...metaDeAssunto('/software-de-engenharia-clinica'),
     h1: 'Software de engenharia clínica',
     resumo: 'Antes de comparar telas, vale escrever o que a sua rotina exige. Abaixo, as perguntas que fazem diferença e como o VERON responde a cada uma.',
     secoes: [
@@ -222,10 +215,7 @@ export const assuntos: Assunto[] = [
     ],
   },
   {
-    path: '/rdc-509',
-    nome: 'RDC 509/2021',
-    title: 'RDC 509/2021: gerenciamento de tecnologias em saúde | VERON',
-    description: 'Resumo da RDC 509/2021 da Anvisa, artigo por artigo nos pontos que afetam a engenharia clínica: plano, responsável, registros, rastreabilidade e prazos.',
+    ...metaDeAssunto('/rdc-509'),
     h1: 'RDC 509/2021: o que ela pede',
     resumo: 'A resolução da Anvisa que dispõe sobre o gerenciamento de tecnologias em saúde nos estabelecimentos de saúde. Este é um resumo para orientação; vale o texto oficial.',
     secoes: [

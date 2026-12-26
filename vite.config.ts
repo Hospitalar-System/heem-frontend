@@ -2,7 +2,8 @@ import react from '@vitejs/plugin-react'
 import fs from 'node:fs'
 import path from 'node:path'
 import { defineConfig, loadEnv, type Plugin, type UserConfig } from 'vite'
-import { dadosDaRota, dadosEstruturadosInicio, ROTAS_PUBLICAS, ROTAS_SEM_INDEXAR, type MetaRota } from './src/features/landing/content/seo.ts'
+import { dadosDaRota } from './src/features/landing/content/seo-assuntos.ts'
+import { dadosEstruturadosInicio, ROTAS_PUBLICAS, ROTAS_SEM_INDEXAR, type MetaRota } from './src/features/landing/content/seo.ts'
 import { blocoJsonLd, paginaDaRota } from './src/features/landing/content/seo-html.ts'
 
 /**

@@ -3,7 +3,8 @@ import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { assuntos } from '../content/assuntos'
 import { LINKS_DE_ASSUNTO } from '../content/assuntos-links'
-import { dadosDaRota, ROTAS_PUBLICAS } from '../content/seo'
+import { ROTAS_PUBLICAS } from '../content/seo'
+import { dadosDaRota } from '../content/seo-assuntos'
 
 const ler = (arquivo: string) => readFileSync(path.resolve(import.meta.dirname, '../../../..', arquivo), 'utf8').replaceAll('\r', '')
 
@@ -18,8 +19,8 @@ describe('páginas de assunto', () => {
     for (const grupo of grupos) expect(grupo).toContain(`Allow: ${caminho}\n`)
   })
 
-  it('o rodapé lista as mesmas páginas, com os mesmos nomes', () => {
-    expect(LINKS_DE_ASSUNTO.map((l) => ({ ...l }))).toEqual(assuntos.map((a) => ({ path: a.path, nome: a.nome })))
+  it('o rodapé e o SEO listam as mesmas páginas', () => {
+    expect(assuntos.map((a) => a.path)).toEqual(LINKS_DE_ASSUNTO.map((l) => l.path))
   })
 
   it('cada uma tem título e descrição próprios, dentro do que a busca mostra', () => {
