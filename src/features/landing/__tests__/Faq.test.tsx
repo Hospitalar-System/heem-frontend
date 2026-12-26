@@ -30,7 +30,7 @@ describe('FAQ', () => {
     })
   })
 
-  it('a pergunta é um botão de resumo acessível por teclado e a de offline cita Android e iOS', async () => {
+  it('a pergunta é um botão de resumo acessível por teclado e a de offline cita só Android', async () => {
     const user = userEvent.setup()
     montar()
     const resumo = screen.getByText('Funciona sem internet?', { selector: 'summary' })
@@ -38,7 +38,7 @@ describe('FAQ', () => {
     const painel = resumo.parentElement as HTMLElement
     expect(painel).toHaveAttribute('open')
     expect(painel).toHaveTextContent('Painel web: precisa de conexão com a internet.')
-    expect(painel).toHaveTextContent('Android e iOS')
+    expect(painel).toHaveTextContent('para Android: sim')
   })
 
   it('a resposta da LGPD liga à Política de Privacidade sem e-mail nem 100% conforme', () => {

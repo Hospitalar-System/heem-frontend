@@ -28,7 +28,7 @@ export function PerguntasFrequentes() {
           <details name="faq" id="f-2">
             <summary>Funciona sem internet?<i className="mais"></i></summary>
             <div>
-              <p><b>App do técnico, para Android e iOS: sim.</b> O técnico registra o atendimento no próprio aparelho, e os dados sincronizam quando a conexão volta. Isso cobre porões, subsolos e áreas hospitalares com sinal fraco.</p>
+              <p><b>App do técnico, para Android: sim.</b> O técnico registra o atendimento no próprio aparelho, e os dados sincronizam quando a conexão volta. Isso cobre porões, subsolos e áreas hospitalares com sinal fraco.</p>
               <p><b>Painel web:</b> precisa de conexão com a internet.</p>
             </div>
           </details>
@@ -39,7 +39,7 @@ export function PerguntasFrequentes() {
               <ul>
                 <li><b>Cadastro manual:</b> equipamento a equipamento.</li>
                 <li><b>Importação em lote por planilha:</b> para trazer o parque inteiro de uma vez.</li>
-                <li><b>Etiqueta com QR code:</b> para identificar o equipamento e abrir o histórico dele na hora.</li>
+                <li><b>Etiqueta que o hospital já usa:</b> o aplicativo lê o QR code, vincula ao equipamento e abre o histórico dele.</li>
               </ul>
             </div>
           </details>

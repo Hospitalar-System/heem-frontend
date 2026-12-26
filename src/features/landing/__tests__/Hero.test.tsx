@@ -14,7 +14,7 @@ describe('hero com prova rápida (Story 48.2)', () => {
     const lista = screen.getByRole('list', { name: 'O que o VERON garante' })
     expect(within(lista).getAllByRole('listitem').map((item) => item.textContent)).toEqual([
       'Funciona offlineem campo, sem sinal',
-      'QR codeem cada equipamento',
+      'QR codeda etiqueta que já usa',
       'Dados separadospor cliente',
       'Pensado para a LGPDdesde o início',
     ])

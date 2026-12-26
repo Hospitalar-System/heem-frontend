@@ -1,6 +1,6 @@
 # VERON
 
-> VERON é uma plataforma de gestão de engenharia clínica hospitalar: equipamentos, chamados, ordens de serviço, estoque de peças, contratos e custos, com painel web e aplicativo para os técnicos em campo (Android e iOS, com uso offline).
+> VERON é uma plataforma de gestão de engenharia clínica hospitalar: equipamentos, chamados, ordens de serviço, estoque de peças, contratos e custos, com painel web e aplicativo para os técnicos em campo (Android, com uso offline).
 
 Site: https://veronsystem.com.br
 Contato: contato@veronsystem.com.br
@@ -9,7 +9,7 @@ Contato: contato@veronsystem.com.br
 
 O VERON organiza a rotina da engenharia clínica em um só lugar, do chamado ao custo:
 
-- Operação: chamados com severidade, pausa e prazo; ordens de serviço corretivas e preventivas; checklists e medições no aplicativo; etiqueta com QR code em cada equipamento.
+- Operação: chamados com severidade, pausa e prazo; ordens de serviço corretivas e preventivas; checklists e medições no aplicativo; leitura da etiqueta com QR code que o hospital já usa.
 - Estoque e compras: estoque de peças com alerta de mínimo, requisição, cotações e nota fiscal.
 - Contratos e custos: contratos de manutenção com aviso de vencimento, orçamento com decisão registrada e custo por equipamento.
 - Gestão: indicadores (como disponibilidade e MTBF) e relatórios para a engenharia clínica e para os hospitais atendidos.

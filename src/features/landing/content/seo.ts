@@ -76,7 +76,7 @@ export function dadosEstruturadosInicio(siteUrl: string): object[] {
       name: NOME_COMPLETO,
       url: `${siteUrl}/`,
       applicationCategory: 'BusinessApplication',
-      operatingSystem: 'Web, Android, iOS',
+      operatingSystem: 'Web, Android',
       description: DESCRICAO_SEO,
       inLanguage: 'pt-BR',
     },

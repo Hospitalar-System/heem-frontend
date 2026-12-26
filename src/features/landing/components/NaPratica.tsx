@@ -17,7 +17,7 @@ export function NaPratica() {
                 <ul className="li">
                   <li>Ordens agendadas, em andamento e atrasadas</li>
                   <li>Equipamento e setor na própria linha</li>
-                  <li>Funciona sem internet, em Android e iOS</li>
+                  <li>Funciona sem internet, no Android</li>
                 </ul>
               </div>
               <div className="ar">
@@ -37,7 +37,7 @@ export function NaPratica() {
                 <h3>Ficha do equipamento</h3>
                 <p>Modelo, fabricante, número de série e setor num só lugar, com atalhos para abrir chamado e ver o histórico.</p>
                 <ul className="li">
-                  <li>Etiqueta com QR code</li>
+                  <li>Lê a etiqueta QR que o hospital já usa</li>
                   <li>Histórico e checklist</li>
                   <li>Chamado aberto direto da ficha</li>
                 </ul>

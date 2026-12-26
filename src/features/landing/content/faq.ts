@@ -37,7 +37,7 @@ export const faq: ItemDeFaq[] = [
     id: 'offline',
     pergunta: 'Funciona sem internet?',
     abertura:
-      'App do técnico, para Android e iOS: sim. O técnico registra o atendimento no próprio aparelho, e os dados sincronizam quando a conexão volta. Isso cobre porões, subsolos e áreas hospitalares com sinal fraco. Painel web: precisa de conexão com a internet.',
+      'App do técnico, para Android: sim. O técnico registra o atendimento no próprio aparelho, e os dados sincronizam quando a conexão volta. Isso cobre porões, subsolos e áreas hospitalares com sinal fraco. Painel web: precisa de conexão com a internet.',
   },
   {
     id: 'equipamentos',
@@ -46,7 +46,7 @@ export const faq: ItemDeFaq[] = [
     lista: [
       { titulo: 'Cadastro manual', texto: 'equipamento a equipamento.' },
       { titulo: 'Importação em lote por planilha', texto: 'para trazer o parque inteiro de uma vez.' },
-      { titulo: 'Etiqueta com QR code', texto: 'para identificar o equipamento e abrir o histórico dele na hora.' },
+      { titulo: 'Etiqueta que o hospital já usa', texto: 'o aplicativo lê o QR code, vincula ao equipamento e abre o histórico dele.' },
     ],
   },
   {

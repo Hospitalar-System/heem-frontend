@@ -78,7 +78,7 @@ export function SituacoesDoDia({ onAgendar }: { onAgendar: Agendar }) {
               <div>
                 <h3>A ficha do equipamento na palma da mão.</h3>
                 <p>Modelo, fabricante, número de série, data de instalação, hospital e setor, com atalhos para abrir um chamado, ver o histórico, o checklist e a etiqueta.</p>
-                <p>Dá para vincular a etiqueta com QR code ao equipamento e encontrá-lo depois em segundos.</p>
+                <p>Dá para vincular ao equipamento a etiqueta QR que o hospital já usa e encontrá-lo depois em segundos.</p>
                 <button className="bt b2" onClick={() => onAgendar('equipamento', 'na-pratica')}>Quero ver isso na demonstração</button>
               </div>
               <div className="ar">

@@ -72,7 +72,7 @@ export function HeroProduto({ onAgendar }: { onAgendar: Agendar }) {
             </i>
             <div>
               <b>QR code</b>
-              <span>em cada equipamento</span>
+              <span>da etiqueta que já usa</span>
             </div>
           </li>
           <li className="no">

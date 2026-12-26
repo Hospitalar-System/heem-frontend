@@ -21,7 +21,7 @@ export function Recursos() {
               <small>Operação</small>
             </div>
             <h3>Ficha completa do equipamento</h3>
-            <p>Dados técnicos, histórico, movimentações, documentos e etiqueta com QR code em um só lugar.</p>
+            <p>Dados técnicos, histórico, movimentações, documentos e a etiqueta QR que o hospital já usa, em um só lugar.</p>
           </li>
           <li className="eq" id="r-app-que-funciona-offline">
             <div>
@@ -39,7 +39,7 @@ export function Recursos() {
               <small>Operação</small>
             </div>
             <h3>App que funciona offline</h3>
-            <p>Para Android e iOS. Registros guardados no aparelho e sincronizados quando a rede volta.</p>
+            <p>Para Android. Registros guardados no aparelho e sincronizados quando a rede volta.</p>
           </li>
           <li className="eq" id="r-checklists-sob-medida">
             <div>
@@ -215,7 +215,7 @@ export function Recursos() {
               <small>Operação</small>
             </div>
             <h3>Ficha completa do equipamento</h3>
-            <p>Dados técnicos, histórico, movimentações, documentos e etiqueta com QR code em um só lugar.</p>
+            <p>Dados técnicos, histórico, movimentações, documentos e a etiqueta QR que o hospital já usa, em um só lugar.</p>
           </li>
           <li aria-hidden="true" className="eq">
             <div>
@@ -233,7 +233,7 @@ export function Recursos() {
               <small>Operação</small>
             </div>
             <h3>App que funciona offline</h3>
-            <p>Para Android e iOS. Registros guardados no aparelho e sincronizados quando a rede volta.</p>
+            <p>Para Android. Registros guardados no aparelho e sincronizados quando a rede volta.</p>
           </li>
           <li aria-hidden="true" className="eq">
             <div>

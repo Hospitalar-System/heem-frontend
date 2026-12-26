@@ -29,7 +29,7 @@ export function Normas() {
               <div>
                 <h3>RDC 509/2021</h3>
                 <p className="sub">Gerenciamento de tecnologias em saúde.</p>
-                <p><b>O que é.</b> Resolução da ANVISA que define como os estabelecimentos de saúde devem gerenciar suas tecnologias, do recebimento do equipamento ao descarte, com manutenção, calibração e rastreabilidade documentadas.</p>
+                <p><b>O que é.</b> Resolução da ANVISA que define como os estabelecimentos de saúde devem gerenciar suas tecnologias, do recebimento do equipamento ao descarte, com registro das atividades e rastreabilidade.</p>
                 <p><b>Por que importa.</b> É a base regulatória da engenharia clínica no Brasil e costuma ser o ponto de partida de auditorias e vistorias sanitárias.</p>
               </div>
               <div className="nv">
