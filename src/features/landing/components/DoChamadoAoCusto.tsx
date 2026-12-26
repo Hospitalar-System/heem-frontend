@@ -1,47 +1,88 @@
-import { ChevronRight } from 'lucide-react'
-import { etapas } from '../content/fluxo'
-import { Reveal } from './Reveal'
+import type { CSSProperties } from 'react'
 
-/** Mostra como as funções se encaixam: da operação ao custo e à gestão. */
 export function DoChamadoAoCusto() {
   return (
-    <section id="do-chamado-ao-custo" aria-labelledby="fluxo-titulo" className="mx-auto w-[min(1120px,100%-32px)] py-24 text-center md:py-[120px]">
-      <Reveal>
-        <span className="mb-4 block text-sm font-semibold text-[var(--primary-text)]">Do chamado ao custo</span>
-        <h2 id="fluxo-titulo" className="text-[clamp(30px,4.6vw,52px)] font-semibold leading-[1.08] tracking-[-0.03em] [text-wrap:balance]">
-          Cada etapa alimenta a seguinte.
-        </h2>
-      </Reveal>
-      <ol className="mt-16 grid gap-5 text-left lg:grid-cols-4">
-        {etapas.map((etapa, i) => {
-          const Icone = etapa.icone
-          return (
-            <li key={etapa.titulo} className="relative flex">
-              <Reveal variant="scale" delay={i * 100} className="flex w-full">
-                <article className="w-full rounded-[28px] bg-surface p-8">
-                  <div className="mb-[22px] flex items-center justify-between">
-                    <span aria-hidden="true" className="grid size-12 place-items-center rounded-full bg-[var(--primary-soft)] text-[var(--primary-text)]">
-                      <Icone className="size-5" strokeWidth={2} />
-                    </span>
-                    <span aria-hidden="true" className="text-sm font-semibold text-text-muted">{i + 1}</span>
-                  </div>
-                  <h3 className="mb-3 text-lg font-semibold tracking-tight">{etapa.titulo}</h3>
-                  <ul className="space-y-2 text-[15px] text-text-secondary">
-                    {etapa.funcoes.map((funcao) => (
-                      <li key={funcao}>{funcao}</li>
-                    ))}
-                  </ul>
-                </article>
-              </Reveal>
-              {i < etapas.length - 1 && (
-                <span aria-hidden="true" className="absolute -right-[19px] top-1/2 z-10 hidden size-8 -translate-y-1/2 place-items-center rounded-full border border-border bg-bg text-text-muted lg:grid">
-                  <ChevronRight className="size-4" />
-                </span>
-              )}
-            </li>
-          )
-        })}
-      </ol>
+    <section className="sec P" id="do-chamado-ao-custo" aria-labelledby="do-chamado-ao-custo-titulo">
+      <div className="in cz">
+        <p className="rot">Do chamado ao custo</p>
+        <h2 data-r id="do-chamado-ao-custo-titulo">Cada etapa alimenta a seguinte.</h2>
+        <ul className="eta">
+          <li className="no" id="operacao">
+            <i className="pt">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z" />
+              </svg>
+            </i>
+            <div data-r style={{ '--d': '0.00s' } as CSSProperties}>
+              <h3>Operação</h3>
+              <ul>
+                <li>Chamados com severidade, pausa e prazo</li>
+                <li>Ordens de serviço corretivas e preventivas</li>
+                <li>Checklists e medições no app, até offline</li>
+              </ul>
+            </div>
+          </li>
+          <li className="no" id="estoque">
+            <i className="pt">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M2.97 12.92A2 2 0 0 0 2 14.63v3.24a2 2 0 0 0 .97 1.71l3 1.8a2 2 0 0 0 2.06 0L12 19v-5.5l-5-3-4.03 2.42Z" />
+                <path d="m7 16.5-4.74-2.85" />
+                <path d="m7 16.5 5-3" />
+                <path d="M7 16.5v5.17" />
+                <path d="M12 13.5V19l3.97 2.38a2 2 0 0 0 2.06 0l3-1.8a2 2 0 0 0 .97-1.71v-3.24a2 2 0 0 0-.97-1.71L17 10.5l-5 3Z" />
+                <path d="m17 16.5-5-3" />
+                <path d="m17 16.5 4.74-2.85" />
+                <path d="M17 16.5v5.17" />
+                <path d="M7.97 4.42A2 2 0 0 0 7 6.13v4.37l5 3 5-3V6.13a2 2 0 0 0-.97-1.71l-3-1.8a2 2 0 0 0-2.06 0l-3 1.8Z" />
+                <path d="M12 8 7.26 5.15" />
+                <path d="m12 8 4.74-2.85" />
+                <path d="M12 13.5V8" />
+              </svg>
+            </i>
+            <div data-r style={{ '--d': '0.08s' } as CSSProperties}>
+              <h3>Estoque e compras</h3>
+              <ul>
+                <li>Entrada e saída, com alerta de mínimo</li>
+                <li>Requisição, cotações, orçamentos e nota fiscal</li>
+                <li>Retirada de peças em campo</li>
+              </ul>
+            </div>
+          </li>
+          <li className="no" id="contratos">
+            <i className="pt">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M12.659 22H18a2 2 0 0 0 2-2V8a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 14 2H6a2 2 0 0 0-2 2v9.34" />
+                <path d="M14 2v5a1 1 0 0 0 1 1h5" />
+                <path d="M10.378 12.622a1 1 0 0 1 3 3.003L8.36 20.637a2 2 0 0 1-.854.506l-2.867.837a.5.5 0 0 1-.62-.62l.836-2.869a2 2 0 0 1 .506-.853z" />
+              </svg>
+            </i>
+            <div data-r style={{ '--d': '0.16s' } as CSSProperties}>
+              <h3>Contratos e custos</h3>
+              <ul>
+                <li>Contratos com aviso de vencimento</li>
+                <li>Orçamento com decisão registrada</li>
+                <li>Custo e depreciação por equipamento</li>
+              </ul>
+            </div>
+          </li>
+          <li className="no" id="gestao">
+            <i className="pt">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M3 3v16a2 2 0 0 0 2 2h16" />
+                <path d="m19 9-5 5-4-4-3 3" />
+              </svg>
+            </i>
+            <div data-r style={{ '--d': '0.24s' } as CSSProperties}>
+              <h3>Gestão</h3>
+              <ul>
+                <li>MTBF, disponibilidade e tempos</li>
+                <li>Produtividade e custos por hospital</li>
+                <li>Exportação em PDF, CSV e Excel</li>
+              </ul>
+            </div>
+          </li>
+        </ul>
+      </div>
     </section>
   )
 }

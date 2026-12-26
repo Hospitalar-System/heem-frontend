@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { KeyRound, LoaderCircle } from 'lucide-react'
+import { LoaderCircle } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { Link, useNavigate } from 'react-router-dom'
@@ -12,7 +12,7 @@ import { buttonClass, FormField, inputClass } from '../components/AuthFormParts'
 import { resetPasswordSchema, type ResetPasswordValues } from '../schemas/password.schema'
 import { PasswordInput } from '@/components/ui/PasswordInput'
 
-const linkClass = 'inline-flex rounded-md text-sm font-medium text-primary outline-none hover:underline focus-visible:ring-2 focus-visible:ring-primary'
+const linkClass = 'vo'
 const REDIRECT_DELAY_MS = 3000
 
 function errorText(error: unknown) {
@@ -61,9 +61,9 @@ export function ResetPasswordPage() {
 
   if (done) {
     return (
-      <AuthShell titleId="reset-title" title="Senha atualizada">
-        <div className="space-y-4">
-          <p role="status" className="rounded-md border border-border bg-bg px-3 py-2 text-sm leading-6 text-text-primary">
+      <AuthShell pagina="senha" titleId="reset-title" title="Senha atualizada">
+        <div>
+          <p role="status" className="aviso ok">
             Sua senha foi salva. Você será levado ao login para entrar com a nova senha.
           </p>
           <Link to="/login" replace className={linkClass}>Ir para o login agora</Link>
@@ -74,9 +74,9 @@ export function ResetPasswordPage() {
 
   if (link.status === 'invalid' || !provider.supportsPasswordReset || isDemoMode) {
     return (
-      <AuthShell titleId="reset-title" title="Link inválido ou expirado">
-        <div className="space-y-4">
-          <p role="alert" className="text-sm leading-6 text-text-secondary">
+      <AuthShell pagina="senha" titleId="reset-title" title="Link inválido ou expirado">
+        <div>
+          <p role="alert" className="aviso">
             Este link para definir a senha é inválido ou já expirou. Solicite um novo link para continuar.
           </p>
           <Link to="/esqueci-senha" className={linkClass}>Solicitar novo link</Link>
@@ -87,8 +87,8 @@ export function ResetPasswordPage() {
   }
 
   return (
-    <AuthShell titleId="reset-title" title={invite ? 'Definir senha' : 'Redefinir senha'} subtitle={invite ? 'Crie a senha de acesso da sua conta' : 'Escolha uma nova senha para sua conta'}>
-      <form onSubmit={onSubmit} noValidate aria-busy={isSubmitting} className="w-full space-y-4">
+    <AuthShell pagina="senha" titleId="reset-title" title={invite ? 'Definir senha' : 'Redefinir senha'} subtitle={invite ? 'Crie a senha de acesso da sua conta' : 'Escolha uma nova senha para sua conta'}>
+      <form onSubmit={onSubmit} noValidate aria-busy={isSubmitting}>
         <FormField id="reset-password" label="Nova senha" error={errors.newPassword?.message}>
           <PasswordInput
             id="reset-password"
@@ -113,10 +113,10 @@ export function ResetPasswordPage() {
           />
         </FormField>
         <div role="alert">
-          {error && <p className="rounded-md border border-danger/40 bg-danger/10 px-3 py-2 text-sm text-danger">{error}</p>}
+          {error && <p className="er alerta">{error}</p>}
         </div>
         <button type="submit" disabled={isSubmitting} className={buttonClass}>
-          {isSubmitting ? <LoaderCircle aria-hidden="true" className="size-4 animate-spin" /> : <KeyRound aria-hidden="true" className="size-4" />}
+          {isSubmitting ? <LoaderCircle aria-hidden="true" className="size-5 animate-spin" /> : null}
           {isSubmitting ? 'Salvando…' : 'Salvar senha'}
         </button>
       </form>

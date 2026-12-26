@@ -1,6 +1,6 @@
 import '@/lib/zod-config' // primeiro: precisa rodar antes de qualquer schema ser criado
 import { StrictMode } from 'react'
-import { createRoot } from 'react-dom/client'
+import { createRoot, hydrateRoot } from 'react-dom/client'
 import './index.css'
 import { AppProviders } from '@/app/providers'
 import { AppRouter } from '@/app/router'
@@ -8,21 +8,33 @@ import { startRefreshScheduler } from '@/features/auth/api/refresh-scheduler'
 import { restoreSession } from '@/features/auth/api/restore-session'
 import { reloadOnceOnPreloadError } from '@/lib/preload-recovery'
 import { reportRenderError } from '@/lib/monitoring'
+import { readStoredRefreshToken } from '@/features/auth/session'
 
 // Chunk antigo depois de redeploy: recarrega uma única vez (guarda em sessionStorage).
 window.addEventListener('vite:preloadError', (event) => { reloadOnceOnPreloadError(event) })
 
 // Inicia a restauração antes do primeiro render: rotas protegidas aguardam em vez de ir ao login.
 void restoreSession()
+// Sessão guardada = o painel é o destino provável: baixa a moldura dele em paralelo, sem esperar o roteador.
+if (readStoredRefreshToken()) void import('@/components/layout/RouteContentFallback')
 startRefreshScheduler()
 
-createRoot(document.getElementById('root')!, {
-  onCaughtError: reportRenderError,
-  onUncaughtError: reportRenderError,
-}).render(
+const raiz = document.getElementById('root')!
+const opcoes = { onCaughtError: reportRenderError, onUncaughtError: reportRenderError }
+const app = (
   <StrictMode>
     <AppProviders>
       <AppRouter />
     </AppProviders>
-  </StrictMode>,
+  </StrictMode>
 )
+
+// A página inicial vem pronta no HTML (scripts/prerender.mjs): o React assume os elementos que já estão na tela, depois
+// de ter o código dela em mãos. Nas demais rotas (e no servidor de desenvolvimento) a raiz começa vazia.
+if (raiz.dataset.prerender === window.location.pathname) {
+  void import('@/features/landing/pages/LandingPage').then(() => hydrateRoot(raiz, app, opcoes))
+} else {
+  raiz.textContent = ''
+  document.documentElement.removeAttribute('data-pre')
+  createRoot(raiz, opcoes).render(app)
+}

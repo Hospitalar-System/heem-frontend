@@ -1,88 +1,63 @@
-import { ChevronDown } from 'lucide-react'
-import { useId, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { faq, respostaEmTexto } from '../content/faq'
-import { focusRing } from './button-classes'
-import { Reveal } from './Reveal'
 
-const marcacao = JSON.stringify({
-  '@context': 'https://schema.org',
-  '@type': 'FAQPage',
-  mainEntity: faq.map((item) => ({
-    '@type': 'Question',
-    name: item.pergunta,
-    acceptedAnswer: { '@type': 'Answer', text: respostaEmTexto(item) },
-  })),
-})
-
-/** FAQ: cada pergunta abre e fecha por conta própria; a de dados começa aberta. */
 export function PerguntasFrequentes() {
-  const base = useId()
-  const [abertos, setAbertos] = useState<Set<string>>(() => new Set([faq[0].id]))
-
-  function alternar(id: string) {
-    setAbertos((atual) => {
-      const novo = new Set(atual)
-      if (novo.has(id)) novo.delete(id)
-      else novo.add(id)
-      return novo
-    })
-  }
-
   return (
-    <section id="faq" aria-labelledby="faq-titulo" className="mx-auto w-[min(820px,100%-32px)] py-24 md:py-[120px]">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: marcacao }} />
-      <Reveal>
-        <div className="text-center">
-          <span className="mb-4 block text-sm font-semibold text-[var(--primary-text)]">Perguntas frequentes</span>
-          <h2 id="faq-titulo" className="text-[clamp(30px,4.6vw,52px)] font-semibold leading-[1.08] tracking-[-0.03em] [text-wrap:balance]">
-            O que costumam perguntar antes de começar.
-          </h2>
+    <section className="sec P" id="faq" aria-labelledby="faq-titulo">
+      <div className="in">
+        <p className="rot">Perguntas frequentes</p>
+        <h2 data-r id="faq-titulo">O que costumam perguntar antes de começar.</h2>
+        <div className="perg">
+          <details name="faq" id="f-0" open>
+            <summary>Onde ficam os dados e quem pode vê-los?<i className="mais"></i></summary>
+            <div>
+              <p>Os dados de cada cliente ficam isolados dos demais: um hospital ou prestadora só enxerga o que é seu, e dentro da conta cada usuário vê apenas o que o seu perfil permite. Informamos a região de hospedagem por escrito antes da contratação.</p>
+            </div>
+          </details>
+          <details name="faq" id="f-1">
+            <summary>O VERON está de acordo com a LGPD?<i className="mais"></i></summary>
+            <div>
+              <p>O VERON foi construído com os princípios da LGPD em mente:</p>
+              <ul>
+                <li><b>Separação por cliente:</b> cada cliente tem seus dados isolados.</li>
+                <li><b>Registro das ações:</b> as ações no sistema ficam registradas e podem ser rastreadas.</li>
+                <li><b>Minimização:</b> coletamos apenas os dados necessários para a operação.</li>
+                <li><b>Encarregado:</b> o contato está na <Link to="/privacidade">Política de Privacidade</Link>.</li>
+              </ul>
+            </div>
+          </details>
+          <details name="faq" id="f-2">
+            <summary>Funciona sem internet?<i className="mais"></i></summary>
+            <div>
+              <p><b>App do técnico, para Android: sim.</b> O técnico registra o atendimento no próprio aparelho, e os dados sincronizam quando a conexão volta. Isso cobre porões, subsolos e áreas hospitalares com sinal fraco.</p>
+              <p><b>Painel web:</b> precisa de conexão com a internet.</p>
+            </div>
+          </details>
+          <details name="faq" id="f-3">
+            <summary>Como entram os equipamentos que já temos?<i className="mais"></i></summary>
+            <div>
+              <p>Você escolhe o caminho que combina com o seu parque:</p>
+              <ul>
+                <li><b>Cadastro manual:</b> equipamento a equipamento.</li>
+                <li><b>Importação em lote por planilha:</b> para trazer o parque inteiro de uma vez.</li>
+                <li><b>Etiqueta que o hospital já usa:</b> o aplicativo lê o QR code, vincula ao equipamento e abre o histórico dele.</li>
+              </ul>
+            </div>
+          </details>
+          <details name="faq" id="f-4">
+            <summary>Como é a implantação e quanto tempo leva?<i className="mais"></i></summary>
+            <div>
+              <p>A implantação do VERON tem quatro etapas:</p>
+              <ol>
+                <li><b>Levantamento:</b> entendemos o seu parque, seus perfis de usuário e seus fluxos atuais.</li>
+                <li><b>Carga inicial:</b> cadastramos ou importamos os equipamentos e usuários.</li>
+                <li><b>Treinamento:</b> sessão online de 2 a 3 horas por perfil, administrador e técnicos, com material de apoio.</li>
+                <li><b>Acompanhamento:</b> 30 dias após o início, por e-mail e WhatsApp em horário comercial.</li>
+              </ol>
+              <p>O prazo total depende do tamanho do parque e da qualidade dos dados de origem; em geral, de alguns dias a poucas semanas.</p>
+            </div>
+          </details>
         </div>
-      </Reveal>
-      <ul className="mt-14 grid gap-3">
-        {faq.map((item) => {
-          const aberto = abertos.has(item.id)
-          const botaoId = `${base}-${item.id}-botao`
-          const painelId = `${base}-${item.id}-painel`
-          return (
-            <li key={item.id} className="rounded-[24px] bg-surface">
-              <h3>
-                <button
-                  type="button"
-                  id={botaoId}
-                  aria-expanded={aberto}
-                  aria-controls={painelId}
-                  onClick={() => alternar(item.id)}
-                  className={`flex w-full items-center justify-between gap-4 rounded-[24px] px-6 py-5 text-left text-[17px] font-semibold ${focusRing}`}
-                >
-                  {item.pergunta}
-                  <ChevronDown aria-hidden="true" className={`size-5 flex-none text-text-muted transition-transform motion-reduce:transition-none ${aberto ? 'rotate-180' : ''}`} />
-                </button>
-              </h3>
-              <div id={painelId} role="region" aria-labelledby={botaoId} hidden={!aberto} className="px-6 pb-6 text-[16px] text-text-secondary">
-                {item.abertura && <p>{item.abertura}</p>}
-                {item.lista && (
-                  <ul className="mt-3 grid gap-2">
-                    {item.lista.map((entrada) => (
-                      <li key={entrada.texto} className="pl-4 [text-indent:-1rem] before:mr-2 before:text-[var(--primary-text)] before:content-['•']">
-                        {entrada.titulo && <b className="font-semibold text-text-primary">{entrada.titulo}: </b>}
-                        {entrada.texto}
-                      </li>
-                    ))}
-                  </ul>
-                )}
-                {item.fecho && <p className="mt-3">{item.fecho}</p>}
-                {item.link && (
-                  <Link to={item.link.to} className={`mt-4 inline-block rounded-md font-semibold text-[var(--primary-text)] underline underline-offset-4 ${focusRing}`}>
-                    {item.link.texto}
-                  </Link>
-                )}
-              </div>
-            </li>
-          )
-        })}
-      </ul>
+      </div>
     </section>
   )
 }

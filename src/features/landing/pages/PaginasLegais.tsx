@@ -1,83 +1,74 @@
-import { Fragment } from 'react'
+import { Fragment, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { ChevronRight } from 'lucide-react'
-import { NOME_PRODUTO } from '../brand'
+import { Ancora } from '../components/Ancora'
 import { LandingLayout } from '../components/LandingLayout'
-import { focusRing } from '../components/button-classes'
 import { politicaPrivacidade, termosDeUso, type DocumentoLegal } from '../legais/conteudo'
+import { metaDaRota } from '../content/seo'
 import { useDocumentHead } from '../useDocumentHead'
 
 const PENDENTE = /(\[PENDENTE[^\]]*\])/
+const EMAIL = /([\w.+-]+@[\w-]+(?:\.[\w-]+)+)/
 
-/** Destaca cada `[PENDENTE: ...]` (visível, com contorno tracejado, nunca só por cor). */
-function comPendentes(texto: string) {
-  return texto.split(PENDENTE).map((parte, indice) =>
-    PENDENTE.test(parte) ? (
-      <mark key={indice} className="landing-pendente">{parte}</mark>
-    ) : (
-      <Fragment key={indice}>{parte}</Fragment>
-    ),
-  )
+/** Destaca cada `[PENDENTE: ...]` (visível, com contorno tracejado, nunca só por cor) e transforma e-mails em links. */
+function comMarcas(texto: string): ReactNode {
+  return texto.split(PENDENTE).map((parte, indice) => {
+    if (PENDENTE.test(parte)) return <mark key={indice} className="pendente">{parte}</mark>
+    return (
+      <Fragment key={indice}>
+        {parte.split(EMAIL).map((pedaco, i) => (EMAIL.test(pedaco) ? <Ancora key={i} href={`mailto:${pedaco}`}>{pedaco}</Ancora> : <Fragment key={i}>{pedaco}</Fragment>))}
+      </Fragment>
+    )
+  })
 }
 
-function BreadcrumbLegal({ titulo }: { titulo: string }) {
-  return (
-    <nav aria-label="Breadcrumb">
-      <ol className="flex flex-wrap items-center gap-2 text-sm text-text-secondary">
-        <li>
-          <Link to="/" className={`rounded-md px-1 py-0.5 transition-colors hover:text-[var(--primary-text)] ${focusRing}`}>
-            Página inicial
-          </Link>
-        </li>
-        <li aria-hidden="true"><ChevronRight size={14} className="text-text-muted" /></li>
-        <li aria-current="page" className="font-medium text-text-primary">{titulo}</li>
-      </ol>
-    </nav>
-  )
-}
-
-function PaginaLegal({ documento }: { documento: DocumentoLegal }) {
-  useDocumentHead({ title: `${documento.titulo} | ${NOME_PRODUTO}`, description: documento.descricao, path: documento.path })
+function PaginaLegal({ documento, prefixo }: { documento: DocumentoLegal; prefixo: 'pv' | 'tu' }) {
+  useDocumentHead(metaDaRota(documento.path))
+  const id = (secao: string) => `${prefixo}-${secao}`
 
   return (
-    <LandingLayout>
-      <article className="mx-auto w-[min(760px,100%-32px)] pb-16 pt-10">
-        <BreadcrumbLegal titulo={documento.titulo} />
-        <h1 className="mt-6 text-[clamp(30px,5vw,44px)] font-bold leading-tight tracking-tight">{documento.titulo}</h1>
-        <nav aria-label="Nesta página" className="mt-8 rounded-2xl border border-border bg-surface p-5 sm:p-6">
-          <p className="mb-3 text-sm font-semibold text-text-primary">Nesta página</p>
-          <ol className="grid list-decimal gap-x-8 gap-y-2 pl-5 text-sm text-text-secondary sm:grid-cols-2">
-            {documento.secoes.map((secao) => (
-              <li key={secao.id}>
-                <a href={`#${secao.id}`} className={`rounded-sm underline-offset-4 transition-colors hover:text-[var(--primary-text)] hover:underline ${focusRing}`}>{secao.titulo}</a>
-              </li>
-            ))}
-          </ol>
-        </nav>
-        {documento.secoes.map((secao) => (
-          <section key={secao.id} id={secao.id} aria-labelledby={`${secao.id}-titulo`} className="mt-12 scroll-mt-28 first:mt-10">
-            <h2 id={`${secao.id}-titulo`} className="border-b border-border pb-3 text-xl font-semibold tracking-tight">{secao.titulo}</h2>
-            <div className="mt-4 space-y-4 leading-7 text-text-secondary">
-              {secao.paragrafos.map((paragrafo) => (
-                <p key={paragrafo}>{comPendentes(paragrafo)}</p>
+    <LandingLayout pagina={prefixo === 'pv' ? 'privacidade' : 'termos'}>
+      <section className="sec G topo2 lg-topo" id={id('topo')}>
+        <div className="in">
+          <nav className="mig" aria-label="Você está em">
+            <Link to="/">Página inicial</Link>
+            <span aria-hidden="true"> / </span>
+            <span aria-current="page">{documento.titulo}</span>
+          </nav>
+          <h1>{documento.titulo}</h1>
+        </div>
+      </section>
+      <section className="sec P" id={id('texto')}>
+        <div className="in">
+          <div className="lei">
+            <nav className="ind" aria-label="Nesta página">
+              <ul>
+                {documento.secoes.map((secao) => (
+                  <li key={secao.id}><a href={`#${id(secao.id)}`}>{secao.titulo}</a></li>
+                ))}
+              </ul>
+            </nav>
+            <div>
+              {documento.secoes.map((secao) => (
+                <section key={secao.id} id={id(secao.id)} aria-labelledby={`${id(secao.id)}-titulo`}>
+                  <h2 id={`${id(secao.id)}-titulo`}>{secao.titulo}</h2>
+                  {secao.paragrafos.map((paragrafo) => (
+                    <p key={paragrafo}>{comMarcas(paragrafo)}</p>
+                  ))}
+                  {secao.itens && <ul>{secao.itens.map((item) => <li key={item}>{comMarcas(item)}</li>)}</ul>}
+                </section>
               ))}
             </div>
-            {secao.itens && (
-              <ul className="mt-4 list-disc space-y-2 pl-6 leading-7 text-text-secondary">
-                {secao.itens.map((item) => <li key={item}>{comPendentes(item)}</li>)}
-              </ul>
-            )}
-          </section>
-        ))}
-      </article>
+          </div>
+        </div>
+      </section>
     </LandingLayout>
   )
 }
 
 export function PoliticaPrivacidadePage() {
-  return <PaginaLegal documento={politicaPrivacidade} />
+  return <PaginaLegal documento={politicaPrivacidade} prefixo="pv" />
 }
 
 export function TermosDeUsoPage() {
-  return <PaginaLegal documento={termosDeUso} />
+  return <PaginaLegal documento={termosDeUso} prefixo="tu" />
 }

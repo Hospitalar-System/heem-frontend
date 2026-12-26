@@ -1,135 +1,75 @@
-import { act, fireEvent, render, screen, within } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { ThemeProvider } from '@/app/theme-provider'
-import { LandingLayout } from '../components/LandingLayout'
+import { Topo } from '../components/Topo'
 
-function montar(caminho = '/', onAgendar: (() => void) | null = () => undefined) {
-  return render(<ThemeProvider><MemoryRouter initialEntries={[caminho]}><LandingLayout onAgendar={onAgendar ?? undefined}><section id="hero" /></LandingLayout></MemoryRouter></ThemeProvider>)
+function montar(onAgendar = vi.fn()) {
+  render(<ThemeProvider><MemoryRouter><Topo onAgendar={onAgendar} /></MemoryRouter></ThemeProvider>)
+  return { onAgendar }
 }
-const nav = () => screen.getByRole('navigation', { name: 'Seções da página' })
-const botao = (nome: string) => within(nav()).getByRole('button', { name: nome })
+const botao = (nome: string) => screen.getByRole('button', { name: nome })
+const painel = (id: string) => document.getElementById(id) as HTMLElement // eslint-disable-line testing-library/no-node-access
 
-afterEach(() => { vi.useRealTimers() })
-
-describe('navegação do cabeçalho (Story 48.1)', () => {
-  it('mostra Plataforma, Para quem e Sobre o Veron, sem rótulo "Explorar" na barra', () => {
+describe('navegação do cabeçalho', () => {
+  it('mostra Plataforma, Para quem e Sobre o VERON, nessa ordem', () => {
     montar()
+    const ordem = screen.getAllByText(/^(Plataforma|Para quem|Sobre o VERON)$/).map((e) => e.textContent)
+    expect(ordem.slice(0, 3)).toEqual(['Plataforma', 'Para quem', 'Sobre o VERON'])
     expect(botao('Plataforma')).toHaveAttribute('aria-expanded', 'false')
-    expect(botao('Plataforma')).toHaveAttribute('aria-haspopup', 'true')
-    expect(within(nav()).getByRole('link', { name: 'Para quem' })).toHaveAttribute('href', '#para-quem')
-    expect(botao('Sobre o Veron')).toBeInTheDocument()
-    expect(within(screen.getByRole('banner')).queryByText('Explorar')).not.toBeInTheDocument()
+    expect(botao('Plataforma')).toHaveAttribute('aria-controls', 'm1')
   })
 
-  it('mantém a ordem aprovada: Plataforma, Para quem, Sobre o Veron (também na ordem do foco)', () => {
-    montar()
-    const itens = within(nav()).getAllByRole('button').map((b) => b.textContent).concat(within(nav()).getAllByRole('link').map((l) => l.textContent))
-    expect(itens).toEqual(expect.arrayContaining(['Plataforma', 'Sobre o Veron', 'Para quem']))
-    const ordem = within(nav()).getAllByText(/^(Plataforma|Para quem|Sobre o Veron)$/).map((e) => e.textContent)
-    expect(ordem).toEqual(['Plataforma', 'Para quem', 'Sobre o Veron'])
-  })
-
-  it('abre por clique e fecha com Esc devolvendo o foco ao botão', async () => {
+  it('abre por clique, mostra as 8 entradas da Plataforma e fecha com Esc', async () => {
     const user = userEvent.setup()
     montar()
     await user.click(botao('Plataforma'))
     expect(botao('Plataforma')).toHaveAttribute('aria-expanded', 'true')
-    const painel = within(screen.getByRole('group', { name: 'Plataforma' }))
-    expect(painel.getByText('O Veron')).toBeInTheDocument()
-    expect(painel.getByText('Funcionalidades')).toBeInTheDocument()
-    expect(painel.getByRole('link', { name: /Na prática/ })).toHaveAttribute('href', '#na-pratica')
-    expect(painel.getByRole('link', { name: /Estoque e compras/ })).toHaveAttribute('href', '#pratica-estoque')
+    expect(painel('m1')).toHaveClass('on')
+    const links = within(painel('m1')).getAllByRole('link', { hidden: true })
+    expect(links.map((l) => l.getAttribute('href'))).toEqual([
+      '#do-chamado-ao-custo', '#na-pratica', '#recursos', '#conformidade', '#operacao', '#estoque', '#contratos', '#gestao',
+    ])
     await user.keyboard('{Escape}')
     expect(botao('Plataforma')).toHaveAttribute('aria-expanded', 'false')
-    expect(botao('Plataforma')).toHaveFocus()
+    expect(painel('m1')).not.toHaveClass('on')
   })
 
-  it('seta para baixo abre e foca o primeiro item; setas navegam', async () => {
-    const user = userEvent.setup()
-    montar()
-    botao('Sobre o Veron').focus()
-    await user.keyboard('{ArrowDown}')
-    const painel = within(screen.getByRole('group', { name: 'Sobre o Veron' }))
-    await vi.waitFor(() => expect(painel.getByRole('link', { name: /Sobre nós/ })).toHaveFocus())
-    await user.keyboard('{ArrowDown}')
-    expect(painel.getByRole('link', { name: /Contato/ })).toHaveFocus()
-    await user.keyboard('{ArrowUp}{ArrowUp}')
-    expect(painel.getByRole('link', { name: /Privacidade e termos/ })).toHaveFocus()
-  })
-
-  it('só um painel fica aberto: abrir o outro troca sem passar por fechado', async () => {
+  it('só um painel fica aberto e clicar fora fecha', async () => {
     const user = userEvent.setup()
     montar()
     await user.click(botao('Plataforma'))
-    await user.click(botao('Sobre o Veron'))
+    await user.click(botao('Sobre o VERON'))
     expect(botao('Plataforma')).toHaveAttribute('aria-expanded', 'false')
-    expect(botao('Sobre o Veron')).toHaveAttribute('aria-expanded', 'true')
-  })
-
-  it('clique fora fecha o painel', async () => {
-    const user = userEvent.setup()
-    montar()
-    await user.click(botao('Plataforma'))
+    expect(botao('Sobre o VERON')).toHaveAttribute('aria-expanded', 'true')
     await user.click(document.body)
-    expect(botao('Plataforma')).toHaveAttribute('aria-expanded', 'false')
+    expect(botao('Sobre o VERON')).toHaveAttribute('aria-expanded', 'false')
   })
 
-  it('o item da página aberta é o atual e o grupo fica destacado', async () => {
+  it('Sobre o VERON leva às páginas reais /sobre e /privacidade', async () => {
     const user = userEvent.setup()
-    montar('/sobre')
-    await user.click(botao('Sobre o Veron'))
-    expect(within(screen.getByRole('group', { name: 'Sobre o Veron' })).getByRole('link', { name: /Sobre nós/ })).toHaveAttribute('aria-current', 'page')
-    expect(botao('Sobre o Veron').className).toContain('text-[var(--primary-text)]')
-  })
-
-  it('fora da landing as âncoras apontam para a página inicial', async () => {
-    const user = userEvent.setup()
-    montar('/privacidade', null)
-    await user.click(botao('Plataforma'))
-    expect(within(screen.getByRole('group', { name: 'Plataforma' })).getByRole('link', { name: /Recursos/ })).toHaveAttribute('href', '/#recursos')
-  })
-
-  it('com hover: abre depois de 120 ms e fecha 250 ms depois de sair', async () => {
-    vi.useFakeTimers()
-    const original = window.matchMedia
-    window.matchMedia = ((query: string) => ({ matches: query.includes('hover: hover'), media: query, addEventListener: () => undefined, removeEventListener: () => undefined })) as never
-    try {
-      montar()
-      const grupo = screen.getByTestId('grupo-plataforma')
-      fireEvent.mouseEnter(grupo)
-      expect(botao('Plataforma')).toHaveAttribute('aria-expanded', 'false')
-      act(() => { vi.advanceTimersByTime(121) })
-      expect(botao('Plataforma')).toHaveAttribute('aria-expanded', 'true')
-      fireEvent.mouseLeave(grupo)
-      act(() => { vi.advanceTimersByTime(200) })
-      expect(botao('Plataforma')).toHaveAttribute('aria-expanded', 'true')
-      act(() => { vi.advanceTimersByTime(60) })
-      expect(botao('Plataforma')).toHaveAttribute('aria-expanded', 'false')
-    } finally {
-      window.matchMedia = original
-    }
+    montar()
+    await user.click(botao('Sobre o VERON'))
+    const links = within(painel('m2')).getAllByRole('link', { hidden: true })
+    const href = (parte: RegExp) => links.find((l) => parte.test(l.textContent ?? ''))?.getAttribute('href')
+    expect(href(/Sobre nós/)).toBe('/sobre')
+    expect(href(/Privacidade e termos/)).toBe('/privacidade')
+    expect(href(/Contato/)).toBe('#contato')
   })
 })
 
-describe('menu do celular (Story 48.1)', () => {
-  it('a folha tem acordeão de um grupo por vez, Para quem como link e Agendar no fim', async () => {
+describe('menu do celular', () => {
+  it('a gaveta abre pelo controle, tem Agendar no fim e fecha ao agendar', async () => {
     const user = userEvent.setup()
-    const agendar = vi.fn()
-    montar('/', agendar)
-    const abrir = screen.getByRole('button', { name: 'Abrir o menu' })
-    expect(abrir).toHaveAttribute('aria-expanded', 'false')
+    const { onAgendar } = montar()
+    const abrir = screen.getByRole('checkbox', { name: 'Abrir o menu' })
+    expect(abrir).not.toBeChecked()
     await user.click(abrir)
-    const folha = within(screen.getByTestId('menu-movel'))
-    await user.click(folha.getByRole('button', { name: 'Plataforma' }))
-    expect(folha.getByRole('button', { name: 'Plataforma' })).toHaveAttribute('aria-expanded', 'true')
-    await user.click(folha.getByRole('button', { name: 'Sobre o Veron' }))
-    expect(folha.getByRole('button', { name: 'Plataforma' })).toHaveAttribute('aria-expanded', 'false')
-    expect(folha.getByRole('button', { name: 'Sobre o Veron' })).toHaveAttribute('aria-expanded', 'true')
-    expect(folha.getByRole('link', { name: 'Para quem' })).toHaveAttribute('href', '#para-quem')
-    await user.click(folha.getByRole('button', { name: 'Agendar demonstração' }))
-    expect(agendar).toHaveBeenCalledTimes(1)
-    expect(screen.getByRole('button', { name: 'Abrir o menu' })).toHaveAttribute('aria-expanded', 'false')
+    expect(abrir).toBeChecked()
+    const agendar = screen.getAllByRole('button', { name: 'Agendar demonstração', hidden: true })
+    await user.click(agendar[agendar.length - 1])
+    expect(onAgendar).toHaveBeenCalledTimes(1)
+    expect(abrir).not.toBeChecked()
   })
 })

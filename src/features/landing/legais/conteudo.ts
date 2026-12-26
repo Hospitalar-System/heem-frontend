@@ -1,4 +1,5 @@
-import { NOME_PRODUTO } from "../brand"
+import { EMAIL_CONTATO, NOME_PRODUTO } from "../brand"
+import { DESCRICAO_PRIVACIDADE, DESCRICAO_TERMOS } from "../content/seo"
 
 /** Mesma identificação gravada no servidor junto ao consentimento (`heem.leads.politica-versao`). */
 export const VERSAO_POLITICA = 'provisoria-1'
@@ -7,7 +8,7 @@ export const AVISO_PROVISORIO = `Texto provisório — aguardando revisão jurí
 
 export const DATA_ATUALIZACAO = '09/11/2026'
 const RESPONSAVEL = 'Pedro Widholzer'
-const CONTATO = 'pedrocostaw222@gmail.com'
+const CONTATO = EMAIL_CONTATO ?? 'contato@veronsystem.com.br'
 
 export interface SecaoLegal {
   id: string
@@ -27,7 +28,7 @@ export interface DocumentoLegal {
 export const politicaPrivacidade: DocumentoLegal = {
   path: '/privacidade',
   titulo: 'Política de Privacidade',
-  descricao: `Como o ${NOME_PRODUTO} trata dados pessoais de quem visita o site e de quem usa a plataforma e o aplicativo, conforme a LGPD.`,
+  descricao: DESCRICAO_PRIVACIDADE,
   secoes: [
     {
       id: 'introducao',
@@ -147,7 +148,7 @@ export const politicaPrivacidade: DocumentoLegal = {
 export const termosDeUso: DocumentoLegal = {
   path: '/termos',
   titulo: 'Termos de Uso',
-  descricao: `Condições para acessar e usar o site, a plataforma e o aplicativo do ${NOME_PRODUTO}.`,
+  descricao: DESCRICAO_TERMOS,
   secoes: [
     {
       id: 'introducao',

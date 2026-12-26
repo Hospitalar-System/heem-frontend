@@ -1,0 +1,64 @@
+/* Telas de acesso (entrar, esqueci minha senha, redefinir) do protótipo VERON_novo_site_v5, isoladas em .lpv5. */
+.lpv5:is(:has(#tema:checked),[data-pre=escuro] *) :is(dialog,.ace) input:not([type=checkbox]),.lpv5:is(:has(#tema:checked),[data-pre=escuro] *) dialog select{background:var(--e1);color:#fff;border-color:#6A6C75}
+.lpv5 .ace{display:grid;grid-template-columns:1fr 1fr;min-height:calc(100svh - var(--nav))}
+.lpv5 .ace::before{display:none}
+.lpv5 .ace>div{position:relative;padding:clamp(40px,7vh,90px) clamp(24px,7.4vw,112px);display:flex;flex-direction:column;justify-content:center}
+.lpv5 .ace>div::before{content:"";position:absolute;inset:0;background:var(--bg);z-index:0}
+.lpv5 .ace>div>*{position:relative;z-index:2;max-width:560px}
+.lpv5 .ace .in{width:auto;margin:0;padding:0}
+.lpv5 .ace h1{font-size:clamp(44px,5.4vw,82px)}
+.lpv5 .ace h2{font-size:clamp(42px,4.2vw,64px)}
+.lpv5 .ace .dir{color:var(--fg);--bb:var(--fg);--bf:var(--bg)}
+.lpv5:is(:has(#tema:checked),[data-pre=escuro] *) .ace .dir{--bb:var(--g);--bf:var(--ink)}
+.lpv5 .ace form>label{display:block;font-weight:650;font-size:16px;margin-top:18px}
+.lpv5 .ace input:not([type=checkbox]){display:block;width:100%;height:58px;margin-top:6px;border:2px solid #8D919B;border-radius:12px;background:#fff;padding:0 16px;font-size:18px;color:var(--txt)}
+.lpv5 .ace form>.ck{display:flex;gap:11px;align-items:center;font-weight:500}
+.lpv5 .ace .ck input{width:22px;height:22px;accent-color:var(--g3)}
+.lpv5 .ace .bt{width:100%;margin-top:28px;font-size:22px;min-height:62px}
+.lpv5 .ace .vo{display:inline-flex;align-items:center;min-height:46px;margin-top:12px;font-weight:650;text-underline-offset:4px}
+.lpv5 .avi{margin-top:12px;font-weight:600}
+@media(max-width:899px){.lpv5 .ace{grid-template-columns:1fr;min-height:0}
+.lpv5 .ace>div{padding:34px 24px 40px 40px}
+.lpv5 .ace h1{font-size:38px}}
+
+.lpv5 .ace .esq{overflow:clip}
+.lpv5 .ace .esq>.agua{position:absolute;z-index:0;max-width:none;right:auto;left:-13vw;top:50%;transform:translateY(-50%)}
+.lpv5 .ace .agua svg{display:block;width:auto!important;height:min(940px,60vw)!important}
+.lpv5 .ace>.esq{padding-left:max(var(--gut),(100vw - 1240px)/2)}
+.lpv5 .ace>.dir{padding-right:max(var(--gut),(100vw - 1240px)/2)}
+.lpv5:is(:has(#tema:checked),[data-pre=escuro] *) :is(.ace,dialog) .ck input{color-scheme:dark;accent-color:var(--g)}
+@media(max-width:899px){.lpv5 .ace>.esq{padding-left:40px}
+.lpv5 .ace>.dir{padding-right:24px}
+.lpv5 .ace .esq>.agua{left:0;right:0;top:14px;bottom:14px;transform:none;display:flex;justify-content:center}
+.lpv5 .ace .agua svg{height:100%!important}}
+@media(max-width:899px){.lpv5 .ace{min-height:calc(100svh - var(--nav));grid-template-rows:auto 1fr}
+.lpv5 .ace>.dir{justify-content:flex-start}}
+
+/* Além do protótipo: estados que ele não desenha (erro, carregando, sucesso, aviso, demonstração). */
+.lpv5 .ace .cp{margin-top:18px}
+.lpv5 .ace .cp>label{display:block;font-weight:650;font-size:16px}
+.lpv5 .ace .cp>.er{margin-top:6px}
+.lpv5 .ace .cp input[aria-invalid=true]{border-color:#B42318}
+.lpv5:is(:has(#tema:checked),[data-pre=escuro] *) .ace .cp input[aria-invalid=true]{border-color:#FF8A80}
+.lpv5 .ace .cp>div{position:relative}
+.lpv5 .ace .cp>div input{padding-right:56px}
+.lpv5 .ace .cp>div>button{position:absolute;top:6px;right:0;width:52px;height:58px;display:grid;place-items:center;color:#4D525C;border-radius:0 12px 12px 0}
+.lpv5:is(:has(#tema:checked),[data-pre=escuro] *) .ace .cp>div>button{color:#BFC1C8}
+.lpv5 .ace input:not([type=checkbox]):focus-visible{outline:3px solid var(--g3);outline-offset:2px}
+.lpv5:is(:has(#tema:checked),[data-pre=escuro] *) .ace input:not([type=checkbox]):focus-visible{outline-color:var(--g)}
+.lpv5 .ace .er.alerta{margin-top:16px}
+.lpv5 .ace form>.ck,.lpv5 .ace form>span.ck{display:block;margin-top:20px}
+.lpv5 .ace .bt{gap:12px}
+.lpv5 .ace .bt:disabled{opacity:.65;cursor:not-allowed}
+.lpv5 .ace button.vo{display:inline-flex;margin-top:12px;font-weight:650;text-decoration:underline;text-underline-offset:4px}
+.lpv5 .ace .aviso{margin-top:20px;padding:14px 16px;border:2px solid #8D919B;border-radius:12px;font-weight:600;font-size:16px;line-height:1.45}
+.lpv5 .ace .aviso.ok{border-color:var(--g3);background:#E3F8EF;color:var(--txt)}
+.lpv5:is(:has(#tema:checked),[data-pre=escuro] *) .ace .aviso{border-color:#6A6C75}
+.lpv5:is(:has(#tema:checked),[data-pre=escuro] *) .ace .aviso.ok{border-color:var(--g);background:#123F2F;color:#fff}
+.lpv5 .ace .aviso .barra{height:6px;border-radius:99px;background:#C9CCD4;overflow:hidden;margin-bottom:10px}
+.lpv5 .ace .aviso .barra>div{height:100%;width:34%;border-radius:99px;background:var(--g3)}
+.lpv5:is(:has(#tema:checked),[data-pre=escuro] *) .ace .aviso .barra{background:#3A3A3E}
+.lpv5:is(:has(#tema:checked),[data-pre=escuro] *) .ace .aviso .barra>div{background:var(--g)}
+.lpv5 .ace .demo>.bt{margin-top:28px}
+.lpv5 .ace .ck,.lpv5 .ace .ck label{font-size:16px;font-weight:500}
+.lpv5 .ace .ck label{align-items:center}

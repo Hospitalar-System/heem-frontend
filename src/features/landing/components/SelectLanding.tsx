@@ -77,7 +77,7 @@ export function SelectLanding({ id, rotuloId, opcoes, valor, onChange, onBlur, p
     const botao = botaoRef.current
     const lista = listaRef.current
     if (!botao || !lista) return
-    const caixa = botao.closest('[role="dialog"]')?.getBoundingClientRect()
+    const caixa = botao.closest('dialog, [role="dialog"]')?.getBoundingClientRect()
     const topo = Math.max(caixa?.top ?? 0, 0)
     const base = Math.min(caixa?.bottom ?? window.innerHeight, window.innerHeight)
     const rect = botao.getBoundingClientRect()
