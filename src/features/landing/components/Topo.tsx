@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { useTheme } from '@/app/use-theme'
 import { useTemaEscuro } from '@/app/use-resolved-theme'
 import { useDestinoDeEntrar } from '../hooks/useDestinoDeEntrar'
+import { useHidratado } from '../hooks/useHidratado'
 import { Ancora } from './Ancora'
 import { Simbolo } from './Simbolo'
 import type { Agendar } from '../content/origem'
@@ -11,7 +12,14 @@ type MenuAberto = 'm1' | 'm2' | null
 
 export function Topo({ onAgendar }: { onAgendar: Agendar }) {
   const { setMode } = useTheme()
-  const escuro = useTemaEscuro()
+  const temaEscuro = useTemaEscuro()
+  const hidratado = useHidratado()
+  // No HTML do build o tema salvo é desconhecido: quem pinta antes do React é o atributo data-pre (public/tema.js).
+  const escuro = hidratado && temaEscuro
+  // Depois que o interruptor reflete o tema, o CSS volta a depender só dele.
+  useEffect(() => {
+    if (hidratado) document.documentElement.removeAttribute('data-pre')
+  }, [hidratado])
   const entrar = useDestinoDeEntrar()
   const [aberto, setAberto] = useState<MenuAberto>(null)
   const [esquerda, setEsquerda] = useState(0)
@@ -58,7 +66,7 @@ export function Topo({ onAgendar }: { onAgendar: Agendar }) {
   return (
     <header className="nav G">
       <div className="dn">
-        <Ancora className="marca" href="#hero"><Simbolo style={{ height: '38px', width: '31.7px', display: 'block' }} />VERON</Ancora>
+        <Ancora className="marca" href="#hero"><Simbolo define style={{ height: '38px', width: '31.7px', display: 'block' }} />VERON</Ancora>
         <button className="lk so" type="button" aria-expanded={aberto === 'm1'} aria-controls="m1" onClick={alternar('m1')}>Plataforma<svg className="se" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></button>
         <Ancora className="lk so" href="#para-quem">Para quem</Ancora>
         <button className="lk so" type="button" aria-expanded={aberto === 'm2'} aria-controls="m2" onClick={alternar('m2')}>Sobre o VERON<svg className="se" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></button>

@@ -34,6 +34,18 @@ function siteUrlPlugin(): Plugin {
           .replaceAll('__SITE_URL__', siteUrl)
       },
     },
+    // O preview imita o rewrite da Vercel: rota sem arquivo recebe a casca vazia (app.html), não a página inicial.
+    configurePreviewServer(server) {
+      const raiz = path.resolve(server.config.root, server.config.build.outDir)
+      server.middlewares.use((req, _res, next) => {
+        const caminho = decodeURIComponent((req.url ?? '/').split('?')[0])
+        if (caminho !== '/' && !path.extname(caminho) && fs.existsSync(path.join(raiz, 'app.html'))) {
+          const copia = `${caminho.replace(/\/+$/, '')}/index.html`
+          req.url = fs.existsSync(path.join(raiz, copia)) ? copia : '/app.html'
+        }
+        next()
+      })
+    },
     generateBundle() {
       if (!siteUrl) return
       const urls = ROTAS_PUBLICAS.map((rota) => `  <url><loc>${siteUrl}${rota.path}</loc></url>`).join('\n')
@@ -72,6 +84,8 @@ function siteUrlPlugin(): Plugin {
 export default defineConfig({
   plugins: [react(), siteUrlPlugin()],
   build: {
+    // Usado por scripts/prerender.mjs para achar o CSS e os trechos da página inicial (apagado depois).
+    manifest: true,
     rollupOptions: {
       output: {
         // Vendors em chunks estáveis (cache entre deploys do app). O recharts e suas dependências ficam num chunk à

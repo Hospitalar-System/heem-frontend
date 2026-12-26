@@ -4,7 +4,7 @@ import { useTheme } from './use-theme'
 /** Tema que está sendo mostrado agora: o modo "auto" (valor antigo salvo) vale o tema do sistema operacional. */
 export function useResolvedTheme(): 'dark' | 'light' {
   const { mode } = useTheme()
-  const [systemDark, setSystemDark] = useState(() => typeof window.matchMedia === 'function' && window.matchMedia('(prefers-color-scheme: dark)').matches)
+  const [systemDark, setSystemDark] = useState(() => typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(prefers-color-scheme: dark)').matches)
   useEffect(() => {
     if (mode !== 'auto' || typeof window.matchMedia !== 'function') return undefined
     const query = window.matchMedia('(prefers-color-scheme: dark)')

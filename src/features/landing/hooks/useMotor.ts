@@ -21,6 +21,8 @@ export function useMotor(raiz: RefObject<HTMLElement | null>, pagina: Pagina) {
       const secao = alvo ? document.getElementById(alvo) : null
       window.setTimeout(() => {
         if (cancelado) return
+        // Página que veio pronta no HTML pode já ter sido rolada antes de o React assumir: não puxa a pessoa de volta.
+        if (el.closest('[data-prerender]') && (window.scrollY > 0 || !secao)) return
         if (secao) secao.scrollIntoView({ behavior: 'instant' as ScrollBehavior })
         else window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior })
       }, 60)

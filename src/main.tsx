@@ -1,6 +1,6 @@
 import '@/lib/zod-config' // primeiro: precisa rodar antes de qualquer schema ser criado
 import { StrictMode } from 'react'
-import { createRoot } from 'react-dom/client'
+import { createRoot, hydrateRoot } from 'react-dom/client'
 import './index.css'
 import { AppProviders } from '@/app/providers'
 import { AppRouter } from '@/app/router'
@@ -19,13 +19,22 @@ void restoreSession()
 if (readStoredRefreshToken()) void import('@/components/layout/RouteContentFallback')
 startRefreshScheduler()
 
-createRoot(document.getElementById('root')!, {
-  onCaughtError: reportRenderError,
-  onUncaughtError: reportRenderError,
-}).render(
+const raiz = document.getElementById('root')!
+const opcoes = { onCaughtError: reportRenderError, onUncaughtError: reportRenderError }
+const app = (
   <StrictMode>
     <AppProviders>
       <AppRouter />
     </AppProviders>
-  </StrictMode>,
+  </StrictMode>
 )
+
+// A página inicial vem pronta no HTML (scripts/prerender.mjs): o React assume os elementos que já estão na tela, depois
+// de ter o código dela em mãos. Nas demais rotas (e no servidor de desenvolvimento) a raiz começa vazia.
+if (raiz.dataset.prerender === window.location.pathname) {
+  void import('@/features/landing/pages/LandingPage').then(() => hydrateRoot(raiz, app, opcoes))
+} else {
+  raiz.textContent = ''
+  document.documentElement.removeAttribute('data-pre')
+  createRoot(raiz, opcoes).render(app)
+}

@@ -57,9 +57,10 @@ describe('arquivos de SEO', () => {
     expect(regrasDe(geral)).toEqual(expect.arrayContaining(['Allow: /$', 'Allow: /sobre', 'Allow: /privacidade', 'Allow: /termos', 'Disallow: /dashboard']))
   })
 
-  it('a Vercel devolve index.html para as rotas da SPA (inclui /privacidade e /termos)', () => {
+  it('a Vercel devolve a casca vazia (app.html) para as rotas da SPA; index.html pronto fica só para "/"', () => {
     const { rewrites } = JSON.parse(ler('vercel.json')) as { rewrites: { source: string; destination: string }[] }
-    expect(rewrites).toContainEqual({ source: '/(.*)', destination: '/index.html' })
+    expect(rewrites).toContainEqual({ source: '/(.*)', destination: '/app.html' })
+    expect(ler('package.json')).toContain('node scripts/prerender.mjs')
   })
 
   it('o sitemap só é gerado com VITE_SITE_URL e lista as rotas públicas', () => {

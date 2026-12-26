@@ -19,24 +19,24 @@ html:has(.lpv5){scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 .lpv5 .W{--bg:#fff}
 .lpv5 .D{--bg:var(--g3);--fg:#fff;--mut:#F0F9F5;--ru:#4BA385;--cor:#fff;--sup:#0F6B4C;--supf:#fff}
 .lpv5 .sec,.lpv5 .nav,.lpv5 .carta,.lpv5 dialog{--bb:var(--fg);--bf:var(--bg)}
-.lpv5:has(#tema:checked){--e1:#101012;--e2:#18181B;--e3:#232326}
-.lpv5:has(#tema:checked) .G{--bg:var(--e1);--fg:#F4F5F7;--mut:#B9BBC2;--ru:#3A3A3E;--cor:var(--g);--sup:var(--e3);--supf:#fff}
-.lpv5:has(#tema:checked) .I{--bg:#1D1D21;--ru:#3F4046}
-.lpv5:has(#tema:checked) .P{--bg:var(--e2);--fg:#F4F5F7;--mut:#B9BBC2;--ru:#3F4046;--cor:var(--g);--sup:#29292E;--supf:#fff}
-.lpv5:has(#tema:checked) .W{--bg:#303036;--fg:#F4F5F7;--mut:#C6C8CF;--ru:#4A4B52;--cor:var(--g)}
-.lpv5:has(#tema:checked) .D{--bg:#0F5F45;--ru:#3B8D71;--sup:#0B4A36}
-.lpv5:has(#tema:checked) :is(.G,.I,.P){--bb:var(--g);--bf:var(--ink)}
-.lpv5:has(#tema:checked) .agua{color:#19191C}
-.lpv5:has(#tema:checked) .hero .busca form,.lpv5:has(#tema:checked) .busca form:focus-within{background:var(--e3);box-shadow:inset 0 0 0 3px #4A4B52}
-.lpv5:has(#tema:checked) .busca form:focus-within{box-shadow:inset 0 0 0 3px var(--g)}
-.lpv5:has(#tema:checked) .busca input{color:#fff}
-.lpv5:has(#tema:checked) .busca input::placeholder{color:#B9BBC2}
-.lpv5:has(#tema:checked) .busca form button{background:var(--g);color:var(--ink)}
-.lpv5:has(#tema:checked) .busca ul{box-shadow:0 0 0 2px #4A4B52}
-.lpv5:has(#tema:checked) dialog{background:var(--e3);color:#F4F5F7}
-.lpv5:has(#tema:checked) :is(dialog,.ace) input:not([type=checkbox]),.lpv5:has(#tema:checked) dialog select{background:var(--e1);color:#fff;border-color:#6A6C75}
-.lpv5:has(#tema:checked) dialog .bt{background:var(--g);color:var(--ink)}
-.lpv5:has(#tema:checked) .er{color:#FF8A80}
+.lpv5:is(:has(#tema:checked),[data-pre=escuro] *){--e1:#101012;--e2:#18181B;--e3:#232326}
+.lpv5:is(:has(#tema:checked),[data-pre=escuro] *) .G{--bg:var(--e1);--fg:#F4F5F7;--mut:#B9BBC2;--ru:#3A3A3E;--cor:var(--g);--sup:var(--e3);--supf:#fff}
+.lpv5:is(:has(#tema:checked),[data-pre=escuro] *) .I{--bg:#1D1D21;--ru:#3F4046}
+.lpv5:is(:has(#tema:checked),[data-pre=escuro] *) .P{--bg:var(--e2);--fg:#F4F5F7;--mut:#B9BBC2;--ru:#3F4046;--cor:var(--g);--sup:#29292E;--supf:#fff}
+.lpv5:is(:has(#tema:checked),[data-pre=escuro] *) .W{--bg:#303036;--fg:#F4F5F7;--mut:#C6C8CF;--ru:#4A4B52;--cor:var(--g)}
+.lpv5:is(:has(#tema:checked),[data-pre=escuro] *) .D{--bg:#0F5F45;--ru:#3B8D71;--sup:#0B4A36}
+.lpv5:is(:has(#tema:checked),[data-pre=escuro] *) :is(.G,.I,.P){--bb:var(--g);--bf:var(--ink)}
+.lpv5:is(:has(#tema:checked),[data-pre=escuro] *) .agua{color:#19191C}
+.lpv5:is(:has(#tema:checked),[data-pre=escuro] *) .hero .busca form,.lpv5:is(:has(#tema:checked),[data-pre=escuro] *) .busca form:focus-within{background:var(--e3);box-shadow:inset 0 0 0 3px #4A4B52}
+.lpv5:is(:has(#tema:checked),[data-pre=escuro] *) .busca form:focus-within{box-shadow:inset 0 0 0 3px var(--g)}
+.lpv5:is(:has(#tema:checked),[data-pre=escuro] *) .busca input{color:#fff}
+.lpv5:is(:has(#tema:checked),[data-pre=escuro] *) .busca input::placeholder{color:#B9BBC2}
+.lpv5:is(:has(#tema:checked),[data-pre=escuro] *) .busca form button{background:var(--g);color:var(--ink)}
+.lpv5:is(:has(#tema:checked),[data-pre=escuro] *) .busca ul{box-shadow:0 0 0 2px #4A4B52}
+.lpv5:is(:has(#tema:checked),[data-pre=escuro] *) dialog{background:var(--e3);color:#F4F5F7}
+.lpv5:is(:has(#tema:checked),[data-pre=escuro] *) :is(dialog,.ace) input:not([type=checkbox]),.lpv5:is(:has(#tema:checked),[data-pre=escuro] *) dialog select{background:var(--e1);color:#fff;border-color:#6A6C75}
+.lpv5:is(:has(#tema:checked),[data-pre=escuro] *) dialog .bt{background:var(--g);color:var(--ink)}
+.lpv5:is(:has(#tema:checked),[data-pre=escuro] *) .er{color:#FF8A80}
 .lpv5 main{position:relative;isolation:isolate}
 .lpv5 main[hidden],.lpv5 footer[hidden]{display:none}
 .lpv5 .sec{position:relative;color:var(--fg)}
@@ -70,10 +70,10 @@ html:has(.lpv5){scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 .lpv5 .astro .corte{transition:transform .6s var(--esp)}
 .lpv5 .astro .disco{transform-origin:12px 12px;transition:transform .6s var(--esp)}
 .lpv5 .astro .raios{transform-origin:12px 12px;transition:transform .6s var(--esp),opacity .3s}
-.lpv5:has(#tema:checked) .astro{transform:none}
-.lpv5:has(#tema:checked) .astro .corte{transform:translate(-10.6px,10.6px)}
-.lpv5:has(#tema:checked) .astro .disco{transform:scale(1.85)}
-.lpv5:has(#tema:checked) .astro .raios{transform:scale(.3) rotate(90deg);opacity:0}
+.lpv5:is(:has(#tema:checked),[data-pre=escuro] *) .astro{transform:none}
+.lpv5:is(:has(#tema:checked),[data-pre=escuro] *) .astro .corte{transform:translate(-10.6px,10.6px)}
+.lpv5:is(:has(#tema:checked),[data-pre=escuro] *) .astro .disco{transform:scale(1.85)}
+.lpv5:is(:has(#tema:checked),[data-pre=escuro] *) .astro .raios{transform:scale(.3) rotate(90deg);opacity:0}
 .lpv5 .mega{position:absolute;top:calc(100% - 6px);background:var(--bg);color:var(--fg);padding:14px 30px 26px;display:grid;gap:0 44px;box-shadow:0 0 0 2px var(--edge);visibility:hidden;opacity:0;transform:translateY(-10px);transition:.22s var(--esp);border-radius:22px}
 .lpv5 .mega.on{visibility:visible;opacity:1;transform:none}
 .lpv5 .mega a:nth-child(4n+1){border-top:0!important}
@@ -192,7 +192,7 @@ html:has(.lpv5){scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 .lpv5 .ico{background:var(--if,var(--cor));color:var(--ic,var(--bg))}
 .lpv5 .rot{font-weight:700;font-stretch:94%;font-size:19px;color:var(--ac);margin-bottom:14px}
 .lpv5 .P,.lpv5 .W{--ac:var(--g3)}
-.lpv5:has(#tema:checked) :is(.P,.W){--ac:var(--g)}
+.lpv5:is(:has(#tema:checked),[data-pre=escuro] *) :is(.P,.W){--ac:var(--g)}
 .lpv5 .mostra{align-self:start;margin-top:calc(var(--hf)*-1.7 + 14px);position:relative;z-index:3}
 .lpv5 .mostra .web{max-width:none}
 .lpv5 .gar{grid-column:1/-1;align-self:end;display:grid;grid-template-columns:repeat(4,1fr);gap:20px;padding-top:22px}
@@ -235,7 +235,7 @@ html:has(.lpv5){scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 .lpv5 .eq small{font-size:14px;font-weight:650;opacity:.75;text-align:right}
 .lpv5 .eq h3{font-size:25px;margin:20px 0 8px}
 .lpv5 .eq p{font-size:16px;line-height:1.4;opacity:.82}
-.lpv5:has(#tema:checked) .eq .ico{--if:#17392D;--ic:var(--g)}
+.lpv5:is(:has(#tema:checked),[data-pre=escuro] *) .eq .ico{--if:#17392D;--ic:var(--g)}
 .lpv5 .chips{display:flex;flex-wrap:wrap;margin-top:40px;gap:12px}
 .lpv5 .chips label{min-height:54px;font-size:18px;padding:8px 19px;flex:1 0 auto;white-space:nowrap}
 .lpv5 .doc{grid-template-columns:1.05fr 1fr;background:#fff;color:var(--txt);clip-path:polygon(0 0,calc(100% - 50px) 0,100% 50px,100% 100%,0 100%);margin-top:26px;animation:lp5-hin .45s var(--esp) both}
@@ -250,10 +250,10 @@ html:has(.lpv5){scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 .lpv5 .doc li::before,.lpv5 .carta .li li::before{content:"";position:absolute;left:4px;top:14px;width:9px;height:15px;border:solid var(--g3);border-width:0 3px 3px 0;transform:rotate(42deg)}
 .lpv5 .carta .li li{position:relative;padding-left:30px!important}
 .lpv5 .carta .li li::before{border-color:var(--cor);top:13px}
-.lpv5:has(#tema:checked) .doc{background:#2B2B30;color:#F4F5F7}
-.lpv5:has(#tema:checked) .doc .nv{background:#123F2F}
-.lpv5:has(#tema:checked) .doc li{border-color:#2A6B53}
-.lpv5:has(#tema:checked) .doc li::before{border-color:var(--g)}
+.lpv5:is(:has(#tema:checked),[data-pre=escuro] *) .doc{background:#2B2B30;color:#F4F5F7}
+.lpv5:is(:has(#tema:checked),[data-pre=escuro] *) .doc .nv{background:#123F2F}
+.lpv5:is(:has(#tema:checked),[data-pre=escuro] *) .doc li{border-color:#2A6B53}
+.lpv5:is(:has(#tema:checked),[data-pre=escuro] *) .doc li::before{border-color:var(--g)}
 .lpv5 .tres{display:grid;grid-template-columns:repeat(3,1fr);gap:34px;margin-top:56px}
 .lpv5 .tres .ico{width:52px;height:52px;border-radius:15px;margin-bottom:16px}
 .lpv5 .tres small{font-size:15px;color:var(--ac);font-weight:650}
@@ -462,12 +462,12 @@ html:has(.lpv5 dialog[open]){overflow:hidden}
 .lpv5 dialog .landing-dd-list li:hover,.lpv5 dialog .landing-dd-list li[data-active=true]{background:#E3F8EF}
 .lpv5 dialog .landing-dd-list li[aria-selected=true]{color:var(--g3);font-weight:750}
 .lpv5 dialog .landing-dd-list li[aria-selected=true]::after{content:"";width:7px;height:13px;flex:none;border:solid currentColor;border-width:0 3px 3px 0;transform:rotate(42deg) translate(-2px,-2px)}
-.lpv5:has(#tema:checked) dialog .landing-dd-btn{background:var(--e1);color:#fff;border-color:#6A6C75}
-.lpv5:has(#tema:checked) dialog .landing-dd-btn.empty{color:#B9BBC2}
-.lpv5:has(#tema:checked) dialog .landing-dd-btn:hover,.lpv5:has(#tema:checked) dialog .landing-dd-btn:focus-visible,.lpv5:has(#tema:checked) dialog .landing-sel[data-open=true] .landing-dd-btn{border-color:var(--g);outline-color:var(--g)}
-.lpv5:has(#tema:checked) dialog .landing-dd-list{background:var(--e1);color:#fff;box-shadow:0 0 0 2px #6A6C75,0 18px 50px rgba(0,0,0,.5);scrollbar-color:#6A6C75 transparent}
-.lpv5:has(#tema:checked) dialog .landing-dd-list li:hover,.lpv5:has(#tema:checked) dialog .landing-dd-list li[data-active=true]{background:#123F2F}
-.lpv5:has(#tema:checked) dialog .landing-dd-list li[aria-selected=true]{color:var(--g)}
+.lpv5:is(:has(#tema:checked),[data-pre=escuro] *) dialog .landing-dd-btn{background:var(--e1);color:#fff;border-color:#6A6C75}
+.lpv5:is(:has(#tema:checked),[data-pre=escuro] *) dialog .landing-dd-btn.empty{color:#B9BBC2}
+.lpv5:is(:has(#tema:checked),[data-pre=escuro] *) dialog .landing-dd-btn:hover,.lpv5:is(:has(#tema:checked),[data-pre=escuro] *) dialog .landing-dd-btn:focus-visible,.lpv5:is(:has(#tema:checked),[data-pre=escuro] *) dialog .landing-sel[data-open=true] .landing-dd-btn{border-color:var(--g);outline-color:var(--g)}
+.lpv5:is(:has(#tema:checked),[data-pre=escuro] *) dialog .landing-dd-list{background:var(--e1);color:#fff;box-shadow:0 0 0 2px #6A6C75,0 18px 50px rgba(0,0,0,.5);scrollbar-color:#6A6C75 transparent}
+.lpv5:is(:has(#tema:checked),[data-pre=escuro] *) dialog .landing-dd-list li:hover,.lpv5:is(:has(#tema:checked),[data-pre=escuro] *) dialog .landing-dd-list li[data-active=true]{background:#123F2F}
+.lpv5:is(:has(#tema:checked),[data-pre=escuro] *) dialog .landing-dd-list li[aria-selected=true]{color:var(--g)}
 /* caixa de consentimento do sistema (components/ui/Checkbox), maior e com o verde do diálogo nos dois temas */
 .lpv5 :is(dialog,.ace) .ck{display:block;font-weight:450;line-height:1.4;font-size:14.5px;margin-top:20px}
 .lpv5 :is(dialog,.ace) .ck label{display:inline-flex;margin-top:0;font-weight:450;font-size:14.5px;gap:12px;align-items:flex-start}
@@ -479,11 +479,11 @@ html:has(.lpv5 dialog[open]){overflow:hidden}
 .lpv5 :is(dialog,.ace) .ck svg{width:16px;height:16px;color:#fff}
 .lpv5 :is(dialog,.ace) .ck .pp{text-decoration:underline;text-underline-offset:3px}
 .lpv5 :is(dialog,.ace) .ck>.er{display:block;margin:6px 0 0 34px}
-.lpv5:has(#tema:checked) :is(dialog,.ace) .ck input{background:var(--e1);border-color:#6A6C75}
-.lpv5:has(#tema:checked) :is(dialog,.ace) .ck input:checked{background:var(--g);border-color:var(--g)}
-.lpv5:has(#tema:checked) :is(dialog,.ace) .ck input:focus-visible{outline-color:var(--g)}
-.lpv5:has(#tema:checked) :is(dialog,.ace) .ck svg{color:var(--ink)}
-.lpv5:has(#tema:checked) dialog .landing-sel::after{color:#fff}
+.lpv5:is(:has(#tema:checked),[data-pre=escuro] *) :is(dialog,.ace) .ck input{background:var(--e1);border-color:#6A6C75}
+.lpv5:is(:has(#tema:checked),[data-pre=escuro] *) :is(dialog,.ace) .ck input:checked{background:var(--g);border-color:var(--g)}
+.lpv5:is(:has(#tema:checked),[data-pre=escuro] *) :is(dialog,.ace) .ck input:focus-visible{outline-color:var(--g)}
+.lpv5:is(:has(#tema:checked),[data-pre=escuro] *) :is(dialog,.ace) .ck svg{color:var(--ink)}
+.lpv5:is(:has(#tema:checked),[data-pre=escuro] *) dialog .landing-sel::after{color:#fff}
 .lpv5 .pendente{padding:0 .3em;border-radius:4px;background:rgba(245,166,35,.3);color:inherit;font-weight:600;outline:1px dashed var(--amb);outline-offset:1px}
 .lpv5 .lei section a{text-decoration:underline;text-underline-offset:3px}
 .lpv5.troca :not(.astro,.astro *),.lpv5.troca :not(.astro,.astro *)::before,.lpv5.troca :not(.astro,.astro *)::after{transition:none!important}
