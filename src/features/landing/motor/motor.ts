@@ -5,7 +5,7 @@
  * de vida dos componentes.
  */
 
-export type Pagina = 'inicio' | 'sobre' | 'privacidade' | 'termos' | 'entrar' | 'senha'
+export type Pagina = 'inicio' | 'sobre' | 'privacidade' | 'termos' | 'assunto' | 'entrar' | 'senha'
 
 type Ponto = [number, number]
 interface Segmento {
@@ -156,7 +156,7 @@ export function iniciarMotor({ raiz, pagina, calmo }: OpcoesMotor): Motor {
       hb = h.b + 400
       P = [[id, mob ? [[0, h.t + 20], [f[0] - 20, h.t + 20], [f[0] - 20, f[1]], [f[0] + 4, f[1]]] : [[0, h.b - 90], [f[0] - 60, h.b - 90], [f[0] - 60, f[1]], [f[0] + 4, f[1]]]]]
     } else {
-      const p = pagina === 'termos' ? 'tu' : 'pv'
+      const p = pagina === 'termos' ? 'tu' : pagina === 'assunto' ? 'as' : 'pv'
       const h = S(p + '-topo')
       const t = S(p + '-texto')
       hb = h.b
@@ -343,7 +343,7 @@ export function iniciarMotor({ raiz, pagina, calmo }: OpcoesMotor): Motor {
 
   /* ---------- índice dos documentos legais acompanha a leitura ---------- */
   function toc() {
-    if (pagina !== 'termos' && pagina !== 'privacidade') return
+    if (pagina !== 'termos' && pagina !== 'privacidade' && pagina !== 'assunto') return
     const hs = $$('.lei section', main!)
     if (!hs.length) return
     let at = hs[0]

@@ -141,8 +141,9 @@ describe('landing sem terceiros', () => {
     )
     expect(files.length).toBeGreaterThan(15)
     // linkedin.com e instagram.com: só links de perfil (hrefs, Sobre nós e rodapé); nenhum recurso é carregado de lá
+    // anvisalegis e bvsms.saude.gov.br: só os links das fontes oficiais da página da RDC 509
     // schema.org: só o identificador do vocabulário da marcação estruturada do FAQ; nada é carregado de lá
-    const allowed = /^https?:\/\/(www\.w3\.org|schema\.org|github\.com|(www|br)\.linkedin\.com|www\.instagram\.com|localhost)/
+    const allowed = /^https?:\/\/(www\.w3\.org|schema\.org|github\.com|(www|br)\.linkedin\.com|www\.instagram\.com|anvisalegis\.datalegis\.net|bvsms\.saude\.gov\.br|localhost)/
     const offenders = files.filter((file) => {
       const urls = readFileSync(path.join(dir, file), 'utf8').match(/https?:\/\/[^\s'"`)]+/g) ?? []
       return urls.some((url) => !allowed.test(url))

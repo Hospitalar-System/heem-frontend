@@ -23,6 +23,10 @@ Administradores, técnicos e equipes de hospitais e de prestadoras de manutenç�
 ## Páginas públicas
 
 - [Início](https://veronsystem.com.br/): apresentação do VERON, telas, recursos, conformidade, perguntas frequentes e formulário para agendar uma demonstração.
+- [Gestão de equipamentos hospitalares](https://veronsystem.com.br/gestao-de-equipamentos-hospitalares): inventário, ficha, localização, criticidade, contratos e custos.
+- [Manutenção preventiva hospitalar](https://veronsystem.com.br/manutencao-preventiva-hospitalar): periodicidade, plano, checklist, execução e indicadores.
+- [Software de engenharia clínica](https://veronsystem.com.br/software-de-engenharia-clinica): o que avaliar antes de escolher e como o VERON responde.
+- [RDC 509/2021](https://veronsystem.com.br/rdc-509): resumo da resolução da Anvisa, com fontes oficiais.
 - [Sobre nós](https://veronsystem.com.br/sobre): quem faz o VERON e o que buscamos com o produto.
 - [Política de Privacidade](https://veronsystem.com.br/privacidade): como tratamos dados pessoais, conforme a LGPD.
 - [Termos de Uso](https://veronsystem.com.br/termos): condições de uso do site e da plataforma.

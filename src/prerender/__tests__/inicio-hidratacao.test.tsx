@@ -2,7 +2,7 @@
 import { act, configure, screen, waitFor } from '@testing-library/react'
 import { hydrateRoot, type Root } from 'react-dom/client'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { renderInicio } from '../inicio'
+import { renderPagina } from '../inicio'
 
 configure({ asyncUtilTimeout: 5000 })
 
@@ -22,7 +22,7 @@ describe.each(['light', 'dark'])('o React assume o HTML do build (tema salvo: %s
     localStorage.setItem('heem-theme-mode', tema)
     window.history.pushState({}, '', '/')
     const container = document.createElement('div')
-    container.innerHTML = renderInicio()
+    container.innerHTML = renderPagina('/')
     document.body.append(container)
     const titulo = container.querySelector('#hero-titulo')
     const heroDoBuild = container.querySelector('.hero')!.innerHTML

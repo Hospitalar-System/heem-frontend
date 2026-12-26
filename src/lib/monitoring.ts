@@ -5,7 +5,7 @@
 type Sdk = typeof import('./sentry-sdk')
 
 /** Rotas públicas: nada delas é enviado, mesmo com o SDK já ligado por uma visita anterior ao painel. */
-const ROTAS_PUBLICAS = ['/', '/sobre', '/privacidade', '/termos', '/login', '/esqueci-senha', '/redefinir-senha']
+const ROTAS_PUBLICAS = ['/', '/sobre', '/gestao-de-equipamentos-hospitalares', '/manutencao-preventiva-hospitalar', '/software-de-engenharia-clinica', '/rdc-509', '/privacidade', '/termos', '/login', '/esqueci-senha', '/redefinir-senha']
 
 let sdk: Sdk | null = null
 let iniciando = false

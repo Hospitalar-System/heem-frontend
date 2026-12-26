@@ -19,5 +19,5 @@
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["vite.config.ts", "src/features/landing/brand.ts", "src/features/landing/content/seo.ts", "src/features/landing/content/seo-html.ts", "src/features/landing/content/faq.ts"]
+  "include": ["vite.config.ts", "src/features/landing/brand.ts", "src/features/landing/content/seo.ts", "src/features/landing/content/seo-html.ts", "src/features/landing/content/assuntos.ts", "src/features/landing/content/faq.ts"]
 }

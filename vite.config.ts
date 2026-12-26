@@ -2,7 +2,7 @@ import react from '@vitejs/plugin-react'
 import fs from 'node:fs'
 import path from 'node:path'
 import { defineConfig, loadEnv, type Plugin, type UserConfig } from 'vite'
-import { dadosEstruturadosBase, dadosEstruturadosInicio, ROTAS_PUBLICAS, ROTAS_SEM_INDEXAR, type MetaRota } from './src/features/landing/content/seo.ts'
+import { dadosDaRota, dadosEstruturadosInicio, ROTAS_PUBLICAS, ROTAS_SEM_INDEXAR, type MetaRota } from './src/features/landing/content/seo.ts'
 import { blocoJsonLd, paginaDaRota } from './src/features/landing/content/seo-html.ts'
 
 /**
@@ -67,7 +67,7 @@ function siteUrlPlugin(): Plugin {
         for (const [meta, indexar] of copias) {
           const pasta = path.join(outDir, meta.path)
           fs.mkdirSync(pasta, { recursive: true })
-          fs.writeFileSync(path.join(pasta, 'index.html'), paginaDaRota(base, meta, { siteUrl, indexar, dados: indexar ? dadosEstruturadosBase(siteUrl) : [] }))
+          fs.writeFileSync(path.join(pasta, 'index.html'), paginaDaRota(base, meta, { siteUrl, indexar, dados: indexar ? dadosDaRota(meta.path, siteUrl) : [] }))
         }
       }
       if (!siteUrl) return

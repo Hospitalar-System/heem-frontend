@@ -1,4 +1,5 @@
 import { DESCRICAO_SEO, EMAIL_CONTATO, NOME_COMPLETO, NOME_PRODUTO } from '../brand.ts'
+import { assuntoDaRota, assuntos } from './assuntos.ts'
 import { faq, respostaEmTexto } from './faq.ts'
 
 /**
@@ -25,6 +26,7 @@ export const ROTAS_PUBLICAS: MetaRota[] = [
   { path: '/sobre', title: `Sobre nós | ${NOME_PRODUTO}`, description: DESCRICAO_SOBRE },
   { path: '/privacidade', title: `Política de Privacidade | ${NOME_PRODUTO}`, description: DESCRICAO_PRIVACIDADE },
   { path: '/termos', title: `Termos de Uso | ${NOME_PRODUTO}`, description: DESCRICAO_TERMOS },
+  ...assuntos.map((a) => ({ path: a.path, title: a.title, description: a.description })),
 ]
 
 /** Telas de acesso: fora da busca (o Disallow do robots.txt sozinho não tira uma página que já tenha link para ela). */
@@ -84,14 +86,36 @@ export function dadosEstruturadosInicio(siteUrl: string): object[] {
   ]
 }
 
-export function dadosFaq(): object {
+/** Dados de uma rota pública interna: base e, nas páginas de assunto, a trilha e as perguntas exibidas. */
+export function dadosDaRota(path: string, siteUrl: string): object[] {
+  const assunto = assuntoDaRota(path)
+  if (!assunto) return dadosEstruturadosBase(siteUrl)
+  return [
+    ...dadosEstruturadosBase(siteUrl),
+    {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Página inicial', item: `${siteUrl}/` },
+        { '@type': 'ListItem', position: 2, name: assunto.nome, item: `${siteUrl}${assunto.path}` },
+      ],
+    },
+    paginaDePerguntas(assunto.perguntas),
+  ]
+}
+
+function paginaDePerguntas(perguntas: { pergunta: string; resposta: string }[]): object {
   return {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
-    mainEntity: faq.map((item) => ({
+    mainEntity: perguntas.map((q) => ({
       '@type': 'Question',
-      name: item.pergunta,
-      acceptedAnswer: { '@type': 'Answer', text: respostaEmTexto(item) },
+      name: q.pergunta,
+      acceptedAnswer: { '@type': 'Answer', text: q.resposta },
     })),
   }
+}
+
+export function dadosFaq(): object {
+  return paginaDePerguntas(faq.map((item) => ({ pergunta: item.pergunta, resposta: respostaEmTexto(item) })))
 }

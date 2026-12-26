@@ -29,10 +29,13 @@ const app = (
   </StrictMode>
 )
 
-// A página inicial vem pronta no HTML (scripts/prerender.mjs): o React assume os elementos que já estão na tela, depois
-// de ter o código dela em mãos. Nas demais rotas (e no servidor de desenvolvimento) a raiz começa vazia.
-if (raiz.dataset.prerender === window.location.pathname) {
-  void import('@/features/landing/pages/LandingPage').then(() => hydrateRoot(raiz, app, opcoes))
+// A página inicial e as de assunto vêm prontas no HTML (scripts/prerender.mjs): o React assume os elementos que já
+// estão na tela, depois de ter o código da página em mãos. Nas demais rotas (e no servidor de desenvolvimento) a raiz
+// começa vazia.
+const caminho = window.location.pathname.replace(/(.)\/+$/, '$1')
+if (raiz.dataset.prerender === caminho) {
+  const pagina = caminho === '/' ? import('@/features/landing/pages/LandingPage') : import('@/features/landing/pages/AssuntoPage')
+  void pagina.then(() => hydrateRoot(raiz, app, opcoes))
 } else {
   raiz.textContent = ''
   document.documentElement.removeAttribute('data-pre')
