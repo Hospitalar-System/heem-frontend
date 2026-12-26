@@ -34,7 +34,10 @@ const app = (
 // começa vazia.
 const caminho = window.location.pathname.replace(/(.)\/+$/, '$1')
 if (raiz.dataset.prerender === caminho) {
-  const pagina = caminho === '/' ? import('@/features/landing/pages/LandingPage') : import('@/features/landing/pages/AssuntoPage')
+  // Cada import() numa instrução própria: num ternário o Vite junta os dois preloads e a home baixa as duas páginas.
+  let pagina: Promise<unknown>
+  if (caminho === '/') pagina = import('@/features/landing/pages/LandingPage')
+  else pagina = import('@/features/landing/pages/AssuntoPage')
   void pagina.then(() => hydrateRoot(raiz, app, opcoes))
 } else {
   raiz.textContent = ''
